@@ -3113,24 +3113,158 @@
     }
     function buildAuthorBoxHTML() {
       var au = net.author || {};
-      var name = au.name || 'Matthew S. Yorek';
+      var pat = net.patronage || {};
+      var name = au.name || 'Matthew S. Yorek, M.S.';
       var role = au.role || 'Biomedical Research, Electrophysiology & Data Engineering';
-      var email = au.email || 'yorekms@gmail.com';
+      var email = pat.email || au.email || 'yorekms@gmail.com';
       var orcid = au.orcid || '0000-0002-4737-9367';
       var orcidUrl = au.orcid_url || ('https://orcid.org/' + orcid);
       var pubmedUrl = au.pubmed_url || 'https://www.ncbi.nlm.nih.gov/myncbi/1XAQAfuLLOMkz/bibliography/public/';
+      var cvUrl = pat.scientist_cv_url || 'https://my-scientist.carrd.co';
+      var totalEps = net.master_total || 1951;
+      var wordsLbl = pat.transcribed_words || '15.19M';
       var pillBase = 'display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap;';
-      return '<div id="crp-author-cred-box" style="width:100%;max-width:1510px;margin:0 auto 10px auto;padding:8px 14px;background:rgba(9,14,26,0.90);border:1px solid rgba(255,255,255,0.16);border-left:3px solid ' + A + ';border-radius:13px;box-shadow:0 8px 24px rgba(0,0,0,0.36);backdrop-filter:blur(14px);box-sizing:border-box;font-family:' + FONT + ';display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;text-align:left;">' +
+      return '<div id="crp-author-cred-box" style="width:100%;max-width:1510px;margin:0 auto 10px auto;padding:8px 14px;background:rgba(9,14,26,0.92);border:1px solid rgba(255,255,255,0.16);border-left:3px solid ' + A + ';border-radius:13px;box-shadow:0 8px 24px rgba(0,0,0,0.36);backdrop-filter:blur(14px);box-sizing:border-box;font-family:' + FONT + ';display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;text-align:left;">' +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;">' +
           '<span style="font-size:13px;font-weight:800;color:#FFFFFF;letter-spacing:-0.01em;">' + esc(name) + '</span>' +
           '<span style="font-size:11.5px;font-weight:600;color:#94A3B8;">&bull; ' + esc(role) + '</span>' +
+          '<span style="font-size:10.5px;font-weight:800;color:#6EE7B7;background:rgba(6,78,59,0.48);border:1px solid rgba(52,211,153,0.45);padding:2px 8px;border-radius:999px;">100% Ad-Free Open Science &middot; ' + esc(totalEps.toLocaleString ? totalEps.toLocaleString() : totalEps) + ' Treatises &middot; ' + esc(wordsLbl) + ' Words</span>' +
         '</div>' +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
-          '<a href="' + esc(pubmedUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#BAE6FD;background:rgba(14,116,144,0.36);border:1px solid rgba(56,189,248,0.52);">&#128218; PubMed Bibliography &#8599;</a>' +
+          '<button type="button" id="crp-open-lab-btn" class="crp-hub-pill" style="' + pillBase + 'color:#FEF3C7;background:linear-gradient(135deg,rgba(146,64,14,0.72),rgba(120,53,15,0.58));border:1px solid rgba(251,191,36,0.72);cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(245,158,11,0.22);">&#128300; Open-Science Lab &amp; Support</button>' +
+          '<a href="' + esc(cvUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#E9D5FF;background:rgba(88,28,135,0.42);border:1px solid rgba(192,132,252,0.52);">&#129516; Scientist CV &#8599;</a>' +
+          '<a href="' + esc(pubmedUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#BAE6FD;background:rgba(14,116,144,0.36);border:1px solid rgba(56,189,248,0.52);">&#128218; PubMed &#8599;</a>' +
           '<a href="' + esc(orcidUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#D9F99D;background:rgba(63,98,18,0.42);border:1px solid rgba(163,230,53,0.55);"><span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#A6CE39;color:#090E1A;font-size:9.5px;font-weight:900;line-height:1;">iD</span> ORCID ' + esc(orcid) + ' &#8599;</a>' +
           '<a href="mailto:' + esc(email) + '" class="crp-hub-pill" style="' + pillBase + 'color:#E2E8F0;background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.42);">&#9993;&#65039; ' + esc(email) + '</a>' +
         '</div>' +
       '</div>';
+    }
+    function buildLabModalInnerHTML() {
+      var au = net.author || {};
+      var pat = net.patronage || {};
+      var email = pat.email || au.email || 'yorekms@gmail.com';
+      var orcid = au.orcid || '0000-0002-4737-9367';
+      var orcidUrl = au.orcid_url || ('https://orcid.org/' + orcid);
+      var pubmedUrl = au.pubmed_url || 'https://www.ncbi.nlm.nih.gov/myncbi/1XAQAfuLLOMkz/bibliography/public/';
+      var totalEps = net.master_total || 1951;
+      var wordsLbl = pat.transcribed_words || '15.19M';
+      var otCount = pat.ordinary_tuesday_chapters || 295;
+      var otUrl = pat.ordinary_tuesday_url || 'https://my-ordinary-tuesday.carrd.co';
+      var pdfUrl = pat.book_pdf_url || 'https://github.com/yorekms/my-ordinary-tuesday/releases/download/latest-book/Ordinary_Tuesday_Book_Draft_Latest.pdf';
+      var cvUrl = pat.scientist_cv_url || 'https://my-scientist.carrd.co';
+      var payBtns = '';
+      var mkPay = function (url, lbl, bg, col, bd) {
+        if (!url) return '';
+        return '<a href="' + esc(url) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;font-size:12px;font-weight:800;text-decoration:none;background:' + bg + ';color:' + col + ';border:1px solid ' + bd + ';">' + lbl + ' &#8599;</a>';
+      };
+      payBtns += mkPay(pat.github_sponsors_url, '&#128154; GitHub Sponsors', '#16A34A', '#FFFFFF', '#4ADE80');
+      payBtns += mkPay(pat.kofi_url, '&#9749; Buy Lab Compute / Coffee', '#F59E0B', '#090E1A', '#FDE68A');
+      payBtns += mkPay(pat.stripe_once_url, '&#9889; One-Time Contribution', '#38BDF8', '#090E1A', '#7DD3FC');
+      payBtns += mkPay(pat.stripe_monthly_url, '&#128257; Monthly Lab Patron', '#818CF8', '#090E1A', '#C7D2FE');
+      payBtns += mkPay(pat.fiscal_sponsor_url, '&#127963;&#65039; 501(c)(3) Research Grant', '#10B981', '#090E1A', '#6EE7B7');
+      var portals = [
+        { t: '&#128293; How Not to Die on an Ordinary Tuesday', d: otCount + ' forensic & ER survival chapters, 60-sec Daily Triage & 24 Lying Lab fakeouts.', u: otUrl },
+        { t: '&#128214; Free ' + otCount + '-Chapter Illustrated Book (PDF)', d: '1,300+ page print-ready illustrated survival reference — 100% free download.', u: pdfUrl },
+        { t: '&#129516; MY·Scientist CV & Peer-Reviewed Papers', d: '18+ peer-reviewed electrophysiology, lipidomics, neurovascular & imaging studies.', u: cvUrl },
+        { t: '&#129514; Condensate Pharmacology Preprints', d: 'Biomolecular condensates, IDR partitioning & small-molecule phase behavior.', u: 'https://yorekms.github.io/condensate-pharmacology/' },
+        { t: '&#9889; Seizure Transcriptomics Workbench', d: 'Interactive neuroinflammation & seizure multi-omics exploration suite.', u: 'https://yorekms.github.io/seizure-transcriptomics-workbench/' },
+        { t: '&#10052;&#65039; TRPM8 Osmo-Cold Oscillator & Zenodo Atlas', d: 'Biophysical cold/osmotic channel dynamics + Zenodo IDR dataset (10.5281/zenodo.24509495).', u: 'https://yorekms.github.io/trpm8-osmo-cold/' }
+      ];
+      return '<div style="width:100%;max-width:760px;max-height:90vh;overflow-y:auto;background:#0B1222;border:1px solid rgba(56,189,248,0.45);border-top:4px solid #F59E0B;border-radius:18px;padding:22px 24px;box-shadow:0 24px 64px rgba(0,0,0,0.75);color:#F8FAFC;font-family:' + FONT + ';text-align:left;box-sizing:border-box;">' +
+        '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:12px;margin-bottom:14px;">' +
+          '<div>' +
+            '<div style="font-size:10.5px;font-weight:800;letter-spacing:0.09em;text-transform:uppercase;color:#FBBF24;margin-bottom:3px;">INDEPENDENT OPEN-SCIENCE LAB &middot; ZERO ADS &middot; ZERO PAYWALLS</div>' +
+            '<div style="font-size:20px;font-weight:900;color:#FFFFFF;letter-spacing:-0.02em;">Matthew S. Yorek, M.S.</div>' +
+            '<div style="font-size:12.5px;color:#CBD5E1;margin-top:2px;">Biomedical Research, Patch-Clamp Electrophysiology, Multi-Omics &amp; Open Scientific Software</div>' +
+          '</div>' +
+          '<button type="button" id="crp-lab-modal-close" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.4);color:#E2E8F0;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">&#10005; Close</button>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:14px;">' +
+          '<div style="background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.11);border-radius:10px;padding:9px 11px;"><div style="font-size:17px;font-weight:900;color:#38BDF8;">' + esc(totalEps.toLocaleString ? totalEps.toLocaleString() : totalEps) + '</div><div style="font-size:10.5px;color:#94A3B8;font-weight:700;">Long-Form Audio Treatises</div></div>' +
+          '<div style="background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.11);border-radius:10px;padding:9px 11px;"><div style="font-size:17px;font-weight:900;color:#6EE7B7;">' + esc(wordsLbl) + '</div><div style="font-size:10.5px;color:#94A3B8;font-weight:700;">Whisper-Indexed Words</div></div>' +
+          '<div style="background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.11);border-radius:10px;padding:9px 11px;"><div style="font-size:17px;font-weight:900;color:#FCA5A5;">' + esc(otCount) + ' Chapters</div><div style="font-size:10.5px;color:#94A3B8;font-weight:700;">Illustrated Survival Book</div></div>' +
+          '<div style="background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.11);border-radius:10px;padding:9px 11px;"><div style="font-size:17px;font-weight:900;color:#FDE68A;">19 Hubs &middot; 15 RSS</div><div style="font-size:10.5px;color:#94A3B8;font-weight:700;">Open Research Portals</div></div>' +
+        '</div>' +
+        '<div style="font-size:11px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;color:#94A3B8;margin-bottom:7px;">Explore Free Research Portals, Tools &amp; Book Downloads</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:15px;">' +
+          portals.map(function (p) {
+            return '<a href="' + esc(p.u) + '" target="_blank" rel="noopener" style="display:block;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.12);text-decoration:none;color:#F8FAFC;">' +
+              '<div style="font-size:12.2px;font-weight:800;color:#E0F2FE;margin-bottom:3px;">' + p.t + ' &#8599;</div>' +
+              '<div style="font-size:11px;color:#94A3B8;line-height:1.38;">' + esc(p.d) + '</div></a>';
+          }).join('') +
+        '</div>' +
+        '<div style="background:linear-gradient(135deg,rgba(120,53,15,0.34),rgba(15,23,42,0.94));border:1px solid rgba(251,191,36,0.48);border-radius:12px;padding:13px 15px;">' +
+          '<div style="font-size:12.5px;font-weight:800;color:#FEF3C7;margin-bottom:4px;">&#9889; Support Independent Open Science &amp; Research Compute</div>' +
+          '<div style="font-size:11.6px;color:#E2E8F0;line-height:1.48;margin-bottom:10px;">' + esc(pat.grant_note || 'Every audio treatise, word-level Whisper transcript, interactive simulator, and 295-chapter illustrated survival book is published 100% free without ads or paywalls. Support directly funds GPU transcription, cloud hosting, and open-source biomedical research.') + '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">' +
+            payBtns +
+            '<a href="mailto:' + esc(email) + '?subject=Open-Science%20Research%20Grant%20%2F%20Sponsorship%20Inquiry" style="display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:9px;font-size:11.8px;font-weight:800;text-decoration:none;background:#F59E0B;color:#090E1A;border:1px solid #FDE68A;">&#9993;&#65039; Research Grant / Sponsorship Inquiry</a>' +
+            '<button type="button" id="crp-lab-copy-email" data-email="' + esc(email) + '" style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:9px;font-size:11.5px;font-weight:700;background:#1E293B;color:#E2E8F0;border:1px solid #475569;cursor:pointer;font-family:inherit;">&#128203; Copy Email</button>' +
+            '<a href="' + esc(pubmedUrl) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:9px;font-size:11.5px;font-weight:700;text-decoration:none;background:rgba(14,116,144,0.35);color:#BAE6FD;border:1px solid rgba(56,189,248,0.48);">&#128218; PubMed &#8599;</a>' +
+            '<a href="' + esc(orcidUrl) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:9px;font-size:11.5px;font-weight:700;text-decoration:none;background:rgba(63,98,18,0.4);color:#D9F99D;border:1px solid rgba(163,230,53,0.5);">iD ORCID &#8599;</a>' +
+            '<button type="button" id="crp-lab-share-net" style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:9px;font-size:11.5px;font-weight:700;background:#1E293B;color:#E2E8F0;border:1px solid #475569;cursor:pointer;font-family:inherit;">&#128227; Share Network</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    function wireLabModal() {
+      var modal = document.getElementById('crp-lab-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'crp-lab-modal';
+        modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:2147483646;background:rgba(3,7,18,0.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+        modal.innerHTML = buildLabModalInnerHTML();
+        document.body.appendChild(modal);
+        modal.addEventListener('click', function (e) { if (e.target === modal) modal.style.display = 'none'; });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.style.display === 'flex') modal.style.display = 'none'; });
+      }
+      var openBtn = document.getElementById('crp-open-lab-btn');
+      if (openBtn && !openBtn.dataset.wired) {
+        openBtn.dataset.wired = '1';
+        openBtn.addEventListener('click', function () {
+          modal.innerHTML = buildLabModalInnerHTML();
+          wireLabModalInner(modal);
+          modal.style.display = 'flex';
+          track('open_science_lab_modal', { hub: HUB });
+        });
+      }
+      wireLabModalInner(modal);
+      if (!window.__crpSupportAutoOpened) {
+        try {
+          var sp = new URLSearchParams(location.search);
+          if (sp.get('support') === '1' || location.hash === '#support') {
+            window.__crpSupportAutoOpened = true;
+            modal.style.display = 'flex';
+          }
+        } catch (e) {}
+      }
+    }
+    function wireLabModalInner(modal) {
+      var cl = modal.querySelector('#crp-lab-modal-close');
+      if (cl && !cl.dataset.wired) {
+        cl.dataset.wired = '1';
+        cl.addEventListener('click', function () { modal.style.display = 'none'; });
+      }
+      var cp = modal.querySelector('#crp-lab-copy-email');
+      if (cp && !cp.dataset.wired) {
+        cp.dataset.wired = '1';
+        cp.addEventListener('click', function () {
+          var em = cp.getAttribute('data-email') || 'yorekms@gmail.com';
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(em);
+          cp.textContent = '✓ Copied ' + em;
+          setTimeout(function () { cp.innerHTML = '&#128203; Copy Email'; }, 2200);
+        });
+      }
+      var sh = modal.querySelector('#crp-lab-share-net');
+      if (sh && !sh.dataset.wired) {
+        sh.dataset.wired = '1';
+        sh.addEventListener('click', function () {
+          var txt = 'Deep Dive Open-Science Audio Network & How Not to Die on an Ordinary Tuesday (1,951 free audio treatises + 295 survival chapters by Matthew S. Yorek): ' + location.origin + location.pathname;
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+          sh.textContent = '✓ Link Copied!';
+          setTimeout(function () { sh.innerHTML = '&#128227; Share Network'; }, 2200);
+        });
+      }
     }
     function buildNavHTML() {
       var sites = net.sites || [];
@@ -3155,13 +3289,18 @@
         ';border:1px solid ' + A + ';cursor:pointer;font-family:inherit;white-space:nowrap;">\ud83d\udce1 Podcast App RSS</button>';
       html += '</div></div>';
       if (HUB === 'forensic-medicine') {
+        var otCh = (net.patronage && net.patronage.ordinary_tuesday_chapters) || 295;
+        var otPdf = (net.patronage && net.patronage.book_pdf_url) || 'https://github.com/yorekms/my-ordinary-tuesday/releases/download/latest-book/Ordinary_Tuesday_Book_Draft_Latest.pdf';
         html += '<div id="crp-ordinary-tuesday-spotlight" style="width:100%;max-width:1510px;margin:0 auto 14px auto;padding:12px 16px;background:linear-gradient(135deg,rgba(127,29,29,0.55),rgba(15,23,42,0.92));border:1px solid rgba(248,113,113,0.55);border-left:4px solid #EF4444;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,0.38);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;box-sizing:border-box;font-family:' + FONT + ';text-align:left;">' +
           '<div style="min-width:220px;flex:1;">' +
-            '<div style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#FCA5A5;margin-bottom:2px;">&#128293; Featured Companion Magazine &amp; Survival Book</div>' +
-            '<div style="font-size:15px;font-weight:800;color:#FFFFFF;line-height:1.25;">How Not to Die on an Ordinary Tuesday</div>' +
-            '<div style="font-size:12px;color:#E2E8F0;margin-top:2px;line-height:1.4;">111+ darkly funny, dead-serious 5-minute stories built from peer-reviewed autopsies &amp; ER case reports — with Toe-Tag Verdicts, First-60-Seconds cards &amp; primary DOIs.</div>' +
+            '<div style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#FCA5A5;margin-bottom:2px;">&#128293; Featured Companion Magazine &amp; Illustrated Survival Book</div>' +
+            '<div style="font-size:15px;font-weight:800;color:#FFFFFF;line-height:1.25;">How Not to Die on an Ordinary Tuesday (' + esc(otCh) + ' Case Files)</div>' +
+            '<div style="font-size:12px;color:#E2E8F0;margin-top:2px;line-height:1.4;">' + esc(otCh) + ' darkly funny, dead-serious 5-minute stories built from peer-reviewed autopsies &amp; ER case reports — with 60-Second Daily Triage, 24 Lying Lab Fakeouts, Survival Passport &amp; primary DOIs.</div>' +
           '</div>' +
-          '<a href="https://yorekms.github.io/my-ordinary-tuesday/" target="_blank" rel="noopener" class="crp-hub-pill" data-nav-target="https://yorekms.github.io/my-ordinary-tuesday/" style="display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:10px;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap;color:#FFFFFF;background:#DC2626;border:1px solid #F87171;box-shadow:0 6px 16px rgba(220,38,38,0.35);">Open Magazine Reader &#8599;</a>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+            '<a href="https://my-ordinary-tuesday.carrd.co" target="_blank" rel="noopener" class="crp-hub-pill" data-nav-target="https://my-ordinary-tuesday.carrd.co" style="display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:10px;font-size:12.2px;font-weight:800;text-decoration:none;white-space:nowrap;color:#FFFFFF;background:#DC2626;border:1px solid #F87171;box-shadow:0 6px 16px rgba(220,38,38,0.35);">Open Magazine Reader &#8599;</a>' +
+            '<a href="' + esc(otPdf) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;color:#FEF3C7;background:rgba(120,53,15,0.65);border:1px solid rgba(251,191,36,0.65);">&#128214; Free ' + esc(otCh) + '-Ch Book PDF &#8599;</a>' +
+          '</div>' +
         '</div>';
       }
       return html;
@@ -4041,6 +4180,7 @@
         });
       }
       wireRssModal();
+      wireLabModal();
       handleDeepLinkEpisode();
     }
 
