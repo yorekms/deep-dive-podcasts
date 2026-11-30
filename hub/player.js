@@ -709,7 +709,9 @@
         builtOn.forEach(function (up) {
           if (!up) return;
           var target = up.slug || up.code || up.title || '';
-          var title = up.title || up.code || up.slug || 'Prerequisite Theory';
+          var rawUpCode = String(up.code || '');
+          var humanUpCode = /^THY_0*([1-9]\d*)$/i.test(rawUpCode) ? ('Theory #' + rawUpCode.replace(/\D+/g, '').replace(/^0+/, '')) : rawUpCode;
+          var title = up.title || humanUpCode || up.slug || 'Prerequisite Theory';
           var why = up.why || '';
           h += '<button type="button" class="crp-lineage-pill" data-lineage-target="' + esc(target) + '" data-lineage-title="' + esc(title) + '" title="' + esc(why ? (title + ' — ' + why) : ('Open ' + title)) + '">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:' + (why ? '3px' : '0') + ';">' +
@@ -942,9 +944,11 @@
       var divRows = Array.isArray(h2.diverging_predictions) ? h2.diverging_predictions : [];
       var hatches = Array.isArray(th.open_escape_hatches) ? th.open_escape_hatches : [];
       var pillars = Array.isArray(th.pillars) ? th.pillars : [];
-      var title = th.canonical_title || parts.head || th.code || 'Scientific Theory';
+      var rawThCode = String(th.code || '');
+      var humanThLabel = /^THY_0*([1-9]\d*)$/i.test(rawThCode) ? ('Theory #' + rawThCode.replace(/\D+/g, '').replace(/^0+/, '')) : rawThCode;
+      var title = th.canonical_title || parts.head || humanThLabel || 'Scientific Theory';
       var md = [];
-      md.push('# STAGE-1 REGISTERED REPORT PROMPT — ' + title + ' (' + (th.code || '') + ')');
+      md.push('# STAGE-1 REGISTERED REPORT PROMPT — ' + title + (humanThLabel ? (' (' + humanThLabel + ')') : ''));
       md.push('');
       md.push('Draft a publication-ready **Stage-1 Registered Report** (PCI Registered Reports / Nature Human Behaviour / eLife format) that decisively adjudicates between **Theory A** and **Rival B** while sealing every unclosed escape hatch listed below.');
       md.push('');
