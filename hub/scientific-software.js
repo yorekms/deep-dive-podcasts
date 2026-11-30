@@ -305,9 +305,9 @@
  githubUrl: "https://github.com/yorekms/trpm8-osmo-cold",
  summary: "Electro-metabolic relaxation oscillator (TRPM8–NaV1.8–CaV1.2/1.3–MICU1/MCU/TMBIM5 H+) coupled to stratum corneum water-activity leverage (-55.8 Osm/kg), full 6-paradigm dialectical rebuttals, 6-ODE rival benchmarks, OpenMM Amber14/OBC2 + PROPKA 3.5 electrostatics across 11 cryo-EM TRPM8 states & human TMBIM5, 7-ODE healthy vs. diseased C-fiber microenvironment, and Appendix A barometric/condensation TRPM8 Neuro-Effective Temperature (Teff,M8) calculator.",
  files: [
- "TRPM8_Electro_Metabolic_Oscillator_Preprint_Yorek.pdf (10 main figures, 10 tables, Appendix A, 216 refs)",
+ "TRPM8_Electro_Metabolic_Oscillator_Preprint_Yorek.pdf (10 main figures, 10 tables, Appendix A, 217 refs)",
  "trpm8_oscillator_ode.py • trpm8_rival_rebuttals_ode.py • trpm8_propka_openmm_pka.py • trpm8_cfiber_microenvironment.py • trpm8_appalachian_transect_teff.py",
- "Interactive Browser 18-Preset ODE Cockpit + Live Barometric/Condensation Teff,M8 Calculator",
+ "Interactive Browser 19-Preset ODE Cockpit + Live Barometric/Condensation Teff,M8 Calculator",
  "app/index.html — Offline-capable Dew-Point Local VPD, Live Teff,M8 & N-of-1 Psychophysics Web App"
  ],
  pythonParity: "PEP 723 self-bootstrapping Python 3.12 SciPy Radau/BDF + OpenMM 8.1 Amber14/OBC2 + PROPKA 3.5 + Gemmi suite paired with a zero-dependency client-side HTML5 Canvas RK4 oscillator engine and offline psychrometric EMA application."
