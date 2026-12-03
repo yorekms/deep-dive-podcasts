@@ -3642,6 +3642,15 @@
       }
       return 'font-weight:600;color:#E2E8F0;background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.14);';
     }
+    function buildSponsorLinkHTML(pillBase) {
+      var hostname = window.location.hostname.toLowerCase();
+      var sponsorUrl = (net.patronage || {}).github_sponsors_url;
+      if (HUB === 'scientist' || hostname === 'my-scientist.carrd.co' ||
+          sponsorUrl !== 'https://github.com/sponsors/yorekms') return '';
+      return '<a href="' + esc(sponsorUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' +
+        pillBase + 'color:#FBCFE8;background:rgba(131,24,67,0.42);border:1px solid rgba(244,114,182,0.58);">&#9825; Sponsor on GitHub &#8599;</a>';
+    }
+
     function buildAuthorBoxHTML() {
       var au = net.author || {};
       var name = au.name || 'Matthew S. Yorek';
@@ -3659,6 +3668,7 @@
         '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
           '<a href="' + esc(pubmedUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#BAE6FD;background:rgba(14,116,144,0.36);border:1px solid rgba(56,189,248,0.52);">&#128218; PubMed Bibliography &#8599;</a>' +
           '<a href="' + esc(orcidUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#D9F99D;background:rgba(63,98,18,0.42);border:1px solid rgba(163,230,53,0.55);"><span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#A6CE39;color:#090E1A;font-size:9.5px;font-weight:900;line-height:1;">iD</span> ORCID ' + esc(orcid) + ' &#8599;</a>' +
+          buildSponsorLinkHTML(pillBase) +
           '<a href="mailto:' + esc(email) + '" class="crp-hub-pill" style="' + pillBase + 'color:#E2E8F0;background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.42);">&#9993;&#65039; ' + esc(email) + '</a>' +
         '</div>' +
       '</div>';
