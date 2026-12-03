@@ -246,7 +246,9 @@
       if (!url) return '';
       return '<a href="' + esc(url) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;font-size:12px;font-weight:800;text-decoration:none;background:' + bg + ';color:' + col + ';border:1px solid ' + bd + ';">' + lbl + ' &#8599;</a>';
     };
-    payBtns += mkPay(pat.github_sponsors_url, '&#128154; GitHub Sponsors', '#16A34A', '#FFFFFF', '#4ADE80');
+    if (HUB !== 'scientist' && location.hostname.toLowerCase() !== 'my-scientist.carrd.co') {
+      payBtns += mkPay(pat.github_sponsors_url, '&#128154; GitHub Sponsors', '#16A34A', '#FFFFFF', '#4ADE80');
+    }
     payBtns += mkPay(pat.kofi_url, '&#9749; Buy Lab Compute / Coffee', '#F59E0B', '#090E1A', '#FDE68A');
     payBtns += mkPay(pat.stripe_once_url, '&#9889; One-Time Contribution', '#38BDF8', '#090E1A', '#7DD3FC');
     payBtns += mkPay(pat.stripe_monthly_url, '&#128257; Monthly Lab Patron', '#818CF8', '#090E1A', '#C7D2FE');
