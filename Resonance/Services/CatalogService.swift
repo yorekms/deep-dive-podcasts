@@ -1,0 +1,310 @@
+import Foundation
+
+@MainActor
+final class CatalogService: ObservableObject {
+    static let shared = CatalogService()
+
+    static let baseURL = "https://yorekms.github.io/deep-dive-podcasts"
+    static let defaultHubSlugs: [String] = [
+        "clinical-trials",
+        "scientific-theories",
+        "pharmacology",
+        "oncology",
+        "medical-testing",
+        "biophysics",
+        "cell-death",
+        "forensic-medicine",
+        "consciousness",
+        "nutrition-metabolism",
+        "ancient-medicine",
+        "philosophy-science",
+        "human-origins",
+        "religion-cooperation",
+        "characters"
+    ]
+    private static let nonPodcastSlugs: Set<String> = [
+        "scientist", "study-apps", "scientific-software", "clampflow", "statweave"
+    ]
+
+    @Published private(set) var channels: [SubjectChannel] = []
+    @Published private(set) var episodes: [PodcastEpisode] = []
+    @Published private(set) var isSyncing: Bool = false
+    @Published private(set) var lastSyncError: String?
+
+    private let cacheFileURL: URL
+
+    private init() {
+        let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+        let dir = appSupport.appendingPathComponent("ResonanceCatalog", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        self.cacheFileURL = dir.appendingPathComponent("catalog_snapshot_v1.json")
+        loadCachedSnapshot()
+    }
+
+    // MARK: - Raw Wire JSON DTOs
+
+    private struct RawNetworkJSON: Decodable {
+        struct SiteItem: Decodable {
+            let slug: String
+            let label: String?
+            let url: String?
+        }
+        let sites: [SiteItem]?
+    }
+
+    private struct RawHubJSON: Decodable {
+        struct RawSection: Decodable {
+            let pill: String?
+            let heading: String?
+            let episodes: [RawEpisode]?
+        }
+        struct RawEpisode: Decodable {
+            let ep: Int?
+            let id: String
+            let label: String?
+            let gh: String?
+            let tag: String?
+            let notes: String?
+            let kind: String?
+            let homeHub: String?
+            let pairedWith: String?
+            let pairedTitle: String?
+            let sources: [EpisodeSource]?
+            let pdbs: [PdbStructure]?
+            let trial: TrialDossier?
+        }
+
+        let slug: String?
+        let url: String?
+        let title: String?
+        let subtitle: String?
+        let accent: String?
+        let rss: String?
+        let cover: String?
+        let sections: [RawSection]?
+    }
+
+    // MARK: - Sync All 15 Subject Hubs
+
+    func refreshCatalog() async {
+        guard !isSyncing else { return }
+        isSyncing = true
+        lastSyncError = nil
+        defer { isSyncing = false }
+
+        let bust = Int(Date().timeIntervalSince1970 / 300)
+        var labelMap: [String: String] = [:]
+        var discoveredSlugs = Self.defaultHubSlugs
+
+        if let netURL = URL(string: "\(Self.baseURL)/hub/network.json?v=\(bust)"),
+           let (netData, netResp) = try? await URLSession.shared.data(from: netURL),
+           let http = netResp as? HTTPURLResponse, http.statusCode == 200,
+           let net = try? JSONDecoder().decode(RawNetworkJSON.self, from: netData) {
+            for site in net.sites ?? [] {
+                if let lbl = site.label, !lbl.isEmpty {
+                    labelMap[site.slug] = lbl
+                }
+                if !Self.nonPodcastSlugs.contains(site.slug) && !discoveredSlugs.contains(site.slug) {
+                    discoveredSlugs.append(site.slug)
+                }
+            }
+        }
+
+        let fetchedHubs: [(Int, String, RawHubJSON)] = await withTaskGroup(of: (Int, String, RawHubJSON)?.self) { group in
+            for (idx, slug) in discoveredSlugs.enumerated() {
+                group.addTask {
+                    guard let url = URL(string: "\(Self.baseURL)/hub/data/\(slug).json?v=\(bust)") else { return nil }
+                    guard let (data, resp) = try? await URLSession.shared.data(from: url),
+                          let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                          let hub = try? JSONDecoder().decode(RawHubJSON.self, from: data) else {
+                        return nil
+                    }
+                    return (idx, slug, hub)
+                }
+            }
+            var collected: [(Int, String, RawHubJSON)] = []
+            for await item in group {
+                if let item { collected.append(item) }
+            }
+            return collected.sorted { $0.0 < $1.0 }
+        }
+
+        guard !fetchedHubs.isEmpty else {
+            if episodes.isEmpty {
+                lastSyncError = "Offline — connect once to sync the 15-hub Deep Dive catalog."
+            }
+            return
+        }
+
+        var builtChannels: [SubjectChannel] = []
+        var episodeMap: [String: PodcastEpisode] = [:]
+        var insertionOrder: [String] = []
+
+        for (_, slug, hub) in fetchedHubs {
+            var hubEpIds: [String] = []
+            var seenInHub = Set<String>()
+            var secCounts: [SectionCount] = []
+            let hubTitle = hub.title ?? labelMap[slug] ?? slug.capitalized
+            let hubLabel = labelMap[slug] ?? hubTitle
+            let accent = hub.accent ?? "#06B6D4"
+
+            for (secIdx, sec) in (hub.sections ?? []).enumerated() {
+                let secName = (sec.pill ?? sec.heading ?? "Section \(secIdx + 1)").trimmingCharacters(in: .whitespacesAndNewlines)
+                var validCount = 0
+
+                for rawEp in sec.episodes ?? [] {
+                    let driveId = rawEp.id.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !driveId.isEmpty else { continue }
+                    // Skip atlas-only clinical trial entries that have no podcast audio yet
+                    if slug == "clinical-trials", rawEp.gh == nil || rawEp.gh?.isEmpty == true {
+                        continue
+                    }
+
+                    validCount += 1
+                    let orderVal = hubEpIds.count
+                    if !seenInHub.contains(driveId) {
+                        seenInHub.insert(driveId)
+                        hubEpIds.append(driveId)
+                    }
+
+                    let parsedDur = Self.parseDurationSeconds(from: rawEp.tag)
+                    if var existing = episodeMap[driveId] {
+                        if !existing.hubs.contains(slug) { existing.hubs.append(slug) }
+                        if !existing.hubTitles.contains(hubLabel) { existing.hubTitles.append(hubLabel) }
+                        existing.hubSectionMap[slug] = secName
+                        if existing.hubOrderMap[slug] == nil { existing.hubOrderMap[slug] = orderVal }
+                        if existing.epNumber == nil, let epNum = rawEp.ep { existing.epNumber = epNum }
+                        if existing.ghUrl == nil, let gh = rawEp.gh, !gh.isEmpty { existing.ghUrl = gh }
+                        if existing.trial == nil, let tr = rawEp.trial { existing.trial = tr }
+                        if existing.sources.isEmpty, let srcs = rawEp.sources, !srcs.isEmpty { existing.sources = srcs }
+                        if existing.pdbs.isEmpty, let pdbs = rawEp.pdbs, !pdbs.isEmpty { existing.pdbs = pdbs }
+                        if rawEp.homeHub == slug {
+                            existing.primaryHub = slug
+                            existing.channelTitle = hubLabel
+                            existing.coverUrl = hub.cover ?? existing.coverUrl
+                            existing.accentHex = accent
+                        }
+                        episodeMap[driveId] = existing
+                    } else {
+                        let cleanLabel = (rawEp.label ?? "Deep Dive Episode")
+                            .replacingOccurrences(of: #"\s*\b\d+\s*m\b\s*$"#, with: "", options: .regularExpression)
+                            .trimmingCharacters(in: .whitespacesAndNewlines)
+                        let notesText = (rawEp.notes ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                        let ep = PodcastEpisode(
+                            driveId: driveId,
+                            epNumber: rawEp.ep,
+                            title: cleanLabel,
+                            description: notesText.isEmpty ? hubLabel : notesText,
+                            durationSeconds: parsedDur,
+                            ghUrl: rawEp.gh,
+                            fallbackStreamUrl: "https://drive.google.com/uc?export=download&id=\(driveId)",
+                            coverUrl: hub.cover,
+                            accentHex: accent,
+                            primaryHub: rawEp.homeHub ?? slug,
+                            channelTitle: hubLabel,
+                            carrdUrl: hub.url,
+                            kind: rawEp.kind,
+                            rawTag: rawEp.tag,
+                            pairedWith: rawEp.pairedWith,
+                            pairedTitle: rawEp.pairedTitle,
+                            hubs: [slug],
+                            hubTitles: [hubLabel],
+                            hubSectionMap: [slug: secName],
+                            hubOrderMap: [slug: orderVal],
+                            sources: rawEp.sources ?? [],
+                            pdbs: rawEp.pdbs ?? [],
+                            trial: rawEp.trial
+                        )
+                        episodeMap[driveId] = ep
+                        insertionOrder.append(driveId)
+                    }
+                }
+
+                if validCount > 0 {
+                    secCounts.append(SectionCount(pill: secName, count: validCount))
+                }
+            }
+
+            guard !hubEpIds.isEmpty else { continue }
+            builtChannels.append(
+                SubjectChannel(
+                    slug: slug,
+                    title: hubTitle,
+                    label: hubLabel,
+                    subtitle: hub.subtitle ?? "",
+                    url: hub.url ?? "https://yorekms.github.io/deep-dive-podcasts/",
+                    rss: hub.rss ?? "\(Self.baseURL)/feed.xml",
+                    coverUrl: hub.cover ?? "\(Self.baseURL)/covers/cover-consciousness.png",
+                    accent: accent,
+                    episodeCount: hubEpIds.count,
+                    episodeIds: hubEpIds,
+                    sectionCounts: secCounts
+                )
+            )
+        }
+
+        let sortedEpisodes = insertionOrder
+            .compactMap { episodeMap[$0] }
+            .sorted { a, b in
+                let na = a.epNumber ?? 0
+                let nb = b.epNumber ?? 0
+                if na != nb { return na > nb }
+                return a.title < b.title
+            }
+
+        self.channels = builtChannels
+        self.episodes = sortedEpisodes
+        saveSnapshot(CatalogSnapshot(savedAt: Date(), channels: builtChannels, episodes: sortedEpisodes))
+    }
+
+    // MARK: - Fetch Transcript & Companion Study Kit
+
+    func fetchTranscript(for driveId: String) async -> TranscriptDocument? {
+        if let cached = OfflineStore.shared.cachedTranscript(for: driveId) {
+            return cached
+        }
+        guard let encoded = driveId.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+              let url = URL(string: "\(Self.baseURL)/hub/transcripts/\(encoded).json") else { return nil }
+        do {
+            let (data, resp) = try await URLSession.shared.data(from: url)
+            guard let http = resp as? HTTPURLResponse, http.statusCode == 200 else { return nil }
+            let doc = try JSONDecoder().decode(TranscriptDocument.self, from: data)
+            OfflineStore.shared.saveTranscript(doc, for: driveId)
+            return doc
+        } catch {
+            return nil
+        }
+    }
+
+    // MARK: - Disk Snapshot Persistence
+
+    private func loadCachedSnapshot() {
+        guard let data = try? Data(contentsOf: cacheFileURL),
+              let snap = try? JSONDecoder().decode(CatalogSnapshot.self, from: data),
+              !snap.episodes.isEmpty else { return }
+        self.channels = snap.channels
+        self.episodes = snap.episodes
+    }
+
+    private func saveSnapshot(_ snap: CatalogSnapshot) {
+        if let data = try? JSONEncoder().encode(snap) {
+            try? data.write(to: cacheFileURL, options: .atomic)
+        }
+    }
+
+    private static func parseDurationSeconds(from tag: String?) -> Double {
+        guard let tag else { return 2400 }
+        if let hm = tag.range(of: #"(\d+)\s*h\s*(\d+)\s*m"#, options: .regularExpression) {
+            let sub = String(tag[hm])
+            let nums = sub.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap { Int($0) }
+            if nums.count >= 2 { return Double(nums[0] * 3600 + nums[1] * 60) }
+        }
+        if let mRange = tag.range(of: #"(\d+)\s*m\b"#, options: .regularExpression) {
+            let sub = String(tag[mRange])
+            if let mins = sub.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap({ Int($0) }).first {
+                return Double(mins * 60)
+            }
+        }
+        return 2400
+    }
+}
