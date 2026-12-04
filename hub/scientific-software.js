@@ -293,7 +293,7 @@
  {
  id: "suite_trpm8_oscillator",
  cat: "biophysics",
- badge: "Open Chapter Preprint + Bay K Gain, C-Fiber, OpenMM & Teff,M8 • v2.7",
+ badge: "Open Chapter Preprint + Bay K Gain, TMBIM5/NCLX, C-Fiber & Teff,M8 • v2.8",
  badgeColor: "#38BDF8",
  title: "TRPM8 Osmosensation & Electro-Metabolic Relaxation Oscillator Suite",
  size: "Open Portal + PDF + PWA",
@@ -303,9 +303,9 @@
  pdfUrl: "https://yorekms.github.io/trpm8-osmo-cold/assets/TRPM8_Electro_Metabolic_Oscillator_Preprint_Yorek.pdf",
  pdfLabel: "Preprint PDF",
  githubUrl: "https://github.com/yorekms/trpm8-osmo-cold",
- summary: "Electro-metabolic relaxation oscillator (TRPM8–NaV1.8–CaV1.2/1.3–MICU1/MCU/TMBIM5 H+) coupled to VSLD Ca2+–icilin coincidence gating (~2.0x Bay K 8644 frequency doubling & universal warming arrest), stratum corneum water-activity leverage (-55.8 Osm/kg), 6-paradigm dialectical rebuttals, OpenMM Amber14/OBC2 + PROPKA 3.5 electrostatics across 11 cryo-EM TRPM8 states & human TMBIM5, 7-ODE healthy vs. diseased C-fiber microenvironment, and Appendix A barometric/condensation TRPM8 Neuro-Effective Temperature (Teff,M8) calculator.",
+ summary: "Electro-metabolic relaxation oscillator (TRPM8–NaV1.8–CaV1.2/1.3–MICU1/MCU/TMBIM5–NCLX H+) coupled to VSLD Ca2+–icilin coincidence gating (~2.0x Bay K 8644 frequency doubling, DRG ICaL relief & universal warming arrest), stratum corneum water-activity leverage (-55.8 Osm/kg), 6-paradigm dialectical rebuttals, OpenMM Amber14/OBC2 + PROPKA 3.5 electrostatics across 11 cryo-EM TRPM8 states & human TMBIM5, 7-ODE healthy vs. diseased C-fiber microenvironment, and Appendix A barometric/condensation TRPM8 Neuro-Effective Temperature (Teff,M8) calculator.",
  files: [
- "TRPM8_Electro_Metabolic_Oscillator_Preprint_Yorek.pdf (10 main figures, 10 tables, Appendix A, 223 refs)",
+ "TRPM8_Electro_Metabolic_Oscillator_Preprint_Yorek.pdf (10 main figures, 10 tables, Appendix A, 258 refs)",
  "trpm8_oscillator_ode.py • trpm8_rival_rebuttals_ode.py • trpm8_propka_openmm_pka.py • trpm8_cfiber_microenvironment.py • trpm8_appalachian_transect_teff.py",
  "Interactive Browser 20-Preset ODE Cockpit + Live Barometric/Condensation Teff,M8 Calculator",
  "app/index.html — Offline-capable Dew-Point Local VPD, Live Teff,M8 & N-of-1 Psychophysics Web App"
