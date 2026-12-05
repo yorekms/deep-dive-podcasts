@@ -21,19 +21,140 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script type="module" crossorigin src="/deep-dive-podcasts/resonance/assets/index-58eaa9d4.js"></script>
     <link rel="stylesheet" crossorigin href="/deep-dive-podcasts/resonance/assets/index-70e845f2.css">
-  <link rel="manifest" href="/deep-dive-podcasts/resonance/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/deep-dive-podcasts/resonance/registerSW.js"></script><!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
+  <link rel="manifest" href="/deep-dive-podcasts/resonance/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/deep-dive-podcasts/resonance/registerSW.js"></script><!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) + Resonance Podcast Audio Telemetry -->
 <script>
 (function () {
   if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') return;
-  if (typeof window.gtag === 'function') return;
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { window.dataLayer.push(arguments); };
-  var gs = document.createElement('script');
-  gs.async = true;
-  gs.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PSHWV3TC';
-  (document.head || document.documentElement).appendChild(gs);
-  window.gtag('js', new Date());
-  window.gtag('config', 'G-EJ2SRH8M0G');
+  if (typeof window.gtag !== 'function') {
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    var gs = document.createElement('script');
+    gs.async = true;
+    gs.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PSHWV3TC';
+    (document.head || document.documentElement).appendChild(gs);
+    window.gtag('js', new Date());
+    window.gtag('config', 'G-EJ2SRH8M0G');
+  }
+  if (window.__ddResonanceAudioGa4) return;
+  window.__ddResonanceAudioGa4 = true;
+
+  function getSurface() {
+    try {
+      if (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
+        return 'resonance_pwa';
+      }
+    } catch (e) {}
+    return 'resonance_web';
+  }
+
+  function extractId(src, title) {
+    var s = String(src || '');
+    var m = s.match(/[?&]id=([a-zA-Z0-9_-]{10,})/) || s.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+    if (m) return m[1];
+    if (s && s.indexOf('blob:') !== 0) {
+      var tail = s.split('/').pop().split('?')[0].replace(/\.(m4a|mp3|wav|ogg|aac)$/i, '');
+      if (tail) return decodeURIComponent(tail).slice(0, 96);
+    }
+    return String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80);
+  }
+
+  function readMeta(el) {
+    var ms = (navigator.mediaSession && navigator.mediaSession.metadata) || {};
+    var title = ms.title || document.title || 'Deep Dive Episode';
+    var hub = ms.artist || 'resonance';
+    var src = (el && (el.currentSrc || el.src)) || '';
+    var epId = extractId(src, title);
+    return {
+      title: String(title).slice(0, 120),
+      hub: String(hub).slice(0, 80),
+      episodeId: epId || 'unknown',
+      key: (epId || '') + '|' + (title || ''),
+      surface: getSurface()
+    };
+  }
+
+  function emit(name, meta, extra) {
+    if (typeof window.gtag !== 'function') return;
+    try {
+      var p = {
+        episode_title: meta.title,
+        episode_id: meta.episodeId,
+        hub: meta.hub,
+        app_surface: meta.surface
+      };
+      if (extra) {
+        for (var k in extra) {
+          if (Object.prototype.hasOwnProperty.call(extra, k)) p[k] = extra[k];
+        }
+      }
+      window.gtag('event', name, p);
+    } catch (e) {}
+  }
+
+  var st = { key: '', meta: null, milestones: {}, counted90: false, completed: false, pct: 0, rem: 9999 };
+
+  document.addEventListener('playing', function (ev) {
+    var el = ev.target;
+    if (!el || el.tagName !== 'AUDIO') return;
+    setTimeout(function () {
+      var m = readMeta(el);
+      if (st.key && st.key !== m.key && !st.completed && st.meta && (st.pct >= 88 || st.rem <= 120)) {
+        emit('episode_complete', st.meta);
+      }
+      if (st.key !== m.key) {
+        st.key = m.key;
+        st.meta = m;
+        st.milestones = {};
+        st.counted90 = false;
+        st.completed = false;
+        st.pct = 0;
+        st.rem = 9999;
+        emit('episode_play', m);
+      } else {
+        st.meta = m;
+      }
+    }, 150);
+  }, true);
+
+  document.addEventListener('timeupdate', function (ev) {
+    var el = ev.target;
+    if (!el || el.tagName !== 'AUDIO' || !st.key) return;
+    var dur = el.duration;
+    if (!isFinite(dur) || dur <= 30) return;
+    var cur = el.currentTime || 0;
+    var pct = (cur / dur) * 100;
+    st.pct = pct;
+    st.rem = dur - cur;
+    var m = st.meta || readMeta(el);
+    [25, 50, 75].forEach(function (mark) {
+      if (pct >= mark && !st.milestones[mark]) {
+        st.milestones[mark] = true;
+        emit('episode_progress', m, { percent: mark });
+      }
+    });
+    if (cur > 5 && (pct >= 90 || (dur - cur) <= 90) && !st.counted90) {
+      st.counted90 = true;
+      emit('episode_play_counted', m, { play_count: 1 });
+    }
+  }, true);
+
+  document.addEventListener('ended', function (ev) {
+    var el = ev.target;
+    if (!el || el.tagName !== 'AUDIO' || !st.key || st.completed) return;
+    st.completed = true;
+    emit('episode_complete', st.meta || readMeta(el));
+  }, true);
+
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[download]') : null;
+    if (!a) return;
+    var dl = a.getAttribute('download') || '';
+    var href = a.getAttribute('href') || '';
+    if (/\.(m4a|mp3|wav|ogg)$/i.test(dl) || /\.(m4a|mp3|wav|ogg)(\?|$)/i.test(href)) {
+      var m = st.meta || readMeta(null);
+      emit('episode_download', m, { file_name: dl.slice(0, 100) });
+    }
+  }, true);
 })();
 </script>
 </head>

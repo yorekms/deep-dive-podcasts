@@ -23,6 +23,38 @@
       }
     } catch (e) {}
   </script>
+  <!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) + App Install & Subscribe Telemetry -->
+  <script>
+  (function () {
+    if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') return;
+    window.dataLayer = window.dataLayer || [];
+    if (typeof window.gtag !== 'function') {
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      var gs = document.createElement('script');
+      gs.async = true;
+      gs.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PSHWV3TC';
+      (document.head || document.documentElement).appendChild(gs);
+      window.gtag('js', new Date());
+      window.gtag('config', 'G-EJ2SRH8M0G');
+    }
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!a || typeof window.gtag !== 'function') return;
+      var h = a.getAttribute('href') || '';
+      if (/^(podcast|overcast|pktc):\/\//i.test(h)) {
+        window.gtag('event', 'rss_subscribe', { app: h.split(':')[0].toLowerCase(), feed_url: h.slice(0, 120), hub: 'app_landing' });
+      } else if (/\.apk(\?|$)/i.test(h)) {
+        window.gtag('event', 'app_download_apk', { hub: 'app_landing' });
+      } else if (/\.zip(\?|$)/i.test(h)) {
+        window.gtag('event', 'app_download_xcode', { hub: 'app_landing' });
+      } else if (h.indexOf('resonance') !== -1) {
+        window.gtag('event', 'app_launch_player', { target: 'resonance', hub: 'app_landing' });
+      } else if (h.indexOf('estudia') !== -1) {
+        window.gtag('event', 'app_launch_player', { target: 'estudia', hub: 'app_landing' });
+      }
+    }, true);
+  })();
+  </script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
