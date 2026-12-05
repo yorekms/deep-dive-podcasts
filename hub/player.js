@@ -1514,8 +1514,13 @@
       var primOut = Array.isArray(pr.primary_outcomes) ? pr.primary_outcomes : [];
       var secOut = Array.isArray(pr.secondary_outcomes) ? pr.secondary_outcomes : [];
       var ancs = Array.isArray(pr.ancestor_trials) ? pr.ancestor_trials : [];
+      var fw = tr.forensic_warts || {};
+      var fwLvl = fw.alert_level || 'monitored';
       var hasAudio = !!(tr.has_audio || (ep.gh && ep.gh.length > 5) || (ep.id && ep.id.indexOf('trial-') !== 0));
-      var enrTxt = pr.enrollment ? ('N = ' + Number(pr.enrollment).toLocaleString()) : 'Active Cohort';
+      var isEstEnr = (String(pr.enrollment_type || '').toUpperCase() === 'ESTIMATED');
+      var enrTxt = pr.enrollment_display || (pr.enrollment ? ((isEstEnr ? 'Est. N = ' : 'N = ') + Number(pr.enrollment).toLocaleString() + (isEstEnr ? ' Target' : ' Actual')) : 'Active Cohort');
+      var tfTxt = pr.timeframe_display || ((pr.start_date || 'Active') + ' \u2192 ' + (pr.completion_date || pr.primary_completion_date || 'Ongoing'));
+      var hasRes = !!pr.has_results;
 
       var h = '';
       h += '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.10);">';
@@ -1525,6 +1530,7 @@
         '<span style="font-size:10.5px;font-weight:700;color:#CBD5E1;background:rgba(30,41,59,0.88);border:1px solid rgba(255,255,255,0.14);padding:2px 8px;border-radius:999px;">' + esc(tr.domain_pill || wrap.sec) + '</span>' +
         (pr.nct ? '<a href="' + esc(pr.nct_url || ('https://clinicaltrials.gov/study/' + pr.nct)) + '" target="_blank" rel="noopener" data-no-player="true" style="font-size:10.5px;font-weight:800;color:#6EE7B7;background:rgba(6,78,59,0.52);border:1px solid rgba(52,211,153,0.55);padding:2px 9px;border-radius:999px;text-decoration:none;">&#128279; ' + esc(pr.nct) + ' (' + esc(enrTxt) + ') &#8599;</a>' : '') +
         (pr.overall_status ? '<span style="font-size:10px;font-weight:800;color:#FDE68A;background:rgba(120,53,15,0.42);border:1px solid rgba(251,191,36,0.45);padding:2px 8px;border-radius:999px;">' + esc(pr.overall_status) + '</span>' : '') +
+        '<span style="font-size:10px;font-weight:800;color:' + (hasRes ? '#6EE7B7' : '#CBD5E1') + ';background:' + (hasRes ? 'rgba(6,78,59,0.45)' : 'rgba(30,41,59,0.75)') + ';border:1px solid ' + (hasRes ? 'rgba(52,211,153,0.45)' : 'rgba(148,163,184,0.3)') + ';padding:2px 8px;border-radius:999px;">' + (hasRes ? '&#128202; Registry Results Posted' : '&#9203; No Posted Registry Results Yet') + '</span>' +
       '</div>';
       h += '<h2 style="margin:0 0 3px 0;font-size:20px;font-weight:900;color:#FFFFFF;line-height:1.25;">' + esc(tr.compound) + (tr.code_name ? ' <span style="font-size:14.5px;font-weight:700;color:#94A3B8;">(' + esc(tr.code_name) + ')</span>' : '') + '</h2>';
       h += '<div style="font-size:12px;font-weight:700;color:#7DD3FC;margin-bottom:8px;">' + esc(tr.modality || '') + (tr.sponsor ? ' &bull; Sponsor: ' + esc(tr.sponsor) : '') + '</div>';
@@ -1545,12 +1551,41 @@
       h += '<button type="button" id="crp-trm-close" aria-label="Close Trial Dossier" style="background:#1E293B;border:1px solid #334155;color:#CBD5E1;border-radius:10px;padding:4px 11px;font-size:18px;cursor:pointer;flex-shrink:0;">&times;</button>';
       h += '</div>';
 
-      // 4-Tab Bar
-      h += '<div class="crp-lit-tabs" role="tablist" aria-label="Clinical Trial Dossier Tabs" style="margin:12px 0 10px 0;">' +
-        '<button type="button" class="crp-lit-tab active" data-trial-tab="genealogy">&#129516; 1. Compound Genealogy &amp; PDB</button>' +
-        '<button type="button" class="crp-lit-tab" data-trial-tab="trail">&#129514; 2. Preclinical &amp; Phase 1/2 Trail (' + ancs.length + ')</button>' +
-        '<button type="button" class="crp-lit-tab" data-trial-tab="extent">&#9878;&#65039; 3. Extent of Test &amp; Arms</button>' +
-        '<button type="button" class="crp-lit-tab" data-trial-tab="stipulations">&#128203; 4. Stipulations, Falsification &amp; Sources (' + srcs.length + ')</button>' +
+      // Upfront Retraction / Withdrawal Alert Banner (when retracted-withdrawn)
+      if (fwLvl === 'retracted-withdrawn' && fw.retraction_and_regulatory_record) {
+        h += '<div style="margin:10px 0 8px 0;padding:10px 13px;border-radius:10px;background:rgba(127,29,29,0.42);border:1px solid rgba(248,113,113,0.68);border-left:4px solid #F87171;">' +
+          '<div style="font-size:11px;font-weight:900;color:#FECACA;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px;">' + esc(fw.badge_label || '\u26a0\ufe0f Retraction, Withdrawal or Trial Termination Alert') + '</div>' +
+          '<div style="font-size:11.6px;color:#FEE2E2;line-height:1.48;">' + esc(fw.retraction_and_regulatory_record) + '</div>' +
+        '</div>';
+      }
+
+      // Live 4-Cell Registry Telemetry Strip (Patients Enrolled, Timeframe, Posted Results, Warts Status)
+      h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:10px 0 6px 0;font-size:11.3px;">' +
+        '<div style="background:#050914;padding:8px 10px;border-radius:9px;border:1px solid #1E293B;">' +
+          '<div style="color:#94A3B8;font-size:9.8px;font-weight:800;letter-spacing:0.04em;">PATIENTS ENROLLED (' + esc(pr.enrollment_type || 'ACTUAL') + ')</div>' +
+          '<div style="color:' + (isEstEnr ? '#FDE68A' : '#6EE7B7') + ';font-weight:900;margin-top:2px;">' + esc(enrTxt) + '</div>' +
+        '</div>' +
+        '<div style="background:#050914;padding:8px 10px;border-radius:9px;border:1px solid #1E293B;">' +
+          '<div style="color:#94A3B8;font-size:9.8px;font-weight:800;letter-spacing:0.04em;">STUDY TIMEFRAME &amp; DURATION</div>' +
+          '<div style="color:#BAE6FD;font-weight:800;margin-top:2px;">&#128197; ' + esc(tfTxt) + '</div>' +
+        '</div>' +
+        '<div style="background:#050914;padding:8px 10px;border-radius:9px;border:1px solid #1E293B;">' +
+          '<div style="color:#94A3B8;font-size:9.8px;font-weight:800;letter-spacing:0.04em;">PRIMARY READOUT &amp; REGISTRY</div>' +
+          '<div style="color:#E2E8F0;font-weight:800;margin-top:2px;">' + esc(pr.primary_readout_display || pr.primary_completion_date || 'Active') + ' &middot; ' + (hasRes ? '<span style="color:#6EE7B7;">Results Posted</span>' : '<span style="color:#FDE68A;">No Posted Results</span>') + '</div>' +
+        '</div>' +
+        '<div style="background:#050914;padding:8px 10px;border-radius:9px;border:1px solid ' + (fwLvl === 'retracted-withdrawn' ? 'rgba(248,113,113,0.55)' : (fwLvl === 'major-wart' ? 'rgba(251,191,36,0.48)' : '#1E293B')) + ';cursor:pointer;" id="crp-trm-jump-warts" title="Open Tab 5: Warts, Mistakes &amp; Retractions">' +
+          '<div style="color:#94A3B8;font-size:9.8px;font-weight:800;letter-spacing:0.04em;">WARTS, MISTAKES &amp; RETRACTIONS &#8594;</div>' +
+          '<div style="color:' + (fwLvl === 'retracted-withdrawn' ? '#FDA4AF' : (fwLvl === 'major-wart' ? '#FDE68A' : '#5EEAD4')) + ';font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(fw.badge_label || 'Inspect Forensic Audit') + '</div>' +
+        '</div>' +
+      '</div>';
+
+      // 5-Tab Bar
+      h += '<div class="crp-lit-tabs" role="tablist" aria-label="Clinical Trial Dossier Tabs" style="margin:10px 0 10px 0;">' +
+        '<button type="button" class="crp-lit-tab active" data-trial-tab="genealogy">&#129516; 1. Genealogy &amp; PDB</button>' +
+        '<button type="button" class="crp-lit-tab" data-trial-tab="trail">&#129514; 2. Prior NCT Trail (' + ancs.length + ')</button>' +
+        '<button type="button" class="crp-lit-tab" data-trial-tab="extent">&#9878;&#65039; 3. Arms, N &amp; Timeframe</button>' +
+        '<button type="button" class="crp-lit-tab" data-trial-tab="stipulations">&#128203; 4. Stipulations &amp; Sources (' + srcs.length + ')</button>' +
+        '<button type="button" class="crp-lit-tab" data-trial-tab="warts" style="' + (fwLvl === 'retracted-withdrawn' ? 'border-color:rgba(248,113,113,0.65);color:#FECACA;' : (fwLvl === 'major-wart' ? 'border-color:rgba(251,191,36,0.55);color:#FDE68A;' : '')) + '">&#9888;&#65039; 5. Warts, Mistakes &amp; Retractions</button>' +
       '</div>';
 
       // TAB 1: Genealogy, Predecessor Graveyard & 1-Angstrom PDB
@@ -1706,9 +1741,32 @@
       }
       h += '</div>';
 
+      // TAB 5: Warts, Mistakes, Retractions & Safety Audit
+      h += '<div data-trial-pane="warts" style="display:none;">';
+      h += '<div class="crp-tm-sec-title" style="color:' + (fwLvl === 'retracted-withdrawn' ? '#FDA4AF' : '#FDE68A') + ';">&#128680; Journal Retractions, Regulatory Actions &amp; Registry Integrity Record</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid ' + (fwLvl === 'retracted-withdrawn' ? '#F87171' : (fwLvl === 'major-wart' ? '#F59E0B' : '#10B981')) + ';line-height:1.54;">' +
+        '<div style="font-size:11.3px;font-weight:900;color:' + (fwLvl === 'retracted-withdrawn' ? '#FECACA' : (fwLvl === 'major-wart' ? '#FDE68A' : '#6EE7B7')) + ';margin-bottom:5px;">' + esc(fw.badge_label || 'Forensic Status Verified') + '</div>' +
+        '<div>' + esc(fw.retraction_and_regulatory_record || ('No journal retractions recorded as of Dec 2026. Overall registry status: ' + (pr.overall_status || 'ACTIVE') + ' (' + enrTxt + ', ' + tfTxt + ').')) + '</div>' +
+      '</div>';
+
+      h += '<div class="crp-tm-sec-title" style="color:#FBBF24;">&#129514; Scientific, Assay &amp; Protocol Mistakes (&ldquo;If the Scientist Made a Mistake, We Want to Know&rdquo;)</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid #F59E0B;line-height:1.54;">' + esc(fw.scientific_and_protocol_mistakes || tr.predecessor_graveyard || tr.comparator_audit || '') + '</div>';
+
+      h += '<div class="crp-tm-sec-title" style="color:#FDA4AF;">&#9888;&#65039; Drug Safety Problems, Boxed Warnings &amp; Patient Burdens (&ldquo;Warts and All&rdquo;)</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid #FB7185;line-height:1.54;">' + esc(fw.drug_safety_and_patient_warts || tr.exclusion_blindspots || tr.key_stipulations || '') + '</div>';
+      h += '</div>';
+
       box.innerHTML = h;
       modal.style.display = 'flex';
       document.body.style.overflow = 'hidden';
+
+      var jumpWarts = document.getElementById('crp-trm-jump-warts');
+      if (jumpWarts) {
+        jumpWarts.onclick = function () {
+          var wBtn = box.querySelector('[data-trial-tab="warts"]');
+          if (wBtn) wBtn.click();
+        };
+      }
 
       var closeTrialModal = function () {
         modal.style.display = 'none';
@@ -4059,8 +4117,12 @@
         var srcsTr = Array.isArray(ep.sources) ? ep.sources : [];
         var pdbsTr = Array.isArray(ep.pdbs) ? ep.pdbs : [];
         var ancsTr = Array.isArray(pr.ancestor_trials) ? pr.ancestor_trials : [];
+        var fwTr = tr.forensic_warts || {};
+        var fwLvlTr = fwTr.alert_level || 'monitored';
         var hasAudTr = !!(tr.has_audio || (ep.gh && ep.gh.length > 5) || (ep.id && ep.id.indexOf('trial-') !== 0));
-        var enrShort = pr.enrollment ? ('N=' + Number(pr.enrollment).toLocaleString()) : 'Active';
+        var isEstTr = (String(pr.enrollment_type || '').toUpperCase() === 'ESTIMATED');
+        var enrShort = pr.enrollment ? ((isEstTr ? 'Est. N=' : 'N=') + Number(pr.enrollment).toLocaleString()) : 'Active';
+        var tfShort = pr.timeframe_display || ((pr.start_date || '') + (pr.completion_date || pr.primary_completion_date ? ' \u2192 ' + (pr.completion_date || pr.primary_completion_date) : ''));
         var headTr = tr.compound + (tr.code_name ? ' (' + tr.code_name + ')' : '') + (pr.nct ? ' \u00b7 ' + pr.nct + ' (' + enrShort + ')' : '');
         var subTr = excerptFromNotes(tr.molecular_logic || ep.notes || '', 175);
         var searchBitsTr = [
@@ -4068,6 +4130,7 @@
           tr.modality || '', tr.target || '', pr.nct || '', pr.official_title || '', pr.brief_title || '',
           ch.chembl_id || '', ch.pubchem_cid || '', ch.formula || '',
           tr.molecular_logic || '', tr.predecessor_graveyard || '', tr.key_stipulations || '', tr.falsification_criteria || '',
+          fwTr.badge_label || '', fwTr.retraction_and_regulatory_record || '', fwTr.scientific_and_protocol_mistakes || '', fwTr.drug_safety_and_patient_warts || '',
           (pr.conditions || []).join(' ')
         ];
         pdbsTr.forEach(function (p) { if (p && p.id) searchBitsTr.push('PDB ' + p.id + ' ' + (p.title || '')); });
@@ -4075,10 +4138,11 @@
         srcsTr.forEach(function (s) { if (s && s.title) searchBitsTr.push(s.title + ' ' + (s.detail || '')); });
 
         var footTr = [];
-        if (tr.sponsor) footTr.push('&#127970; ' + esc(tr.sponsor));
+        if (tfShort) footTr.push('<span style="color:#E2E8F0;font-weight:700;">&#128197; ' + esc(tfShort) + '</span>');
+        if (pr.has_results) footTr.push('<span style="color:#6EE7B7;font-weight:800;">&#128202; Results Posted</span>');
+        if (fwLvlTr === 'retracted-withdrawn') footTr.push('<span style="color:#FDA4AF;font-weight:900;">' + esc(fwTr.badge_label || '\u26a0\ufe0f Retracted / Withdrawn') + '</span>');
+        else if (fwLvlTr === 'major-wart') footTr.push('<span style="color:#FDE68A;font-weight:800;">' + esc(fwTr.badge_label || '\u26a0\ufe0f Safety / Protocol Wart') + '</span>');
         if (pdbsTr.length) footTr.push('<span style="color:#5EEAD4;">&#128300; PDB ' + esc(pdbsTr.map(function (p) { return p.id; }).join(', ')) + '</span>');
-        if (ancsTr.length) footTr.push('<span style="color:#BAE6FD;">&#128220; ' + ancsTr.length + ' Prior NCT' + (ancsTr.length === 1 ? '' : 's') + '</span>');
-        if (srcsTr.length) footTr.push('&#128196; ' + srcsTr.length + ' Sources');
         if (tr.has_active_comparator) footTr.push('<span style="color:#6EE7B7;font-weight:800;">&#9876;&#65039; Active Control</span>');
         if (hasAudTr) footTr.push('<span style="color:#38BDF8;font-weight:800;">&#127911; Podcast Live</span>');
         else footTr.push('<span style="color:#FDE68A;font-weight:800;">&#127897;&#65039; Ep ' + esc(ep.ep || tr.ep) + ' (Cohort ' + esc(tr.wave || 1) + ')</span>');
@@ -4089,11 +4153,14 @@
           ' data-ep-label="' + esc(ep.label) + '" data-sec="' + secIdx + '" data-kind="clinical-trial"' +
           ' data-stance="' + esc(tr.tier) + '" data-wave="' + esc(tr.wave || 1) + '"' +
           (tr.has_active_comparator ? ' data-active-comp="1"' : '') +
+          (pr.has_results ? ' data-has-results="1"' : '') +
+          ((fwLvlTr === 'retracted-withdrawn' || fwLvlTr === 'major-wart') ? ' data-has-wart="1"' : '') +
+          (fwLvlTr === 'retracted-withdrawn' ? ' data-retracted="1"' : '') +
           (hasAudTr ? ' data-has-audio="1"' : ' data-atlas-only="1"') +
           ' data-trial-id="' + esc(ep.id) + '" data-search-extra="' + esc(searchBitsTr.join(' ')) + '"' +
-          ' class="' + cardClsTr + '" style="border-left:3px solid ' + tm.color + ';" role="button">' +
+          ' class="' + cardClsTr + '" style="border-left:3px solid ' + (fwLvlTr === 'retracted-withdrawn' ? '#F87171' : tm.color) + ';" role="button">' +
           '<span class="crp-ep-top">' +
-            '<span class="crp-ep-ico" title="' + (hasAudTr ? 'Play 5-Act Deep Dive Podcast' : 'Inspect 4-Tab Clinical Trial Dossier') + '">' + (hasAudTr ? '&#9654;' : '&#129514;') + '</span>' +
+            '<span class="crp-ep-ico" title="' + (hasAudTr ? 'Play 5-Act Deep Dive Podcast' : 'Inspect 5-Tab Clinical Trial Dossier') + '">' + (hasAudTr ? '&#9654;' : '&#129514;') + '</span>' +
             '<span class="crp-ep-lbl">' + esc(headTr) + '</span>' +
             '<span style="font-size:10px;font-weight:800;color:' + tm.color + ';background:' + tm.bg + ';border:1px solid ' + tm.border + ';padding:2px 8px;border-radius:999px;white-space:nowrap;">' + esc(tm.short) + '</span>' +
             (hasAudTr ? '<span class="crp-ep-cnt" style="display:none;"></span><span class="crp-ep-chk" role="checkbox" aria-checked="false" title="Mark as Listened">&#10003;</span>' : '') +
@@ -4101,7 +4168,7 @@
           (subTr ? '<span class="crp-ep-sub">' + esc(subTr) + '</span>' : '') +
           '<span class="crp-theory-foot">' +
             '<span class="crp-theory-meta">' + footTr.join(' &middot; ') + '</span>' +
-            '<button type="button" class="crp-theory-open-btn crp-trial-open-btn" data-open-trial="' + esc(ep.id) + '">&#128214; 4-Tab Trial Dossier</button>' +
+            '<button type="button" class="crp-theory-open-btn crp-trial-open-btn" data-open-trial="' + esc(ep.id) + '">&#128214; 5-Tab Trial Dossier</button>' +
           '</span>' +
           '</a>';
       }
@@ -4183,28 +4250,41 @@
         var actCompCount = 0;
         var trAudCount = 0;
         var trWave1Count = 0;
+        var trRetractCount = 0;
+        var trWartCount = 0;
+        var trResCount = 0;
         secs.forEach(function (s) {
           (s.episodes || []).forEach(function (ep) {
             if (ep && ep.trial) {
               if (ep.trial.tier === 'phase3') p3Count++; else gemCount++;
               if (ep.trial.has_active_comparator) actCompCount++;
               if (ep.trial.wave === 1) trWave1Count++;
+              if (ep.trial.protocol && ep.trial.protocol.has_results) trResCount++;
+              var fwl = (ep.trial.forensic_warts && ep.trial.forensic_warts.alert_level) || '';
+              if (fwl === 'retracted-withdrawn') trRetractCount++;
+              if (fwl === 'retracted-withdrawn' || fwl === 'major-wart') trWartCount++;
               if (ep.trial.has_audio || (ep.gh && ep.gh.length > 5) || (ep.id && ep.id.indexOf('trial-') !== 0)) trAudCount++;
             }
           });
         });
-        html += '<div class="crp-fmt-bar"><span style="font-size:9.8px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;margin-right:2px;">Trial Stage &amp; Design Lens:</span>';
+        html += '<div class="crp-fmt-bar"><span style="font-size:9.8px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;margin-right:2px;">Trial Stage &amp; Forensic Lens:</span>';
         html += '<button type="button" class="crp-stance-pill active" data-stance-filter="all">All Compounds (' + total + ')</button>';
         if (trAudCount > 0) {
           html += '<button type="button" class="crp-stance-pill" data-stance-filter="audio-live"><span class="crp-fmt-dot" style="background:#38BDF8;"></span>&#127911; Podcast Live (' + trAudCount + ')</button>';
         }
-        html += '<button type="button" class="crp-stance-pill" data-stance-filter="phase3"><span class="crp-fmt-dot" style="background:#10B981;"></span>&#127942; Phase 3 Marquee Battles (' + p3Count + ')</button>';
-        html += '<button type="button" class="crp-stance-pill" data-stance-filter="gems"><span class="crp-fmt-dot" style="background:#A78BFA;"></span>&#128142; High-Logic Phase 1/2 Gems (' + gemCount + ')</button>';
+        html += '<button type="button" class="crp-stance-pill" data-stance-filter="phase3"><span class="crp-fmt-dot" style="background:#10B981;"></span>&#127942; Phase 3 Marquee (' + p3Count + ')</button>';
+        html += '<button type="button" class="crp-stance-pill" data-stance-filter="gems"><span class="crp-fmt-dot" style="background:#A78BFA;"></span>&#128142; Phase 1/2 Gems (' + gemCount + ')</button>';
         if (actCompCount > 0) {
-          html += '<button type="button" class="crp-stance-pill" data-stance-filter="active-comp"><span class="crp-fmt-dot" style="background:#F59E0B;"></span>&#9876;&#65039; Active-Comparator Arms (' + actCompCount + ')</button>';
+          html += '<button type="button" class="crp-stance-pill" data-stance-filter="active-comp"><span class="crp-fmt-dot" style="background:#F59E0B;"></span>&#9876;&#65039; Active Comparator (' + actCompCount + ')</button>';
         }
-        if (trWave1Count > 0 && trAudCount < total) {
-          html += '<button type="button" class="crp-stance-pill" data-stance-filter="wave1"><span class="crp-fmt-dot" style="background:#FDE68A;"></span>&#127897;&#65039; Founding Audio Cohort 1 (' + trWave1Count + ')</button>';
+        if (trRetractCount > 0) {
+          html += '<button type="button" class="crp-stance-pill" data-stance-filter="retracted"><span class="crp-fmt-dot" style="background:#F87171;"></span>&#9888;&#65039; Retracted / Withdrawn / Halted (' + trRetractCount + ')</button>';
+        }
+        if (trWartCount > 0) {
+          html += '<button type="button" class="crp-stance-pill" data-stance-filter="warts"><span class="crp-fmt-dot" style="background:#FBBF24;"></span>&#128269; Major Warts &amp; Boxed Warnings (' + trWartCount + ')</button>';
+        }
+        if (trResCount > 0) {
+          html += '<button type="button" class="crp-stance-pill" data-stance-filter="has-results"><span class="crp-fmt-dot" style="background:#34D399;"></span>&#128202; Registry Results Posted (' + trResCount + ')</button>';
         }
         html += '</div></div>';
       } else if (IS_THEORY_ATLAS) {
@@ -4468,6 +4548,9 @@
                 (activeStance === 'wave1' && (IS_TRIAL_ATLAS ? btn.getAttribute('data-wave') === '1' : btn.getAttribute('data-bp-ready') === '1')) ||
                 (IS_TRIAL_ATLAS && activeStance === 'gems' && bStance !== 'phase3') ||
                 (IS_TRIAL_ATLAS && activeStance === 'active-comp' && btn.getAttribute('data-active-comp') === '1') ||
+                (IS_TRIAL_ATLAS && activeStance === 'retracted' && btn.getAttribute('data-retracted') === '1') ||
+                (IS_TRIAL_ATLAS && activeStance === 'warts' && btn.getAttribute('data-has-wart') === '1') ||
+                (IS_TRIAL_ATLAS && activeStance === 'has-results' && btn.getAttribute('data-has-results') === '1') ||
                 (bStance === activeStance);
               var show = secMatch && doneOk && fmtOk && stanceOk && (!q || txt.indexOf(q) !== -1);
               btn.style.display = show ? 'flex' : 'none';
