@@ -16,7 +16,7 @@ struct ResonanceApp: App {
 
 struct RootContentView: View {
     enum MainTab: Hashable {
-        case player, browse, trials, downloads
+        case player, browse, random, downloads
     }
 
     @ObservedObject var catalog: CatalogService
@@ -24,6 +24,19 @@ struct RootContentView: View {
     @ObservedObject var offline: OfflineStore
 
     @State private var selectedTab: MainTab = .player
+
+    private func playRandomEpisode() {
+        let all = catalog.episodes
+        guard !all.isEmpty else { return }
+        let currentId = player.activeEpisode?.driveId
+        let unplayed = all.filter { !player.isListened($0.driveId) && $0.driveId != currentId }
+        let pool = !unplayed.isEmpty ? unplayed : all.filter { $0.driveId != currentId }
+        let candidates = !pool.isEmpty ? pool : all
+        guard let pick = candidates.randomElement() else { return }
+        var shuffledQueue = candidates.filter { $0.driveId != pick.driveId }.shuffled()
+        shuffledQueue.insert(pick, at: 0)
+        player.loadEpisode(pick, playlist: shuffledQueue, autoPlay: true)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -82,7 +95,7 @@ struct RootContentView: View {
                     player: player,
                     offline: offline,
                     onJumpToBrowse: { selectedTab = .browse },
-                    onJumpToTrials: { selectedTab = .trials }
+                    onPlayRandom: { playRandomEpisode() }
                 )
                 .tabItem {
                     Label("Player", systemImage: "play.circle.fill")
@@ -109,25 +122,33 @@ struct RootContentView: View {
                 }
                 .tag(MainTab.browse)
 
-                ZStack(alignment: .bottom) {
-                    CatalogAndTrialsView(
-                        lockedToClinicalTrials: true,
-                        catalog: catalog,
-                        player: player,
-                        offline: offline,
-                        onSelectEpisodeToPlay: { ep, list in
-                            player.loadEpisode(ep, playlist: list, autoPlay: true)
-                            selectedTab = .player
-                        }
-                    )
-                    MiniPlayerBar(player: player) {
+                VStack(spacing: 16) {
+                    Image(systemName: "shuffle.circle.fill")
+                        .font(.system(size: 52))
+                        .foregroundStyle(ResonancePalette.cyan)
+                    Text("Rolling a Random Episode...")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(.white)
+                    Button {
+                        playRandomEpisode()
                         selectedTab = .player
+                    } label: {
+                        Label("Play Random Episode", systemImage: "shuffle")
+                            .font(.subheadline.weight(.heavy))
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 12)
+                            .background(ResonancePalette.cyan)
+                            .clipShape(Capsule())
                     }
+                    .buttonStyle(.plain)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(ResonancePalette.background.ignoresSafeArea())
                 .tabItem {
-                    Label("Trials", systemImage: "cross.vial.fill")
+                    Label("Random", systemImage: "shuffle")
                 }
-                .tag(MainTab.trials)
+                .tag(MainTab.random)
 
                 ZStack(alignment: .bottom) {
                     OfflineDownloadsView(
@@ -149,6 +170,13 @@ struct RootContentView: View {
                 .tag(MainTab.downloads)
             }
             .tint(ResonancePalette.cyan)
+            .onChange(of: selectedTab) { _, newTab in
+                guard newTab == .random else { return }
+                playRandomEpisode()
+                Task { @MainActor in
+                    selectedTab = .player
+                }
+            }
         }
         .task {
             if catalog.episodes.isEmpty {

@@ -5,7 +5,7 @@ struct NowPlayingView: View {
     @ObservedObject var player: AudioPlayerEngine
     @ObservedObject var offline: OfflineStore
     let onJumpToBrowse: () -> Void
-    let onJumpToTrials: () -> Void
+    let onPlayRandom: () -> Void
 
     enum StudyDrawer: String, Identifiable {
         case none, dossier, sources, transcript, recap, quiz
@@ -45,15 +45,15 @@ struct NowPlayingView: View {
                         }
                         .buttonStyle(.plain)
 
-                        Button(action: onJumpToTrials) {
-                            Text("🧪 Clinical Trials")
+                        Button(action: onPlayRandom) {
+                            Label("Random", systemImage: "shuffle")
                                 .font(.caption.weight(.heavy))
                                 .padding(.horizontal, 11)
                                 .padding(.vertical, 8)
-                                .background(ResonancePalette.emerald.opacity(0.18))
-                                .foregroundStyle(ResonancePalette.emerald)
+                                .background(ResonancePalette.cyan.opacity(0.18))
+                                .foregroundStyle(ResonancePalette.cyan)
                                 .clipShape(RoundedRectangle(cornerRadius: 11))
-                                .overlay(RoundedRectangle(cornerRadius: 11).stroke(ResonancePalette.emerald.opacity(0.45), lineWidth: 1))
+                                .overlay(RoundedRectangle(cornerRadius: 11).stroke(ResonancePalette.cyan.opacity(0.45), lineWidth: 1))
                         }
                         .buttonStyle(.plain)
 
@@ -149,17 +149,10 @@ struct NowPlayingView: View {
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(ResonancePalette.border, lineWidth: 1))
 
                             VStack(alignment: .leading, spacing: 4) {
-                                HStack(spacing: 6) {
-                                    Text(ep.channelTitle.uppercased())
-                                        .font(.caption2.weight(.heavy))
-                                        .foregroundStyle(accent)
-                                        .lineLimit(1)
-                                    if let epNum = ep.epNumber {
-                                        Text("· #\(epNum)")
-                                            .font(.caption2.monospacedDigit())
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
+                                Text(ep.channelTitle.uppercased())
+                                    .font(.caption2.weight(.heavy))
+                                    .foregroundStyle(accent)
+                                    .lineLimit(1)
 
                                 if let tierLbl = ep.trial?.tierLabel {
                                     Text("🧪 \(tierLbl)")

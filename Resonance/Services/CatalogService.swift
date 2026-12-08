@@ -49,21 +49,21 @@ final class CatalogService: ObservableObject {
 
     static let baseURL = "https://yorekms.github.io/deep-dive-podcasts"
     static let defaultHubSlugs: [String] = [
-        "clinical-trials",
         "scientific-theories",
+        "biophysics",
+        "consciousness",
         "pharmacology",
         "oncology",
         "medical-testing",
-        "biophysics",
         "cell-death",
         "forensic-medicine",
-        "consciousness",
         "nutrition-metabolism",
         "ancient-medicine",
         "philosophy-science",
         "human-origins",
         "religion-cooperation",
-        "characters"
+        "characters",
+        "clinical-trials"
     ]
     private static let nonPodcastSlugs: Set<String> = [
         "scientist", "study-apps", "scientific-software", "clampflow", "statweave"

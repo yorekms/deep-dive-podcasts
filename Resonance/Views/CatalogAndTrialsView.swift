@@ -130,22 +130,22 @@ struct CatalogAndTrialsView: View {
                     let playedCount = catalog.episodes.count - unplayedCount
 
                     if wrapHubGrid {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 155), spacing: 8)], spacing: 8) {
-                            filterHubButton("all", "All (\(catalog.episodes.count))", isTrials: false)
-                            filterHubButton("unplayed", "Unplayed (\(unplayedCount))", isTrials: false)
-                            filterHubButton("played", "✓ Listened (\(playedCount))", isTrials: false)
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                            filterHubButton("all", "All Episodes", count: catalog.episodes.count)
+                            filterHubButton("unplayed", "Unplayed", count: unplayedCount)
+                            filterHubButton("played", "✓ Listened", count: playedCount)
                             ForEach(catalog.channels) { ch in
-                                filterHubButton(ch.slug, "\(ch.label) (\(ch.episodeCount))", isTrials: ch.slug == "clinical-trials")
+                                filterHubButton(ch.slug, ch.label, count: ch.episodeCount)
                             }
                         }
                     } else {
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                filterHubButton("all", "All (\(catalog.episodes.count))", isTrials: false)
-                                filterHubButton("unplayed", "Unplayed (\(unplayedCount))", isTrials: false)
-                                filterHubButton("played", "✓ Listened (\(playedCount))", isTrials: false)
+                            HStack(alignment: .top, spacing: 8) {
+                                filterHubButton("all", "All Episodes", count: catalog.episodes.count)
+                                filterHubButton("unplayed", "Unplayed", count: unplayedCount)
+                                filterHubButton("played", "✓ Listened", count: playedCount)
                                 ForEach(catalog.channels) { ch in
-                                    filterHubButton(ch.slug, "\(ch.label) (\(ch.episodeCount))", isTrials: ch.slug == "clinical-trials")
+                                    filterHubButton(ch.slug, ch.label, count: ch.episodeCount)
                                 }
                             }
                         }
@@ -214,27 +214,40 @@ struct CatalogAndTrialsView: View {
 
     // MARK: - Subviews
 
-    private func filterHubButton(_ slug: String, _ title: String, isTrials: Bool) -> some View {
+    private func filterHubButton(_ slug: String, _ title: String, count: Int) -> some View {
         let active = effectiveHub == slug
-        let activeBg = isTrials ? ResonancePalette.emerald : ResonancePalette.cyan
         return Button {
             hubFilter = slug
             sectionFilter = "all"
             trialTierFilter = "all"
         } label: {
-            Text(title)
-                .font(.caption.weight(.bold))
-                .lineLimit(1)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 9)
-                .frame(maxWidth: wrapHubGrid ? .infinity : nil)
-                .background(active ? activeBg : (isTrials ? ResonancePalette.emerald.opacity(0.14) : ResonancePalette.card))
-                .foregroundStyle(active ? .black : (isTrials ? ResonancePalette.emerald : .white))
-                .clipShape(RoundedRectangle(cornerRadius: 11))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 11)
-                        .stroke(active ? activeBg : (isTrials ? ResonancePalette.emerald.opacity(0.45) : ResonancePalette.border), lineWidth: 1)
-                )
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.caption.weight(.bold))
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(wrapHubGrid ? 3 : 2)
+                    .fixedSize(horizontal: !wrapHubGrid, vertical: true)
+                if wrapHubGrid {
+                    Spacer(minLength: 0)
+                }
+                Text("\(count) \(count == 1 ? "ep" : "eps")")
+                    .font(.caption2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(active ? Color.black.opacity(0.75) : ResonancePalette.cyan)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .frame(
+                maxWidth: wrapHubGrid ? .infinity : nil,
+                maxHeight: wrapHubGrid ? .infinity : nil,
+                alignment: .topLeading
+            )
+            .background(active ? ResonancePalette.cyan : ResonancePalette.card)
+            .foregroundStyle(active ? .black : .white)
+            .clipShape(RoundedRectangle(cornerRadius: 11))
+            .overlay(
+                RoundedRectangle(cornerRadius: 11)
+                    .stroke(active ? ResonancePalette.cyan : ResonancePalette.border, lineWidth: 1)
+            )
         }
         .buttonStyle(.plain)
     }
@@ -380,12 +393,6 @@ struct CatalogAndTrialsView: View {
                 }
 
                 Spacer()
-
-                if let num = ep.epNumber {
-                    Text("#\(num)")
-                        .font(.caption2.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
             }
         }
         .padding(13)
