@@ -667,7 +667,7 @@ final class AudioPlayerEngine: ObservableObject {
             MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? playbackRate : Float(0.0),
             MPNowPlayingInfoPropertyDefaultPlaybackRate: playbackRate,
-            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.podcast.rawValue
+            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue
         ]
         if let artwork = cachedArtworkImage {
             info[MPMediaItemPropertyArtwork] = artwork
