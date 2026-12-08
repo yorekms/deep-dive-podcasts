@@ -1,5 +1,48 @@
 import Foundation
 
+// MARK: - Non-Isolated Wire JSON DTOs (Sendable across TaskGroup workers)
+
+private struct RawNetworkJSON: Decodable, Sendable {
+    struct SiteItem: Decodable, Sendable {
+        let slug: String
+        let label: String?
+        let url: String?
+    }
+    let sites: [SiteItem]?
+}
+
+private struct RawHubJSON: Decodable, Sendable {
+    struct RawSection: Decodable, Sendable {
+        let pill: String?
+        let heading: String?
+        let episodes: [RawEpisode]?
+    }
+    struct RawEpisode: Decodable, Sendable {
+        let ep: Int?
+        let id: String
+        let label: String?
+        let gh: String?
+        let tag: String?
+        let notes: String?
+        let kind: String?
+        let homeHub: String?
+        let pairedWith: String?
+        let pairedTitle: String?
+        let sources: [EpisodeSource]?
+        let pdbs: [PdbStructure]?
+        let trial: TrialDossier?
+    }
+
+    let slug: String?
+    let url: String?
+    let title: String?
+    let subtitle: String?
+    let accent: String?
+    let rss: String?
+    let cover: String?
+    let sections: [RawSection]?
+}
+
 @MainActor
 final class CatalogService: ObservableObject {
     static let shared = CatalogService()
@@ -41,49 +84,6 @@ final class CatalogService: ObservableObject {
         loadCachedSnapshot()
     }
 
-    // MARK: - Raw Wire JSON DTOs
-
-    private struct RawNetworkJSON: Decodable {
-        struct SiteItem: Decodable {
-            let slug: String
-            let label: String?
-            let url: String?
-        }
-        let sites: [SiteItem]?
-    }
-
-    private struct RawHubJSON: Decodable {
-        struct RawSection: Decodable {
-            let pill: String?
-            let heading: String?
-            let episodes: [RawEpisode]?
-        }
-        struct RawEpisode: Decodable {
-            let ep: Int?
-            let id: String
-            let label: String?
-            let gh: String?
-            let tag: String?
-            let notes: String?
-            let kind: String?
-            let homeHub: String?
-            let pairedWith: String?
-            let pairedTitle: String?
-            let sources: [EpisodeSource]?
-            let pdbs: [PdbStructure]?
-            let trial: TrialDossier?
-        }
-
-        let slug: String?
-        let url: String?
-        let title: String?
-        let subtitle: String?
-        let accent: String?
-        let rss: String?
-        let cover: String?
-        let sections: [RawSection]?
-    }
-
     // MARK: - Sync All 15 Subject Hubs
 
     func refreshCatalog() async {
@@ -110,10 +110,11 @@ final class CatalogService: ObservableObject {
             }
         }
 
+        let base = Self.baseURL
         let fetchedHubs: [(Int, String, RawHubJSON)] = await withTaskGroup(of: (Int, String, RawHubJSON)?.self) { group in
             for (idx, slug) in discoveredSlugs.enumerated() {
                 group.addTask {
-                    guard let url = URL(string: "\(Self.baseURL)/hub/data/\(slug).json?v=\(bust)") else { return nil }
+                    guard let url = URL(string: "\(base)/hub/data/\(slug).json?v=\(bust)") else { return nil }
                     guard let (data, resp) = try? await URLSession.shared.data(from: url),
                           let http = resp as? HTTPURLResponse, http.statusCode == 200,
                           let hub = try? JSONDecoder().decode(RawHubJSON.self, from: data) else {

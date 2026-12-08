@@ -2,13 +2,13 @@ import Foundation
 
 // MARK: - Hub & Channel Models
 
-struct SectionCount: Codable, Hashable, Identifiable {
+struct SectionCount: Codable, Hashable, Identifiable, Sendable {
     var id: String { pill }
     let pill: String
     let count: Int
 }
 
-struct SubjectChannel: Codable, Hashable, Identifiable {
+struct SubjectChannel: Codable, Hashable, Identifiable, Sendable {
     var id: String { slug }
     let slug: String
     let title: String
@@ -25,7 +25,7 @@ struct SubjectChannel: Codable, Hashable, Identifiable {
 
 // MARK: - Scientific Citations, PDBs & Clinical Trial 4-Tab Dossier
 
-struct EpisodeSource: Codable, Hashable, Identifiable {
+struct EpisodeSource: Codable, Hashable, Identifiable, Sendable {
     var id: String { "\(title)|\(url ?? "")|\(detail ?? "")" }
     let title: String
     let url: String?
@@ -98,7 +98,7 @@ struct EpisodeSource: Codable, Hashable, Identifiable {
     }
 }
 
-struct PdbStructure: Codable, Hashable, Identifiable {
+struct PdbStructure: Codable, Hashable, Identifiable, Sendable {
     let id: String
     let title: String?
     let method: String?
@@ -144,7 +144,7 @@ struct PdbStructure: Codable, Hashable, Identifiable {
     }
 }
 
-struct TrialProtocolMeta: Codable, Hashable {
+struct TrialProtocolMeta: Codable, Hashable, Sendable {
     let nct: String?
     let nctUrl: String?
     let briefTitle: String?
@@ -156,7 +156,7 @@ struct TrialProtocolMeta: Codable, Hashable {
     }
 }
 
-struct TrialChemistryMeta: Codable, Hashable {
+struct TrialChemistryMeta: Codable, Hashable, Sendable {
     let chemblId: String?
     let chemblUrl: String?
 
@@ -166,7 +166,7 @@ struct TrialChemistryMeta: Codable, Hashable {
     }
 }
 
-struct TrialDossier: Codable, Hashable {
+struct TrialDossier: Codable, Hashable, Sendable {
     let code: String?
     let wave: Int?
     let tier: String?
@@ -242,7 +242,7 @@ struct TrialDossier: Codable, Hashable {
 
 // MARK: - Podcast Episode
 
-struct PodcastEpisode: Codable, Hashable, Identifiable {
+struct PodcastEpisode: Codable, Hashable, Identifiable, Sendable {
     var id: String { driveId }
     let driveId: String
     var epNumber: Int?
@@ -297,13 +297,13 @@ struct PodcastEpisode: Codable, Hashable, Identifiable {
 
 // MARK: - Transcript & Study Kit Models
 
-struct VocabItem: Codable, Hashable, Identifiable {
+struct VocabItem: Codable, Hashable, Identifiable, Sendable {
     var id: String { term }
     let term: String
     let meaning: String
 }
 
-struct QuizQuestion: Codable, Hashable, Identifiable {
+struct QuizQuestion: Codable, Hashable, Identifiable, Sendable {
     var id: String { question }
     let question: String
     let options: [String]
@@ -311,7 +311,7 @@ struct QuizQuestion: Codable, Hashable, Identifiable {
     let explanation: String?
 }
 
-struct StudyKit: Codable, Hashable {
+struct StudyKit: Codable, Hashable, Sendable {
     let tldr: String?
     let whyItMatters: String?
     let keyTakeaways: [String]?
@@ -319,7 +319,7 @@ struct StudyKit: Codable, Hashable {
     let quiz: [QuizQuestion]?
 }
 
-struct TranscriptTurn: Codable, Hashable, Identifiable {
+struct TranscriptTurn: Codable, Hashable, Identifiable, Sendable {
     let id: String
     let speaker: String
     let startTime: Double
@@ -343,7 +343,7 @@ struct TranscriptTurn: Codable, Hashable, Identifiable {
     }
 }
 
-struct TranscriptDocument: Codable, Hashable {
+struct TranscriptDocument: Codable, Hashable, Sendable {
     let driveId: String?
     let title: String?
     let isWordLevelTranscript: Bool?

@@ -38,14 +38,14 @@ struct RootContentView: View {
                                 endPoint: .bottomTrailing
                             )
                         )
-                    Text("DD")
+                    Text("RS")
                         .font(.caption.weight(.black))
                         .foregroundStyle(.black)
                 }
                 .frame(width: 30, height: 30)
 
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Deep Dive Player")
+                    Text("Resonance")
                         .font(.subheadline.weight(.heavy))
                         .foregroundStyle(.white)
                     Text(catalog.isSyncing

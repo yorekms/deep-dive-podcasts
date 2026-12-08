@@ -106,10 +106,11 @@ final class AudioPlayerEngine: ObservableObject {
             // - CarPlay Maps navigation prompts pause the podcast briefly instead of ducking over speech.
             // - Siri CarPlay incoming text-message dictation sends clean Interruption notifications while locked.
             try session.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio, options: [])
-            try session.setActive(true)
         } catch {
-            print("[AudioPlayerEngine] AVAudioSession setup note: \(error)")
+            // Fallback without route-sharing policy if sideloaded under a free personal Apple ID provisioning profile
+            try? session.setCategory(.playback, mode: .spokenAudio, options: [])
         }
+        try? session.setActive(true)
     }
 
     // MARK: - Queue & Playback Control
