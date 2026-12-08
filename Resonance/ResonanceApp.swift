@@ -191,6 +191,8 @@ struct RootContentView: View {
         .onChange(of: catalog.episodes.count) { _, _ in
             if player.activeEpisode == nil, let first = catalog.episodes.first {
                 player.loadEpisode(first, playlist: catalog.episodes, autoPlay: false)
+            } else {
+                player.refreshUpNextIfNeeded()
             }
         }
     }

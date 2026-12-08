@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 @MainActor
 final class OfflineStore: ObservableObject {
@@ -22,9 +23,10 @@ final class OfflineStore: ObservableObject {
     private let prebufferDir: URL
     private let transcriptDir: URL
     private let indexFileURL: URL
+    private let downloadSession: URLSession
     private var prebufferOrder: [String] = []
     private var inFlightTasks: [String: Task<URL?, Never>] = [:]
-    private let maxPrebufferedFiles = 3
+    private let maxPrebufferedFiles = 4
 
     private init() {
         let appSupport = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
@@ -35,9 +37,21 @@ final class OfflineStore: ObservableObject {
         self.prebufferDir = caches.appendingPathComponent("ResonanceNextBuffer", isDirectory: true)
         self.indexFileURL = appSupport.appendingPathComponent("ResonanceOfflineAudio/index.json")
 
+        let cfg = URLSessionConfiguration.default
+        cfg.waitsForConnectivity = true
+        cfg.allowsCellularAccess = true
+        cfg.timeoutIntervalForRequest = 45
+        cfg.timeoutIntervalForResource = 600
+        self.downloadSession = URLSession(configuration: cfg)
+
         try? fm.createDirectory(at: offlineDir, withIntermediateDirectories: true)
         try? fm.createDirectory(at: transcriptDir, withIntermediateDirectories: true)
         try? fm.createDirectory(at: prebufferDir, withIntermediateDirectories: true)
+
+        // Ensure offline and pre-buffered audio stay readable by AVQueuePlayer while the iPhone screen is locked.
+        markAccessibleWhileLocked(offlineDir)
+        markAccessibleWhileLocked(prebufferDir)
+        markAccessibleWhileLocked(transcriptDir)
 
         var rv = URLResourceValues()
         rv.isExcludedFromBackup = true
@@ -117,6 +131,7 @@ final class OfflineStore: ObservableObject {
            let sz = (try? fm.attributesOfItem(atPath: pre.path)[.size] as? Int64), sz > 4096 {
             try? fm.removeItem(at: dest)
             if (try? fm.moveItem(at: pre, to: dest)) != nil {
+                markAccessibleWhileLocked(dest)
                 prebufferedDriveIds.remove(driveId)
                 registerSaved(episode: episode, sizeBytes: sz)
                 await cacheTranscriptIfAvailable(driveId: driveId)
@@ -124,8 +139,11 @@ final class OfflineStore: ObservableObject {
             }
         }
 
+        let bgTaskId = beginBackgroundDownloadTask(name: "ResonanceOfflineDownload")
+        defer { endBackgroundDownloadTask(bgTaskId) }
+
         do {
-            let (tempURL, response) = try await URLSession.shared.download(from: remoteURL)
+            let (tempURL, response) = try await downloadSession.download(from: remoteURL)
             guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return }
             let attrs = try fm.attributesOfItem(atPath: tempURL.path)
             let size = (attrs[.size] as? Int64) ?? 0
@@ -133,6 +151,7 @@ final class OfflineStore: ObservableObject {
 
             try? fm.removeItem(at: dest)
             try fm.moveItem(at: tempURL, to: dest)
+            markAccessibleWhileLocked(dest)
             registerSaved(episode: episode, sizeBytes: size)
             await cacheTranscriptIfAvailable(driveId: driveId)
         } catch {
@@ -150,7 +169,7 @@ final class OfflineStore: ObservableObject {
     // MARK: - Rolling Disk Pre-Buffer for 0-Second Lock-Screen Auto-Next
 
     /// Pre-downloads the next episode onto native flash storage (`file://` URL) so `AVQueuePlayer` transitions in 0.00s even with screen locked or in dead zones.
-    func prebufferForUpNext(_ episode: PodcastEpisode) async -> URL? {
+    func prebufferForUpNext(_ episode: PodcastEpisode, protectedDriveId: String? = nil) async -> URL? {
         let driveId = episode.driveId
         if let existing = playableLocalFileURL(for: driveId) {
             prebufferedDriveIds.insert(driveId)
@@ -162,9 +181,17 @@ final class OfflineStore: ObservableObject {
         guard let remoteURL = episode.primaryRemoteStreamURL else { return nil }
 
         let dest = prebufferAudioURL(for: driveId)
+        let session = downloadSession
+        let bgTaskId = beginBackgroundDownloadTask(name: "ResonancePrebuffer")
+
         let task = Task<URL?, Never> { [weak self] in
+            defer {
+                Task { @MainActor in
+                    self?.endBackgroundDownloadTask(bgTaskId)
+                }
+            }
             do {
-                let (tempURL, resp) = try await URLSession.shared.download(from: remoteURL)
+                let (tempURL, resp) = try await session.download(from: remoteURL)
                 guard !Task.isCancelled,
                       let http = resp as? HTTPURLResponse,
                       (200..<300).contains(http.statusCode) else { return nil }
@@ -172,8 +199,12 @@ final class OfflineStore: ObservableObject {
                 guard size > 4096 else { return nil }
                 try? FileManager.default.removeItem(at: dest)
                 try FileManager.default.moveItem(at: tempURL, to: dest)
+                try? FileManager.default.setAttributes(
+                    [.protectionKey: FileProtectionType.none],
+                    ofItemAtPath: dest.path
+                )
                 await MainActor.run {
-                    self?.recordPrebuffered(driveId: driveId)
+                    self?.recordPrebuffered(driveId: driveId, protectedDriveId: protectedDriveId)
                 }
                 return dest
             } catch {
@@ -204,7 +235,7 @@ final class OfflineStore: ObservableObject {
     private func cacheTranscriptIfAvailable(driveId: String) async {
         guard let encoded = driveId.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
               let url = URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/transcripts/\(encoded).json") else { return }
-        if let (data, resp) = try? await URLSession.shared.data(from: url),
+        if let (data, resp) = try? await downloadSession.data(from: url),
            let http = resp as? HTTPURLResponse, http.statusCode == 200,
            let doc = try? JSONDecoder().decode(TranscriptDocument.self, from: data) {
             saveTranscript(doc, for: driveId)
@@ -215,7 +246,34 @@ final class OfflineStore: ObservableObject {
         transcriptDir.appendingPathComponent("\(sanitizeFilename(driveId)).json")
     }
 
-    // MARK: - Persistence Helpers
+    // MARK: - Persistence & Lock-Screen Protection Helpers
+
+    private func markAccessibleWhileLocked(_ url: URL) {
+        try? fm.setAttributes(
+            [.protectionKey: FileProtectionType.none],
+            ofItemAtPath: url.path
+        )
+    }
+
+    private final class BackgroundTaskToken: @unchecked Sendable {
+        var id: UIBackgroundTaskIdentifier = .invalid
+    }
+
+    private func beginBackgroundDownloadTask(name: String) -> UIBackgroundTaskIdentifier {
+        let token = BackgroundTaskToken()
+        token.id = UIApplication.shared.beginBackgroundTask(withName: name) {
+            if token.id != .invalid {
+                UIApplication.shared.endBackgroundTask(token.id)
+                token.id = .invalid
+            }
+        }
+        return token.id
+    }
+
+    private func endBackgroundDownloadTask(_ taskId: UIBackgroundTaskIdentifier) {
+        guard taskId != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(taskId)
+    }
 
     private func registerSaved(episode: PodcastEpisode, sizeBytes: Int64) {
         savedEpisodes[episode.driveId] = SavedEntry(
@@ -228,12 +286,15 @@ final class OfflineStore: ObservableObject {
         saveIndex()
     }
 
-    private func recordPrebuffered(driveId: String) {
+    private func recordPrebuffered(driveId: String, protectedDriveId: String? = nil) {
         prebufferedDriveIds.insert(driveId)
         prebufferOrder.removeAll { $0 == driveId }
         prebufferOrder.append(driveId)
         while prebufferOrder.count > maxPrebufferedFiles {
-            let evicted = prebufferOrder.removeFirst()
+            guard let evictIdx = prebufferOrder.firstIndex(where: { $0 != driveId && $0 != protectedDriveId }) else {
+                break
+            }
+            let evicted = prebufferOrder.remove(at: evictIdx)
             prebufferedDriveIds.remove(evicted)
             if !isSavedOffline(evicted) {
                 try? fm.removeItem(at: prebufferAudioURL(for: evicted))
@@ -244,6 +305,7 @@ final class OfflineStore: ObservableObject {
     private func scanPrebufferDirectory() {
         guard let files = try? fm.contentsOfDirectory(at: prebufferDir, includingPropertiesForKeys: [.fileSizeKey]) else { return }
         for f in files where f.pathExtension.lowercased() == "m4a" {
+            markAccessibleWhileLocked(f)
             let id = f.deletingPathExtension().lastPathComponent
             prebufferedDriveIds.insert(id)
             prebufferOrder.append(id)
@@ -253,7 +315,12 @@ final class OfflineStore: ObservableObject {
     private func loadIndex() {
         guard let data = try? Data(contentsOf: indexFileURL),
               let decoded = try? JSONDecoder().decode([String: SavedEntry].self, from: data) else { return }
-        self.savedEpisodes = decoded.filter { fm.fileExists(atPath: offlineAudioURL(for: $0.key).path) }
+        self.savedEpisodes = decoded.filter {
+            let url = offlineAudioURL(for: $0.key)
+            guard fm.fileExists(atPath: url.path) else { return false }
+            markAccessibleWhileLocked(url)
+            return true
+        }
     }
 
     private func saveIndex() {
