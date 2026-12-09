@@ -162,6 +162,15 @@ struct NowPlayingView: View {
                                         .background(ResonancePalette.emerald.opacity(0.18))
                                         .foregroundStyle(ResonancePalette.emerald)
                                         .clipShape(Capsule())
+                                } else if let series = ep.primarySeries {
+                                    let sColor = Color(hex: series.tintHex)
+                                    Text(series.badgeText)
+                                        .font(.caption2.weight(.bold))
+                                        .padding(.horizontal, 7)
+                                        .padding(.vertical, 2)
+                                        .background(sColor.opacity(0.18))
+                                        .foregroundStyle(sColor)
+                                        .clipShape(Capsule())
                                 }
 
                                 Text(split.headline)

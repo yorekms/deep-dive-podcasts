@@ -179,11 +179,19 @@ final class CatalogService: ObservableObject {
                         if existing.trial == nil, let tr = rawEp.trial { existing.trial = tr }
                         if existing.sources.isEmpty, let srcs = rawEp.sources, !srcs.isEmpty { existing.sources = srcs }
                         if existing.pdbs.isEmpty, let pdbs = rawEp.pdbs, !pdbs.isEmpty { existing.pdbs = pdbs }
+                        if existing.kind == nil || existing.kind?.isEmpty == true, let k = rawEp.kind, !k.isEmpty { existing.kind = k }
+                        if existing.pairedWith == nil, let pw = rawEp.pairedWith, !pw.isEmpty { existing.pairedWith = pw }
+                        if existing.pairedTitle == nil, let pt = rawEp.pairedTitle, !pt.isEmpty { existing.pairedTitle = pt }
                         if rawEp.homeHub == slug {
                             existing.primaryHub = slug
                             existing.channelTitle = hubLabel
                             existing.coverUrl = hub.cover ?? existing.coverUrl
                             existing.accentHex = accent
+                            if let k = rawEp.kind, !k.isEmpty { existing.kind = k }
+                            if let t = rawEp.tag, !t.isEmpty { existing.rawTag = t }
+                        } else if (existing.rawTag == nil || existing.rawTag?.lowercased().hasPrefix("deep dive") == true),
+                                  let t = rawEp.tag, !t.isEmpty, !t.lowercased().hasPrefix("deep dive") {
+                            existing.rawTag = t
                         }
                         episodeMap[driveId] = existing
                     } else {

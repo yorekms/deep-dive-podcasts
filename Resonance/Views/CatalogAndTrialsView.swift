@@ -8,9 +8,11 @@ struct CatalogAndTrialsView: View {
     let onSelectEpisodeToPlay: (PodcastEpisode, [PodcastEpisode]) -> Void
 
     @State private var hubFilter: String = "all"
+    @State private var seriesFilter: EpisodeSeries? = nil
     @State private var sectionFilter: String = "all"
     @State private var trialTierFilter: String = "all"
     @State private var wrapHubGrid: Bool = false
+    @State private var wrapSeriesGrid: Bool = false
     @State private var searchQuery: String = ""
     @State private var dossierSheetEpisode: PodcastEpisode?
 
@@ -37,6 +39,10 @@ struct CatalogAndTrialsView: View {
                 if !inHub { return false }
             }
 
+            if let series = seriesFilter, !series.matches(ep) {
+                return false
+            }
+
             if selectedChannel != nil && sectionFilter != "all" {
                 let epSec = ep.hubSectionMap[effectiveHub] ?? ep.trial?.domainPill ?? ""
                 if epSec != sectionFilter { return false }
@@ -49,7 +55,12 @@ struct CatalogAndTrialsView: View {
             }
 
             guard !q.isEmpty else { return true }
-            if ep.title.lowercased().contains(q) || ep.description.lowercased().contains(q) {
+            if ep.title.lowercased().contains(q)
+                || ep.description.lowercased().contains(q)
+                || ep.channelTitle.lowercased().contains(q)
+                || (ep.rawTag?.lowercased().contains(q) == true)
+                || (ep.primarySeries?.label.lowercased().contains(q) == true)
+                || ep.hubSectionMap.values.contains(where: { $0.lowercased().contains(q) }) {
                 return true
             }
             if let tr = ep.trial {
@@ -81,9 +92,19 @@ struct CatalogAndTrialsView: View {
             VStack(alignment: .leading, spacing: 12) {
                 // Heading & Search
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(lockedToClinicalTrials
-                         ? "🧪 Clinical Trials Atlas (\(filteredEpisodes.count))"
-                         : "\(selectedChannel?.label ?? "Deep Dive Catalog") (\(filteredEpisodes.count))")
+                    let headingTitle: String = {
+                        if lockedToClinicalTrials {
+                            return "🧪 Clinical Trials Atlas"
+                        }
+                        if let series = seriesFilter, let ch = selectedChannel {
+                            return "\(series.label) · \(ch.label)"
+                        }
+                        if let series = seriesFilter {
+                            return series.label
+                        }
+                        return selectedChannel?.label ?? "Deep Dive Catalog"
+                    }()
+                    Text("\(headingTitle) (\(filteredEpisodes.count))")
                         .font(.title3.weight(.heavy))
                         .foregroundStyle(.white)
 
@@ -146,6 +167,58 @@ struct CatalogAndTrialsView: View {
                                 filterHubButton("played", "✓ Listened", count: playedCount)
                                 ForEach(catalog.channels) { ch in
                                     filterHubButton(ch.slug, ch.label, count: ch.episodeCount)
+                                }
+                            }
+                        }
+                    }
+
+                    // Cross-Hub Curated Series & Collections (Shoulders of Giants, One Medicine, One Ångström, etc.)
+                    let populatedSeries: [(EpisodeSeries, Int)] = EpisodeSeries.allCases.compactMap { s in
+                        let c = catalog.episodes.filter { s.matches($0) }.count
+                        return c > 0 ? (s, c) : nil
+                    }
+                    if !populatedSeries.isEmpty {
+                        HStack {
+                            Text("SERIES & COLLECTIONS (\(populatedSeries.count))")
+                                .font(.caption2.weight(.heavy))
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            if seriesFilter != nil {
+                                Button {
+                                    seriesFilter = nil
+                                } label: {
+                                    Text("Clear Series ✕")
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(ResonancePalette.amber)
+                                }
+                                .buttonStyle(.plain)
+                                .padding(.trailing, 8)
+                            }
+                            Button {
+                                wrapSeriesGrid.toggle()
+                            } label: {
+                                Text(wrapSeriesGrid ? "Single Row ▴" : "All Series Grid ▾")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(ResonancePalette.cyan)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.top, 4)
+
+                        if wrapSeriesGrid {
+                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                                seriesFilterButton(nil, "All Series", count: catalog.episodes.count, tintHex: "#06B6D4")
+                                ForEach(populatedSeries, id: \.0.id) { item in
+                                    seriesFilterButton(item.0, item.0.label, count: item.1, tintHex: item.0.tintHex)
+                                }
+                            }
+                        } else {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(alignment: .top, spacing: 8) {
+                                    seriesFilterButton(nil, "All Series", count: catalog.episodes.count, tintHex: "#06B6D4")
+                                    ForEach(populatedSeries, id: \.0.id) { item in
+                                        seriesFilterButton(item.0, item.0.label, count: item.1, tintHex: item.0.tintHex)
+                                    }
                                 }
                             }
                         }
@@ -220,6 +293,18 @@ struct CatalogAndTrialsView: View {
             hubFilter = slug
             sectionFilter = "all"
             trialTierFilter = "all"
+            // If a series filter is active and doesn't overlap with this newly picked hub, clear it so the user sees the hub's episodes
+            if let activeSeries = seriesFilter, slug != "all", slug != "unplayed", slug != "played" {
+                let targetChannel = catalog.channels.first { $0.slug == slug }
+                let hubSet = targetChannel.map { Set($0.episodeIds) }
+                let hasOverlap = catalog.episodes.contains { ep in
+                    let inHub = hubSet?.contains(ep.driveId) ?? ep.hubs.contains(slug)
+                    return inHub && activeSeries.matches(ep)
+                }
+                if !hasOverlap {
+                    seriesFilter = nil
+                }
+            }
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
@@ -247,6 +332,59 @@ struct CatalogAndTrialsView: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 11)
                     .stroke(active ? ResonancePalette.cyan : ResonancePalette.border, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func seriesFilterButton(_ series: EpisodeSeries?, _ title: String, count: Int, tintHex: String) -> some View {
+        let active = seriesFilter == series
+        let tint = Color(hex: tintHex)
+        return Button {
+            if seriesFilter == series && series != nil {
+                seriesFilter = nil
+            } else {
+                seriesFilter = series
+                // If the currently selected hub has zero episodes in this series, widen to All Episodes automatically
+                if let picked = series, let ch = selectedChannel {
+                    let hubSet = Set(ch.episodeIds)
+                    let hasOverlap = catalog.episodes.contains { ep in
+                        hubSet.contains(ep.driveId) && picked.matches(ep)
+                    }
+                    if !hasOverlap {
+                        hubFilter = "all"
+                        sectionFilter = "all"
+                        trialTierFilter = "all"
+                    }
+                }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.caption.weight(.bold))
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(wrapSeriesGrid ? 3 : 2)
+                    .fixedSize(horizontal: !wrapSeriesGrid, vertical: true)
+                if wrapSeriesGrid {
+                    Spacer(minLength: 0)
+                }
+                Text("\(count) \(count == 1 ? "ep" : "eps")")
+                    .font(.caption2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(active ? Color.black.opacity(0.75) : tint)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .frame(
+                maxWidth: wrapSeriesGrid ? .infinity : nil,
+                maxHeight: wrapSeriesGrid ? .infinity : nil,
+                alignment: .topLeading
+            )
+            .background(active ? tint : tint.opacity(0.10))
+            .foregroundStyle(active ? .black : .white)
+            .clipShape(RoundedRectangle(cornerRadius: 11))
+            .overlay(
+                RoundedRectangle(cornerRadius: 11)
+                    .stroke(active ? tint : tint.opacity(0.40), lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -321,7 +459,27 @@ struct CatalogAndTrialsView: View {
                         if let tierLabel = ep.trial?.tierLabel {
                             Text("🧪 \(tierLabel)")
                                 .font(.caption2.weight(.bold))
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(ResonancePalette.emerald.opacity(0.16))
                                 .foregroundStyle(ResonancePalette.emerald)
+                                .clipShape(Capsule())
+                        } else if let series = ep.primarySeries {
+                            let sColor = Color(hex: series.tintHex)
+                            Text(series.badgeText)
+                                .font(.caption2.weight(.bold))
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(sColor.opacity(0.16))
+                                .foregroundStyle(sColor)
+                                .clipShape(Capsule())
+                        }
+
+                        if let paired = ep.pairedTitle, !paired.isEmpty {
+                            Text("⚔️ Paired Debate · Companion to “\(paired)”")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(ResonancePalette.purple)
+                                .lineLimit(1)
                         }
 
                         Text(split.headline)

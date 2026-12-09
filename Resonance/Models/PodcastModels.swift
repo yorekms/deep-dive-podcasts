@@ -293,6 +293,175 @@ struct PodcastEpisode: Codable, Hashable, Identifiable, Sendable {
     var formattedDuration: String {
         TimeFormatter.compactDuration(durationSeconds)
     }
+
+    /// Most specific series badge for display on episode cards and Now Playing (matches Web PWA v4.8 classification).
+    var primarySeries: EpisodeSeries? {
+        let k = (kind ?? "").lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        let tag = (rawTag ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let tagLow = tag.lowercased()
+        let secsLow = hubSectionMap.values.map { $0.lowercased() }
+
+        if k == "debate" || tagLow.hasPrefix("debate") || tagLow.hasPrefix("paired debate") || (pairedWith?.isEmpty == false) {
+            return .debates
+        }
+        if k == "one-angstrom-giants" || tag.range(of: #"one[-\s]+(?:å|a)ngstr(?:ö|o)m\s*(?:·\s*)?giants"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return .oneAngstromGiants
+        }
+        if k == "shoulders-of-giants" || tag.range(of: #"^shoulders?\s+of\s+giants"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return .shouldersOfGiants
+        }
+        if k == "vice" || tag.range(of: #"biology,\s*humor\s*(?:&|and)\s*vice"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return .vice
+        }
+        if k == "enhancement" || tag.range(of: #"no[-\s]+free[-\s]+lunch|^enhancement\b"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return .enhancement
+        }
+        if k == "one-medicine" || tagLow.hasPrefix("one medicine") {
+            return .oneMedicine
+        }
+        if k == "clinical-cluster" || tagLow.hasPrefix("clinical cluster") {
+            return .clinicalClusters
+        }
+        if k == "one-angstrom" || tag.range(of: #"^(?:one|1)[-\s]+(?:å|a)ngstr(?:ö|o)m"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return .oneAngstrom
+        }
+        if primaryHub == "clinical-trials" || trial != nil || k == "clinical-trial" || k == "clinical-trials" || tag.range(of: #"clinical\s+trials?\s+atlas"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return .clinicalTrials
+        }
+        if k == "scientific-theory" || primaryHub == "scientific-theories" || tag.range(of: #"scientific\s+theories\s+atlas|epistemic\s+atlas"#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return .scientificTheories
+        }
+        if primaryHub == "characters" || tagLow.hasPrefix("notable characters") {
+            return .notableCharacters
+        }
+        // Fallback to section membership for cross-hub signature series
+        if secsLow.contains(where: { $0.contains("shoulders of giants") }) { return .shouldersOfGiants }
+        if secsLow.contains(where: { $0.contains("one medicine") }) { return .oneMedicine }
+        if secsLow.contains(where: { $0.contains("clinical cluster") }) { return .clinicalClusters }
+        if secsLow.contains(where: { $0.contains("1-angstrom") || $0.contains("ångström") }) { return .oneAngstrom }
+        return nil
+    }
+}
+
+// MARK: - Curated Cross-Hub Series & Collections
+
+enum EpisodeSeries: String, CaseIterable, Identifiable, Sendable {
+    case shouldersOfGiants = "shoulders-of-giants"
+    case oneMedicine = "one-medicine"
+    case oneAngstrom = "one-angstrom"
+    case oneAngstromGiants = "one-angstrom-giants"
+    case clinicalClusters = "clinical-cluster"
+    case debates = "debate"
+    case vice = "vice"
+    case enhancement = "enhancement"
+    case scientificTheories = "scientific-theory"
+    case notableCharacters = "notable-characters"
+    case clinicalTrials = "clinical-trials"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .shouldersOfGiants: return "🏛️ Shoulders of Giants"
+        case .oneMedicine: return "🐾 One Medicine"
+        case .oneAngstrom: return "🔬 One Ångström"
+        case .oneAngstromGiants: return "⚛️ One-Ångström Giants"
+        case .clinicalClusters: return "🩺 Clinical Clusters"
+        case .debates: return "⚔️ Paired Debates"
+        case .vice: return "🎲 Biology, Humor & Vice"
+        case .enhancement: return "⚡ Enhancement · No Free Lunch"
+        case .scientificTheories: return "🧭 Scientific Theories"
+        case .notableCharacters: return "♟️ Notable Characters"
+        case .clinicalTrials: return "🧪 Clinical Trials"
+        }
+    }
+
+    var badgeText: String {
+        switch self {
+        case .shouldersOfGiants: return "🏛️ Shoulders of Giants"
+        case .oneMedicine: return "🐾 One Medicine"
+        case .oneAngstrom: return "🔬 One Ångström"
+        case .oneAngstromGiants: return "⚛️ One-Ångström Giants"
+        case .clinicalClusters: return "🩺 Clinical Cluster"
+        case .debates: return "⚔️ Debate"
+        case .vice: return "🎲 Biology, Humor & Vice"
+        case .enhancement: return "⚡ Enhancement · No Free Lunch"
+        case .scientificTheories: return "🧭 Theory Atlas"
+        case .notableCharacters: return "♟️ Notable Characters"
+        case .clinicalTrials: return "🧪 Clinical Trial"
+        }
+    }
+
+    var tintHex: String {
+        switch self {
+        case .shouldersOfGiants: return "#F59E0B"
+        case .oneMedicine: return "#38BDF8"
+        case .oneAngstrom: return "#2DD4BF"
+        case .oneAngstromGiants: return "#F472B6"
+        case .clinicalClusters: return "#FBBF24"
+        case .debates: return "#C084FC"
+        case .vice: return "#A3E635"
+        case .enhancement: return "#FB7185"
+        case .scientificTheories: return "#38BDF8"
+        case .notableCharacters: return "#94A3B8"
+        case .clinicalTrials: return "#10B981"
+        }
+    }
+
+    func matches(_ ep: PodcastEpisode) -> Bool {
+        let k = (ep.kind ?? "").lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        let tag = (ep.rawTag ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let tagLow = tag.lowercased()
+        let secsLow = ep.hubSectionMap.values.map { $0.lowercased() }
+
+        switch self {
+        case .shouldersOfGiants:
+            return k == "shoulders-of-giants"
+                || tagLow.contains("shoulders of giants")
+                || secsLow.contains(where: { $0.contains("shoulders of giants") })
+        case .oneMedicine:
+            return k == "one-medicine"
+                || tagLow.hasPrefix("one medicine")
+                || secsLow.contains(where: { $0.contains("one medicine") })
+        case .oneAngstrom:
+            return k == "one-angstrom"
+                || k == "one-angstrom-giants"
+                || tag.range(of: #"(?:one|1)[-\s]+(?:å|a)ngstr(?:ö|o)m"#, options: [.regularExpression, .caseInsensitive]) != nil
+                || secsLow.contains(where: { $0.contains("1-angstrom") || $0.contains("ångström") })
+        case .oneAngstromGiants:
+            return k == "one-angstrom-giants"
+                || tag.range(of: #"one[-\s]+(?:å|a)ngstr(?:ö|o)m\s*(?:·\s*)?giants"#, options: [.regularExpression, .caseInsensitive]) != nil
+        case .clinicalClusters:
+            return k == "clinical-cluster"
+                || tagLow.hasPrefix("clinical cluster")
+                || secsLow.contains(where: { $0.contains("clinical cluster") })
+        case .debates:
+            return k == "debate"
+                || tagLow.contains("debate")
+                || (ep.pairedWith?.isEmpty == false)
+        case .vice:
+            return k == "vice"
+                || tag.range(of: #"biology,\s*humor\s*(?:&|and)\s*vice"#, options: [.regularExpression, .caseInsensitive]) != nil
+        case .enhancement:
+            return k == "enhancement"
+                || tag.range(of: #"no[-\s]+free[-\s]+lunch|^enhancement\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+        case .scientificTheories:
+            return k == "scientific-theory"
+                || ep.primaryHub == "scientific-theories"
+                || ep.hubs.contains("scientific-theories")
+                || tag.range(of: #"scientific\s+theories\s+atlas|epistemic\s+atlas"#, options: [.regularExpression, .caseInsensitive]) != nil
+        case .notableCharacters:
+            return ep.primaryHub == "characters"
+                || ep.hubs.contains("characters")
+                || tagLow.hasPrefix("notable characters")
+        case .clinicalTrials:
+            return ep.primaryHub == "clinical-trials"
+                || ep.trial != nil
+                || k == "clinical-trial"
+                || k == "clinical-trials"
+                || tag.range(of: #"clinical\s+trials?\s+atlas"#, options: [.regularExpression, .caseInsensitive]) != nil
+        }
+    }
 }
 
 // MARK: - Transcript & Study Kit Models
