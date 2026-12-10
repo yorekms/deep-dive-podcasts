@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  const workerURL = new URL('open-model-worker.js?v=103', document.currentScript.src);
+  const workerURL = new URL('open-model-worker.js?v=106', document.currentScript.src);
   let worker = null;
   let pending = null;
   let sequence = 0;

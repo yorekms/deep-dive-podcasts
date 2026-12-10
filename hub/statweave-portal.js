@@ -135,8 +135,8 @@
   function buildEmbedUrls(clean) {
     if (isWasmWorkbenchUrl(clean)) {
       return {
-        appUrl: clean + '/?embedded=1&v=105',
-        fullUrl: clean + '/?v=105'
+        appUrl: clean + '/?embedded=1&v=106',
+        fullUrl: clean + '/?v=106'
       };
     }
     return {
