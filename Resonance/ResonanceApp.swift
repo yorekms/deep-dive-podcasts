@@ -184,13 +184,23 @@ struct RootContentView: View {
             } else {
                 Task { await catalog.refreshCatalog() }
             }
-            if player.activeEpisode == nil, let first = catalog.episodes.first {
-                player.loadEpisode(first, playlist: catalog.episodes, autoPlay: false)
+            if player.activeEpisode == nil, !catalog.episodes.isEmpty {
+                let restored = player.lastActiveDriveId.flatMap { id in
+                    catalog.episodes.first { $0.driveId == id }
+                }
+                if let initialEp = restored ?? catalog.episodes.first {
+                    player.loadEpisode(initialEp, playlist: catalog.episodes, autoPlay: false)
+                }
             }
         }
         .onChange(of: catalog.episodes.count) { _, _ in
-            if player.activeEpisode == nil, let first = catalog.episodes.first {
-                player.loadEpisode(first, playlist: catalog.episodes, autoPlay: false)
+            if player.activeEpisode == nil, !catalog.episodes.isEmpty {
+                let restored = player.lastActiveDriveId.flatMap { id in
+                    catalog.episodes.first { $0.driveId == id }
+                }
+                if let initialEp = restored ?? catalog.episodes.first {
+                    player.loadEpisode(initialEp, playlist: catalog.episodes, autoPlay: false)
+                }
             } else {
                 player.refreshUpNextIfNeeded()
             }
