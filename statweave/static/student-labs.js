@@ -4,6 +4,7 @@
 
   const labsApi = window.StatWeaveStudentLabs || {};
   window.StatWeaveStudentLabs = labsApi;
+  const catalogPath = './student-labs/catalog.json' + new URL(document.currentScript.src).search;
   const mime = {
     csv: 'text/csv',
     tsv: 'text/tab-separated-values',
@@ -107,6 +108,20 @@
     for (const [value, label] of pairs) select.append(node('option', { value: value, textContent: label }));
   }
 
+  function fillLabOptions(select, labs) {
+    const collections = new Map();
+    for (const lab of labs) {
+      const label = validText(lab.collection, 80) ? lab.collection : 'Other course examples';
+      if (!collections.has(label)) collections.set(label, []);
+      collections.get(label).push([lab.id, lab.title]);
+    }
+    for (const [label, options] of collections) {
+      const group = node('optgroup', { label: label });
+      fillOptions(group, options);
+      select.append(group);
+    }
+  }
+
   function field(label, control) {
     return node('label', { className: 'student-lab-field' }, node('span', { textContent: label }), control);
   }
@@ -201,16 +216,17 @@
       const steps = node('ul');
       for (const step of lab.try_next) steps.append(node('li', { textContent: step }));
       const result = node('p', { className: 'student-lab-status', role: 'status' });
-      const load = button('Load original');
+      const fileLabel = ['transcription', 'extract'].includes(lab.source_kind) ? lab.source_kind : 'original';
+      const load = button('Load ' + fileLabel);
       load.id = 'student-lab-load-original';
-      const download = button('Download original', 'btn btn-ghost btn-sm');
+      const download = button('Download ' + fileLabel, 'btn btn-ghost btn-sm');
       download.addEventListener('click', async () => {
         download.disabled = true;
-        result.textContent = 'Verifying the original file…';
+        result.textContent = 'Verifying the dataset file…';
         try {
           const file = await loadOriginal(lab);
           downloadFile(file, file.name);
-          result.textContent = 'Original file downloaded.';
+          result.textContent = 'Dataset file downloaded.';
         } catch (error) {
           result.textContent = error.message || 'This file could not be downloaded.';
         } finally {
@@ -220,13 +236,14 @@
       load.addEventListener('click', async () => {
         load.disabled = true;
         picker.disabled = true;
-        result.textContent = 'Verifying the original file…';
+        result.textContent = 'Verifying the dataset file…';
         try {
           const file = await loadOriginal(lab);
           if (typeof labsApi.onLoad !== 'function') throw new Error('The table importer is not ready.');
           await labsApi.onLoad(file, lab);
           response.selectCase.value = lab.id;
-          result.textContent = 'Original loaded. Close these instructions when you’re ready to work, or leave a reflection here.';
+          const loaded = fileLabel.charAt(0).toUpperCase() + fileLabel.slice(1) + ' loaded.';
+          result.textContent = loaded + ' Close these instructions when you’re ready to work, or leave a reflection here.';
         } catch (error) {
           result.textContent = error.message || 'This file could not be opened.';
         } finally {
@@ -252,13 +269,12 @@
       if (catalog) return;
       status.textContent = 'Opening the course examples…';
       try {
-        const fetched = await localFile('./student-labs/catalog.json');
+        const fetched = await localFile(catalogPath);
         const items = readCatalog(await fetched.json());
         if (catalog) return;
         catalog = items;
-        const options = items.map((lab) => [lab.id, lab.title]);
-        fillOptions(picker, options);
-        fillOptions(response.selectCase, options);
+        fillLabOptions(picker, items);
+        fillLabOptions(response.selectCase, items);
         labPicker.hidden = false;
         renderLab(catalog[0]);
         status.textContent = '';

@@ -2,6 +2,118 @@
   "schema_version": 1,
   "labs": [
     {
+      "id": "uva-mccormick-weather",
+      "title": "McCormick Observatory weather and missing readings",
+      "level": "Undergraduate",
+      "question": "What changes in the January 2025 weather summary when you distinguish recorded zeros from missing values?",
+      "setup": "NOAA's daily export for the Charlottesville 2 W station on UVA's Observatory Hill includes 31 date rows, daily precipitation in millimeters, and daily temperature extremes in degrees Celsius. The PRCP_ATTRIBUTES column carries source flags. A recorded 0.0 and an empty PRCP cell mean different things.",
+      "try_next": [
+        "Ask for a summary and histogram of PRCP. Compare how many dates are present with how many precipitation readings contribute.",
+        "Explain the difference between a total of available readings and a complete monthly total. As another exercise, plot TMIN and TMAX as two measurements from the same date."
+      ],
+      "source_url": "https://www.ncei.noaa.gov/cdo-web/datasets/GHCND/stations/GHCND:USC00441593/detail",
+      "license": "U.S. public domain (NOAA data)",
+      "license_url": "https://www.noaa.gov/office-education/outreach-communication/faq",
+      "course_url": "https://astronomy.as.virginia.edu/weather-observations-observatory",
+      "course_label": "UVA Astronomy observatory station guide",
+      "attribution": "NOAA National Centers for Environmental Information, GHCN-Daily, Charlottesville 2 W (USC00441593). Exact CSV response for January 1–31, 2025, requesting precipitation and temperature extremes in metric units with source flags.",
+      "scope": "Original StatWeave exercise. Describe the available readings and account for blanks. One month alone does not estimate a local climate trend.",
+      "collection": "UVA and nearby",
+      "original_name": "mccormick-weather.csv",
+      "source_file": "./student-labs/uva-mccormick-weather/original.csv",
+      "sha256": "e1f7a798256d47229e0963aacb207466dc8e05402aded12c2974a63d76e17746"
+    },
+    {
+      "id": "uva-penguin-completeness",
+      "title": "UVA visualization workshop and penguin measurements",
+      "level": "Undergraduate and graduate",
+      "question": "Which penguin records contribute to a flipper-length versus body-mass plot, and how could pooling species change the picture?",
+      "setup": "UVA Library's ggplot2 workshop uses the Palmer Penguins teaching data. This upstream CSV has the full 344 rows, including missing values, species, island and year. The available sample can differ depending on which variables you choose.",
+      "try_next": [
+        "Ask for a scatter plot of flipper_length_mm and body_mass_g. Count how many rows are plotted and compare that with the count for sex.",
+        "Sketch separate panels for each species. Explain what the pooled relationship and within-species relationships each describe, and why island and species are hard to separate here."
+      ],
+      "source_url": "https://allisonhorst.github.io/palmerpenguins/",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "course_url": "https://library.virginia.edu/data/training/past-workshops#r",
+      "course_label": "UVA Library R workshops and ggplot2 teaching materials",
+      "attribution": "Allison Horst, Alison Hill, and Kristen Gorman, palmerpenguins, doi:10.5281/zenodo.3960218. Antarctic measurements from Gorman, Williams and Fraser (2014), doi:10.1371/journal.pone.0090081. Exact penguins.csv from upstream release revision e5bfd5f2c7da95b0823e9501b9013eb2ef124fa7.",
+      "scope": "Start with a descriptive figure and check complete rows for the chosen variables. Species-specific slopes are an extension, and the pooled pattern is descriptive.",
+      "collection": "UVA and nearby",
+      "original_name": "penguins.csv",
+      "source_file": "./student-labs/uva-penguin-completeness/original.csv",
+      "sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93"
+    },
+    {
+      "id": "uva-rivanna-peaks",
+      "title": "Rivanna River peaks and gaps in the record",
+      "level": "Undergraduate and graduate",
+      "question": "What do the recorded annual peaks tell you about the South Fork Rivanna River, and where is the record silent?",
+      "setup": "The USGS annual peak-flow export contains 24 water years at gage 02032515 near Charlottesville. The source rows are unsorted. Use water_year for the observation year and value for discharge in cubic feet per second. The REGULATED flag indicates flow affected by regulation or diversion.",
+      "try_next": [
+        "Ask for a scatter plot of water_year and value. Mark where annual observations are missing without connecting the gap.",
+        "Describe value and show a histogram, then explain what the median represents. Compare what you can read from the histogram with what you can see on the time plot."
+      ],
+      "source_url": "https://waterdata.usgs.gov/monitoring-location/USGS-02032515/",
+      "license": "U.S. public domain (USGS data)",
+      "license_url": "https://www.usgs.gov/faqs/are-usgs-reportspublications-copyrighted",
+      "course_url": "https://pollutionprevention.virginia.edu/stormwater-mgmt/watersheds/",
+      "course_label": "UVA Environmental Resources watershed guide",
+      "attribution": "U.S. Geological Survey, annual peak streamflow at South Fork Rivanna River near Charlottesville, VA, gage 02032515. Exact USGS peaks API CSV export for discharge parameter 00060.",
+      "scope": "Original StatWeave exercise. Describe the recorded peaks. The gap and regulation qualifier matter for any claim about flood risk or change over time.",
+      "collection": "UVA and nearby",
+      "original_name": "rivanna-peaks.csv",
+      "source_file": "./student-labs/uva-rivanna-peaks/original.csv",
+      "sha256": "3e588c1f42f44314ea39ee18f7ed811921718ac13baab8e31edeb54f2f5b4427"
+    },
+    {
+      "id": "uva-virginia-census",
+      "title": "UVA Census tutorial and the effect of weighting by population",
+      "level": "Undergraduate and graduate",
+      "source_kind": "extract",
+      "question": "How does an average across Virginia counties and independent cities differ from a summary across Virginia residents?",
+      "setup": "This extract recreates the 2010 county-level race-count query in a UVA Library tutorial using the original Census Summary File 1. Each row describes one of 134 county equivalents, including Charlottesville city and Albemarle County. P003001 is total population. P003002 and P003003 are the counts for White alone and Black or African American alone, respectively.",
+      "try_next": [
+        "Describe P003001 and show a histogram. Investigate which places contribute to the long tail and what one point or row represents.",
+        "Compare the mean of the 134 local Black-alone population shares with the statewide share computed from totals. Explain which question each calculation answers."
+      ],
+      "source_url": "https://www2.census.gov/census_2010/04-Summary_File_1/Virginia/",
+      "license": "U.S. public domain (Census Bureau data)",
+      "license_url": "https://www2.census.gov/foia/ds_policies/ds027.pdf#page=9",
+      "course_url": "https://library.virginia.edu/data/articles/using-census-data-api-with-r",
+      "course_label": "UVA Library tutorial on the Census data API",
+      "attribution": "U.S. Census Bureau, 2010 Decennial Census Summary File 1, Virginia, table P3. StatWeave joined the geographic headers to the published count segment and selected the three variables used in the UVA tutorial without changing their values.",
+      "scope": "The file contains historical area totals. Race-alone categories, county equivalents and the 2010 date matter when explaining the result. The weighting comparison is an extension of the verified descriptive workflow.",
+      "collection": "UVA and nearby",
+      "original_name": "virginia-census-2010-p3.csv",
+      "source_file": "./student-labs/uva-virginia-census/original.csv",
+      "sha256": "bfdd8986de8e5822aa90d7bea4c57d1fe1c23571ddf146177dbb03cd0031256f"
+    },
+    {
+      "id": "virginia-tech-gaming-counts",
+      "title": "Virginia Tech gaming-hours counts and the true sample size",
+      "level": "Undergraduate",
+      "source_kind": "transcription",
+      "question": "Do the two samples show the same distribution of weekly gaming hours? What is the sample size represented by the table?",
+      "setup": "This CSV transcribes the 12 published frequency cells from the Virginia Tech textbook exercise. Each row gives a researcher, an hours bin, and the number of students in the bin. Each researcher sampled 150 students.",
+      "try_next": [
+        "In Deterministic Offline Commands, ask for a chi-square test of Researcher and HoursBin weighted by Count, assuming independent observations for the exercise, and request a heatmap.",
+        "Compare the expected and observed counts. Sketch a plot using within-sample percentages and explain how to order the hour bins numerically."
+      ],
+      "source_url": "https://openstax.org/books/introductory-statistics/pages/1-practice",
+      "license": "CC BY-SA 4.0 (CSV transcription)",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "course_url": "https://pressbooks.lib.vt.edu/significantstatistics/chapter/chapter-1-extra-practice/",
+      "course_label": "Virginia Tech Significant Statistics, exercise 11",
+      "attribution": "StatWeave CSV transcription of the frequencies in John Morgan Russell, Significant Statistics: An Introduction to Statistics (Virginia Tech Libraries, 2025), Chapter 1 Extra Practice, figures 1.15–1.16, CC BY-SA 4.0. Source exercise adapted from Barbara Illowsky and Susan Dean, Introductory Statistics, OpenStax.",
+      "scope": "The file contains grouped counts. Use Count as frequency and check expected counts before interpreting the test. Within-bin hour values are unavailable.",
+      "collection": "UVA and nearby",
+      "original_name": "gaming-hours-counts.csv",
+      "source_file": "./student-labs/virginia-tech-gaming-counts/original.csv",
+      "sha256": "6947210ead56006a37b3f660607b98fa777c9fbdc5d7634a44bf2f11540bda74"
+    },
+    {
       "id": "wine-quality",
       "title": "Wine quality and ordered ratings",
       "level": "Undergraduate",
