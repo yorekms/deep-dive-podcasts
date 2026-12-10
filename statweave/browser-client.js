@@ -10,7 +10,7 @@
   var memVerifiedModel = '';
   var origFetch = window.fetch.bind(window);
 
-  var worker = new Worker('./pyodide-worker.js?v=102');
+  var worker = new Worker('./pyodide-worker.js?v=103');
   var seq = 1;
   var pending = new Map();
   var engineReady = false;
@@ -233,7 +233,7 @@
     }
     if (method === 'GET' && cleanPath === '/api/r_datasets' && !engineReady) {
       try {
-        var idxResp = await origFetch('./r_datasets_index.json?v=102');
+        var idxResp = await origFetch('./r_datasets_index.json?v=103');
         if (idxResp.ok) return idxResp;
       } catch (e) {}
     }
@@ -261,13 +261,14 @@
       banner.style.display = 'flex';
     }
 
+    var localModel = /\/open_model_(?:context|turn)$/.test(cleanPath);
     var res = await callWorker({
       method: method,
       path: apiPath,
       body: bodyObj,
       file: fileObj,
-      api_key: getSavedKey(),
-      api_model: getSavedModel()
+      api_key: localModel ? '' : getSavedKey(),
+      api_model: localModel ? '' : getSavedModel()
     });
 
     if (res.kind === 'binary') {

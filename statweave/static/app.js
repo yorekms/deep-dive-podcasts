@@ -863,8 +863,70 @@
     }
   }
 
+  function wireOpenModel() {
+    if (!window.StatWeaveOpenModel) return;
+    const mode = $('chat-mode-select');
+    const option = document.createElement('option');
+    option.value = 'open_model';
+    option.textContent = 'Open model · runs in this browser';
+    mode.appendChild(option);
+    const draft = $('draft-first-toggle');
+    const draftLabel = draft.closest('label');
+    const info = document.createElement('p');
+    info.id = 'open-model-info';
+    info.className = 'caption hidden';
+    info.textContent = 'First use downloads about 1.6 GB of model files. No key required. Approve the plan to run the statistics.';
+    info.setAttribute('role', 'status');
+    const stop = document.createElement('button');
+    stop.id = 'stop-open-model-btn';
+    stop.type = 'button';
+    stop.className = 'btn btn-ghost btn-sm hidden';
+    stop.textContent = 'Stop model';
+    stop.addEventListener('click', function () { window.StatWeaveOpenModel.stop(); });
+    $('chat-form').append(info, stop);
+    mode.addEventListener('change', function () {
+      const selected = mode.value === 'open_model';
+      info.classList.toggle('hidden', !selected);
+      draft.disabled = selected;
+      draftLabel.classList.toggle('hidden', selected);
+    });
+  }
+
+  async function openModelTurn(projectId, text) {
+    if (!projectId) throw new Error('Open a spreadsheet or choose a dataset before asking the open model.');
+    const base = '/api/projects/' + encodeURIComponent(projectId);
+    const info = $('open-model-info');
+    const stop = $('stop-open-model-btn');
+    const mode = $('chat-mode-select');
+    mode.disabled = true;
+    info.textContent = 'Preparing column information in this browser…';
+    try {
+      const start = await api(base + '/open_model_context', { method: 'POST', json: { message: text } });
+      stop.classList.remove('hidden');
+      info.textContent = 'Starting the open model…';
+      const decision = await window.StatWeaveOpenModel.generate(start.context, function (detail) {
+        info.textContent = detail;
+      });
+      stop.classList.add('hidden');
+      if (state.activeProjectId !== projectId) throw new Error('The active project changed. Send your question in that project.');
+      const ws = await api(base + '/open_model_turn', {
+        method: 'POST',
+        json: { message: text, base_digest: start.base_digest, decision: decision }
+      });
+      info.textContent = ws.pending_proposal ? 'Review the draft, then use Approve & Run.' : 'Open model replied locally.';
+      return ws;
+    } catch (error) {
+      info.textContent = error.message;
+      throw error;
+    } finally {
+      stop.classList.add('hidden');
+      mode.disabled = false;
+    }
+  }
+
   // --- Wire UI Events ---
   document.addEventListener('DOMContentLoaded', function () {
+    wireOpenModel();
     $('orcid-login-btn').addEventListener('click', function () { openOAuth('orcid'); });
     $('github-login-btn').addEventListener('click', function () { openOAuth('github'); });
 
@@ -1082,6 +1144,7 @@
       if (state.busy) return;
       var text = $('chat-input').value.trim();
       if (!text) return;
+      var chatMode = $('chat-mode-select').value;
       var autoExec = Boolean($('draft-first-toggle') ? $('draft-first-toggle').checked : true);
       $('chat-input').value = '';
       state.busy = true;
@@ -1089,7 +1152,10 @@
       $('send-btn').textContent = 'Working…';
       try {
         var ws;
-        if (!state.activeProjectId) {
+        if (chatMode === 'open_model') {
+          ws = await openModelTurn(state.activeProjectId, text);
+          renderWorkspace(ws);
+        } else if (!state.activeProjectId) {
           ws = await api('/api/projects/chat_start', {
             method: 'POST',
             json: {
@@ -1113,7 +1179,12 @@
           renderWorkspace(ws);
         }
       } catch (err) {
-        alert(err.message);
+        if (chatMode === 'open_model') {
+          $('chat-input').value = text;
+          $('open-model-info').textContent = err.message;
+        } else {
+          alert(err.message);
+        }
       } finally {
         state.busy = false;
         $('send-btn').disabled = false;
