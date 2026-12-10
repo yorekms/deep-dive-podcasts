@@ -291,7 +291,7 @@
     box.innerHTML = html;
 
     var actWrap = $('prep-actions-container');
-    if (actWrap) {
+    if (actWrap && ov.detected_layout !== 'possible_parallel_tables') {
       (ov.prep_actions || []).forEach(function (act) {
         var btn = document.createElement('button');
         btn.type = 'button';
@@ -366,7 +366,9 @@
     if (!cards.length) {
       var empty = document.createElement('p');
       empty.className = 'muted';
-      empty.textContent = 'No automatic exploratory cards available for this sheet. Describe what you want to plot in chat on the left.';
+      empty.textContent = ov.detected_layout === 'possible_parallel_tables'
+        ? 'Use the spreadsheet preview to review the table boundaries before choosing a figure.'
+        : 'No automatic exploratory cards available for this sheet. Describe what you want to plot in chat on the left.';
       container.appendChild(empty);
       return;
     }
@@ -484,7 +486,7 @@
           chips.push('Compare Group at each Timepoint with Holm-adjusted Welch t-test stars on a timecourse plot');
           chips.push('Run a Two-Way ANOVA testing Group, Timepoint, and interaction with grouped boxes');
         }
-      } else if (cols.length >= 2) {
+      } else if (cols.length >= 2 && ov.detected_layout !== 'possible_parallel_tables') {
         chips.push('Describe this spreadsheet and show all candidate figures');
         chips.push('Compare "' + cols[0] + '" and "' + cols[1] + '", independent observations');
         if (ov.detected_layout === 'long_grouped' || cols.length >= 3) {
@@ -927,6 +929,25 @@
   // --- Wire UI Events ---
   document.addEventListener('DOMContentLoaded', function () {
     wireOpenModel();
+    if (window.StatWeaveStudentLabs) {
+      window.StatWeaveStudentLabs.onLoad = async function (file, lab) {
+        if (state.busy) throw new Error('Wait for the current request to finish before opening a lab.');
+        state.busy = true;
+        try {
+          var form = new FormData();
+          form.append('file', file);
+          var ws = await api('/api/projects/upload', { method: 'POST', body: form });
+          if (!ws.source || ws.source.sha256 !== lab.sha256) {
+            throw new Error('The imported file did not match the original lab dataset.');
+          }
+          await refreshProjectsAndOpenLatest();
+          renderWorkspace(ws, { targetTab: 'data' });
+          renderProjectSwitcher();
+        } finally {
+          state.busy = false;
+        }
+      };
+    }
     $('orcid-login-btn').addEventListener('click', function () { openOAuth('orcid'); });
     $('github-login-btn').addEventListener('click', function () { openOAuth('github'); });
 
