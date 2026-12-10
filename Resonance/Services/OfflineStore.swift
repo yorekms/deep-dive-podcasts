@@ -107,6 +107,54 @@ final class OfflineStore: ObservableObject {
         return prebufferDir.appendingPathComponent("\(safe).m4a")
     }
 
+    /// Generates (once) a 44.1 kHz stereo 16-bit PCM silent WAV file for lock-screen-safe inter-episode pauses inside `AVQueuePlayer`.
+    func interEpisodeSilenceURL(durationSeconds: Double = 2.0) -> URL? {
+        let tenths = max(5, Int((durationSeconds * 10.0).rounded()))
+        let dest = prebufferDir.appendingPathComponent("resonance_silence_\(tenths)ds_44k.wav")
+        if fm.fileExists(atPath: dest.path),
+           let sz = (try? fm.attributesOfItem(atPath: dest.path)[.size] as? Int64), sz > 4096 {
+            markAccessibleWhileLocked(dest)
+            return dest
+        }
+
+        let sampleRate: UInt32 = 44_100
+        let channels: UInt16 = 2
+        let bitsPerSample: UInt16 = 16
+        let blockAlign: UInt16 = channels * (bitsPerSample / 8)
+        let byteRate: UInt32 = sampleRate * UInt32(blockAlign)
+        let frameCount = UInt32(Double(sampleRate) * durationSeconds)
+        let dataSize: UInt32 = frameCount * UInt32(blockAlign)
+        let riffSize: UInt32 = 36 + dataSize
+
+        var wav = Data(capacity: Int(44 + dataSize))
+        func appendLE<T: FixedWidthInteger>(_ val: T) {
+            var le = val.littleEndian
+            withUnsafeBytes(of: &le) { wav.append(contentsOf: $0) }
+        }
+        wav.append(contentsOf: "RIFF".utf8)
+        appendLE(riffSize)
+        wav.append(contentsOf: "WAVE".utf8)
+        wav.append(contentsOf: "fmt ".utf8)
+        appendLE(UInt32(16))
+        appendLE(UInt16(1)) // Linear PCM
+        appendLE(channels)
+        appendLE(sampleRate)
+        appendLE(byteRate)
+        appendLE(blockAlign)
+        appendLE(bitsPerSample)
+        wav.append(contentsOf: "data".utf8)
+        appendLE(dataSize)
+        wav.append(Data(count: Int(dataSize)))
+
+        do {
+            try wav.write(to: dest, options: .atomic)
+            markAccessibleWhileLocked(dest)
+            return dest
+        } catch {
+            return nil
+        }
+    }
+
     // MARK: - Permanent Offline Download
 
     func toggleOfflineDownload(for episode: PodcastEpisode) async {

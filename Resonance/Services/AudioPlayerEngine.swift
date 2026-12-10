@@ -32,7 +32,7 @@ final class AudioPlayerEngine: ObservableObject {
         didSet {
             UserDefaults.standard.set(playbackRate, forKey: "resonance_speed_v1")
             queuePlayer.defaultRate = playbackRate
-            if isPlaying {
+            if isPlaying && !isInInterEpisodePause {
                 queuePlayer.rate = playbackRate
             }
             updateNowPlayingInfo()
@@ -60,6 +60,9 @@ final class AudioPlayerEngine: ObservableObject {
     private var currentPlayerItem: AVPlayerItem?
     private var currentItemLoadedAt: Date?
     private var currentItemIsLocal: Bool = false
+    private var queuedSpacerItem: AVPlayerItem?
+    private var spacerItemIDs: Set<ObjectIdentifier> = []
+    private var isInInterEpisodePause: Bool = false
     private var queuedNextPlayerItem: AVPlayerItem?
     private var queuedNextDriveId: String?
     private var queuedNextInsertedAt: Date?
@@ -198,6 +201,9 @@ final class AudioPlayerEngine: ObservableObject {
             currentPlayerItem = nil
             currentItemLoadedAt = nil
             currentItemIsLocal = false
+            queuedSpacerItem = nil
+            spacerItemIDs.removeAll()
+            isInInterEpisodePause = false
             queuedNextPlayerItem = nil
             queuedNextDriveId = nil
             queuedNextInsertedAt = nil
@@ -222,6 +228,9 @@ final class AudioPlayerEngine: ObservableObject {
         currentPlayerItem = item
         currentItemLoadedAt = Date()
         currentItemIsLocal = isLocal
+        queuedSpacerItem = nil
+        spacerItemIDs.removeAll()
+        isInInterEpisodePause = false
         queuedNextPlayerItem = nil
         queuedNextDriveId = nil
         queuedNextInsertedAt = nil
@@ -312,12 +321,19 @@ final class AudioPlayerEngine: ObservableObject {
             markEpisodeCompleted(current.driveId)
         }
         guard let next = upNextEpisode ?? computeAdjacentEpisode(offset: 1) else { return }
+        // Manual Next skips the 2-second inter-episode spacer so user-triggered skips are instant!
+        if let spacer = queuedSpacerItem, queuePlayer.currentItem !== spacer {
+            queuePlayer.remove(spacer)
+            spacerItemIDs.remove(ObjectIdentifier(spacer))
+            queuedSpacerItem = nil
+        }
         // If AVQueuePlayer already has a healthy queued item for `next`, advance natively with 0ms gap!
         if let queued = queuedNextPlayerItem,
            queuedNextDriveId == next.driveId,
            queued.status != .failed,
            queuePlayer.items().contains(where: { $0 === queued }) {
             explicitlyPausedByUser = false
+            isInInterEpisodePause = false
             queuePlayer.defaultRate = playbackRate
             queuePlayer.advanceToNextItem()
             if queuePlayer.currentItem === queued {
@@ -492,7 +508,28 @@ final class AudioPlayerEngine: ObservableObject {
     }
 
     private func handleNativeQueueAdvance(to newItem: AVPlayerItem) {
+        // 2.0-second lock-screen-safe silent breathing pause between episodes (keeps CoreAudio active on CarPlay/lock screen!)
+        if spacerItemIDs.contains(ObjectIdentifier(newItem)) {
+            if let finishedEp = activeEpisode {
+                markEpisodeCompleted(finishedEp.driveId)
+            }
+            isInInterEpisodePause = true
+            currentPlayerItem = newItem
+            currentItemIsLocal = true
+            currentItemLoadedAt = Date()
+            if queuedSpacerItem === newItem {
+                queuedSpacerItem = nil
+            }
+            // Play the 2.0s silent WAV at 1.0× so the gap is always an exact 2.0 real seconds regardless of podcast speed
+            queuePlayer.defaultRate = playbackRate
+            if !explicitlyPausedByUser {
+                queuePlayer.playImmediately(atRate: 1.0)
+            }
+            return
+        }
+
         guard let nextEp = itemToEpisode[ObjectIdentifier(newItem)] else { return }
+        isInInterEpisodePause = false
         if let finishedEp = activeEpisode, finishedEp.driveId != nextEp.driveId {
             markEpisodeCompleted(finishedEp.driveId)
         }
@@ -500,6 +537,7 @@ final class AudioPlayerEngine: ObservableObject {
         let oldId = currentPlayerItem.map(ObjectIdentifier.init)
         if let oldId {
             itemToEpisode.removeValue(forKey: oldId)
+            spacerItemIDs.remove(oldId)
         }
 
         let promotedWasLocal = (queuedNextPlayerItem === newItem) ? queuedNextIsLocal : (OfflineStore.shared.playableLocalFileURL(for: nextEp.driveId) != nil)
@@ -634,6 +672,9 @@ final class AudioPlayerEngine: ObservableObject {
         currentPlayerItem = freshItem
         currentItemLoadedAt = Date()
         currentItemIsLocal = isLocal
+        queuedSpacerItem = nil
+        spacerItemIDs.removeAll()
+        isInInterEpisodePause = false
         queuedNextPlayerItem = nil
         queuedNextDriveId = nil
         queuedNextInsertedAt = nil
@@ -690,6 +731,27 @@ final class AudioPlayerEngine: ObservableObject {
         return catalogAll.first { $0.driveId != cur.driveId }
     }
 
+    private func insertUpNextWithSpacer(nextItem: AVPlayerItem, isLocal: Bool, nextEp: PodcastEpisode, after curItem: AVPlayerItem) {
+        var anchor = curItem
+        if let silenceURL = OfflineStore.shared.interEpisodeSilenceURL(durationSeconds: 2.0) {
+            let spacer = AVPlayerItem(url: silenceURL)
+            if queuePlayer.canInsert(spacer, after: curItem) {
+                queuePlayer.insert(spacer, after: curItem)
+                queuedSpacerItem = spacer
+                spacerItemIDs.insert(ObjectIdentifier(spacer))
+                anchor = spacer
+            }
+        }
+        if queuePlayer.canInsert(nextItem, after: anchor) {
+            queuePlayer.insert(nextItem, after: anchor)
+            queuedNextPlayerItem = nextItem
+            queuedNextDriveId = nextEp.driveId
+            queuedNextInsertedAt = Date()
+            queuedNextIsLocal = isLocal
+            itemToEpisode[ObjectIdentifier(nextItem)] = nextEp
+        }
+    }
+
     private func syncQueuedUpNextItem(forceFreshRemote: Bool = false) {
         prebufferTask?.cancel()
         if let queued = queuedNextPlayerItem {
@@ -701,6 +763,13 @@ final class AudioPlayerEngine: ObservableObject {
             queuedNextDriveId = nil
             queuedNextInsertedAt = nil
             queuedNextIsLocal = false
+        }
+        if let spacer = queuedSpacerItem {
+            if queuePlayer.currentItem !== spacer {
+                queuePlayer.remove(spacer)
+                spacerItemIDs.remove(ObjectIdentifier(spacer))
+            }
+            queuedSpacerItem = nil
         }
 
         updateActionAtItemEnd()
@@ -715,19 +784,12 @@ final class AudioPlayerEngine: ObservableObject {
 
         // Do not open remote Up-Next streams or download 40 MB prebuffers until active playback is actually flowing,
         // so the current episode gets 100% of startup bandwidth and starts instantaneously!
-        guard let curItem = currentPlayerItem else { return }
+        guard let curItem = currentPlayerItem, !isInInterEpisodePause else { return }
         let currentlyFlowing = (queuePlayer.timeControlStatus == .playing)
 
         if hasLocalNext || currentlyFlowing {
             if let (nextItem, isLocal) = buildPlayerItem(for: nextEp, preferFreshRemote: forceFreshRemote) {
-                if queuePlayer.canInsert(nextItem, after: curItem) {
-                    queuePlayer.insert(nextItem, after: curItem)
-                    queuedNextPlayerItem = nextItem
-                    queuedNextDriveId = nextEp.driveId
-                    queuedNextInsertedAt = Date()
-                    queuedNextIsLocal = isLocal
-                    itemToEpisode[ObjectIdentifier(nextItem)] = nextEp
-                }
+                insertUpNextWithSpacer(nextItem: nextItem, isLocal: isLocal, nextEp: nextEp, after: curItem)
                 isUpNextPrebuffered = isLocal
             }
         }
@@ -739,19 +801,17 @@ final class AudioPlayerEngine: ObservableObject {
     }
 
     private func ensureUpNextQueuedAndPrebufferedAfterPlaybackStarts() {
-        guard autoNextEnabled, sleepTimer != .endOfEpisode, let nextEp = upNextEpisode, let curItem = currentPlayerItem else {
+        guard !isInInterEpisodePause, autoNextEnabled, sleepTimer != .endOfEpisode, let nextEp = upNextEpisode, let curItem = currentPlayerItem else {
             return
         }
         if queuedNextPlayerItem == nil || queuedNextDriveId != nextEp.driveId {
+            if let spacer = queuedSpacerItem, queuePlayer.currentItem !== spacer {
+                queuePlayer.remove(spacer)
+                spacerItemIDs.remove(ObjectIdentifier(spacer))
+                queuedSpacerItem = nil
+            }
             if let (nextItem, isLocal) = buildPlayerItem(for: nextEp) {
-                if queuePlayer.canInsert(nextItem, after: curItem) {
-                    queuePlayer.insert(nextItem, after: curItem)
-                    queuedNextPlayerItem = nextItem
-                    queuedNextDriveId = nextEp.driveId
-                    queuedNextInsertedAt = Date()
-                    queuedNextIsLocal = isLocal
-                    itemToEpisode[ObjectIdentifier(nextItem)] = nextEp
-                }
+                insertUpNextWithSpacer(nextItem: nextItem, isLocal: isLocal, nextEp: nextEp, after: curItem)
                 isUpNextPrebuffered = isLocal
             }
         }
@@ -788,15 +848,31 @@ final class AudioPlayerEngine: ObservableObject {
                     }
                     let localItem = AVPlayerItem(url: localFile)
                     localItem.audioTimePitchAlgorithm = .timeDomain
-                    if let cur = self.currentPlayerItem,
-                       self.queuePlayer.currentItem === cur,
-                       self.queuePlayer.canInsert(localItem, after: cur) {
-                        self.queuePlayer.insert(localItem, after: cur)
-                        self.queuedNextPlayerItem = localItem
-                        self.queuedNextDriveId = nextEp.driveId
-                        self.queuedNextInsertedAt = Date()
-                        self.queuedNextIsLocal = true
-                        self.itemToEpisode[ObjectIdentifier(localItem)] = nextEp
+                    if let cur = self.currentPlayerItem, self.queuePlayer.currentItem === cur {
+                        let anchor: AVPlayerItem
+                        if let spacer = self.queuedSpacerItem, self.queuePlayer.items().contains(where: { $0 === spacer }) {
+                            anchor = spacer
+                        } else if !self.isInInterEpisodePause, let silenceURL = OfflineStore.shared.interEpisodeSilenceURL(durationSeconds: 2.0) {
+                            let newSpacer = AVPlayerItem(url: silenceURL)
+                            if self.queuePlayer.canInsert(newSpacer, after: cur) {
+                                self.queuePlayer.insert(newSpacer, after: cur)
+                                self.queuedSpacerItem = newSpacer
+                                self.spacerItemIDs.insert(ObjectIdentifier(newSpacer))
+                                anchor = newSpacer
+                            } else {
+                                anchor = cur
+                            }
+                        } else {
+                            anchor = cur
+                        }
+                        if self.queuePlayer.canInsert(localItem, after: anchor) {
+                            self.queuePlayer.insert(localItem, after: anchor)
+                            self.queuedNextPlayerItem = localItem
+                            self.queuedNextDriveId = nextEp.driveId
+                            self.queuedNextInsertedAt = Date()
+                            self.queuedNextIsLocal = true
+                            self.itemToEpisode[ObjectIdentifier(localItem)] = nextEp
+                        }
                     }
                 }
             }
@@ -809,7 +885,7 @@ final class AudioPlayerEngine: ObservableObject {
         let interval = CMTime(seconds: 0.5, preferredTimescale: 600)
         timeObserverToken = queuePlayer.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] cmTime in
             Task { @MainActor in
-                guard let self, let ep = self.activeEpisode else { return }
+                guard let self, !self.isInInterEpisodePause, let ep = self.activeEpisode else { return }
                 let sec = cmTime.seconds
                 guard sec.isFinite && sec >= 0 else { return }
                 self.currentTime = sec
@@ -912,7 +988,24 @@ final class AudioPlayerEngine: ObservableObject {
 
                 self.beginTransitionBackgroundTask()
 
-                // Check if AVQueuePlayer already moved or has our healthy queued item right behind `finishedItem`
+                // If the episode just finished and our 2.0s silent spacer is right behind it, enter the spacer cleanly!
+                if !self.spacerItemIDs.contains(finishedID),
+                   let spacer = self.queuedSpacerItem {
+                    if self.queuePlayer.currentItem === spacer {
+                        self.handleNativeQueueAdvance(to: spacer)
+                        return
+                    }
+                    if self.queuePlayer.items().contains(where: { $0 === spacer }) {
+                        self.queuePlayer.defaultRate = self.playbackRate
+                        self.queuePlayer.advanceToNextItem()
+                        if self.queuePlayer.currentItem === spacer {
+                            self.handleNativeQueueAdvance(to: spacer)
+                            return
+                        }
+                    }
+                }
+
+                // Check if AVQueuePlayer already moved or has our healthy queued next episode right behind `finishedItem`
                 if let queuedItem = self.queuedNextPlayerItem, queuedItem.status != .failed {
                     if self.queuePlayer.currentItem === queuedItem {
                         self.handleNativeQueueAdvance(to: queuedItem)
