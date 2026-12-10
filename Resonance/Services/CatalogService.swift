@@ -31,6 +31,12 @@ private struct RawHubJSON: Decodable, Sendable {
         let sources: [EpisodeSource]?
         let pdbs: [PdbStructure]?
         let trial: TrialDossier?
+        let audioPending: Bool?
+
+        enum CodingKeys: String, CodingKey {
+            case ep, id, label, gh, tag, notes, kind, homeHub, pairedWith, pairedTitle, sources, pdbs, trial
+            case audioPending = "audio_pending"
+        }
     }
 
     let slug: String?
@@ -156,8 +162,9 @@ final class CatalogService: ObservableObject {
                 for rawEp in sec.episodes ?? [] {
                     let driveId = rawEp.id.trimmingCharacters(in: .whitespacesAndNewlines)
                     guard !driveId.isEmpty else { continue }
-                    // Skip atlas-only clinical trial entries that have no podcast audio yet
-                    if slug == "clinical-trials", rawEp.gh == nil || rawEp.gh?.isEmpty == true {
+                    // Skip atlas-only entries (clinical trials, scientific theories dossiers, audio-pending) that have no podcast audio yet
+                    let hasGH = !(rawEp.gh?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+                    if !hasGH && (slug == "clinical-trials" || driveId.hasPrefix("atlas-") || driveId.hasPrefix("trial-") || rawEp.audioPending == true) {
                         continue
                     }
 
@@ -291,8 +298,19 @@ final class CatalogService: ObservableObject {
         guard let data = try? Data(contentsOf: cacheFileURL),
               let snap = try? JSONDecoder().decode(CatalogSnapshot.self, from: data),
               !snap.episodes.isEmpty else { return }
-        self.channels = snap.channels
-        self.episodes = snap.episodes
+        let playable = snap.episodes.filter { ep in
+            let hasGH = !(ep.ghUrl?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            return hasGH || (!ep.driveId.hasPrefix("atlas-") && !ep.driveId.hasPrefix("trial-"))
+        }
+        guard !playable.isEmpty else { return }
+        let validIds = Set(playable.map(\.driveId))
+        self.channels = snap.channels.map { ch in
+            var copy = ch
+            copy.episodeIds = ch.episodeIds.filter { validIds.contains($0) }
+            copy.episodeCount = copy.episodeIds.count
+            return copy
+        }
+        self.episodes = playable
     }
 
     private func saveSnapshot(_ snap: CatalogSnapshot) {

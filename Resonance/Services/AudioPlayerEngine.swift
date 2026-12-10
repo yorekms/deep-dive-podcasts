@@ -89,6 +89,7 @@ final class AudioPlayerEngine: ObservableObject {
     private var lastSavedTimestamp: Double = 0
     private var countedCompletionForId: String?
     private var activeItemRetryCount: Int = 0
+    private var consecutiveAutoSkipCount: Int = 0
     private var lastPrebufferRetryTime: Date = .distantPast
     private var transitionBgTaskId: UIBackgroundTaskIdentifier = .invalid
 
@@ -162,7 +163,7 @@ final class AudioPlayerEngine: ObservableObject {
         defaults.string(forKey: "resonance_last_drive_id_v1")
     }
 
-    func loadEpisode(_ episode: PodcastEpisode, playlist: [PodcastEpisode]? = nil, autoPlay: Bool = true) {
+    func loadEpisode(_ episode: PodcastEpisode, playlist: [PodcastEpisode]? = nil, autoPlay: Bool = true, isAutoSkip: Bool = false) {
         if let playlist, !playlist.isEmpty {
             self.playlistContext = playlist
         }
@@ -171,7 +172,10 @@ final class AudioPlayerEngine: ObservableObject {
         startupWatchdogTask?.cancel()
         prebufferTask?.cancel()
 
-        errorBanner = nil
+        if !isAutoSkip {
+            errorBanner = nil
+            consecutiveAutoSkipCount = 0
+        }
         resumedBannerTime = nil
         countedCompletionForId = nil
         lastSavedTimestamp = 0
@@ -259,6 +263,12 @@ final class AudioPlayerEngine: ObservableObject {
         guard let ep = activeEpisode else { return }
         explicitlyPausedByUser = false
         wasPlayingBeforeInterruption = false
+        consecutiveAutoSkipCount = 0
+
+        if isInInterEpisodePause {
+            playNextEpisode()
+            return
+        }
 
         // If cold-launched lazily (currentPlayerItem == nil), failed, or paused >20 min on a remote GitHub 30-min JWT,
         // load a fresh AVPlayerItem cleanly so playback starts on the first tap without ever hanging on "Buffering...".
@@ -414,6 +424,16 @@ final class AudioPlayerEngine: ObservableObject {
         updateNowPlayingInfo()
     }
 
+    private func inferredMIMEType(for url: URL) -> String {
+        switch url.pathExtension.lowercased() {
+        case "mp3": return "audio/mpeg"
+        case "wav": return "audio/wav"
+        case "aac": return "audio/aac"
+        case "m4a", "mp4", "m4b": return "audio/mp4"
+        default: return "audio/mp4"
+        }
+    }
+
     private func buildPlayerItem(for episode: PodcastEpisode, preferFreshRemote: Bool = false) -> (AVPlayerItem, Bool)? {
         if !preferFreshRemote, let localURL = OfflineStore.shared.playableLocalFileURL(for: episode.driveId) {
             let asset = AVURLAsset(url: localURL)
@@ -422,7 +442,13 @@ final class AudioPlayerEngine: ObservableObject {
             return (item, true)
         }
         guard let remoteURL = episode.primaryRemoteStreamURL else { return nil }
-        let asset = AVURLAsset(url: remoteURL)
+        // CRITICAL: GitHub Releases 302-redirects .m4a files to an extensionless Azure/GitHub UUID URL
+        // with `Content-Type: application/octet-stream`. iOS 17+ CoreMedia rejects that with -11828/-12847
+        // unless we explicitly declare the container MIME type via AVURLAssetOverrideMIMETypeKey ("audio/mp4").
+        let asset = AVURLAsset(
+            url: remoteURL,
+            options: [AVURLAssetOverrideMIMETypeKey: inferredMIMEType(for: remoteURL)]
+        )
         let item = AVPlayerItem(asset: asset)
         item.audioTimePitchAlgorithm = .timeDomain
         // Keep initial forward buffer snappy (10s) so cold-launch playback starts right away without stalling on "Buffering..."
@@ -450,8 +476,9 @@ final class AudioPlayerEngine: ObservableObject {
                 }
             }
 
-            // 2. After 7.5s total, if the very first stream is STILL stuck buffering, rebuild a fresh stream automatically
-            try? await Task.sleep(nanoseconds: 4_500_000_000)
+            // 2. After 20.0s total (giving 100+ MB archive ftypdash episodes room on cellular),
+            //    only rebuild if CoreMedia still hasn't opened headers or buffered any bytes at all.
+            try? await Task.sleep(nanoseconds: 17_000_000_000)
             guard !Task.isCancelled else { return }
             await MainActor.run {
                 guard let self,
@@ -459,6 +486,8 @@ final class AudioPlayerEngine: ObservableObject {
                       self.activeEpisode?.driveId == expectedDriveId,
                       self.queuePlayer.timeControlStatus != .playing,
                       let ep = self.activeEpisode,
+                      let cur = self.currentPlayerItem,
+                      (cur.status != .readyToPlay || cur.loadedTimeRanges.isEmpty),
                       self.activeItemRetryCount < 2 else { return }
                 self.activeItemRetryCount += 1
                 if let (freshItem, isLocal) = self.buildPlayerItem(for: ep, preferFreshRemote: true) {
@@ -490,6 +519,7 @@ final class AudioPlayerEngine: ObservableObject {
                     self.isBuffering = false
                     self.errorBanner = nil
                     self.activeItemRetryCount = 0
+                    self.consecutiveAutoSkipCount = 0
                     self.stallRecoveryTask?.cancel()
                     self.startupWatchdogTask?.cancel()
                     self.endTransitionBackgroundTask()
@@ -513,6 +543,8 @@ final class AudioPlayerEngine: ObservableObject {
             if let finishedEp = activeEpisode {
                 markEpisodeCompleted(finishedEp.driveId)
             }
+            itemStatusCancellable?.cancel()
+            startupWatchdogTask?.cancel()
             isInInterEpisodePause = true
             currentPlayerItem = newItem
             currentItemIsLocal = true
@@ -599,9 +631,9 @@ final class AudioPlayerEngine: ObservableObject {
                 case .readyToPlay:
                     self.isBuffering = false
                     self.errorBanner = nil
-                    let assetSeconds = item.asset.duration.seconds
-                    if assetSeconds.isFinite && assetSeconds > 30 {
-                        self.duration = assetSeconds
+                    let itemSeconds = item.duration.seconds
+                    if itemSeconds.isFinite && itemSeconds > 30 {
+                        self.duration = itemSeconds
                     }
                     let startPlayback: () -> Void = { [weak self] in
                         guard let self, self.currentPlayerItem === item, !self.explicitlyPausedByUser else { return }
@@ -653,14 +685,22 @@ final class AudioPlayerEngine: ObservableObject {
             return
         }
 
-        // Retry 3: If Auto-Next is enabled and this episode cannot stream right now, advance automatically so driving stays hands-free!
-        if autoNextEnabled && !explicitlyPausedByUser, let nextEp = upNextEpisode ?? computeAdjacentEpisode(offset: 1) {
+        // Retry 3: If Auto-Next is enabled and this episode cannot stream right now, advance automatically (up to 2 skips)
+        // so driving stays hands-free without infinite looping when genuinely offline!
+        if autoNextEnabled && !explicitlyPausedByUser && consecutiveAutoSkipCount < 2,
+           let nextEp = upNextEpisode ?? computeAdjacentEpisode(offset: 1) {
+            consecutiveAutoSkipCount += 1
             errorBanner = "Skipped unavailable stream — playing next episode."
-            loadEpisode(nextEp, autoPlay: true)
+            loadEpisode(nextEp, autoPlay: true, isAutoSkip: true)
             return
         }
 
-        errorBanner = "Stream interrupted — check signal or tap Offline to save onto iPhone."
+        let errNote = currentPlayerItem?.error?.localizedDescription
+        if let errNote, !errNote.isEmpty {
+            errorBanner = "Stream interrupted (\(errNote)) — check signal or tap Save Offline."
+        } else {
+            errorBanner = "Stream interrupted — check signal or tap Offline to save onto iPhone."
+        }
         isPlaying = false
         endTransitionBackgroundTask()
         updateNowPlayingInfo()
