@@ -2149,7 +2149,7 @@
     var dlLink = document.getElementById('crp-dl-link');
     var estudiaLink = document.getElementById('crp-estudia-link');
     var cinemaLink = document.getElementById('crp-cinema-link');
-    var CINEMA_HERO_EPS = { 2348: 1, 3748: 1, 3946: 1 };
+    var CINEMA_HERO_EPS = { 2348: 1, 3748: 1, 3946: 1, 3602: 1, 3953: 1, 3961: 1 };
     var studioLink = document.getElementById('crp-studio-link');
     var transcriptBtn = document.getElementById('crp-transcript-btn');
     var transcriptDrawer = document.getElementById('crp-transcript-drawer');
