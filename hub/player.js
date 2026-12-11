@@ -15,9 +15,9 @@
   if (window.__crpHubLoaded) return;
   window.__crpHubLoaded = true;
 
-  var CSS_TPL = "html{font-size:16px !important} #divider04,#divider01,#divider02,#divider03,#divider05,#divider06,#text04,#text06,#text07,#text03,#text01,#buttons03,#buttons04,#buttons05,#buttons02,#buttons01{display:none !important} .site-main>.inner,#main>.inner{width:min(96vw,1560px) !important;max-width:1560px !important;padding:28px 24px 145px 24px !important} #text02{font-size:34px !important;margin-bottom:6px !important;letter-spacing:-0.02em !important;line-height:1.15 !important} #text08{font-size:15px !important;opacity:0.88 !important;margin-bottom:14px !important;line-height:1.48 !important} .crp-hub-pill{transition:all 0.18s cubic-bezier(0.16,1,0.3,1)} .crp-hub-pill:hover{transform:translateY(-1px);border-color:{A} !important;background:rgba(30,41,59,0.94) !important;box-shadow:0 4px 12px rgba(0,0,0,0.35)} .crp-spd-btn,.crp-mini-chip{appearance:none;border:1px solid #334155;background:#131C31;color:#CBD5E1;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:7px;cursor:pointer;line-height:1.15;font-family:inherit;transition:all 0.15s ease} .crp-spd-btn:hover,.crp-mini-chip:hover{border-color:{A};color:#FFFFFF} .crp-spd-btn.active,.crp-mini-chip.active{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 10px {A}66} #crp-sources-chip{appearance:none;background:rgba(15,23,42,0.92);border:1px solid {A}88;color:{A};border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;transition:all 0.16s ease;box-shadow:0 0 10px {A}24} #crp-sources-chip:hover{background:rgba(30,41,59,0.98);border-color:{A};color:#FFFFFF;transform:translateY(-0.5px)} #crp-sources-chip.active{background:{A} !important;color:#090E1A !important;border-color:{A} !important;box-shadow:0 0 12px {A}66} .crp-ctrl-btn{appearance:none;border:1px solid #334155;background:#131C31;color:#E2E8F0;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-family:inherit;transition:all 0.15s ease} .crp-ctrl-btn:hover{border-color:{A};color:#FFFFFF;background:#1E293B} #crp-seek{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:#1E293B;outline:none;cursor:pointer;margin:0} #crp-seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:50%;background:{A};border:2px solid #FFFFFF;box-shadow:0 0 9px {A};cursor:pointer} #crp-seek::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:{A};border:2px solid #FFFFFF;box-shadow:0 0 9px {A};cursor:pointer} .crp-sec-pill{appearance:none;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.82);color:#CBD5E1;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;transition:all 0.16s ease;font-family:inherit} .crp-sec-pill:hover{border-color:{A};color:#FFFFFF} .crp-sec-pill.active{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 11px {A}55} .crp-done-pill{appearance:none;border:1px solid rgba(16,185,129,0.45);background:rgba(6,78,59,0.34);color:#6EE7B7;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;transition:all 0.16s ease;font-family:inherit} .crp-done-pill:hover{border-color:#34D399;color:#ECFDF5;background:rgba(6,95,70,0.52)} .crp-done-pill.active{background:#10B981;color:#052E16;border-color:#34D399;box-shadow:0 0 11px rgba(16,185,129,0.5)} .crp-ep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;width:100%;margin:6px 0 18px 0} .crp-ep-btn{display:flex;flex-direction:column;justify-content:center;gap:4px;width:100%;min-height:46px;padding:10px 13px;border-radius:10px;text-decoration:none !important;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.15);box-shadow:0 3px 10px rgba(0,0,0,0.24);backdrop-filter:blur(10px);color:#F8FAFC !important;font-size:13px;font-weight:600;line-height:1.34;text-align:left;box-sizing:border-box;transition:all 0.16s ease} .crp-ep-btn:hover{transform:translateY(-1px);background:rgba(30,41,59,0.95);border-color:{A};box-shadow:0 6px 16px rgba(0,0,0,0.4),0 0 12px {A}2B} .crp-ep-top{display:flex;align-items:flex-start;gap:9px;width:100%} .crp-ep-ico{width:18px;height:18px;margin-top:1px;border-radius:50%;background:{A}22;color:{A};display:inline-flex;align-items:center;justify-content:center;font-size:8.5px;flex-shrink:0;border:1px solid {A}55} .crp-ep-lbl{flex:1;min-width:0;white-space:normal;overflow:visible;display:block;font-size:13.3px;font-weight:700;color:#FFFFFF;line-height:1.32;word-break:break-word} .crp-ep-sub{display:block;width:100%;padding-left:27px;box-sizing:border-box;font-size:11.7px;font-weight:500;color:#CBD5E1;line-height:1.38;word-break:break-word} .crp-ep-tag{font-size:9.5px;font-weight:800;color:{A};background:{A}1A;border:1px solid {A}44;padding:2px 7px;margin-top:1px;border-radius:999px;flex-shrink:0;white-space:nowrap} .crp-ep-tag[data-kind=\"one-medicine\"]{color:#38BDF8;background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.45)} .crp-ep-tag[data-kind=\"clinical-cluster\"]{color:#FBBF24;background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.45)} .crp-ep-tag[data-kind=\"debate\"]{color:#C084FC;background:rgba(192,132,252,0.15);border-color:rgba(192,132,252,0.42)} .crp-ep-tag[data-kind=\"shoulders-of-giants\"]{color:#FCD34D;background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.48)} .crp-ep-tag[data-kind=\"one-angstrom\"]{color:#5EEAD4;background:rgba(20,184,166,0.16);border-color:rgba(20,184,166,0.46)} .crp-ep-tag[data-kind=\"one-angstrom-giants\"]{color:#F9A8D4;background:rgba(244,114,182,0.17);border-color:rgba(244,114,182,0.52)} .crp-ep-tag[data-kind=\"enhancement\"]{color:#FCA5A5;background:rgba(239,68,68,0.17);border-color:rgba(239,68,68,0.52)} .crp-ep-tag[data-kind=\"vice\"]{color:#BEF264;background:rgba(132,204,22,0.16);border-color:rgba(163,230,53,0.52)} .crp-fmt-bar{width:100%;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.10);display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:10.5px;color:#94A3B8} .crp-fmt-pill{appearance:none;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.75);color:#CBD5E1;font-size:10.2px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-family:inherit;transition:all 0.15s ease} .crp-fmt-pill:hover{border-color:{A};color:#FFFFFF;background:rgba(30,41,59,0.92)} .crp-fmt-pill.active{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 9px {A}55} .crp-fmt-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0} .crp-ep-cnt{font-size:9.5px;font-weight:900;color:#6EE7B7;background:rgba(16,185,129,0.20);border:1px solid rgba(52,211,153,0.52);padding:1px 6px;margin-top:1px;border-radius:999px;flex-shrink:0;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer;transition:all 0.15s ease} .crp-ep-cnt:hover{background:#10B981;color:#052E16;border-color:#34D399} .crp-paired-debate-card{border-left:3px solid #C084FC !important;background:linear-gradient(135deg,rgba(46,16,101,0.34),rgba(15,23,42,0.88)) !important} .crp-paired-line{display:block;width:100%;padding-left:27px;box-sizing:border-box;font-size:10.7px;font-weight:800;color:#D8B4FE;line-height:1.32;margin-top:1px} .crp-ep-chk{width:16px;height:16px;margin-top:1px;border-radius:50%;border:1px solid rgba(148,163,184,0.38);background:rgba(15,23,42,0.55);color:transparent;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;flex-shrink:0;cursor:pointer;transition:all 0.15s ease} .crp-ep-chk:hover{border-color:#34D399;color:#6EE7B7;background:rgba(16,185,129,0.20);transform:scale(1.14)} .crp-inprog-card{border-left:3px solid #F59E0B !important;background:rgba(30,27,18,0.80) !important} .crp-inprog-card .crp-ep-ico{border-color:#F59E0B;color:#FBBF24;background:rgba(245,158,11,0.18)} .crp-done-card{background:rgba(6,78,59,0.38) !important;border:1px solid rgba(16,185,129,0.50) !important;border-left:3px solid #10B981 !important} .crp-done-card:hover{background:rgba(6,95,70,0.54) !important;border-color:#34D399 !important} .crp-done-card .crp-ep-ico{background:rgba(16,185,129,0.22);border-color:#10B981;color:#34D399;font-weight:900} .crp-done-card .crp-ep-lbl{color:#CBD5E1 !important} .crp-done-card .crp-ep-sub{color:#94A3B8 !important} .crp-done-card .crp-ep-tag{color:#6EE7B7;background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.38)} .crp-done-card .crp-ep-chk{background:#10B981;border-color:#34D399;color:#052E16;box-shadow:0 0 8px rgba(16,185,129,0.45)} .crp-playing-card{border-color:{A} !important;box-shadow:0 0 0 2px {A}66,0 8px 20px rgba(0,0,0,0.5) !important;background:rgba(30,41,59,0.96) !important} #crp-sources-drawer{display:none;max-height:min(52vh,380px);overflow-y:auto;background:#070D1C;border:1px solid {A}66;border-radius:13px;padding:10px 12px;margin-bottom:9px;font-size:11.8px;line-height:1.48;color:#E2E8F0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)} #crp-sources-drawer a{color:{A};text-decoration:none;font-weight:700} #crp-sources-drawer a:hover{text-decoration:underline} .crp-src-card{padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.10);margin-bottom:6px;transition:border-color 0.15s ease,background 0.15s ease} .crp-src-card:hover{border-color:{A}88;background:rgba(30,41,59,0.94)} .crp-pdb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:7px;margin-bottom:10px} .crp-pdb-card{padding:8px 10px;border-radius:10px;background:linear-gradient(145deg,rgba(13,31,45,0.92),rgba(15,23,42,0.92));border:1px solid rgba(45,212,191,0.40);transition:border-color 0.15s ease,transform 0.15s ease} .crp-pdb-card:hover{border-color:#2DD4BF;transform:translateY(-1px)} .crp-ext-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;text-decoration:none !important;line-height:1.35;transition:all 0.14s ease;white-space:nowrap} .crp-pdb-pill{background:rgba(20,184,166,0.18);border:1px solid rgba(45,212,191,0.55);color:#5EEAD4 !important} .crp-pdb-pill:hover{background:#2DD4BF;color:#042F2E !important} .crp-mol-pill{background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.52);color:#7DD3FC !important} .crp-mol-pill:hover{background:#38BDF8;color:#082F49 !important} .crp-pmc-pill{background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.50);color:#6EE7B7 !important} .crp-pmc-pill:hover{background:#34D399;color:#052E16 !important} .crp-cite-pill{background:rgba(148,163,184,0.14);border:1px solid rgba(148,163,184,0.40);color:#E2E8F0 !important} .crp-cite-pill:hover{border-color:{A};color:#FFFFFF !important;background:rgba(30,41,59,0.95)} #crp-transcript-drawer{display:none;max-height:min(54vh,380px);overflow-y:auto;background:#080E1E;border:1px solid {A}66;border-radius:13px;padding:10px 12px;margin-bottom:9px;font-size:12px;line-height:1.5;color:#E2E8F0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)} #crp-transcript-drawer.crp-big-txt{font-size:14px;line-height:1.6} .crp-tr-tab{appearance:none;border:none;background:transparent;color:#94A3B8;font-size:10.8px;font-weight:700;padding:4px 9px;border-radius:7px;cursor:pointer;font-family:inherit;transition:all 0.15s ease} .crp-tr-tab:hover{color:#FFFFFF} .crp-tr-tab.active{background:{A};color:#090E1A;font-weight:800} .crp-tr-turn{padding:7px 10px;border-radius:10px;margin-bottom:6px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.08);cursor:pointer;transition:all 0.14s ease} .crp-tr-turn:hover{border-color:{A}88;background:rgba(30,41,59,0.92)} .crp-tr-turn.active{border-color:{A};background:rgba(15,23,42,0.98);box-shadow:0 0 0 1px {A}66,0 4px 12px rgba(0,0,0,0.4)} .crp-quiz-opt{display:block;width:100%;text-align:left;margin-top:5px;padding:6px 9px;border-radius:8px;border:1px solid #334155;background:#0F172A;color:#E2E8F0;font-size:11.5px;font-family:inherit;cursor:pointer;transition:all 0.14s ease} .crp-quiz-opt:hover{border-color:{A};color:#FFFFFF} @media (max-width:780px){.crp-ep-grid{grid-template-columns:1fr} .site-main>.inner,#main>.inner{padding:20px 14px 145px 14px !important} #text02{font-size:26px !important} } .crp-stance-badge{display:inline-flex;align-items:center;gap:4px;font-size:9.6px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0;letter-spacing:0.01em} .crp-theory-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-left:27px;margin-top:4px;box-sizing:border-box} .crp-theory-meta{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:10.3px;color:#94A3B8;font-weight:600} .crp-theory-open-btn{appearance:none;border:1px solid {A}77;background:rgba(14,116,144,0.22);color:#BAE6FD;font-size:10.3px;font-weight:800;padding:3px 9px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.15s ease} .crp-theory-open-btn:hover{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 10px {A}55} .crp-atlas-only .crp-ep-ico{background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.45);color:#7DD3FC;font-size:10.5px} .crp-stance-pill{appearance:none;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.82);color:#CBD5E1;font-size:10.4px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit;transition:all 0.15s ease} .crp-stance-pill:hover{border-color:{A};color:#FFFFFF;background:rgba(30,41,59,0.94)} .crp-stance-pill.active{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 10px {A}55} #crp-theory-modal{display:none;position:fixed;inset:0;background:rgba(3,7,18,0.86);backdrop-filter:blur(10px);z-index:1000002;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;text-align:left} #crp-theory-modal-box{width:100%;max-width:980px;max-height:90vh;overflow-y:auto;background:#080F1E;border:1px solid {A}77;border-radius:20px;padding:22px 24px;box-shadow:0 28px 80px rgba(0,0,0,0.92),0 0 42px {A}26;color:#F8FAFC;box-sizing:border-box} .crp-tm-sec-title{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;margin:14px 0 7px 0;display:flex;align-items:center;gap:6px} .crp-tm-box{padding:11px 14px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.10);font-size:12.6px;line-height:1.54;color:#E2E8F0} .crp-tm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:10px} .crp-tm-timeline{position:relative;padding-left:18px;border-left:2px solid rgba(56,189,248,0.35);margin:6px 0 2px 6px} .crp-tm-tl-item{position:relative;margin-bottom:9px;font-size:12.2px;line-height:1.45;color:#CBD5E1} .crp-tm-tl-item:last-child{margin-bottom:0} .crp-tm-tl-dot{position:absolute;left:-24px;top:4px;width:10px;height:10px;border-radius:50%;background:#38BDF8;border:2px solid #080F1E;box-shadow:0 0 8px rgba(56,189,248,0.65)} .crp-tm-tl-yr{font-weight:800;color:#7DD3FC;margin-right:6px;font-variant-numeric:tabular-nums} .crp-rival-pill{appearance:none;border:1px solid rgba(245,158,11,0.45);background:rgba(120,53,15,0.34);color:#FDE68A;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.14s ease} .crp-rival-pill:hover{background:#F59E0B;color:#090E1A;border-color:#FBBF24} .crp-paper-card{padding:10px 12px;border-radius:11px;background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.10);margin-bottom:7px;transition:border-color 0.15s ease} .crp-paper-card.role-supporting{border-left:3px solid #10B981} .crp-paper-card.role-refuting{border-left:3px solid #FB7185} .crp-paper-card.role-foundational{border-left:3px solid #38BDF8} .crp-paper-card.role-null_mixed{border-left:3px solid #F59E0B} .crp-role-chip{display:inline-flex;align-items:center;font-size:9.4px;font-weight:800;padding:1px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap} .crp-role-chip.supporting{color:#6EE7B7;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.48)} .crp-role-chip.refuting{color:#FDA4AF;background:rgba(244,63,94,0.18);border:1px solid rgba(251,113,133,0.48)} .crp-role-chip.foundational{color:#BAE6FD;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.48)} .crp-role-chip.null_mixed{color:#FDE68A;background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.48)} .crp-link-chip{display:inline-flex;align-items:center;gap:3px;font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap} .crp-link-chip.direct{color:#7DD3FC;background:rgba(14,116,144,0.24);border:1px solid rgba(56,189,248,0.48)} .crp-link-chip.indirect{color:#DDD6FE;background:rgba(139,92,246,0.24);border:1px solid rgba(167,139,250,0.58)} .crp-prox-chip{display:inline-flex;align-items:center;gap:3px;font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;letter-spacing:0.02em;white-space:nowrap} .crp-prox-chip.direct-test{color:#7DD3FC;background:rgba(14,116,144,0.26);border:1px solid rgba(56,189,248,0.52)} .crp-prox-chip.indirect-constraint{color:#DDD6FE;background:rgba(139,92,246,0.24);border:1px solid rgba(167,139,250,0.58)} .crp-prox-chip.adjacent-clue{color:#C7D2FE;background:rgba(79,70,229,0.26);border:1px solid rgba(129,140,248,0.55)} .crp-pillar-chip{appearance:none;display:inline-flex;align-items:center;gap:3px;font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;color:#BAE6FD;background:rgba(30,58,138,0.44);border:1px solid rgba(96,165,250,0.52);cursor:pointer;font-family:inherit;white-space:nowrap;transition:all 0.14s ease} .crp-pillar-chip:hover{background:#38BDF8;color:#090E1A;border-color:#38BDF8} .crp-tier-chip{display:inline-flex;align-items:center;font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;color:#E2E8F0;background:rgba(51,65,85,0.65);border:1px solid rgba(148,163,184,0.42);white-space:nowrap} .crp-tier-chip.tier-high{color:#FDE68A;background:rgba(120,53,15,0.38);border-color:rgba(251,191,36,0.52)} .crp-living-chip{display:inline-flex;align-items:center;gap:3px;font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;color:#5EEAD4;background:rgba(13,148,136,0.22);border:1px solid rgba(45,212,191,0.52);white-space:nowrap} .crp-bridge-note{font-size:11.3px;color:#E0E7FF;line-height:1.44;margin-bottom:6px;padding:6px 9px;border-radius:7px;background:rgba(79,70,229,0.16);border-left:2px solid #818CF8} .crp-escape-note{font-size:11.2px;color:#FDE68A;line-height:1.42;margin-bottom:7px;padding:5px 8px;border-radius:7px;background:rgba(120,53,15,0.24);border-left:2px solid #F59E0B} .crp-eb-bar{display:flex;width:100%;height:10px;border-radius:999px;overflow:hidden;background:rgba(2,6,23,0.78);border:1px solid rgba(255,255,255,0.10);margin:6px 0 9px 0;gap:1px} .crp-eb-seg{height:100%;transition:width 0.25s ease;min-width:4px} .crp-eb-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .crp-eb-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.3px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap} .crp-mom-pill{display:inline-flex;align-items:center;gap:5px;font-size:10.2px;font-weight:800;padding:2px 10px;border-radius:999px;letter-spacing:0.02em;white-space:nowrap} .crp-pillars-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px;margin-top:6px} .crp-pillar-card{appearance:none;text-align:left;width:100%;padding:10px 11px;border-radius:12px;background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(8,15,30,0.96));border:1px solid rgba(255,255,255,0.12);cursor:pointer;font-family:inherit;color:#E2E8F0;display:flex;flex-direction:column;justify-content:space-between;gap:6px;transition:all 0.16s ease;box-sizing:border-box} .crp-pillar-card:hover{border-color:{A};background:rgba(15,23,42,0.98);transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,0.38)} .crp-pillar-card.active{border-color:{A};background:linear-gradient(145deg,rgba(14,116,144,0.32),rgba(15,23,42,0.96));box-shadow:0 0 0 1px {A},0 0 18px {A}44} .crp-pillar-id{font-size:9.6px;font-weight:900;padding:1px 6px;border-radius:6px;color:#BAE6FD;background:rgba(14,116,144,0.34);border:1px solid rgba(56,189,248,0.48);letter-spacing:0.04em} .crp-pillar-st{font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap} .crp-pillar-st.st-intact{color:#6EE7B7;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.52)} .crp-pillar-st.st-narrowed{color:#7DD3FC;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.52)} .crp-pillar-st.st-cracked{color:#FDE68A;background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.52)} .crp-pillar-st.st-broken{color:#FDA4AF;background:rgba(244,63,94,0.20);border:1px solid rgba(251,113,133,0.56)} .crp-pillar-st.st-unresolved{color:#DDD6FE;background:rgba(139,92,246,0.20);border:1px solid rgba(167,139,250,0.55)} .crp-pillar-filter-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 11px;margin:0 0 8px 0;border-radius:10px;background:rgba(14,116,144,0.24);border:1px solid rgba(56,189,248,0.55);font-size:11.2px;color:#BAE6FD;font-weight:700} .crp-pillar-filter-bar.active{display:flex} .crp-pillar-clear-btn{appearance:none;border:1px solid rgba(56,189,248,0.55);background:rgba(8,15,30,0.88);color:#7DD3FC;font-size:10.3px;font-weight:800;padding:2px 9px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.14s ease} .crp-pillar-clear-btn:hover{background:#38BDF8;color:#090E1A} .crp-settled-bar{padding:9px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(13,148,136,0.20),rgba(15,23,42,0.92));border:1px solid rgba(45,212,191,0.45);font-size:12px;line-height:1.48;color:#CCFBF1;margin-bottom:8px} .crp-steel-card{padding:11px 13px;border-radius:12px;background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.10);display:flex;flex-direction:column;justify-content:space-between;gap:8px} .crp-steel-card.side-a{border-left:3px solid #10B981;background:linear-gradient(160deg,rgba(16,185,129,0.09),rgba(15,23,42,0.92))} .crp-steel-card.side-b{border-left:3px solid #FB7185;background:linear-gradient(160deg,rgba(244,63,94,0.09),rgba(15,23,42,0.92))} .crp-steel-hardest{padding:7px 9px;border-radius:8px;background:rgba(120,53,15,0.22);border:1px solid rgba(251,191,36,0.34);font-size:11.3px;line-height:1.44;color:#FEF3C7} .crp-sim-box{padding:12px 14px;border-radius:13px;background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(8,15,30,0.96));border:1px solid rgba(167,139,250,0.42)} .crp-compass-labels{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.2px;font-weight:800;margin-bottom:5px;flex-wrap:wrap} .crp-compass-track{position:relative;height:14px;border-radius:999px;background:linear-gradient(90deg,rgba(16,185,129,0.58) 0%,rgba(56,189,248,0.36) 28%,rgba(245,158,11,0.42) 50%,rgba(244,63,94,0.58) 100%);border:1px solid rgba(255,255,255,0.18);margin:6px 0 8px 0;box-shadow:inset 0 2px 6px rgba(0,0,0,0.45)} .crp-compass-mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,0.38);transform:translateX(-50%)} .crp-compass-base{position:absolute;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,0.58);border-radius:2px;transform:translateX(-50%)} .crp-compass-needle{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#FFFFFF;border:3px solid #38BDF8;box-shadow:0 0 14px rgba(56,189,248,0.85),0 2px 6px rgba(0,0,0,0.7);transform:translate(-50%,-50%);transition:left 0.36s cubic-bezier(0.22,1,0.36,1),border-color 0.25s ease} .crp-sim-readout{padding:8px 11px;border-radius:9px;background:rgba(2,6,23,0.64);border:1px solid rgba(255,255,255,0.09);font-size:11.6px;line-height:1.46;color:#E2E8F0;margin:8px 0 10px 0} .crp-flip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px} .crp-flip-card{appearance:none;text-align:left;width:100%;padding:9px 11px;border-radius:11px;background:rgba(15,23,42,0.84);border:1px solid rgba(255,255,255,0.12);cursor:pointer;font-family:inherit;color:#E2E8F0;transition:all 0.16s ease;box-sizing:border-box} .crp-flip-card:hover{border-color:#A78BFA;background:rgba(30,41,59,0.92)} .crp-flip-card.active{border-color:#C4B5FD;background:linear-gradient(135deg,rgba(139,92,246,0.24),rgba(15,23,42,0.95));box-shadow:0 0 0 1px rgba(196,181,253,0.65),0 0 14px rgba(139,92,246,0.35)} .crp-flip-shift{display:inline-flex;align-items:center;font-size:9.6px;font-weight:800;padding:1px 7px;border-radius:999px;white-space:nowrap} .crp-flip-shift.to-a{color:#6EE7B7;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.48)} .crp-flip-shift.to-b{color:#FDA4AF;background:rgba(244,63,94,0.18);border:1px solid rgba(251,113,133,0.50)} .crp-flip-shift.to-mid{color:#DDD6FE;background:rgba(139,92,246,0.18);border:1px solid rgba(167,139,250,0.48)} .crp-lineage-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:7px;margin-bottom:9px} .crp-lineage-pill{appearance:none;text-align:left;width:100%;padding:8px 11px;border-radius:11px;background:rgba(14,116,144,0.18);border:1px solid rgba(56,189,248,0.42);color:#BAE6FD;cursor:pointer;font-family:inherit;transition:all 0.15s ease;box-sizing:border-box} .crp-lineage-pill:hover{background:rgba(14,116,144,0.36);border-color:#38BDF8;color:#FFFFFF;box-shadow:0 0 12px rgba(56,189,248,0.32)} .crp-stakes-list{margin:5px 0 0 0;padding-left:18px;font-size:11.8px;line-height:1.48;color:#E2E8F0} .crp-stakes-list li{margin-bottom:4px} .crp-stakes-list li:last-child{margin-bottom:0} .crp-lit-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 10px 0} .crp-lit-tab{appearance:none;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.85);color:#CBD5E1;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.14s ease} .crp-lit-tab:hover{border-color:{A};color:#FFFFFF;background:rgba(30,41,59,0.95)} .crp-lit-tab.active{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 10px {A}55;font-weight:800} .crp-h2h-table-wrap{overflow-x:auto;margin:8px 0;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(2,6,23,0.58)} .crp-h2h-table{width:100%;border-collapse:collapse;font-size:11.4px;line-height:1.42;text-align:left} .crp-h2h-table th{padding:7px 9px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.92)} .crp-h2h-table td{padding:7px 9px;vertical-align:top;border-bottom:1px solid rgba(255,255,255,0.07);color:#E2E8F0} .crp-h2h-table tr:last-child td{border-bottom:none} .crp-h2h-table tbody tr:nth-child(even){background:rgba(15,23,42,0.42)} .crp-hatch-box{margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(120,53,15,0.18);border:1px solid rgba(251,191,36,0.34)} .crp-hatch-list{margin:5px 0 0 0;padding-left:18px;font-size:11.5px;line-height:1.46;color:#FEF3C7} .crp-hatch-list li{margin-bottom:4px} .crp-hatch-list li:last-child{margin-bottom:0} .crp-h2h-details{margin-top:9px;border-radius:10px;border:1px solid rgba(56,189,248,0.34);background:rgba(2,6,23,0.62);overflow:hidden} .crp-h2h-details summary{cursor:pointer;padding:8px 11px;font-size:11.4px;font-weight:800;color:#7DD3FC;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none} .crp-h2h-details summary::-webkit-details-marker{display:none} .crp-h2h-details[open] summary{border-bottom:1px solid rgba(56,189,248,0.22);background:rgba(14,116,144,0.16)} .crp-proto-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;padding:10px 11px} .crp-proto-cell{padding:7px 9px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);font-size:11.4px;line-height:1.44;color:#E2E8F0} .crp-proto-k{font-size:9.8px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#7DD3FC;margin-bottom:3px} .crp-proto-yaml{margin:0 11px 11px 11px;padding:8px 10px;border-radius:8px;background:#040812;border:1px solid rgba(255,255,255,0.09);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.6px;line-height:1.42;color:#CBD5E1;max-height:210px;overflow:auto;white-space:pre-wrap;word-break:break-word} #crp-diag-panel{display:none;width:100%;margin:0 auto 14px auto;padding:14px 16px;background:linear-gradient(145deg,rgba(14,116,144,0.22),rgba(9,14,26,0.94));border:1px solid rgba(56,189,248,0.52);border-radius:14px;box-sizing:border-box;text-align:left} .crp-diag-sample{appearance:none;border:1px solid rgba(56,189,248,0.38);background:rgba(15,23,42,0.85);color:#BAE6FD;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.14s ease} .crp-diag-sample:hover{background:#38BDF8;color:#090E1A;border-color:#38BDF8} .crp-diag-res-card{padding:11px 13px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.12);margin-top:8px} .crp-stealth-pill{display:inline-block;font-size:10px;font-weight:700;color:#CBD5E1;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.32);padding:2px 7px;border-radius:999px} .crp-theory-debate-btn{appearance:none;border:1px solid rgba(192,132,252,0.62);background:rgba(126,34,206,0.28);color:#F3E8FF;font-size:10.3px;font-weight:800;padding:3px 9px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.15s ease} .crp-theory-debate-btn:hover{background:#C084FC;color:#090E1A;border-color:#E9D5FF;box-shadow:0 0 10px rgba(192,132,252,0.55)} .crp-theory-debate-btn.queued{border-color:rgba(251,191,36,0.55);background:rgba(120,53,15,0.34);color:#FDE68A} .crp-theory-debate-btn.queued:hover{background:#F59E0B;color:#090E1A;border-color:#FBBF24} .crp-pdb-chip{display:inline-flex;align-items:center;gap:3px;font-size:9.3px;font-weight:800;padding:1px 7px;border-radius:999px;color:#A5F3FC;background:rgba(8,145,178,0.22);border:1px solid rgba(34,211,238,0.48);white-space:nowrap;text-decoration:none} .crp-pdb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:8px;margin-top:6px} .crp-pdb-card{padding:9px 11px;border-radius:11px;background:rgba(15,23,42,0.90);border:1px solid rgba(34,211,238,0.34);border-left:3px solid #22D3EE;font-size:11.3px;line-height:1.44;color:#E2E8F0} .crp-tm-debate-banner{margin:11px 0 6px 0;padding:11px 14px;border-radius:13px;background:linear-gradient(135deg,rgba(107,33,168,0.34),rgba(15,23,42,0.95));border:1px solid rgba(192,132,252,0.56)}";
+  var CSS_TPL = "html{font-size:16px !important} #divider04,#divider01,#divider02,#divider03,#divider05,#divider06,#text04,#text06,#text07,#text03,#text01,#buttons03,#buttons04,#buttons05,#buttons02,#buttons01{display:none !important} .site-main>.inner,#main>.inner{width:min(96vw,1560px) !important;max-width:1560px !important;padding:28px 24px 145px 24px !important} #text02{font-size:34px !important;margin-bottom:6px !important;letter-spacing:-0.02em !important;line-height:1.15 !important} #text08{font-size:15px !important;opacity:0.88 !important;margin-bottom:14px !important;line-height:1.48 !important} .crp-hub-pill{transition:all 0.18s cubic-bezier(0.16,1,0.3,1)} .crp-hub-pill:hover{transform:translateY(-1px);border-color:{A} !important;background:rgba(30,41,59,0.94) !important;box-shadow:0 4px 12px rgba(0,0,0,0.35)} .crp-spd-btn,.crp-mini-chip{appearance:none;border:1px solid #334155;background:#131C31;color:#CBD5E1;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:7px;cursor:pointer;line-height:1.15;font-family:inherit;transition:all 0.15s ease} .crp-spd-btn:hover,.crp-mini-chip:hover{border-color:{A};color:#FFFFFF} .crp-spd-btn.active,.crp-mini-chip.active{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 10px {A}66} #crp-sources-chip{appearance:none;background:rgba(15,23,42,0.92);border:1px solid {A}88;color:{A};border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;transition:all 0.16s ease;box-shadow:0 0 10px {A}24} #crp-sources-chip:hover{background:rgba(30,41,59,0.98);border-color:{A};color:#FFFFFF;transform:translateY(-0.5px)} #crp-sources-chip.active{background:{A} !important;color:#090E1A !important;border-color:{A} !important;box-shadow:0 0 12px {A}66} .crp-ctrl-btn{appearance:none;border:1px solid #334155;background:#131C31;color:#E2E8F0;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-family:inherit;transition:all 0.15s ease} .crp-ctrl-btn:hover{border-color:{A};color:#FFFFFF;background:#1E293B} #crp-seek{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:#1E293B;outline:none;cursor:pointer;margin:0} #crp-seek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:50%;background:{A};border:2px solid #FFFFFF;box-shadow:0 0 9px {A};cursor:pointer} #crp-seek::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:{A};border:2px solid #FFFFFF;box-shadow:0 0 9px {A};cursor:pointer} .crp-sec-pill{appearance:none;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.82);color:#CBD5E1;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;transition:all 0.16s ease;font-family:inherit} .crp-sec-pill:hover{border-color:{A};color:#FFFFFF} .crp-sec-pill.active{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 11px {A}55} .crp-done-pill{appearance:none;border:1px solid rgba(16,185,129,0.45);background:rgba(6,78,59,0.34);color:#6EE7B7;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;transition:all 0.16s ease;font-family:inherit} .crp-done-pill:hover{border-color:#34D399;color:#ECFDF5;background:rgba(6,95,70,0.52)} .crp-done-pill.active{background:#10B981;color:#052E16;border-color:#34D399;box-shadow:0 0 11px rgba(16,185,129,0.5)} .crp-ep-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;width:100%;margin:6px 0 18px 0} .crp-ep-btn{display:flex;flex-direction:column;justify-content:center;gap:4px;width:100%;min-height:46px;padding:10px 13px;border-radius:10px;text-decoration:none !important;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.15);box-shadow:0 3px 10px rgba(0,0,0,0.24);backdrop-filter:blur(10px);color:#F8FAFC !important;font-size:13px;font-weight:600;line-height:1.34;text-align:left;box-sizing:border-box;transition:all 0.16s ease} .crp-ep-btn:hover{transform:translateY(-1px);background:rgba(30,41,59,0.95);border-color:{A};box-shadow:0 6px 16px rgba(0,0,0,0.4),0 0 12px {A}2B} .crp-ep-top{display:flex;align-items:flex-start;gap:9px;width:100%} .crp-ep-ico{width:18px;height:18px;margin-top:1px;border-radius:50%;background:{A}22;color:{A};display:inline-flex;align-items:center;justify-content:center;font-size:8.5px;flex-shrink:0;border:1px solid {A}55} .crp-ep-lbl{flex:1;min-width:0;white-space:normal;overflow:visible;display:block;font-size:13.3px;font-weight:700;color:#FFFFFF;line-height:1.32;word-break:break-word} .crp-ep-sub{display:block;width:100%;padding-left:27px;box-sizing:border-box;font-size:11.7px;font-weight:500;color:#CBD5E1;line-height:1.38;word-break:break-word} .crp-ep-tag{font-size:9.5px;font-weight:800;color:{A};background:{A}1A;border:1px solid {A}44;padding:2px 7px;margin-top:1px;border-radius:999px;flex-shrink:0;white-space:nowrap} .crp-ep-tag[data-kind=\"one-medicine\"]{color:#38BDF8;background:rgba(56,189,248,0.15);border-color:rgba(56,189,248,0.45)} .crp-ep-tag[data-kind=\"clinical-cluster\"]{color:#FBBF24;background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.45)} .crp-ep-tag[data-kind=\"debate\"]{color:#C084FC;background:rgba(192,132,252,0.15);border-color:rgba(192,132,252,0.42)} .crp-ep-tag[data-kind=\"shoulders-of-giants\"]{color:#FCD34D;background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.48)} .crp-ep-tag[data-kind=\"one-angstrom\"]{color:#5EEAD4;background:rgba(20,184,166,0.16);border-color:rgba(20,184,166,0.46)} .crp-ep-tag[data-kind=\"one-angstrom-giants\"]{color:#F9A8D4;background:rgba(244,114,182,0.17);border-color:rgba(244,114,182,0.52)} .crp-ep-tag[data-kind=\"enhancement\"]{color:#FCA5A5;background:rgba(239,68,68,0.17);border-color:rgba(239,68,68,0.52)} .crp-ep-tag[data-kind=\"vice\"]{color:#BEF264;background:rgba(132,204,22,0.16);border-color:rgba(163,230,53,0.52)} .crp-fmt-bar{width:100%;margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.10);display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:10.5px;color:#94A3B8} .crp-fmt-pill{appearance:none;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.75);color:#CBD5E1;font-size:10.2px;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-family:inherit;transition:all 0.15s ease} .crp-fmt-pill:hover{border-color:{A};color:#FFFFFF;background:rgba(30,41,59,0.92)} .crp-fmt-pill.active{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 9px {A}55} .crp-fmt-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0} .crp-ep-cnt{font-size:9.5px;font-weight:900;color:#6EE7B7;background:rgba(16,185,129,0.20);border:1px solid rgba(52,211,153,0.52);padding:1px 6px;margin-top:1px;border-radius:999px;flex-shrink:0;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer;transition:all 0.15s ease} .crp-ep-cnt:hover{background:#10B981;color:#052E16;border-color:#34D399} .crp-paired-debate-card{border-left:3px solid #C084FC !important;background:linear-gradient(135deg,rgba(46,16,101,0.34),rgba(15,23,42,0.88)) !important} .crp-paired-line{display:block;width:100%;padding-left:27px;box-sizing:border-box;font-size:10.7px;font-weight:800;color:#D8B4FE;line-height:1.32;margin-top:1px} .crp-ep-chk{width:16px;height:16px;margin-top:1px;border-radius:50%;border:1px solid rgba(148,163,184,0.38);background:rgba(15,23,42,0.55);color:transparent;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;flex-shrink:0;cursor:pointer;transition:all 0.15s ease} .crp-ep-chk:hover{border-color:#34D399;color:#6EE7B7;background:rgba(16,185,129,0.20);transform:scale(1.14)} .crp-inprog-card{border-left:3px solid #F59E0B !important;background:rgba(30,27,18,0.80) !important} .crp-inprog-card .crp-ep-ico{border-color:#F59E0B;color:#FBBF24;background:rgba(245,158,11,0.18)} .crp-done-card{background:rgba(6,78,59,0.38) !important;border:1px solid rgba(16,185,129,0.50) !important;border-left:3px solid #10B981 !important} .crp-done-card:hover{background:rgba(6,95,70,0.54) !important;border-color:#34D399 !important} .crp-done-card .crp-ep-ico{background:rgba(16,185,129,0.22);border-color:#10B981;color:#34D399;font-weight:900} .crp-done-card .crp-ep-lbl{color:#CBD5E1 !important} .crp-done-card .crp-ep-sub{color:#94A3B8 !important} .crp-done-card .crp-ep-tag{color:#6EE7B7;background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.38)} .crp-done-card .crp-ep-chk{background:#10B981;border-color:#34D399;color:#052E16;box-shadow:0 0 8px rgba(16,185,129,0.45)} .crp-playing-card{border-color:{A} !important;box-shadow:0 0 0 2px {A}66,0 8px 20px rgba(0,0,0,0.5) !important;background:rgba(30,41,59,0.96) !important} #crp-sources-drawer{display:none;max-height:min(52vh,380px);overflow-y:auto;background:#070D1C;border:1px solid {A}66;border-radius:13px;padding:10px 12px;margin-bottom:9px;font-size:11.8px;line-height:1.48;color:#E2E8F0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)} #crp-sources-drawer a{color:{A};text-decoration:none;font-weight:700} #crp-sources-drawer a:hover{text-decoration:underline} .crp-src-card{padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.10);margin-bottom:6px;transition:border-color 0.15s ease,background 0.15s ease} .crp-src-card:hover{border-color:{A}88;background:rgba(30,41,59,0.94)} .crp-calc-card{padding:9px 11px;border-radius:10px;background:linear-gradient(145deg,rgba(69,26,3,0.30),rgba(15,23,42,0.94));border:1px solid rgba(251,191,36,0.38);border-left:3px solid #FBBF24;margin-bottom:8px;font-variant-numeric:tabular-nums} .crp-calc-step{display:flex;align-items:flex-start;gap:7px;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);font-size:11.4px;line-height:1.46;color:#E2E8F0} .crp-calc-step:first-child{border-top:none;padding-top:2px} .crp-calc-jump{border-color:rgba(251,191,36,0.55) !important;background:rgba(120,53,15,0.46) !important;color:#FDE68A !important;white-space:nowrap} .crp-calc-jump:hover{background:#FBBF24 !important;color:#090E1A !important;border-color:#FBBF24 !important} .crp-pdb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:7px;margin-bottom:10px} .crp-pdb-card{padding:8px 10px;border-radius:10px;background:linear-gradient(145deg,rgba(13,31,45,0.92),rgba(15,23,42,0.92));border:1px solid rgba(45,212,191,0.40);transition:border-color 0.15s ease,transform 0.15s ease} .crp-pdb-card:hover{border-color:#2DD4BF;transform:translateY(-1px)} .crp-ext-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;text-decoration:none !important;line-height:1.35;transition:all 0.14s ease;white-space:nowrap} .crp-pdb-pill{background:rgba(20,184,166,0.18);border:1px solid rgba(45,212,191,0.55);color:#5EEAD4 !important} .crp-pdb-pill:hover{background:#2DD4BF;color:#042F2E !important} .crp-mol-pill{background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.52);color:#7DD3FC !important} .crp-mol-pill:hover{background:#38BDF8;color:#082F49 !important} .crp-pmc-pill{background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.50);color:#6EE7B7 !important} .crp-pmc-pill:hover{background:#34D399;color:#052E16 !important} .crp-cite-pill{background:rgba(148,163,184,0.14);border:1px solid rgba(148,163,184,0.40);color:#E2E8F0 !important} .crp-cite-pill:hover{border-color:{A};color:#FFFFFF !important;background:rgba(30,41,59,0.95)} #crp-transcript-drawer{display:none;max-height:min(54vh,380px);overflow-y:auto;background:#080E1E;border:1px solid {A}66;border-radius:13px;padding:10px 12px;margin-bottom:9px;font-size:12px;line-height:1.5;color:#E2E8F0;box-shadow:inset 0 1px 0 rgba(255,255,255,0.06)} #crp-transcript-drawer.crp-big-txt{font-size:14px;line-height:1.6} .crp-tr-tab{appearance:none;border:none;background:transparent;color:#94A3B8;font-size:10.8px;font-weight:700;padding:4px 9px;border-radius:7px;cursor:pointer;font-family:inherit;transition:all 0.15s ease} .crp-tr-tab:hover{color:#FFFFFF} .crp-tr-tab.active{background:{A};color:#090E1A;font-weight:800} .crp-tr-turn{padding:7px 10px;border-radius:10px;margin-bottom:6px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.08);cursor:pointer;transition:all 0.14s ease} .crp-tr-turn:hover{border-color:{A}88;background:rgba(30,41,59,0.92)} .crp-tr-turn.active{border-color:{A};background:rgba(15,23,42,0.98);box-shadow:0 0 0 1px {A}66,0 4px 12px rgba(0,0,0,0.4)} .crp-quiz-opt{display:block;width:100%;text-align:left;margin-top:5px;padding:6px 9px;border-radius:8px;border:1px solid #334155;background:#0F172A;color:#E2E8F0;font-size:11.5px;font-family:inherit;cursor:pointer;transition:all 0.14s ease} .crp-quiz-opt:hover{border-color:{A};color:#FFFFFF} @media (max-width:780px){.crp-ep-grid{grid-template-columns:1fr} .site-main>.inner,#main>.inner{padding:20px 14px 145px 14px !important} #text02{font-size:26px !important} } .crp-stance-badge{display:inline-flex;align-items:center;gap:4px;font-size:9.6px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0;letter-spacing:0.01em} .crp-theory-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding-left:27px;margin-top:4px;box-sizing:border-box} .crp-theory-meta{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:10.3px;color:#94A3B8;font-weight:600} .crp-theory-open-btn{appearance:none;border:1px solid {A}77;background:rgba(14,116,144,0.22);color:#BAE6FD;font-size:10.3px;font-weight:800;padding:3px 9px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.15s ease} .crp-theory-open-btn:hover{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 10px {A}55} .crp-atlas-only .crp-ep-ico{background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.45);color:#7DD3FC;font-size:10.5px} .crp-stance-pill{appearance:none;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.82);color:#CBD5E1;font-size:10.4px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit;transition:all 0.15s ease} .crp-stance-pill:hover{border-color:{A};color:#FFFFFF;background:rgba(30,41,59,0.94)} .crp-stance-pill.active{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 10px {A}55} #crp-theory-modal{display:none;position:fixed;inset:0;background:rgba(3,7,18,0.86);backdrop-filter:blur(10px);z-index:1000002;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;text-align:left} #crp-theory-modal-box{width:100%;max-width:980px;max-height:90vh;overflow-y:auto;background:#080F1E;border:1px solid {A}77;border-radius:20px;padding:22px 24px;box-shadow:0 28px 80px rgba(0,0,0,0.92),0 0 42px {A}26;color:#F8FAFC;box-sizing:border-box} .crp-tm-sec-title{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;margin:14px 0 7px 0;display:flex;align-items:center;gap:6px} .crp-tm-box{padding:11px 14px;border-radius:12px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.10);font-size:12.6px;line-height:1.54;color:#E2E8F0} .crp-tm-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:10px} .crp-tm-timeline{position:relative;padding-left:18px;border-left:2px solid rgba(56,189,248,0.35);margin:6px 0 2px 6px} .crp-tm-tl-item{position:relative;margin-bottom:9px;font-size:12.2px;line-height:1.45;color:#CBD5E1} .crp-tm-tl-item:last-child{margin-bottom:0} .crp-tm-tl-dot{position:absolute;left:-24px;top:4px;width:10px;height:10px;border-radius:50%;background:#38BDF8;border:2px solid #080F1E;box-shadow:0 0 8px rgba(56,189,248,0.65)} .crp-tm-tl-yr{font-weight:800;color:#7DD3FC;margin-right:6px;font-variant-numeric:tabular-nums} .crp-rival-pill{appearance:none;border:1px solid rgba(245,158,11,0.45);background:rgba(120,53,15,0.34);color:#FDE68A;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.14s ease} .crp-rival-pill:hover{background:#F59E0B;color:#090E1A;border-color:#FBBF24} .crp-paper-card{padding:10px 12px;border-radius:11px;background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.10);margin-bottom:7px;transition:border-color 0.15s ease} .crp-paper-card.role-supporting{border-left:3px solid #10B981} .crp-paper-card.role-refuting{border-left:3px solid #FB7185} .crp-paper-card.role-foundational{border-left:3px solid #38BDF8} .crp-paper-card.role-null_mixed{border-left:3px solid #F59E0B} .crp-role-chip{display:inline-flex;align-items:center;font-size:9.4px;font-weight:800;padding:1px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap} .crp-role-chip.supporting{color:#6EE7B7;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.48)} .crp-role-chip.refuting{color:#FDA4AF;background:rgba(244,63,94,0.18);border:1px solid rgba(251,113,133,0.48)} .crp-role-chip.foundational{color:#BAE6FD;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.48)} .crp-role-chip.null_mixed{color:#FDE68A;background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.48)} .crp-link-chip{display:inline-flex;align-items:center;gap:3px;font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap} .crp-link-chip.direct{color:#7DD3FC;background:rgba(14,116,144,0.24);border:1px solid rgba(56,189,248,0.48)} .crp-link-chip.indirect{color:#DDD6FE;background:rgba(139,92,246,0.24);border:1px solid rgba(167,139,250,0.58)} .crp-prox-chip{display:inline-flex;align-items:center;gap:3px;font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;letter-spacing:0.02em;white-space:nowrap} .crp-prox-chip.direct-test{color:#7DD3FC;background:rgba(14,116,144,0.26);border:1px solid rgba(56,189,248,0.52)} .crp-prox-chip.indirect-constraint{color:#DDD6FE;background:rgba(139,92,246,0.24);border:1px solid rgba(167,139,250,0.58)} .crp-prox-chip.adjacent-clue{color:#C7D2FE;background:rgba(79,70,229,0.26);border:1px solid rgba(129,140,248,0.55)} .crp-pillar-chip{appearance:none;display:inline-flex;align-items:center;gap:3px;font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;color:#BAE6FD;background:rgba(30,58,138,0.44);border:1px solid rgba(96,165,250,0.52);cursor:pointer;font-family:inherit;white-space:nowrap;transition:all 0.14s ease} .crp-pillar-chip:hover{background:#38BDF8;color:#090E1A;border-color:#38BDF8} .crp-tier-chip{display:inline-flex;align-items:center;font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;color:#E2E8F0;background:rgba(51,65,85,0.65);border:1px solid rgba(148,163,184,0.42);white-space:nowrap} .crp-tier-chip.tier-high{color:#FDE68A;background:rgba(120,53,15,0.38);border-color:rgba(251,191,36,0.52)} .crp-living-chip{display:inline-flex;align-items:center;gap:3px;font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;color:#5EEAD4;background:rgba(13,148,136,0.22);border:1px solid rgba(45,212,191,0.52);white-space:nowrap} .crp-bridge-note{font-size:11.3px;color:#E0E7FF;line-height:1.44;margin-bottom:6px;padding:6px 9px;border-radius:7px;background:rgba(79,70,229,0.16);border-left:2px solid #818CF8} .crp-escape-note{font-size:11.2px;color:#FDE68A;line-height:1.42;margin-bottom:7px;padding:5px 8px;border-radius:7px;background:rgba(120,53,15,0.24);border-left:2px solid #F59E0B} .crp-eb-bar{display:flex;width:100%;height:10px;border-radius:999px;overflow:hidden;background:rgba(2,6,23,0.78);border:1px solid rgba(255,255,255,0.10);margin:6px 0 9px 0;gap:1px} .crp-eb-seg{height:100%;transition:width 0.25s ease;min-width:4px} .crp-eb-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center} .crp-eb-pill{display:inline-flex;align-items:center;gap:4px;font-size:10.3px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap} .crp-mom-pill{display:inline-flex;align-items:center;gap:5px;font-size:10.2px;font-weight:800;padding:2px 10px;border-radius:999px;letter-spacing:0.02em;white-space:nowrap} .crp-pillars-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px;margin-top:6px} .crp-pillar-card{appearance:none;text-align:left;width:100%;padding:10px 11px;border-radius:12px;background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(8,15,30,0.96));border:1px solid rgba(255,255,255,0.12);cursor:pointer;font-family:inherit;color:#E2E8F0;display:flex;flex-direction:column;justify-content:space-between;gap:6px;transition:all 0.16s ease;box-sizing:border-box} .crp-pillar-card:hover{border-color:{A};background:rgba(15,23,42,0.98);transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,0.38)} .crp-pillar-card.active{border-color:{A};background:linear-gradient(145deg,rgba(14,116,144,0.32),rgba(15,23,42,0.96));box-shadow:0 0 0 1px {A},0 0 18px {A}44} .crp-pillar-id{font-size:9.6px;font-weight:900;padding:1px 6px;border-radius:6px;color:#BAE6FD;background:rgba(14,116,144,0.34);border:1px solid rgba(56,189,248,0.48);letter-spacing:0.04em} .crp-pillar-st{font-size:9.2px;font-weight:800;padding:1px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:0.04em;white-space:nowrap} .crp-pillar-st.st-intact{color:#6EE7B7;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.52)} .crp-pillar-st.st-narrowed{color:#7DD3FC;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.52)} .crp-pillar-st.st-cracked{color:#FDE68A;background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.52)} .crp-pillar-st.st-broken{color:#FDA4AF;background:rgba(244,63,94,0.20);border:1px solid rgba(251,113,133,0.56)} .crp-pillar-st.st-unresolved{color:#DDD6FE;background:rgba(139,92,246,0.20);border:1px solid rgba(167,139,250,0.55)} .crp-pillar-filter-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 11px;margin:0 0 8px 0;border-radius:10px;background:rgba(14,116,144,0.24);border:1px solid rgba(56,189,248,0.55);font-size:11.2px;color:#BAE6FD;font-weight:700} .crp-pillar-filter-bar.active{display:flex} .crp-pillar-clear-btn{appearance:none;border:1px solid rgba(56,189,248,0.55);background:rgba(8,15,30,0.88);color:#7DD3FC;font-size:10.3px;font-weight:800;padding:2px 9px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.14s ease} .crp-pillar-clear-btn:hover{background:#38BDF8;color:#090E1A} .crp-settled-bar{padding:9px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(13,148,136,0.20),rgba(15,23,42,0.92));border:1px solid rgba(45,212,191,0.45);font-size:12px;line-height:1.48;color:#CCFBF1;margin-bottom:8px} .crp-steel-card{padding:11px 13px;border-radius:12px;background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.10);display:flex;flex-direction:column;justify-content:space-between;gap:8px} .crp-steel-card.side-a{border-left:3px solid #10B981;background:linear-gradient(160deg,rgba(16,185,129,0.09),rgba(15,23,42,0.92))} .crp-steel-card.side-b{border-left:3px solid #FB7185;background:linear-gradient(160deg,rgba(244,63,94,0.09),rgba(15,23,42,0.92))} .crp-steel-hardest{padding:7px 9px;border-radius:8px;background:rgba(120,53,15,0.22);border:1px solid rgba(251,191,36,0.34);font-size:11.3px;line-height:1.44;color:#FEF3C7} .crp-sim-box{padding:12px 14px;border-radius:13px;background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(8,15,30,0.96));border:1px solid rgba(167,139,250,0.42)} .crp-compass-labels{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.2px;font-weight:800;margin-bottom:5px;flex-wrap:wrap} .crp-compass-track{position:relative;height:14px;border-radius:999px;background:linear-gradient(90deg,rgba(16,185,129,0.58) 0%,rgba(56,189,248,0.36) 28%,rgba(245,158,11,0.42) 50%,rgba(244,63,94,0.58) 100%);border:1px solid rgba(255,255,255,0.18);margin:6px 0 8px 0;box-shadow:inset 0 2px 6px rgba(0,0,0,0.45)} .crp-compass-mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,0.38);transform:translateX(-50%)} .crp-compass-base{position:absolute;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,0.58);border-radius:2px;transform:translateX(-50%)} .crp-compass-needle{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#FFFFFF;border:3px solid #38BDF8;box-shadow:0 0 14px rgba(56,189,248,0.85),0 2px 6px rgba(0,0,0,0.7);transform:translate(-50%,-50%);transition:left 0.36s cubic-bezier(0.22,1,0.36,1),border-color 0.25s ease} .crp-sim-readout{padding:8px 11px;border-radius:9px;background:rgba(2,6,23,0.64);border:1px solid rgba(255,255,255,0.09);font-size:11.6px;line-height:1.46;color:#E2E8F0;margin:8px 0 10px 0} .crp-flip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px} .crp-flip-card{appearance:none;text-align:left;width:100%;padding:9px 11px;border-radius:11px;background:rgba(15,23,42,0.84);border:1px solid rgba(255,255,255,0.12);cursor:pointer;font-family:inherit;color:#E2E8F0;transition:all 0.16s ease;box-sizing:border-box} .crp-flip-card:hover{border-color:#A78BFA;background:rgba(30,41,59,0.92)} .crp-flip-card.active{border-color:#C4B5FD;background:linear-gradient(135deg,rgba(139,92,246,0.24),rgba(15,23,42,0.95));box-shadow:0 0 0 1px rgba(196,181,253,0.65),0 0 14px rgba(139,92,246,0.35)} .crp-flip-shift{display:inline-flex;align-items:center;font-size:9.6px;font-weight:800;padding:1px 7px;border-radius:999px;white-space:nowrap} .crp-flip-shift.to-a{color:#6EE7B7;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.48)} .crp-flip-shift.to-b{color:#FDA4AF;background:rgba(244,63,94,0.18);border:1px solid rgba(251,113,133,0.50)} .crp-flip-shift.to-mid{color:#DDD6FE;background:rgba(139,92,246,0.18);border:1px solid rgba(167,139,250,0.48)} .crp-lineage-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:7px;margin-bottom:9px} .crp-lineage-pill{appearance:none;text-align:left;width:100%;padding:8px 11px;border-radius:11px;background:rgba(14,116,144,0.18);border:1px solid rgba(56,189,248,0.42);color:#BAE6FD;cursor:pointer;font-family:inherit;transition:all 0.15s ease;box-sizing:border-box} .crp-lineage-pill:hover{background:rgba(14,116,144,0.36);border-color:#38BDF8;color:#FFFFFF;box-shadow:0 0 12px rgba(56,189,248,0.32)} .crp-stakes-list{margin:5px 0 0 0;padding-left:18px;font-size:11.8px;line-height:1.48;color:#E2E8F0} .crp-stakes-list li{margin-bottom:4px} .crp-stakes-list li:last-child{margin-bottom:0} .crp-lit-tabs{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 10px 0} .crp-lit-tab{appearance:none;border:1px solid rgba(255,255,255,0.15);background:rgba(15,23,42,0.85);color:#CBD5E1;font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.14s ease} .crp-lit-tab:hover{border-color:{A};color:#FFFFFF;background:rgba(30,41,59,0.95)} .crp-lit-tab.active{background:{A};color:#090E1A;border-color:{A};box-shadow:0 0 10px {A}55;font-weight:800} .crp-h2h-table-wrap{overflow-x:auto;margin:8px 0;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:rgba(2,6,23,0.58)} .crp-h2h-table{width:100%;border-collapse:collapse;font-size:11.4px;line-height:1.42;text-align:left} .crp-h2h-table th{padding:7px 9px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.92)} .crp-h2h-table td{padding:7px 9px;vertical-align:top;border-bottom:1px solid rgba(255,255,255,0.07);color:#E2E8F0} .crp-h2h-table tr:last-child td{border-bottom:none} .crp-h2h-table tbody tr:nth-child(even){background:rgba(15,23,42,0.42)} .crp-hatch-box{margin-top:8px;padding:9px 11px;border-radius:10px;background:rgba(120,53,15,0.18);border:1px solid rgba(251,191,36,0.34)} .crp-hatch-list{margin:5px 0 0 0;padding-left:18px;font-size:11.5px;line-height:1.46;color:#FEF3C7} .crp-hatch-list li{margin-bottom:4px} .crp-hatch-list li:last-child{margin-bottom:0} .crp-h2h-details{margin-top:9px;border-radius:10px;border:1px solid rgba(56,189,248,0.34);background:rgba(2,6,23,0.62);overflow:hidden} .crp-h2h-details summary{cursor:pointer;padding:8px 11px;font-size:11.4px;font-weight:800;color:#7DD3FC;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none} .crp-h2h-details summary::-webkit-details-marker{display:none} .crp-h2h-details[open] summary{border-bottom:1px solid rgba(56,189,248,0.22);background:rgba(14,116,144,0.16)} .crp-proto-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;padding:10px 11px} .crp-proto-cell{padding:7px 9px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.08);font-size:11.4px;line-height:1.44;color:#E2E8F0} .crp-proto-k{font-size:9.8px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#7DD3FC;margin-bottom:3px} .crp-proto-yaml{margin:0 11px 11px 11px;padding:8px 10px;border-radius:8px;background:#040812;border:1px solid rgba(255,255,255,0.09);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.6px;line-height:1.42;color:#CBD5E1;max-height:210px;overflow:auto;white-space:pre-wrap;word-break:break-word} #crp-diag-panel{display:none;width:100%;margin:0 auto 14px auto;padding:14px 16px;background:linear-gradient(145deg,rgba(14,116,144,0.22),rgba(9,14,26,0.94));border:1px solid rgba(56,189,248,0.52);border-radius:14px;box-sizing:border-box;text-align:left} .crp-diag-sample{appearance:none;border:1px solid rgba(56,189,248,0.38);background:rgba(15,23,42,0.85);color:#BAE6FD;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.14s ease} .crp-diag-sample:hover{background:#38BDF8;color:#090E1A;border-color:#38BDF8} .crp-diag-res-card{padding:11px 13px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(255,255,255,0.12);margin-top:8px} .crp-stealth-pill{display:inline-block;font-size:10px;font-weight:700;color:#CBD5E1;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.32);padding:2px 7px;border-radius:999px} .crp-simlab-wrap{margin-top:14px;padding:13px 15px;border-radius:13px;background:linear-gradient(155deg,rgba(14,116,144,0.22),rgba(8,15,30,0.96));border:1px solid rgba(56,189,248,0.48)} .crp-simlab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:9px;margin:9px 0} .crp-simlab-ctrl{padding:7px 9px;border-radius:9px;background:rgba(2,6,23,0.68);border:1px solid rgba(255,255,255,0.09);font-size:11px;color:#E2E8F0} .crp-simlab-ctrl input[type=range]{width:100%;margin:4px 0 0 0;cursor:pointer;accent-color:#38BDF8} .crp-simlab-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin:8px 0} .crp-simlab-kpi{padding:7px 9px;border-radius:9px;background:rgba(15,23,42,0.9);border:1px solid rgba(255,255,255,0.10)} .crp-colab-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,#F59E0B,#EA580C);color:#090E1A !important;font-size:11px;font-weight:900;text-decoration:none !important;box-shadow:0 0 14px rgba(245,158,11,0.45);transition:transform 0.14s ease} .crp-colab-btn:hover{transform:translateY(-1px);opacity:0.95} #carrd-resonance-player{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain} #crp-title{display:-webkit-box !important;-webkit-line-clamp:2 !important;-webkit-box-orient:vertical !important;overflow:hidden !important;cursor:pointer} #crp-title.crp-title-expanded{display:block !important;-webkit-line-clamp:unset !important;max-height:82px !important;overflow-y:auto !important;padding-right:4px} #crp-native-wrap{position:sticky;bottom:0;z-index:3} @media (max-height:780px){#crp-transcript-drawer,#crp-sources-drawer{max-height:32vh !important;max-height:32dvh !important}} .crp-pdb-chip{display:inline-flex;align-items:center;gap:3px;font-size:9.3px;font-weight:800;padding:1px 7px;border-radius:999px;color:#A5F3FC;background:rgba(8,145,178,0.22);border:1px solid rgba(34,211,238,0.48);white-space:nowrap;text-decoration:none} .crp-theory-debate-btn{appearance:none;border:1px solid rgba(192,132,252,0.62);background:rgba(126,34,206,0.28);color:#F3E8FF;font-size:10.3px;font-weight:800;padding:3px 9px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.15s ease} .crp-theory-debate-btn:hover{background:#C084FC;color:#090E1A;border-color:#E9D5FF;box-shadow:0 0 10px rgba(192,132,252,0.55)} .crp-theory-debate-btn.queued{border-color:rgba(251,191,36,0.55);background:rgba(120,53,15,0.34);color:#FDE68A} .crp-theory-debate-btn.queued:hover{background:#F59E0B;color:#090E1A;border-color:#FBBF24} .crp-tm-debate-banner{margin:11px 0 6px 0;padding:11px 14px;border-radius:13px;background:linear-gradient(135deg,rgba(107,33,168,0.34),rgba(15,23,42,0.95));border:1px solid rgba(192,132,252,0.56)}";
   var MARKUP_TPL = "<div id=\"carrd-resonance-player\" style=\"display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:95%;max-width:700px;background:rgba(9,14,26,0.97);border:1px solid {A}99;box-shadow:0 24px 60px rgba(0,0,0,0.92),0 0 38px {A}40;border-radius:18px;padding:12px 15px;z-index:999999;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#F1F5F9;backdrop-filter:blur(22px);box-sizing:border-box;-webkit-font-smoothing:antialiased;\"><div style=\"display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;\"><div style=\"display:flex;align-items:center;gap:9px;overflow:hidden;flex:1;\"><div id=\"crp-pulse\" style=\"width:9px;height:9px;border-radius:50%;background:#10B981;box-shadow:0 0 10px #10B981;flex-shrink:0;\"></div><div style=\"overflow:hidden;flex:1;\"><div id=\"crp-title\" style=\"font-size:13px;font-weight:800;color:#FFFFFF;white-space:normal;line-height:1.3;word-break:break-word;\">Select an episode</div><div style=\"display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px;font-size:10.5px;color:#94A3B8;font-weight:600;\"><span id=\"crp-status-text\">Variable-Speed Stream</span><button id=\"crp-restart-chip\" type=\"button\" style=\"display:none;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.45);color:#34D399;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;cursor:pointer;\">&#8634; Start Over</button><button id=\"crp-done-chip\" type=\"button\" title=\"Toggle Listened mark for this episode in your browser\" style=\"display:none;background:rgba(15,23,42,0.9);border:1px solid rgba(16,185,129,0.45);color:#6EE7B7;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;cursor:pointer;\">&#9675; Mark Listened</button><button id=\"crp-plus-play-chip\" type=\"button\" title=\"Add +1 listen count for this episode\" style=\"display:none;background:rgba(15,23,42,0.92);border:1px solid rgba(52,211,153,0.52);color:#6EE7B7;border-radius:999px;padding:1px 6px;font-size:10px;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums;\">+1&times;</button><button id=\"crp-sources-chip\" type=\"button\" title=\"View clickable primary journal citations, PubMed/PMC full text &amp; interactive 3D RCSB PDB structures\" style=\"display:none;\">&#128218; Sources &amp; PDB</button></div></div></div><div style=\"display:flex;align-items:center;gap:5px;flex-shrink:0;\"><button id=\"crp-share-btn\" type=\"button\" title=\"Copy direct link to this episode (Shift+click to include current timestamp)\" style=\"font-size:10px;font-weight:700;color:#E2E8F0;background:#131C31;border:1px solid #334155;padding:4px 7px;border-radius:6px;cursor:pointer;\">&#128279; Share</button><button id=\"crp-mode-btn\" type=\"button\" title=\"Switch between variable-speed player and Google Drive iframe backup player\" style=\"font-size:10px;font-weight:600;color:#94A3B8;background:#131C31;border:1px solid #334155;padding:4px 7px;border-radius:6px;cursor:pointer;\">Backup Player</button><a id=\"crp-dl-link\" href=\"#\" target=\"_blank\" rel=\"noreferrer\" data-no-player=\"true\" title=\"Download original .m4a file\" style=\"font-size:10px;font-weight:600;color:#CBD5E1;text-decoration:none;background:#131C31;border:1px solid #334155;padding:4px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:3px;\">&#10515; Save</a><button id=\"crp-transcript-btn\" type=\"button\" title=\"Read 15s Recap, Vocab, Sources &amp; PDB, Brain Check Quiz &amp; Synchronized Transcript (Shift+Click for full app)\" style=\"font-size:10.5px;font-weight:800;color:#090E1A;background:{A};border:none;padding:4px 10px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;box-shadow:0 0 12px {A}55;font-family:inherit;\">&#128196; Transcript</button><button id=\"crp-close-btn\" type=\"button\" aria-label=\"Close Player\" title=\"Close\" style=\"background:transparent;border:none;color:#94A3B8;cursor:pointer;font-size:20px;line-height:1;padding:2px 5px;margin-left:1px;\">&times;</button></div></div><div id=\"crp-sources-drawer\"></div><div id=\"crp-transcript-drawer\"><div style=\"display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-bottom:7px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.10);\"><div style=\"display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;background:#040812;padding:3px;border-radius:9px;border:1px solid #1E293B;\"><button type=\"button\" class=\"crp-tr-tab active\" data-tr-tab=\"tldr\">&#9889; 15s Recap &amp; Vocab</button><button type=\"button\" class=\"crp-tr-tab\" data-tr-tab=\"chat\">&#128172; Full Transcript</button><button type=\"button\" class=\"crp-tr-tab\" data-tr-tab=\"sources\">&#128218; Sources &amp; PDB</button><button type=\"button\" class=\"crp-tr-tab\" data-tr-tab=\"quiz\">&#129504; Brain Check</button><button type=\"button\" class=\"crp-tr-tab\" data-tr-tab=\"estudia\">&#127891; Estudia! Q&amp;A</button></div><div style=\"display:flex;align-items:center;gap:5px;flex-wrap:wrap;\"><input id=\"crp-tr-search\" type=\"search\" placeholder=\"Find word...\" aria-label=\"Search transcript\" style=\"display:none;width:118px;padding:3px 7px;border-radius:6px;border:1px solid #334155;background:#040812;color:#F8FAFC;font-size:11px;outline:none;font-family:inherit;\" /><button id=\"crp-tr-big-btn\" type=\"button\" class=\"crp-mini-chip\" title=\"Toggle larger easy-read text\">Aa</button><a id=\"crp-estudia-link\" href=\"https://yorekms.github.io/deep-dive-podcasts/estudia/\" target=\"_blank\" rel=\"noopener\" data-no-player=\"true\" title=\"Open full 3D Flashcards, Quiz, Write &amp; Match deck in Estudia! Study Studio\" style=\"font-size:10.5px;font-weight:800;color:#FDE68A;text-decoration:none;padding:3px 8px;border-radius:7px;border:1px solid rgba(251,191,36,0.55);background:rgba(120,53,15,0.42);\">&#127891; Estudia! &#8599;</a><a id=\"crp-studio-link\" href=\"https://yorekms.github.io/deep-dive-podcasts/resonance/?view=listen\" target=\"_blank\" rel=\"noopener\" data-no-player=\"true\" title=\"Open standalone Pocket App with offline downloads &amp; transcripts (iPhone &amp; Android)\" style=\"font-size:10.5px;font-weight:800;color:{A};text-decoration:none;padding:3px 8px;border-radius:7px;border:1px solid {A}66;background:rgba(15,23,42,0.85);\">&#128241; Pocket App</a><button id=\"crp-tr-close-btn\" type=\"button\" title=\"Hide transcript drawer\" style=\"background:transparent;border:none;color:#94A3B8;cursor:pointer;font-size:16px;line-height:1;padding:1px 4px;\">&times;</button></div></div><div id=\"crp-transcript-body\">Select an episode to view its 15-second recap, vocab decoder, primary literature, quiz, and synchronized transcript.</div></div><div id=\"crp-native-wrap\" style=\"background:#050914;border:1px solid #1E293B;border-radius:13px;padding:10px 12px;\"><audio id=\"crp-audio-el\" playsinline webkit-playsinline=\"true\" preload=\"auto\" style=\"display:none;\"></audio><div style=\"display:flex;align-items:center;gap:10px;margin-bottom:9px;\"><span id=\"crp-time-cur\" style=\"font-size:11px;font-variant-numeric:tabular-nums;color:#E2E8F0;font-weight:700;min-width:42px;\">0:00</span><input id=\"crp-seek\" type=\"range\" min=\"0\" max=\"1000\" value=\"0\" step=\"1\" aria-label=\"Seek timeline\" /><span id=\"crp-time-tot\" style=\"font-size:11px;font-variant-numeric:tabular-nums;color:#94A3B8;font-weight:600;min-width:42px;text-align:right;\">--:--</span></div><div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;\"><div style=\"display:flex;align-items:center;gap:5px;flex-wrap:wrap;\"><button id=\"crp-prev-btn\" type=\"button\" class=\"crp-ctrl-btn\" title=\"Previous episode in list (Shift+P)\" style=\"padding:5px 7px;\">&#9198;</button><button id=\"crp-rew-btn\" type=\"button\" class=\"crp-ctrl-btn\" title=\"Rewind 15 seconds (J or Left Arrow)\">&#8630; 15s</button><button id=\"crp-play-btn\" type=\"button\" aria-label=\"Play or Pause\" title=\"Play / Pause (Space)\" style=\"width:36px;height:36px;border-radius:50%;border:none;background:{A};color:#090E1A;font-size:14px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 14px {A}70;\">&#9654;</button><button id=\"crp-fwd-btn\" type=\"button\" class=\"crp-ctrl-btn\" title=\"Skip forward 30 seconds (L or Right Arrow)\">30s &#8631;</button><button id=\"crp-next-btn\" type=\"button\" class=\"crp-ctrl-btn\" title=\"Next episode in list (Shift+N)\" style=\"padding:5px 7px;\">&#9197;</button><button id=\"crp-autonext-btn\" type=\"button\" class=\"crp-mini-chip\" title=\"Automatically play next episode when finished\">Auto-Next</button><button id=\"crp-sleep-btn\" type=\"button\" class=\"crp-mini-chip\" title=\"Cycle sleep timer (Off / 15m / 30m / 45m / End of episode)\">Sleep</button><span id=\"crp-rem-badge\" style=\"font-size:10px;color:#64748B;font-weight:600;font-variant-numeric:tabular-nums;margin-left:1px;\"></span></div><div style=\"display:flex;align-items:center;gap:4px;flex-wrap:wrap;\"><span style=\"font-size:9.5px;font-weight:800;color:#64748B;text-transform:uppercase;letter-spacing:0.05em;margin-right:2px;\">Speed</span><button type=\"button\" class=\"crp-spd-btn\" data-spd-step=\"-0.1\" title=\"Slower (-0.1x or [ key)\">&minus;</button><button type=\"button\" class=\"crp-spd-btn\" data-spd=\"1\">1&times;</button><button type=\"button\" class=\"crp-spd-btn\" data-spd=\"1.25\">1.25&times;</button><button type=\"button\" class=\"crp-spd-btn\" data-spd=\"1.5\">1.5&times;</button><button type=\"button\" class=\"crp-spd-btn\" data-spd=\"1.75\">1.75&times;</button><button type=\"button\" class=\"crp-spd-btn\" data-spd=\"2\">2&times;</button><button type=\"button\" class=\"crp-spd-btn\" data-spd-step=\"0.1\" title=\"Faster (+0.1x or ] key)\">+</button><span id=\"crp-spd-readout\" style=\"font-size:11px;font-weight:800;color:{A};min-width:34px;text-align:center;font-variant-numeric:tabular-nums;\">1.0&times;</span></div></div></div><div id=\"crp-fallback-wrap\" style=\"display:none;width:100%;height:132px;border-radius:12px;overflow:hidden;background:#030712;border:1px solid #1E293B;position:relative;\"><iframe id=\"crp-stream-frame\" src=\"about:blank\" style=\"width:100%;height:132px;border:none;display:block;\" allow=\"autoplay\" loading=\"lazy\"></iframe></div></div><div id=\"crp-rss-modal\" style=\"display:none;position:fixed;inset:0;background:rgba(3,7,18,0.84);backdrop-filter:blur(9px);z-index:1000001;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;text-align:left;\"><div style=\"width:100%;max-width:560px;background:#090E1A;border:1px solid {A}88;border-radius:20px;padding:22px;box-shadow:0 25px 70px rgba(0,0,0,0.92);color:#F8FAFC;\"><div style=\"display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;\"><div><div style=\"font-size:10.5px;font-weight:800;color:{A};text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px;\">Subscribe in Any Podcast App</div><h3 style=\"margin:0;font-size:19px;font-weight:800;color:#FFFFFF;\">Deep Dive Podcast RSS Feeds</h3></div><button id=\"crp-rss-modal-close\" type=\"button\" style=\"background:#1E293B;border:1px solid #334155;color:#CBD5E1;border-radius:8px;padding:3px 9px;font-size:16px;cursor:pointer;\">&times;</button></div><p style=\"font-size:12.5px;color:#CBD5E1;line-height:1.5;margin:0 0 14px 0;\"> Listen offline with variable-speed playback in <strong>Apple Podcasts</strong>, <strong>Overcast</strong>, <strong>Pocket Casts</strong>, or any RSS podcast player. </p><div style=\"background:rgba(15,23,42,0.95);border:1px solid {A}55;border-radius:12px;padding:12px;margin-bottom:10px;\"><div style=\"font-size:11px;font-weight:800;color:{A};margin-bottom:6px;\">This Hub's Feed ({HUBT})</div><div style=\"display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;\"><a href=\"podcast://{RSSNP}\" class=\"crp-ctrl-btn\" style=\"background:{A};color:#090E1A;border-color:{A};text-decoration:none;font-weight:800;\">Apple Podcasts</a><a href=\"overcast://x-callback-url/add?url={RSS}\" class=\"crp-ctrl-btn\" style=\"text-decoration:none;\">Overcast</a><a href=\"pktc://subscribe/{RSSNP}\" class=\"crp-ctrl-btn\" style=\"text-decoration:none;\">Pocket Casts</a><button type=\"button\" class=\"crp-ctrl-btn crp-copy-rss\" data-rss=\"{RSS}\">Copy Feed URL</button></div><input type=\"text\" readonly value=\"{RSS}\" onclick=\"this.select()\" style=\"width:100%;padding:5px 8px;border-radius:6px;border:1px solid #334155;background:#050914;color:#94A3B8;font-family:monospace;font-size:11px;box-sizing:border-box;\" /></div><div style=\"background:rgba(15,23,42,0.95);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:12px;margin-bottom:12px;\"><div style=\"font-size:11px;font-weight:800;color:#38BDF8;margin-bottom:6px;\">Master Network Feed (All {MT} Deep Dive Episodes)</div><div style=\"display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px;\"><a href=\"podcast://yorekms.github.io/deep-dive-podcasts/feed.xml\" class=\"crp-ctrl-btn\" style=\"background:#38BDF8;color:#090E1A;border-color:#38BDF8;text-decoration:none;font-weight:800;\">Apple Podcasts (All {MT})</a><button type=\"button\" class=\"crp-ctrl-btn crp-copy-rss\" data-rss=\"https://yorekms.github.io/deep-dive-podcasts/feed.xml\">Copy Master RSS URL</button><a href=\"https://yorekms.github.io/deep-dive-podcasts/\" target=\"_blank\" rel=\"noopener\" class=\"crp-ctrl-btn\" style=\"text-decoration:none;\">All {NF} Feeds Directory &#8599;</a></div><input type=\"text\" readonly value=\"https://yorekms.github.io/deep-dive-podcasts/feed.xml\" onclick=\"this.select()\" style=\"width:100%;padding:5px 8px;border-radius:6px;border:1px solid #334155;background:#050914;color:#94A3B8;font-family:monospace;font-size:11px;box-sizing:border-box;\" /></div></div></div><div id=\"crp-theory-modal\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Scientific Theory Evidence Dossier\"><div id=\"crp-theory-modal-box\"></div></div>";
-  var PLAYER_VERSION = "2.5.0";
+  var PLAYER_VERSION = "2.6.0";
 
   var pendingSyncToken = '';
   try {
@@ -108,8 +108,9 @@
     var A = cfg.accent || '#34D399';
     var masterTotal = net.master_total || '';
 
-    // ---------- Scientific Theories Atlas v2.5.0 Helpers ----------
+    // ---------- Scientific Theories Atlas v2.4.0 & Clinical Trials Atlas v2.6.0 Helpers ----------
     var IS_THEORY_ATLAS = (cfg.atlas_mode === 'scientific-theories' || HUB === 'scientific-theories');
+    var IS_TRIAL_ATLAS = (cfg.atlas_mode === 'clinical-trials' || HUB === 'clinical-trials');
     var STANCE_META = {
       'foundational-consensus': {
         label: 'Foundational Consensus',
@@ -291,7 +292,7 @@
         if (!Object.prototype.hasOwnProperty.call(epMetaById, k)) continue;
         var wrap = epMetaById[k];
         var th = wrap && wrap.ep && wrap.ep.theory;
-        if (th && !th._is_paired_debate && (
+        if (th && (
           String(th.slug || '').toLowerCase() === want ||
           String(th.code || '').toLowerCase() === want ||
           String(th.canonical_title || '').toLowerCase() === want
@@ -314,7 +315,7 @@
         '</div>' +
         (hasPdAud
           ? '<button type="button" id="crp-tm-play-debate-btn" style="appearance:none;border:none;background:#C084FC;color:#090E1A;font-size:11.6px;font-weight:900;padding:7px 14px;border-radius:999px;cursor:pointer;font-family:inherit;box-shadow:0 0 16px rgba(192,132,252,0.55);">&#9654; Play Paired Debate</button>'
-          : '<span style="font-size:10.6px;font-weight:800;color:#FDE68A;background:rgba(120,53,15,0.48);border:1px solid rgba(251,191,36,0.55);padding:5px 10px;border-radius:999px;">&#9876;&#65039; Wave 18 Queued &middot; Generating Audio</span>') +
+          : '<span style="font-size:10.6px;font-weight:800;color:#FDE68A;background:rgba(120,53,15,0.48);border:1px solid rgba(251,191,36,0.55);padding:5px 10px;border-radius:999px;">&#9876;&#65039; Paired Debate Queued</span>') +
       '</div>';
       if (pd.patient_anchor) {
         h += '<div style="font-size:11.8px;color:#F3E8FF;line-height:1.45;margin-top:7px;"><strong>&#129658; Patient / Stake Lens:</strong> ' + esc(pd.patient_anchor) + '</div>';
@@ -338,24 +339,57 @@
         var dists = Array.isArray(pr.measured) ? pr.measured : [];
         h += '<div class="crp-pdb-card">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;flex-wrap:wrap;">' +
-            '<a href="' + esc(rcsbUrl) + '" target="_blank" rel="noopener" data-no-player="true" style="font-size:12px;font-weight:900;color:#67E8F9;text-decoration:none;">PDB ' + esc(pid) + ' &#8599;</a>' +
+            '<a href="' + esc(rcsbUrl) + '" target="_blank" rel="noopener" data-no-player="true" style="font-size:12px;font-weight:900;color:#22D3EE;text-decoration:none;">PDB ' + esc(pid) + ' &#8599;</a>' +
             '<span style="font-size:10px;font-weight:800;color:#BAE6FD;">' + esc(pr.res || '') + (pr.year ? (' &middot; ' + esc(pr.year)) : '') + '</span>' +
           '</div>' +
           (pr.title ? '<div style="font-size:11.2px;font-weight:700;color:#FFFFFF;margin-bottom:4px;line-height:1.34;">' + esc(pr.title) + '</div>' : '') +
           (dists.length
             ? '<ul style="margin:4px 0 5px 0;padding-left:15px;font-size:10.9px;color:#CBD5E1;line-height:1.4;">' +
               dists.slice(0, 3).map(function (d) {
-                return '<li><strong style="color:#A5F3FC;">' + esc(d.distance_A) + ' &Aring;</strong> (' + esc(d.atom_a) + ' &harr; ' + esc(d.atom_b) + '): ' + esc(d.label) + '</li>';
+                return '<li><strong style="color:#A5F3FC;">' + esc(d.distance_A) + ' &Aring;</strong> (' + esc(d.atom_a) + ' &harr; ' + esc(d.atom_b) + ')</li>';
               }).join('') + '</ul>'
             : '') +
           '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-            '<a href="' + esc(rcsbUrl) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-ext-pill crp-cite-pill">RCSB 3D &#8599;</a>' +
+            '<a href="' + esc(rcsbUrl) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-ext-pill crp-pdb-pill">RCSB 3D &#8599;</a>' +
             (pmidUrl ? '<a href="' + esc(pmidUrl) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-ext-pill crp-cite-pill">PubMed &#8599;</a>' : '') +
           '</div>' +
         '</div>';
       });
       h += '</div>';
       return h;
+    }
+    function ensureTheoryShardLoaded(ep, cb) {
+      if (!ep || !ep.theory || !ep.theory.shard_path || ep._shardLoaded) {
+        if (typeof cb === 'function') cb(ep);
+        return Promise.resolve(ep);
+      }
+      if (!ep._shardPromise) {
+        var sUrl = BASE + String(ep.theory.shard_path).replace(/^(?:\/+|hub\/+)/, '');
+        ep._shardPromise = fetchJSON(sUrl).then(function (sh) {
+          if (sh && typeof sh === 'object') {
+            if (Array.isArray(sh.sources)) ep.sources = sh.sources;
+            if (typeof sh.notes === 'string' && sh.notes) ep.notes = sh.notes;
+            if (sh.theory && typeof sh.theory === 'object') {
+              Object.keys(sh.theory).forEach(function (tk) {
+                var val = sh.theory[tk];
+                if (val !== null && val !== undefined && val !== '') {
+                  ep.theory[tk] = val;
+                }
+              });
+            }
+          }
+          ep._shardLoaded = true;
+          return ep;
+        }).catch(function (err) {
+          if (window.console) console.warn('[crp-shard]', err);
+          ep._shardLoaded = true;
+          return ep;
+        });
+      }
+      if (typeof cb === 'function') {
+        ep._shardPromise.then(function () { cb(ep); });
+      }
+      return ep._shardPromise;
     }
     function renderEvidenceBalanceHTML(ebObj, srcs) {
       var eb = ebObj && typeof ebObj === 'object' ? ebObj : null;
@@ -482,8 +516,188 @@
         '</div>';
         h += '</div>';
       }
+      if (th.synthesis_model && typeof th.synthesis_model === 'object') {
+        var syn = th.synthesis_model;
+        h += '<div style="margin-top:9px;padding:10px 12px;border-radius:11px;background:linear-gradient(135deg,rgba(139,92,246,0.18),rgba(15,23,42,0.94));border:1px solid rgba(196,181,253,0.48);border-left:3px solid #A78BFA;">' +
+          '<div style="font-size:10px;font-weight:900;color:#DDD6FE;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">&#129513; Formal Multi-Scale Synthesis Model (M_synthesis &middot; ' + esc(syn.name || 'Regime-Partition Hypothesis') + ')</div>' +
+          '<div style="font-size:11.8px;color:#F1F5F9;line-height:1.46;">' + esc(syn.regime_partition || syn.summary || '') + '</div>' +
+          (syn.third_rival ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.10);font-size:11.3px;color:#BAE6FD;"><strong>&#9876;&#65039; 3rd / 4th Competing Framework (M_C):</strong> ' + esc(syn.third_rival) + '</div>' : '') +
+        '</div>';
+      }
       h += '</div>';
       return h;
+    }
+    function renderPostAudioAndForensicHTML(th) {
+      var addTxt = String(th.post_audio_2026_addendum || '').trim();
+      var fa = th.forensic_audit;
+      var faTxt = typeof fa === 'string' ? fa.trim() : (fa && typeof fa === 'object' ? String(fa.summary || '').trim() : '');
+      if (!addTxt && !faTxt) return '';
+      var h = '<div style="margin-top:9px;display:flex;flex-direction:column;gap:7px;">';
+      if (addTxt) {
+        h += '<div style="padding:9px 12px;border-radius:10px;background:rgba(14,116,144,0.20);border:1px solid rgba(56,189,248,0.45);border-left:3px solid #38BDF8;font-size:11.6px;line-height:1.45;color:#E0F2FE;">' +
+          '<strong style="color:#7DD3FC;">&#128225; 2026 Post-Podcast Evidence Addendum:</strong> ' + esc(addTxt) + '</div>';
+      }
+      if (faTxt) {
+        h += '<div style="padding:8px 12px;border-radius:10px;background:rgba(6,78,59,0.24);border:1px solid rgba(52,211,153,0.42);border-left:3px solid #10B981;font-size:11.4px;line-height:1.44;color:#D1FAE5;">' +
+          '<strong style="color:#6EE7B7;">&#128737;&#65039; Forensic Literature &amp; Registry Integrity Check:</strong> ' + esc(faTxt) + '</div>';
+      }
+      h += '</div>';
+      return h;
+    }
+    function renderOpenDataStage2HTML(th) {
+      var s2 = th.open_data_stage2 && typeof th.open_data_stage2 === 'object' ? th.open_data_stage2 : null;
+      if (!s2 || !s2.dataset_name) return '';
+      var pm = s2.posteriors || {};
+      var pA = Math.round((Number(pm.M_A || 0)) * 100);
+      var pB = Math.round((Number(pm.M_B || 0)) * 100);
+      var pS = Math.round((Number(pm.M_synthesis || 0)) * 100);
+      var pN = Math.max(0, 100 - pA - pB - pS);
+      return '<div style="margin-top:14px;padding:12px 14px;border-radius:13px;background:linear-gradient(145deg,rgba(6,78,59,0.34),rgba(8,15,30,0.96));border:1px solid rgba(52,211,153,0.58);border-left:4px solid #10B981;">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+          '<span style="font-size:10.5px;font-weight:900;color:#6EE7B7;text-transform:uppercase;letter-spacing:0.07em;">&#9889; Executed Blinded Open-Data Stage-2 Verdict &middot; ' + esc(s2.dataset_name) + '</span>' +
+          (s2.pap_sha256 ? '<span style="font-size:9.8px;font-family:monospace;color:#A7F3D0;background:rgba(2,6,23,0.65);padding:2px 7px;border-radius:6px;border:1px solid rgba(52,211,153,0.38);">Stage-1 PAP SHA256: ' + esc(String(s2.pap_sha256).slice(0, 12)) + '&hellip;</span>' : '') +
+        '</div>' +
+        '<div style="font-size:12.4px;font-weight:800;color:#FFFFFF;margin-bottom:5px;">' + esc(s2.verdict_headline || '') + '</div>' +
+        '<div style="font-size:11.6px;color:#E2E8F0;line-height:1.46;margin-bottom:8px;">' + esc(s2.empirical_summary || '') + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;font-size:10.4px;font-weight:800;">' +
+          '<span class="crp-eb-pill" style="color:#6EE7B7;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.48);">P(M_A | Data): ' + pA + '%</span>' +
+          '<span class="crp-eb-pill" style="color:#FDA4AF;background:rgba(244,63,94,0.18);border:1px solid rgba(251,113,133,0.48);">P(M_B | Data): ' + pB + '%</span>' +
+          '<span class="crp-eb-pill" style="color:#DDD6FE;background:rgba(139,92,246,0.20);border:1px solid rgba(196,181,253,0.48);">P(M_synthesis | Data): ' + pS + '%</span>' +
+          '<span class="crp-eb-pill" style="color:#CBD5E1;background:rgba(51,65,85,0.45);border:1px solid rgba(148,163,184,0.42);">P(M_null | Data): ' + pN + '%</span>' +
+          (s2.sample_n ? '<span class="crp-eb-pill" style="color:#BAE6FD;background:rgba(14,116,144,0.25);border:1px solid rgba(56,189,248,0.45);">Holdout N = ' + esc(s2.sample_n) + '</span>' : '') +
+        '</div>' +
+      '</div>';
+    }
+    function renderInteractiveSimLabHTML(th) {
+      var sl = th.sim_lab && typeof th.sim_lab === 'object' ? th.sim_lab : null;
+      if (!sl) return '';
+      var nDef = Number(sl.n_cluster || sl.n_parallel || 400);
+      var nMax = Math.max(2000, Math.min(50000, Math.round(nDef * 2.5)));
+      var dDef = Number(sl.effect_d || 0.4);
+      var mDef = Number(sl.cluster_m || 15);
+      var iccDef = Number(sl.icc || 0.08);
+      var ropeDef = Number(sl.rope_bound || 0.18);
+      return '<div id="crp-tm-simlab" class="crp-simlab-wrap">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+          '<div>' +
+            '<div style="font-size:10px;font-weight:900;color:#7DD3FC;text-transform:uppercase;letter-spacing:0.07em;">&#129514; Interactive Power, Confounder-Clamp &amp; Multi-Model Bayesian Lab</div>' +
+            '<div style="font-size:12.2px;font-weight:800;color:#FFFFFF;">Engine: ' + esc(sl.archetype || 'Hierarchical Generative Simulator') + '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" id="crp-sl-reset" class="crp-pillar-clear-btn">&#8634; Stage-1 Lock</button>' +
+            (sl.colab_url ? '<a href="' + esc(sl.colab_url) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-colab-btn">&#9654; Open Notebook in Colab &#8599;</a>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="crp-simlab-grid">' +
+          '<div class="crp-simlab-ctrl"><div style="display:flex;justify-content:space-between;"><span>Total Sample (N)</span><strong id="crp-sl-n-val">' + nDef + '</strong></div><input id="crp-sl-n" type="range" min="40" max="' + nMax + '" step="10" value="' + nDef + '" /></div>' +
+          '<div class="crp-simlab-ctrl"><div style="display:flex;justify-content:space-between;"><span>True Effect (|d|)</span><strong id="crp-sl-d-val">' + dDef.toFixed(2) + '</strong></div><input id="crp-sl-d" type="range" min="0" max="1.2" step="0.02" value="' + dDef + '" /></div>' +
+          '<div class="crp-simlab-ctrl"><div style="display:flex;justify-content:space-between;"><span>Cluster Size (m)</span><strong id="crp-sl-m-val">' + mDef + '</strong></div><input id="crp-sl-m" type="range" min="1" max="' + Math.max(100, mDef * 2) + '" step="1" value="' + mDef + '" /></div>' +
+          '<div class="crp-simlab-ctrl"><div style="display:flex;justify-content:space-between;"><span>Intracluster ICC</span><strong id="crp-sl-icc-val">' + iccDef.toFixed(2) + '</strong></div><input id="crp-sl-icc" type="range" min="0" max="0.35" step="0.01" value="' + iccDef + '" /></div>' +
+          '<div class="crp-simlab-ctrl"><div style="display:flex;justify-content:space-between;"><span>ROPE Bound (+/-)</span><strong id="crp-sl-rope-val">' + ropeDef.toFixed(2) + '</strong></div><input id="crp-sl-rope" type="range" min="0.05" max="0.40" step="0.01" value="' + ropeDef + '" /></div>' +
+          '<div class="crp-simlab-ctrl"><div style="display:flex;justify-content:space-between;"><span>Unclamped Confounder</span><strong id="crp-sl-bias-val">0.00 (Clamped)</strong></div><input id="crp-sl-bias" type="range" min="0" max="0.45" step="0.03" value="0" /></div>' +
+        '</div>' +
+        '<div class="crp-simlab-kpis">' +
+          '<div class="crp-simlab-kpi"><div style="font-size:9.5px;color:#94A3B8;font-weight:800;">DESIGN EFFECT (DEFF)</div><div id="crp-sl-deff" style="font-size:14px;font-weight:900;color:#FDE68A;">--</div></div>' +
+          '<div class="crp-simlab-kpi"><div style="font-size:9.5px;color:#94A3B8;font-weight:800;">EFFECTIVE N_eff</div><div id="crp-sl-neff" style="font-size:14px;font-weight:900;color:#BAE6FD;">--</div></div>' +
+          '<div class="crp-simlab-kpi"><div style="font-size:9.5px;color:#94A3B8;font-weight:800;">CLUSTERED POWER</div><div id="crp-sl-pow" style="font-size:14px;font-weight:900;color:#6EE7B7;">--</div></div>' +
+          '<div class="crp-simlab-kpi"><div style="font-size:9.5px;color:#94A3B8;font-weight:800;">EXPECTED JZS BF_10</div><div id="crp-sl-bf" style="font-size:14px;font-weight:900;color:#C4B5FD;">--</div></div>' +
+          '<div class="crp-simlab-kpi"><div style="font-size:9.5px;color:#94A3B8;font-weight:800;">FALSE-POS RISK (H_0)</div><div id="crp-sl-fpr" style="font-size:14px;font-weight:900;color:#FDA4AF;">--</div></div>' +
+        '</div>' +
+        '<div style="font-size:10px;font-weight:800;color:#CBD5E1;margin:6px 0 4px 0;">Simulated 4-Model Posterior Allocation: <span id="crp-sl-post-txt" style="color:#7DD3FC;"></span></div>' +
+        '<div id="crp-sl-post-bar" class="crp-eb-bar" style="height:12px;"></div>' +
+      '</div>';
+    }
+    function wireInteractiveSimLab(box, th) {
+      var sl = th.sim_lab && typeof th.sim_lab === 'object' ? th.sim_lab : null;
+      if (!sl) return;
+      var elN = box.querySelector('#crp-sl-n');
+      var elD = box.querySelector('#crp-sl-d');
+      var elM = box.querySelector('#crp-sl-m');
+      var elI = box.querySelector('#crp-sl-icc');
+      var elR = box.querySelector('#crp-sl-rope');
+      var elB = box.querySelector('#crp-sl-bias');
+      var btnReset = box.querySelector('#crp-sl-reset');
+      if (!elN || !elD || !elM || !elI || !elR || !elB) return;
+      function erfA(x) {
+        var sg = x >= 0 ? 1 : -1;
+        x = Math.abs(x);
+        var t = 1 / (1 + 0.3275911 * x);
+        var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+        return sg * y;
+      }
+      function nCdf(x) { return 0.5 * (1 + erfA(x / Math.SQRT2)); }
+      function recomputeSim() {
+        var N = Number(elN.value || 400);
+        var d = Number(elD.value || 0.4);
+        var m = Number(elM.value || 15);
+        var icc = Number(elI.value || 0.08);
+        var rope = Number(elR.value || 0.18);
+        var bias = Number(elB.value || 0);
+        box.querySelector('#crp-sl-n-val').textContent = String(N);
+        box.querySelector('#crp-sl-d-val').textContent = d.toFixed(2);
+        box.querySelector('#crp-sl-m-val').textContent = String(m);
+        box.querySelector('#crp-sl-icc-val').textContent = icc.toFixed(2);
+        box.querySelector('#crp-sl-rope-val').textContent = rope.toFixed(2);
+        box.querySelector('#crp-sl-bias-val').textContent = bias > 0 ? ('+' + bias.toFixed(2) + ' SD Drift') : '0.00 (Clamped)';
+        var deff = 1 + Math.max(0, m - 1) * icc;
+        var nEffArm = Math.max(3, (N / 2) / deff);
+        var za = Number(sl.alpha || 0.01) <= 0.005 ? 2.807 : 2.576;
+        var ncp = Math.abs(d + bias) * Math.sqrt(nEffArm / 2);
+        var pow = 1 - nCdf(za - ncp) + nCdf(-za - ncp);
+        var ncpBiasOnly = bias * Math.sqrt((N / 4));
+        var fpr = bias > 0 ? (1 - nCdf(za - ncpBiasOnly) + nCdf(-za - ncpBiasOnly)) : Number(sl.alpha || 0.01);
+        var df = Math.max(4, 2 * nEffArm - 2);
+        var tExp = ncp;
+        var numNull = Math.pow(1 + (tExp * tExp) / df, -(df + 1) / 2);
+        var rSc = 0.707, sum = 0, steps = 40;
+        for (var i = 0; i < steps; i++) {
+          var u = -1 + (2 * (i + 0.5)) / steps;
+          var om = Math.max(1e-5, 1 - u);
+          var g = Math.pow((1 + u) / om, 2);
+          var dg = 4 * (1 + u) / Math.pow(om, 3);
+          var pr = (rSc / Math.sqrt(2 * Math.PI)) * Math.pow(g, -1.5) * Math.exp(-(rSc * rSc) / (2 * g));
+          var den = 1 + (nEffArm / 2) * g;
+          var lk = Math.pow(den, -0.5) * Math.pow(1 + (tExp * tExp) / (df * den), -(df + 1) / 2);
+          sum += (2 / steps) * lk * pr * dg;
+        }
+        var bf10 = Math.max(0.01, Math.min(99999, sum / Math.max(1e-30, numNull)));
+        var seEff = Math.sqrt(2 / nEffArm);
+        var pNull = Math.max(0.01, nCdf((rope - Math.abs(d + bias)) / seEff) - nCdf((-rope - Math.abs(d + bias)) / seEff));
+        var wNull = 1 / bf10;
+        var wSig = 1;
+        var synShare = Math.exp(-Math.pow((Math.abs(d) - 1.35 * rope) / Math.max(0.08, rope), 2)) * 0.55;
+        var pTotNull = Math.min(0.92, (wNull / (wNull + wSig)) * 0.7 + pNull * 0.3);
+        var rem = Math.max(0.04, 1 - pTotNull);
+        var pSyn = rem * synShare;
+        var pLead = rem - pSyn;
+        var pA = pLead * 0.78;
+        var pB = pLead * 0.22;
+        box.querySelector('#crp-sl-deff').textContent = deff.toFixed(2) + 'x';
+        box.querySelector('#crp-sl-neff').textContent = String(Math.round(nEffArm * 2));
+        box.querySelector('#crp-sl-pow').textContent = (pow * 100).toFixed(1) + '%';
+        box.querySelector('#crp-sl-bf').textContent = bf10 >= 1000 ? '>1,000' : bf10.toFixed(2);
+        box.querySelector('#crp-sl-fpr').textContent = (fpr * 100).toFixed(1) + '%';
+        box.querySelector('#crp-sl-post-txt').textContent =
+          'M_A ' + Math.round(pA * 100) + '% \u00b7 M_synthesis ' + Math.round(pSyn * 100) + '% \u00b7 M_B ' + Math.round(pB * 100) + '% \u00b7 M_null(ROPE) ' + Math.round(pTotNull * 100) + '%';
+        box.querySelector('#crp-sl-post-bar').innerHTML =
+          '<div class="crp-eb-seg" style="width:' + (pA * 100).toFixed(1) + '%;background:#10B981;" title="M_A"></div>' +
+          '<div class="crp-eb-seg" style="width:' + (pSyn * 100).toFixed(1) + '%;background:#A78BFA;" title="M_synthesis"></div>' +
+          '<div class="crp-eb-seg" style="width:' + (pB * 100).toFixed(1) + '%;background:#FB7185;" title="M_B"></div>' +
+          '<div class="crp-eb-seg" style="width:' + (pTotNull * 100).toFixed(1) + '%;background:#64748B;" title="M_null / ROPE"></div>';
+      }
+      [elN, elD, elM, elI, elR, elB].forEach(function (inp) { inp.addEventListener('input', recomputeSim); });
+      if (btnReset) {
+        btnReset.addEventListener('click', function () {
+          elN.value = String(Number(sl.n_cluster || sl.n_parallel || 400));
+          elD.value = String(Number(sl.effect_d || 0.4));
+          elM.value = String(Number(sl.cluster_m || 15));
+          elI.value = String(Number(sl.icc || 0.08));
+          elR.value = String(Number(sl.rope_bound || 0.18));
+          elB.value = '0';
+          recomputeSim();
+        });
+      }
+      recomputeSim();
     }
     function renderFlipSimulatorHTML(th) {
       var flips = Array.isArray(th.flip_scenarios) ? th.flip_scenarios : [];
@@ -558,7 +772,9 @@
         builtOn.forEach(function (up) {
           if (!up) return;
           var target = up.slug || up.code || up.title || '';
-          var title = up.title || up.code || up.slug || 'Prerequisite Theory';
+          var rawUpCode = String(up.code || '');
+          var humanUpCode = /^THY_0*([1-9]\d*)$/i.test(rawUpCode) ? ('Theory #' + rawUpCode.replace(/\D+/g, '').replace(/^0+/, '')) : rawUpCode;
+          var title = up.title || humanUpCode || up.slug || 'Prerequisite Theory';
           var why = up.why || '';
           h += '<button type="button" class="crp-lineage-pill" data-lineage-target="' + esc(target) + '" data-lineage-title="' + esc(title) + '" title="' + esc(why ? (title + ' — ' + why) : ('Open ' + title)) + '">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:' + (why ? '3px' : '0') + ';">' +
@@ -791,9 +1007,11 @@
       var divRows = Array.isArray(h2.diverging_predictions) ? h2.diverging_predictions : [];
       var hatches = Array.isArray(th.open_escape_hatches) ? th.open_escape_hatches : [];
       var pillars = Array.isArray(th.pillars) ? th.pillars : [];
-      var title = th.canonical_title || parts.head || th.code || 'Scientific Theory';
+      var rawThCode = String(th.code || '');
+      var humanThLabel = /^THY_0*([1-9]\d*)$/i.test(rawThCode) ? ('Theory #' + rawThCode.replace(/\D+/g, '').replace(/^0+/, '')) : rawThCode;
+      var title = th.canonical_title || parts.head || humanThLabel || 'Scientific Theory';
       var md = [];
-      md.push('# STAGE-1 REGISTERED REPORT PROMPT — ' + title + ' (' + (th.code || '') + ')');
+      md.push('# STAGE-1 REGISTERED REPORT PROMPT — ' + title + (humanThLabel ? (' (' + humanThLabel + ')') : ''));
       md.push('');
       md.push('Draft a publication-ready **Stage-1 Registered Report** (PCI Registered Reports / Nature Human Behaviour / eLife format) that decisively adjudicates between **Theory A** and **Rival B** while sealing every unclosed escape hatch listed below.');
       md.push('');
@@ -905,6 +1123,13 @@
       var wrap = theoryByIdOrSlug(driveId);
       if (!modal || !box || !wrap || !wrap.ep || !wrap.ep.theory) return;
       var ep = wrap.ep;
+      if (ep.theory.shard_path && !ep._shardLoaded) {
+        box.innerHTML = '<div style="padding:28px 18px;text-align:center;color:#BAE6FD;font-size:13px;font-weight:700;">&#9889; Loading full evidence shard, foundational pillars &amp; interactive simulation lab&hellip;</div>';
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        ensureTheoryShardLoaded(ep, function () { openTheoryModal(driveId); });
+        return;
+      }
       var th = ep.theory;
       var st = getStanceInfo(th.stance);
       var parts = splitEpLabel(ep.label || th.slug);
@@ -951,10 +1176,8 @@
       h += '<div class="crp-tm-box" style="border-left:4px solid ' + st.color + ';background:linear-gradient(135deg,' + st.bg + ',rgba(15,23,42,0.92));">' +
         '<div style="font-size:11.2px;font-weight:800;color:' + st.color + ';margin-bottom:4px;">' + esc(st.label) + ' \u2014 ' + esc(st.def) + '</div>' +
         '<div>' + esc(th.verdict_2026 || ep.notes || '') + '</div></div>';
-
-      // v2.5.0: Paired Adversarial Debate Banner & Verified One-Angstrom PDB Structures
-      h += renderPairedDebateBannerHTML(th, ep);
-      h += renderPDBStructuresHTML(ep, th);
+      h += renderPostAudioAndForensicHTML(th);
+      h += renderOpenDataStage2HTML(th);
 
       // Visual Evidence Balance & Living Momentum Bar
       if (th.evidence_balance || srcs.length) {
@@ -964,8 +1187,11 @@
       // v2.4.0 Module 1: Foundational Pillars Under Test (interactive paper-ledger filter)
       h += renderPillarsHTML(pillars, srcs);
 
-      // v2.4.0 Module 2: Steelman Both Sides & Settled Ground
+      // v2.4.0 Module 2: Steelman Both Sides & Settled Ground (+ M_synthesis)
       h += renderSteelmanHTML(th);
+
+      // v2.5.0 Interactive Power, Confounder-Clamp & Multi-Model Bayesian Simulation Lab
+      h += renderInteractiveSimLabHTML(th);
 
       // v2.4.0 Module 3: Interactive "What Would Flip the Verdict?" Outcome Simulator
       h += renderFlipSimulatorHTML(th);
@@ -1065,14 +1291,6 @@
         playB.addEventListener('click', function () {
           closeModal();
           playEpisode(ep.id, ep.label, ep.gh || '', wrap.sec || th.domain_pill || '', 0);
-        });
-      }
-      var playDebB = document.getElementById('crp-tm-play-debate-btn');
-      if (playDebB && th.paired_debate && th.paired_debate.id) {
-        playDebB.addEventListener('click', function () {
-          var pd = th.paired_debate;
-          closeModal();
-          playEpisode(pd.id, pd.title || pd.short_title || ep.label, pd.gh || '', wrap.sec || th.domain_pill || '', 0);
         });
       }
       var copyB = document.getElementById('crp-tm-copy-link');
@@ -1303,10 +1521,352 @@
           if (typeof theorySearchJumpRef === 'function') theorySearchJumpRef(rq);
         });
       });
+      wireInteractiveSimLab(box, th);
       track('theory_dossier_open', { theory_code: th.code || '', stance: th.stance || '' });
     }
+    function trialTierMeta(tier) {
+      if (tier === 'phase3') {
+        return { label: 'Phase 3 Marquee Battle', short: 'Phase 3', color: '#10B981', bg: 'rgba(16,185,129,0.16)', border: 'rgba(52,211,153,0.52)' };
+      }
+      if (tier === 'phase2-gem') {
+        return { label: 'High-Logic Phase 2 Gem', short: 'Phase 2 Gem', color: '#A78BFA', bg: 'rgba(139,92,246,0.18)', border: 'rgba(167,139,250,0.52)' };
+      }
+      return { label: 'First-in-Class Phase 1/2 Gem', short: 'Phase 1/2 Gem', color: '#38BDF8', bg: 'rgba(56,189,248,0.16)', border: 'rgba(56,189,248,0.52)' };
+    }
+    function trialByIdOrCode(q) {
+      if (!q) return null;
+      var s = String(q).trim().toLowerCase();
+      var secs = cfg.sections || [];
+      for (var i = 0; i < secs.length; i++) {
+        var eps = secs[i].episodes || [];
+        for (var j = 0; j < eps.length; j++) {
+          var ep = eps[j];
+          var tr = ep && ep.trial;
+          if (!tr) continue;
+          var nct = (tr.protocol && tr.protocol.nct) ? String(tr.protocol.nct).toLowerCase() : '';
+          if (
+            String(ep.id || '').toLowerCase() === s ||
+            String(tr.code || '').toLowerCase() === s ||
+            ('trial-' + String(tr.code || '').toLowerCase()) === s ||
+            (nct && nct === s) ||
+            String(tr.compound || '').toLowerCase() === s ||
+            slugify(tr.compound || '') === slugify(s)
+          ) {
+            return { ep: ep, sec: secs[i].pill || secs[i].heading || '', secIdx: i };
+          }
+        }
+      }
+      return null;
+    }
+    function openTrialModal(driveId) {
+      if (!IS_TRIAL_ATLAS) return;
+      var modal = document.getElementById('crp-theory-modal');
+      var box = document.getElementById('crp-theory-modal-box');
+      var wrap = trialByIdOrCode(driveId);
+      if (!modal || !box || !wrap || !wrap.ep || !wrap.ep.trial) return;
+      modal.setAttribute('aria-label', 'Clinical Trial Genealogy & Protocol Dossier');
+      var ep = wrap.ep;
+      var tr = ep.trial;
+      var tm = trialTierMeta(tr.tier);
+      var pr = tr.protocol || {};
+      var ch = tr.chemistry || {};
+      var srcs = Array.isArray(ep.sources) ? ep.sources : [];
+      var pdbs = Array.isArray(ep.pdbs) ? ep.pdbs : [];
+      var arms = Array.isArray(pr.arms) ? pr.arms : [];
+      var primOut = Array.isArray(pr.primary_outcomes) ? pr.primary_outcomes : [];
+      var secOut = Array.isArray(pr.secondary_outcomes) ? pr.secondary_outcomes : [];
+      var ancs = Array.isArray(pr.ancestor_trials) ? pr.ancestor_trials : [];
+      var fw = tr.forensic_warts || {};
+      var fwLvl = fw.alert_level || 'monitored';
+      var hasAudio = !!(tr.has_audio || (ep.gh && ep.gh.length > 5) || (ep.id && ep.id.indexOf('trial-') !== 0));
+      var isEstEnr = (String(pr.enrollment_type || '').toUpperCase() === 'ESTIMATED');
+      var enrTxt = pr.enrollment_display || (pr.enrollment ? ((isEstEnr ? 'Est. N = ' : 'N = ') + Number(pr.enrollment).toLocaleString() + (isEstEnr ? ' Target' : ' Actual')) : 'Active Cohort');
+      var tfTxt = pr.timeframe_display || ((pr.start_date || 'Active') + ' \u2192 ' + (pr.completion_date || pr.primary_completion_date || 'Ongoing'));
+      var hasRes = !!pr.has_results;
+
+      var h = '';
+      h += '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,0.10);">';
+      h += '<div style="flex:1;min-width:0;">';
+      h += '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:7px;">' +
+        '<span style="font-size:10.5px;font-weight:900;color:' + tm.color + ';background:' + tm.bg + ';border:1px solid ' + tm.border + ';padding:2px 9px;border-radius:999px;">' + esc(tr.code + ' \u00b7 ' + tm.label) + '</span>' +
+        '<span style="font-size:10.5px;font-weight:700;color:#CBD5E1;background:rgba(30,41,59,0.88);border:1px solid rgba(255,255,255,0.14);padding:2px 8px;border-radius:999px;">' + esc(tr.domain_pill || wrap.sec) + '</span>' +
+        (pr.nct ? '<a href="' + esc(pr.nct_url || ('https://clinicaltrials.gov/study/' + pr.nct)) + '" target="_blank" rel="noopener" data-no-player="true" style="font-size:10.5px;font-weight:800;color:#6EE7B7;background:rgba(6,78,59,0.52);border:1px solid rgba(52,211,153,0.55);padding:2px 9px;border-radius:999px;text-decoration:none;">&#128279; ' + esc(pr.nct) + ' (' + esc(enrTxt) + ') &#8599;</a>' : '') +
+        (pr.overall_status ? '<span style="font-size:10px;font-weight:800;color:#FDE68A;background:rgba(120,53,15,0.42);border:1px solid rgba(251,191,36,0.45);padding:2px 8px;border-radius:999px;">' + esc(pr.overall_status) + '</span>' : '') +
+        '<span style="font-size:10px;font-weight:800;color:' + (hasRes ? '#6EE7B7' : '#CBD5E1') + ';background:' + (hasRes ? 'rgba(6,78,59,0.45)' : 'rgba(30,41,59,0.75)') + ';border:1px solid ' + (hasRes ? 'rgba(52,211,153,0.45)' : 'rgba(148,163,184,0.3)') + ';padding:2px 8px;border-radius:999px;">' + (hasRes ? '&#128202; Registry Results Posted' : '&#9203; No Posted Registry Results Yet') + '</span>' +
+      '</div>';
+      h += '<h2 style="margin:0 0 3px 0;font-size:20px;font-weight:900;color:#FFFFFF;line-height:1.25;">' + esc(tr.compound) + (tr.code_name ? ' <span style="font-size:14.5px;font-weight:700;color:#94A3B8;">(' + esc(tr.code_name) + ')</span>' : '') + '</h2>';
+      h += '<div style="font-size:12px;font-weight:700;color:#7DD3FC;margin-bottom:8px;">' + esc(tr.modality || '') + (tr.sponsor ? ' &bull; Sponsor: ' + esc(tr.sponsor) : '') + '</div>';
+      h += '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;">';
+      if (hasAudio) {
+        h += '<button type="button" id="crp-trm-play-btn" style="appearance:none;border:none;background:' + A + ';color:#090E1A;font-size:12px;font-weight:900;padding:7px 14px;border-radius:999px;cursor:pointer;font-family:inherit;box-shadow:0 0 16px ' + A + '66;">&#9654; Play 5-Act Deep Dive Podcast (Ep ' + esc(ep.ep || tr.ep || '') + ')</button>';
+      } else {
+        h += '<span style="font-size:11px;font-weight:800;color:#FDE68A;background:rgba(120,53,15,0.42);border:1px solid rgba(251,191,36,0.52);padding:5px 11px;border-radius:999px;">&#127897;&#65039; Companion Deep Dive Ep ' + esc(ep.ep || tr.ep || '') + ' &middot; Cohort ' + esc(tr.wave || 1) + '</span>';
+      }
+      if (ch.chembl_id && ch.chembl_url) {
+        h += '<a href="' + esc(ch.chembl_url) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-ext-pill" style="text-decoration:none;font-size:11px;font-weight:800;color:#BAE6FD;background:#131C31;border:1px solid #38BDF866;padding:5px 10px;border-radius:999px;">ChEMBL: ' + esc(ch.chembl_id) + ' &#8599;</a>';
+      }
+      if (ch.pubchem_cid && ch.pubchem_url) {
+        h += '<a href="' + esc(ch.pubchem_url) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-ext-pill" style="text-decoration:none;font-size:11px;font-weight:800;color:#DDD6FE;background:#131C31;border:1px solid #A78BFA66;padding:5px 10px;border-radius:999px;">PubChem CID ' + esc(ch.pubchem_cid) + ' &#8599;</a>';
+      }
+      h += '<button type="button" id="crp-trm-copy-link" style="appearance:none;border:1px solid #334155;background:#131C31;color:#E2E8F0;font-size:11px;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer;font-family:inherit;">&#128279; Copy Dossier Link</button>';
+      h += '</div></div>';
+      h += '<button type="button" id="crp-trm-close" aria-label="Close Trial Dossier" style="background:#1E293B;border:1px solid #334155;color:#CBD5E1;border-radius:10px;padding:4px 11px;font-size:18px;cursor:pointer;flex-shrink:0;">&times;</button>';
+      h += '</div>';
+
+      // Upfront Retraction / Withdrawal Alert Banner (when retracted-withdrawn)
+      if (fwLvl === 'retracted-withdrawn' && fw.retraction_and_regulatory_record) {
+        h += '<div style="margin:10px 0 8px 0;padding:10px 13px;border-radius:10px;background:rgba(127,29,29,0.42);border:1px solid rgba(248,113,113,0.68);border-left:4px solid #F87171;">' +
+          '<div style="font-size:11px;font-weight:900;color:#FECACA;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:3px;">' + esc(fw.badge_label || '\u26a0\ufe0f Retraction, Withdrawal or Trial Termination Alert') + '</div>' +
+          '<div style="font-size:11.6px;color:#FEE2E2;line-height:1.48;">' + esc(fw.retraction_and_regulatory_record) + '</div>' +
+        '</div>';
+      }
+
+      // Live 4-Cell Registry Telemetry Strip (Patients Enrolled, Timeframe, Posted Results, Warts Status)
+      h += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin:10px 0 6px 0;font-size:11.3px;">' +
+        '<div style="background:#050914;padding:8px 10px;border-radius:9px;border:1px solid #1E293B;">' +
+          '<div style="color:#94A3B8;font-size:9.8px;font-weight:800;letter-spacing:0.04em;">PATIENTS ENROLLED (' + esc(pr.enrollment_type || 'ACTUAL') + ')</div>' +
+          '<div style="color:' + (isEstEnr ? '#FDE68A' : '#6EE7B7') + ';font-weight:900;margin-top:2px;">' + esc(enrTxt) + '</div>' +
+        '</div>' +
+        '<div style="background:#050914;padding:8px 10px;border-radius:9px;border:1px solid #1E293B;">' +
+          '<div style="color:#94A3B8;font-size:9.8px;font-weight:800;letter-spacing:0.04em;">STUDY TIMEFRAME &amp; DURATION</div>' +
+          '<div style="color:#BAE6FD;font-weight:800;margin-top:2px;">&#128197; ' + esc(tfTxt) + '</div>' +
+        '</div>' +
+        '<div style="background:#050914;padding:8px 10px;border-radius:9px;border:1px solid #1E293B;">' +
+          '<div style="color:#94A3B8;font-size:9.8px;font-weight:800;letter-spacing:0.04em;">PRIMARY READOUT &amp; REGISTRY</div>' +
+          '<div style="color:#E2E8F0;font-weight:800;margin-top:2px;">' + esc(pr.primary_readout_display || pr.primary_completion_date || 'Active') + ' &middot; ' + (hasRes ? '<span style="color:#6EE7B7;">Results Posted</span>' : '<span style="color:#FDE68A;">No Posted Results</span>') + '</div>' +
+        '</div>' +
+        '<div style="background:#050914;padding:8px 10px;border-radius:9px;border:1px solid ' + (fwLvl === 'retracted-withdrawn' ? 'rgba(248,113,113,0.55)' : (fwLvl === 'major-wart' ? 'rgba(251,191,36,0.48)' : '#1E293B')) + ';cursor:pointer;" id="crp-trm-jump-warts" title="Open Tab 5: Warts, Mistakes &amp; Retractions">' +
+          '<div style="color:#94A3B8;font-size:9.8px;font-weight:800;letter-spacing:0.04em;">WARTS, MISTAKES &amp; RETRACTIONS &#8594;</div>' +
+          '<div style="color:' + (fwLvl === 'retracted-withdrawn' ? '#FDA4AF' : (fwLvl === 'major-wart' ? '#FDE68A' : '#5EEAD4')) + ';font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(fw.badge_label || 'Inspect Forensic Audit') + '</div>' +
+        '</div>' +
+      '</div>';
+
+      // 5-Tab Bar
+      h += '<div class="crp-lit-tabs" role="tablist" aria-label="Clinical Trial Dossier Tabs" style="margin:10px 0 10px 0;">' +
+        '<button type="button" class="crp-lit-tab active" data-trial-tab="genealogy">&#129516; 1. Genealogy &amp; PDB</button>' +
+        '<button type="button" class="crp-lit-tab" data-trial-tab="trail">&#129514; 2. Prior NCT Trail (' + ancs.length + ')</button>' +
+        '<button type="button" class="crp-lit-tab" data-trial-tab="extent">&#9878;&#65039; 3. Arms, N &amp; Timeframe</button>' +
+        '<button type="button" class="crp-lit-tab" data-trial-tab="stipulations">&#128203; 4. Stipulations &amp; Sources (' + srcs.length + ')</button>' +
+        '<button type="button" class="crp-lit-tab" data-trial-tab="warts" style="' + (fwLvl === 'retracted-withdrawn' ? 'border-color:rgba(248,113,113,0.65);color:#FECACA;' : (fwLvl === 'major-wart' ? 'border-color:rgba(251,191,36,0.55);color:#FDE68A;' : '')) + '">&#9888;&#65039; 5. Warts, Mistakes &amp; Retractions</button>' +
+      '</div>';
+
+      // TAB 1: Genealogy, Predecessor Graveyard & 1-Angstrom PDB
+      h += '<div data-trial-pane="genealogy" style="display:block;">';
+      h += '<div class="crp-tm-sec-title" style="color:#6EE7B7;">&#127919; Molecular Target &amp; Why This Scaffold Exists</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid #10B981;">' +
+        '<div style="font-size:11.5px;font-weight:800;color:#A7F3D0;margin-bottom:5px;">Target: ' + esc(tr.target || '') + '</div>' +
+        '<div style="line-height:1.52;">' + esc(tr.molecular_logic || '') + '</div></div>';
+
+      h += '<div class="crp-tm-sec-title" style="color:#FDA4AF;">&#9888;&#65039; The Predecessor Graveyard (What Failed or Stumbled Before It)</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid #FB7185;">' + esc(tr.predecessor_graveyard || '') + '</div>';
+
+      if (ch.formula || ch.mw || ch.smiles || ch.molecule_type) {
+        h += '<div class="crp-tm-sec-title" style="color:#7DD3FC;">&#9883;&#65039; Verified Chemical &amp; Biophysical Descriptors (ChEMBL / PubChem)</div>';
+        h += '<div class="crp-tm-box" style="font-size:11.8px;">' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:' + (ch.smiles ? '7px' : '0') + ';">' +
+            (ch.molecule_type ? '<span><strong>Class:</strong> ' + esc(ch.molecule_type) + '</span>' : '') +
+            (ch.formula ? '<span><strong>Formula:</strong> <code>' + esc(ch.formula) + '</code></span>' : '') +
+            (ch.mw ? '<span><strong>MW:</strong> ' + esc(ch.mw) + ' Da</span>' : '') +
+            (ch.psa ? '<span><strong>TPSA:</strong> ' + esc(ch.psa) + ' &Aring;&sup2;</span>' : '') +
+            (ch.inchikey ? '<span><strong>InChIKey:</strong> <code>' + esc(ch.inchikey) + '</code></span>' : '') +
+          '</div>' +
+          (ch.smiles ? '<div style="padding:6px 8px;background:#050914;border:1px solid #1E293B;border-radius:7px;font-family:monospace;font-size:10.6px;color:#93C5FD;word-break:break-all;"><strong>SMILES:</strong> ' + esc(ch.smiles) + '</div>' : '') +
+        '</div>';
+      }
+
+      if (pdbs.length) {
+        h += '<div class="crp-tm-sec-title" style="color:#2DD4BF;">&#128300; 1-&Aring;ngstr&ouml;m Binding Pocket &amp; Verified RCSB PDB Structures (' + pdbs.length + ')</div>';
+        pdbs.forEach(function (p) {
+          var cts = Array.isArray(p.verified_contacts) ? p.verified_contacts : [];
+          h += '<div class="crp-tm-box" style="border-left:3px solid #2DD4BF;margin-bottom:8px;">' +
+            '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
+              '<div><span style="font-size:12.5px;font-weight:900;color:#5EEAD4;">PDB ' + esc(p.id) + '</span> ' +
+              '<span style="font-size:11px;color:#94A3B8;">(' + esc(p.resolution || '') + ' &middot; ' + esc(p.method || '') + (p.year ? ' &middot; ' + esc(p.year) : '') + ')</span>' +
+              '<div style="font-size:12px;font-weight:700;color:#FFFFFF;margin-top:2px;">' + esc(p.title || '') + '</div></div>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<a href="' + esc(p.molstarUrl || ('https://www.rcsb.org/3d-view/' + p.id)) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-theory-open-btn" style="text-decoration:none;border-color:#2DD4BF88;color:#5EEAD4;">&#129482; 3D Mol* Viewer &#8599;</a>' +
+                '<a href="' + esc(p.rcsbUrl || ('https://www.rcsb.org/structure/' + p.id)) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-theory-open-btn" style="text-decoration:none;">RCSB Entry &#8599;</a>' +
+                (p.paperUrl ? '<a href="' + esc(p.paperUrl) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-theory-open-btn" style="text-decoration:none;">Structure Paper &#8599;</a>' : '') +
+              '</div>' +
+            '</div>' +
+            (cts.length ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:#CBD5E1;"><strong>Measured Euclidean Atomic Contacts (&le;3.8 &Aring;):</strong> ' +
+              cts.map(function (c) { return '<code style="background:#050914;padding:1px 5px;border-radius:4px;margin:0 3px;color:#A7F3D0;">' + esc(c.pair + ' (' + c.dist_A + ' \u00c5)') + '</code>'; }).join(' ') + '</div>' : '') +
+          '</div>';
+        });
+      }
+      h += '</div>';
+
+      // TAB 2: Tests Leading Up to This Trial & Ancestor NCTs
+      h += '<div data-trial-pane="trail" style="display:none;">';
+      h += '<div class="crp-tm-sec-title" style="color:#FDE68A;">&#128270; Evidence Transparency Grade &amp; Preclinical / Phase 1–2 Synthesis</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid #F59E0B;">' +
+        '<div style="font-size:11.2px;font-weight:800;color:#FDE68A;margin-bottom:5px;">Transparency Audit: ' + esc(tr.transparency_grade || 'Verified Registry') + '</div>' +
+        '<div style="line-height:1.52;">' + esc(tr.preclinical_and_phase12_summary || '') + '</div></div>';
+
+      h += '<div class="crp-tm-sec-title" style="color:#38BDF8;">&#128220; Chronological Ancestor &amp; Sibling ClinicalTrials.gov Registrations (' + ancs.length + ')</div>';
+      if (ancs.length) {
+        h += '<div class="crp-tm-box"><div class="crp-tm-timeline">';
+        ancs.forEach(function (a) {
+          h += '<div class="crp-tm-tl-item"><span class="crp-tm-tl-dot"></span>' +
+            '<span class="crp-tm-tl-yr">' + esc(a.start_date || a.phase || 'NCT') + '</span> ' +
+            '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" data-no-player="true" style="color:#7DD3FC;font-weight:800;text-decoration:none;">' + esc(a.nct) + ' &#8599;</a> ' +
+            '<span style="font-size:10.5px;color:#A7F3D0;font-weight:700;">[' + esc(a.phase || 'Study') + ' &middot; ' + esc(a.status || '') + (a.enrollment ? ' &middot; N=' + Number(a.enrollment).toLocaleString() : '') + ']</span> &mdash; ' +
+            esc(a.title || '') +
+          '</div>';
+        });
+        h += '</div></div>';
+      } else {
+        h += '<div class="crp-tm-box">First-in-human / landmark anchor registration (' + esc(pr.nct || '') + ') with preclinical IND package detailed above.</div>';
+      }
+      h += '</div>';
+
+      // TAB 3: Extent of Test, Arms, Endpoints & Comparator Fairness
+      h += '<div data-trial-pane="extent" style="display:none;">';
+      h += '<div class="crp-tm-sec-title" style="color:#38BDF8;">&#128202; Live Anchor Trial Protocol Architecture (' + esc(pr.nct || '') + ')</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid #38BDF8;">' +
+        '<div style="font-size:13px;font-weight:800;color:#FFFFFF;margin-bottom:6px;">' + esc(pr.official_title || pr.brief_title || '') + '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:8px;font-size:11.5px;">' +
+          '<div style="background:#050914;padding:7px 9px;border-radius:8px;border:1px solid #1E293B;"><div style="color:#94A3B8;font-size:10px;font-weight:700;">ENROLLMENT &amp; PHASE</div><div style="color:#6EE7B7;font-weight:800;">' + esc(enrTxt) + ' &middot; ' + esc(pr.phases || 'Clinical') + '</div></div>' +
+          '<div style="background:#050914;padding:7px 9px;border-radius:8px;border:1px solid #1E293B;"><div style="color:#94A3B8;font-size:10px;font-weight:700;">DESIGN &amp; MASKING</div><div style="color:#BAE6FD;font-weight:800;">' + esc((pr.allocation || 'Protocol') + ' / ' + (pr.masking || 'Open')) + '</div></div>' +
+          '<div style="background:#050914;padding:7px 9px;border-radius:8px;border:1px solid #1E293B;"><div style="color:#94A3B8;font-size:10px;font-weight:700;">START &rarr; PRIMARY READOUT</div><div style="color:#FDE68A;font-weight:800;">' + esc((pr.start_date || 'Active') + ' \u2192 ' + (pr.primary_completion_date || 'Ongoing')) + '</div></div>' +
+        '</div>' +
+        (pr.brief_summary ? '<div style="font-size:11.8px;color:#CBD5E1;line-height:1.48;">' + esc(pr.brief_summary) + '</div>' : '') +
+      '</div>';
+
+      h += '<div class="crp-tm-sec-title" style="color:' + (tr.has_active_comparator ? '#6EE7B7' : '#FBBF24') + ';">&#9878;&#65039; Comparator Fairness &amp; Endpoint Rigor Audit</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid ' + (tr.has_active_comparator ? '#10B981' : '#F59E0B') + ';">' + esc(tr.comparator_audit || '') + '</div>';
+
+      if (arms.length) {
+        h += '<div class="crp-tm-sec-title" style="color:#C4B5FD;">&#129514; Randomized / Experimental Study Arms (' + arms.length + ')</div>';
+        arms.forEach(function (ag) {
+          h += '<div class="crp-tm-box" style="margin-bottom:6px;padding:8px 11px;">' +
+            '<div style="font-size:12px;font-weight:800;color:#DDD6FE;">' + esc(ag.label) + (ag.type ? ' <span style="font-size:10px;color:#94A3B8;">[' + esc(ag.type) + ']</span>' : '') + '</div>' +
+            (ag.description ? '<div style="font-size:11.4px;color:#CBD5E1;margin-top:2px;">' + esc(ag.description) + '</div>' : '') +
+          '</div>';
+        });
+      }
+
+      if (primOut.length || secOut.length) {
+        h += '<div class="crp-tm-sec-title" style="color:#6EE7B7;">&#127919; Primary &amp; Key Secondary Outcome Measures</div>';
+        h += '<div class="crp-tm-box">';
+        primOut.forEach(function (po) {
+          h += '<div style="margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.07);">' +
+            '<span style="font-size:10px;font-weight:900;color:#052E16;background:#34D399;padding:1px 6px;border-radius:4px;margin-right:6px;">PRIMARY</span>' +
+            '<strong style="color:#FFFFFF;font-size:12px;">' + esc(po.measure) + '</strong>' +
+            (po.timeFrame ? ' <span style="color:#7DD3FC;font-size:11px;">(' + esc(po.timeFrame) + ')</span>' : '') +
+            (po.description ? '<div style="font-size:11.2px;color:#CBD5E1;margin-top:3px;">' + esc(po.description) + '</div>' : '') +
+          '</div>';
+        });
+        secOut.slice(0, 4).forEach(function (so) {
+          h += '<div style="margin-bottom:4px;font-size:11.4px;color:#CBD5E1;">' +
+            '<span style="font-size:9.5px;font-weight:800;color:#BAE6FD;border:1px solid #38BDF866;padding:0 5px;border-radius:4px;margin-right:6px;">SECONDARY</span>' +
+            esc(so.measure) + (so.timeFrame ? ' <span style="color:#94A3B8;">(' + esc(so.timeFrame) + ')</span>' : '') +
+          '</div>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
+
+      // TAB 4: Protocol Stipulations, Exclusions, Falsification & Primary Sources
+      h += '<div data-trial-pane="stipulations" style="display:none;">';
+      h += '<div class="crp-tm-sec-title" style="color:#FDE68A;">&#128203; Signature Protocol Stipulations, Washouts &amp; Rescue Rules</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid #F59E0B;line-height:1.52;">' + esc(tr.key_stipulations || '') + '</div>';
+
+      h += '<div class="crp-tm-grid2">';
+      h += '<div><div class="crp-tm-sec-title" style="color:#FDA4AF;margin-top:4px;">&#128683; Exclusion Blind Spots (Who Was Left Out)</div>' +
+        '<div class="crp-tm-box" style="border-left:3px solid #FB7185;">' + esc(tr.exclusion_blindspots || '') + '</div></div>';
+      h += '<div><div class="crp-tm-sec-title" style="color:#5EEAD4;margin-top:4px;">&#9878;&#65039; Quantitative Pass / Fail Falsification Criteria</div>' +
+        '<div class="crp-tm-box" style="border-left:3px solid #2DD4BF;">' + esc(tr.falsification_criteria || '') + '</div></div>';
+      h += '</div>';
+
+      if (pr.eligibility_criteria) {
+        h += '<details style="margin:10px 0;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:8px 12px;">' +
+          '<summary style="cursor:pointer;font-size:11.5px;font-weight:800;color:#7DD3FC;">Inspect Verbatim ClinicalTrials.gov Eligibility Criteria (' + esc(pr.sex || 'ALL') + ', Min Age: ' + esc(pr.min_age || 'Adult') + ')</summary>' +
+          '<pre style="white-space:pre-wrap;font-family:inherit;font-size:11.2px;color:#CBD5E1;line-height:1.45;margin:8px 0 2px 0;max-height:240px;overflow-y:auto;">' + esc(pr.eligibility_criteria) + '</pre>' +
+        '</details>';
+      }
+
+      if (srcs.length) {
+        h += '<div class="crp-tm-sec-title" style="color:#FFFFFF;margin-top:12px;">&#128218; Verified Registry, Chemical, Structural &amp; Peer-Reviewed Sources (' + srcs.length + ')</div>';
+        srcs.forEach(function (s) {
+          var u = s.url || s.doiUrl || '';
+          h += '<div class="crp-src-card" style="margin-bottom:6px;">' +
+            '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">' +
+              '<div style="font-size:12px;font-weight:700;color:#FFFFFF;line-height:1.38;">' +
+                (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" data-no-player="true" style="color:#FFFFFF;text-decoration:none;">' + esc(s.title) + ' <span style="color:' + A + ';">&#8599;</span></a>' : esc(s.title)) +
+              '</div>' +
+              (s.source_kind ? '<span style="font-size:9.8px;font-weight:800;color:#6EE7B7;background:rgba(6,78,59,0.45);border:1px solid rgba(52,211,153,0.4);padding:1px 7px;border-radius:999px;white-space:nowrap;">' + esc(s.source_kind) + '</span>' : '') +
+            '</div>' +
+            (s.detail ? '<div style="font-size:11px;color:#94A3B8;margin-top:2px;">' + esc(s.detail) + '</div>' : '') +
+          '</div>';
+        });
+      }
+      h += '</div>';
+
+      // TAB 5: Warts, Mistakes, Retractions & Safety Audit
+      h += '<div data-trial-pane="warts" style="display:none;">';
+      h += '<div class="crp-tm-sec-title" style="color:' + (fwLvl === 'retracted-withdrawn' ? '#FDA4AF' : '#FDE68A') + ';">&#128680; Journal Retractions, Regulatory Actions &amp; Registry Integrity Record</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid ' + (fwLvl === 'retracted-withdrawn' ? '#F87171' : (fwLvl === 'major-wart' ? '#F59E0B' : '#10B981')) + ';line-height:1.54;">' +
+        '<div style="font-size:11.3px;font-weight:900;color:' + (fwLvl === 'retracted-withdrawn' ? '#FECACA' : (fwLvl === 'major-wart' ? '#FDE68A' : '#6EE7B7')) + ';margin-bottom:5px;">' + esc(fw.badge_label || 'Forensic Status Verified') + '</div>' +
+        '<div>' + esc(fw.retraction_and_regulatory_record || ('No journal retractions recorded as of Dec 2026. Overall registry status: ' + (pr.overall_status || 'ACTIVE') + ' (' + enrTxt + ', ' + tfTxt + ').')) + '</div>' +
+      '</div>';
+
+      h += '<div class="crp-tm-sec-title" style="color:#FBBF24;">&#129514; Scientific, Assay &amp; Protocol Mistakes (&ldquo;If the Scientist Made a Mistake, We Want to Know&rdquo;)</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid #F59E0B;line-height:1.54;">' + esc(fw.scientific_and_protocol_mistakes || tr.predecessor_graveyard || tr.comparator_audit || '') + '</div>';
+
+      h += '<div class="crp-tm-sec-title" style="color:#FDA4AF;">&#9888;&#65039; Drug Safety Problems, Boxed Warnings &amp; Patient Burdens (&ldquo;Warts and All&rdquo;)</div>';
+      h += '<div class="crp-tm-box" style="border-left:4px solid #FB7185;line-height:1.54;">' + esc(fw.drug_safety_and_patient_warts || tr.exclusion_blindspots || tr.key_stipulations || '') + '</div>';
+      h += '</div>';
+
+      box.innerHTML = h;
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+
+      var jumpWarts = document.getElementById('crp-trm-jump-warts');
+      if (jumpWarts) {
+        jumpWarts.onclick = function () {
+          var wBtn = box.querySelector('[data-trial-tab="warts"]');
+          if (wBtn) wBtn.click();
+        };
+      }
+
+      var closeTrialModal = function () {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+      };
+      var clsBtn = document.getElementById('crp-trm-close');
+      if (clsBtn) clsBtn.onclick = closeTrialModal;
+      modal.onclick = function (ev) { if (ev.target === modal) closeTrialModal(); };
+
+      var playBtn = document.getElementById('crp-trm-play-btn');
+      if (playBtn && hasAudio) {
+        playBtn.onclick = function () {
+          closeTrialModal();
+          playEpisode(ep.id, ep.label, ep.gh || '', wrap.sec, 0);
+        };
+      }
+      var copyBtn = document.getElementById('crp-trm-copy-link');
+      if (copyBtn) {
+        copyBtn.onclick = function () {
+          var shareUrl = (cfg.url || location.origin + location.pathname).replace(/\/$/, '') + '/?trial=' + encodeURIComponent(tr.code);
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareUrl).catch(function () {});
+          copyBtn.textContent = '\u2713 Dossier Link Copied!';
+          setTimeout(function () { copyBtn.innerHTML = '&#128279; Copy Dossier Link'; }, 1800);
+        };
+      }
+      box.querySelectorAll('[data-trial-tab]').forEach(function (tb) {
+        tb.addEventListener('click', function () {
+          var targetTab = tb.getAttribute('data-trial-tab');
+          box.querySelectorAll('[data-trial-tab]').forEach(function (x) { x.classList.toggle('active', x === tb); });
+          box.querySelectorAll('[data-trial-pane]').forEach(function (p) {
+            p.style.display = (p.getAttribute('data-trial-pane') === targetTab) ? 'block' : 'none';
+          });
+        });
+      });
+      track('trial_dossier_open', { trial_code: tr.code || '', nct: pr.nct || '', tier: tr.tier || '' });
+    }
     document.addEventListener('keydown', function (ev) {
-      if (IS_THEORY_ATLAS && ev.key === 'Escape') {
+      if ((IS_THEORY_ATLAS || IS_TRIAL_ATLAS) && ev.key === 'Escape') {
         var modal = document.getElementById('crp-theory-modal');
         if (modal && modal.style.display === 'flex') {
           modal.style.display = 'none';
@@ -1602,6 +2162,10 @@
     var trEstudiaFlipState = {};
     var estudiaHubCache = null;
     var estudiaHubLoading = false;
+    var workedCalcsCache = null;
+    var workedCalcsLoading = false;
+    var workedCalcsFullLoaded = false;
+    var workedCalcsFullLoading = false;
     var trDataCache = {};
     var currentTrDoc = null;
     var lastActiveTurnIdx = -1;
@@ -2011,32 +2575,37 @@
         });
         navigator.mediaSession.setActionHandler('play', function () {
           if (!audioEl) return;
-          try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
           var resumeAt = audioEl.currentTime || 0;
-          // CRITICAL iOS WebKit Rule: call audioEl.play() SYNCHRONOUSLY inside the MediaSession 'play' callback
-          // to preserve the AirPods / Lock-Screen remote-command activation token; only reload if play() fails with an error.
           var p = audioEl.play();
           if (p && p.catch) {
             p.catch(function () {
-              if ((audioEl.error || audioEl.readyState === 0) && audioEl.src) {
+              if ((audioEl.error || audioEl.readyState === 0) && (currentGhUrl || audioEl.src)) {
+                var baseSrc = currentGhUrl || audioEl.src || '';
+                var freshSrc = baseSrc.replace(/([?&])resume=\d+&?/, '$1').replace(/[?&]$/, '');
+                freshSrc += (freshSrc.indexOf('?') === -1 ? '?' : '&') + 'resume=' + Date.now();
                 var onReady = function () {
                   audioEl.removeEventListener('loadedmetadata', onReady);
-                  audioEl.removeEventListener('canplay', onReady);
                   if (resumeAt > 3 && (!audioEl.duration || resumeAt < audioEl.duration - 10)) {
                     try { audioEl.currentTime = resumeAt; } catch (e) {}
                   }
+                  applySpeed(savedRate);
                   audioEl.play().catch(function () {});
                 };
                 audioEl.addEventListener('loadedmetadata', onReady);
-                audioEl.addEventListener('canplay', onReady);
-                try { audioEl.load(); } catch (e) {}
-                return;
+                try {
+                  audioEl.src = freshSrc;
+                  audioEl.load();
+                } catch (e) {}
               }
-              setTimeout(function () { if (audioEl && audioEl.paused) audioEl.play().catch(function () {}); }, 450);
             });
           }
         });
-        navigator.mediaSession.setActionHandler('pause', function () { if (audioEl) audioEl.pause(); });
+        navigator.mediaSession.setActionHandler('pause', function () {
+          if (audioEl) {
+            audioEl.pause();
+            setMediaPlaybackState('paused');
+          }
+        });
         navigator.mediaSession.setActionHandler('seekbackward', function () { if (audioEl) { audioEl.currentTime = Math.max(0, audioEl.currentTime - 15); updateTimeUI(); syncMediaPositionState(); } });
         navigator.mediaSession.setActionHandler('seekforward', function () { if (audioEl && isFinite(audioEl.duration)) { audioEl.currentTime = Math.min(audioEl.duration, audioEl.currentTime + 30); updateTimeUI(); syncMediaPositionState(); } });
         navigator.mediaSession.setActionHandler('seekto', function (d) { if (audioEl && d && typeof d.seekTime === 'number') { audioEl.currentTime = d.seekTime; updateTimeUI(); syncMediaPositionState(); } });
@@ -2152,7 +2721,75 @@
       return 'Open Article';
     }
 
+    function getEpisodeCalculations(driveId) {
+      if (!driveId) return [];
+      var meta = (epMetaById[driveId] && epMetaById[driveId].ep) || {};
+      if (Array.isArray(meta.calculations) && meta.calculations.length) return meta.calculations;
+      if (workedCalcsCache && workedCalcsCache.episodes && Array.isArray(workedCalcsCache.episodes[driveId])) {
+        return workedCalcsCache.episodes[driveId];
+      }
+      return [];
+    }
+
+    function ensureWorkedCalculations(needCrossHubId) {
+      if (needCrossHubId && !localHubIds[needCrossHubId] && !workedCalcsFullLoaded && !workedCalcsFullLoading) {
+        workedCalcsFullLoading = true;
+        fetchJSON(BASE + 'data/worked-calculations.json')
+          .then(function (full) {
+            workedCalcsFullLoading = false;
+            workedCalcsFullLoaded = true;
+            if (full && full.episodes) {
+              if (!workedCalcsCache || !workedCalcsCache.episodes) workedCalcsCache = { episodes: {} };
+              for (var k in full.episodes) {
+                if (Object.prototype.hasOwnProperty.call(full.episodes, k)) {
+                  workedCalcsCache.episodes[k] = full.episodes[k];
+                }
+              }
+              if (currentDriveId) {
+                updateSourcesUI(currentDriveId, true);
+                if (transcriptDrawer && transcriptDrawer.style.display === 'block' && trTabMode === 'sources') {
+                  renderTranscriptDrawer();
+                }
+              }
+            }
+          })
+          .catch(function () {
+            workedCalcsFullLoading = false;
+          });
+      }
+      if (workedCalcsCache || workedCalcsLoading) return;
+      workedCalcsLoading = true;
+      fetchJSON(BASE + 'worked-calculations/' + encodeURIComponent(HUB) + '.json')
+        .catch(function () {
+          workedCalcsFullLoaded = true;
+          return fetchJSON(BASE + 'data/worked-calculations.json');
+        })
+        .then(function (data) {
+          workedCalcsLoading = false;
+          if (!workedCalcsCache || !workedCalcsCache.episodes) {
+            workedCalcsCache = (data && data.episodes) ? data : { episodes: {} };
+          } else if (data && data.episodes) {
+            for (var k in data.episodes) {
+              if (Object.prototype.hasOwnProperty.call(data.episodes, k)) {
+                workedCalcsCache.episodes[k] = data.episodes[k];
+              }
+            }
+          }
+          if (currentDriveId) {
+            updateSourcesUI(currentDriveId, true);
+            if (transcriptDrawer && transcriptDrawer.style.display === 'block' && trTabMode === 'sources') {
+              renderTranscriptDrawer();
+            }
+          }
+        })
+        .catch(function () {
+          workedCalcsLoading = false;
+          if (!workedCalcsCache) workedCalcsCache = { episodes: {} };
+        });
+    }
+
     function buildSourcesAndPdbBodyHTML(driveId, includeCloseHeader) {
+      ensureWorkedCalculations(driveId);
       var meta = (epMetaById[driveId] && epMetaById[driveId].ep) || {};
       var rawSources = Array.isArray(meta.sources) ? meta.sources : [];
       var sources = rawSources.filter(function (s) {
@@ -2160,6 +2797,7 @@
         return t && !/\.(md|pdf|txt|docx?|cif|pdb|json)\b/i.test(t) && !/^Pilot\s+\d+\b/i.test(t);
       });
       var pdbs = extractEpisodePdbs(meta);
+      var calcs = getEpisodeCalculations(driveId);
       var notes = String(meta.notes || '').trim();
       var html = '';
 
@@ -2167,6 +2805,7 @@
         html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.10);">' +
           '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
             '<span style="font-size:10.5px;font-weight:800;color:' + A + ';text-transform:uppercase;letter-spacing:0.06em;">&#128218; Primary Citations &amp; 1-\u00c5ngstr\u00f6m PDB Resource</span>' +
+            (calcs.length ? '<span style="font-size:10px;font-weight:800;color:#FDE68A;background:rgba(120,53,15,0.44);border:1px solid rgba(251,191,36,0.52);padding:1px 7px;border-radius:999px;">&#129518; ' + calcs.length + ' Worked Calc' + (calcs.length === 1 ? '' : 's') + '</span>' : '') +
             (pdbs.length ? '<span style="font-size:10px;font-weight:800;color:#5EEAD4;background:rgba(20,184,166,0.16);border:1px solid rgba(45,212,191,0.45);padding:1px 7px;border-radius:999px;">' + pdbs.length + ' RCSB PDB' + (pdbs.length === 1 ? '' : 's') + '</span>' : '') +
             (sources.length ? '<span style="font-size:10px;font-weight:800;color:#BAE6FD;background:rgba(14,116,144,0.28);border:1px solid rgba(56,189,248,0.45);padding:1px 7px;border-radius:999px;">' + sources.length + ' Cited Paper' + (sources.length === 1 ? '' : 's') + '</span>' : '') +
           '</div>' +
@@ -2175,7 +2814,7 @@
       }
 
       if (notes) {
-        html += '<div style="margin-bottom:' + ((pdbs.length || sources.length) ? '9px' : '0') + ';padding:7px 10px;border-radius:9px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.07);color:#E2E8F0;font-size:11.6px;line-height:1.46;">' +
+        html += '<div style="margin-bottom:' + ((pdbs.length || calcs.length || sources.length) ? '9px' : '0') + ';padding:7px 10px;border-radius:9px;background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.07);color:#E2E8F0;font-size:11.6px;line-height:1.46;">' +
           linkifyScientificText(notes, pdbs) + '</div>';
       }
 
@@ -2206,18 +2845,55 @@
 
       if (IS_THEORY_ATLAS && meta.theory) {
         var mth = meta.theory;
-        var drawerPdbs = Array.isArray(meta.pdbs) ? meta.pdbs : (Array.isArray(mth.pdbs) ? mth.pdbs : []);
+        if (mth.shard_path && !meta._shardLoaded) {
+          ensureTheoryShardLoaded(meta, function () {
+            if (typeof renderSourcesDrawer === 'function') renderSourcesDrawer(driveId);
+          });
+        }
         html += '<div style="margin-bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.88);border:1px solid ' + getStanceInfo(mth.stance).border + ';">' +
           '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
-            '<span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
-              stanceBadgeHTML(mth.stance, true) +
-              (mth._is_paired_debate ? '<span style="font-size:10px;font-weight:900;color:#E9D5FF;background:rgba(107,33,168,0.42);border:1px solid rgba(192,132,252,0.6);padding:2px 8px;border-radius:999px;">&#9876;&#65039; Paired Adversarial Debate</span>' : '') +
-            '</span>' +
-            '<button type="button" onclick="window.__crpOpenTheoryModal && window.__crpOpenTheoryModal(\'' + esc(mth._partner_id || driveId) + '\')" class="crp-theory-open-btn">&#128214; Full Theory Dossier &#8599;</button>' +
+            stanceBadgeHTML(mth.stance, true) +
+            '<button type="button" onclick="window.__crpOpenTheoryModal && window.__crpOpenTheoryModal(\'' + esc(driveId) + '\')" class="crp-theory-open-btn">&#128214; Full Theory Dossier &#8599;</button>' +
           '</div>' +
-          (drawerPdbs.length ? '<div style="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 5px 0;">' + drawerPdbs.map(function (pr) { return '<a href="https://www.rcsb.org/structure/' + encodeURIComponent(pr.id) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-pdb-chip">&#129516; PDB ' + esc(pr.id) + (pr.res ? (' &middot; ' + esc(pr.res)) : '') + ' &#8599;</a>'; }).join('') + '</div>' : '') +
           (mth.falsification_criteria ? '<div style="font-size:11px;color:#5EEAD4;line-height:1.4;"><strong>Crucial Test:</strong> ' + esc(mth.falsification_criteria) + '</div>' : '') +
         '</div>';
+      }
+      if (IS_TRIAL_ATLAS && meta.trial) {
+        var mtr = meta.trial;
+        var mtm = trialTierMeta(mtr.tier);
+        var mpr = mtr.protocol || {};
+        html += '<div style="margin-bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.88);border:1px solid ' + mtm.border + ';">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
+            '<span style="font-size:10px;font-weight:800;color:' + mtm.color + ';background:' + mtm.bg + ';border:1px solid ' + mtm.border + ';padding:2px 8px;border-radius:999px;">' + esc(mtr.code + ' \u00b7 ' + mtm.label + (mpr.nct ? ' \u00b7 ' + mpr.nct : '')) + '</span>' +
+            '<button type="button" onclick="window.__crpOpenTrialModal && window.__crpOpenTrialModal(\'' + esc(driveId) + '\')" class="crp-theory-open-btn">&#128214; Open 4-Tab Trial Dossier &#8599;</button>' +
+          '</div>' +
+          (mtr.falsification_criteria ? '<div style="font-size:11px;color:#5EEAD4;line-height:1.4;"><strong>Falsification Rule:</strong> ' + esc(mtr.falsification_criteria) + '</div>' : '') +
+        '</div>';
+      }
+      if (calcs.length) {
+        html += '<div style="font-size:10px;font-weight:800;color:#FBBF24;text-transform:uppercase;letter-spacing:0.06em;margin:8px 0 5px 0;">&#129518; Worked Calculations &amp; Step-by-Step Math (' + calcs.length + ')</div>';
+        calcs.forEach(function (c, ci) {
+          if (!c || !c.title) return;
+          var cSteps = Array.isArray(c.steps) ? c.steps : [];
+          html += '<div class="crp-calc-card">' +
+            '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px;">' +
+              '<div style="flex:1;min-width:190px;font-size:11.8px;font-weight:800;color:#FEF3C7;line-height:1.36;">' +
+                '<span style="display:inline-block;font-size:9.4px;font-weight:900;color:#FDE68A;background:rgba(245,158,11,0.22);border:1px solid rgba(251,191,36,0.50);padding:1px 6px;border-radius:999px;text-transform:uppercase;letter-spacing:0.04em;margin-right:6px;vertical-align:1px;">Calc ' + (ci + 1) + '</span>' +
+                linkifyScientificText(c.title, pdbs) +
+              '</div>' +
+              ((c.timestampSec != null && c.timestampLabel)
+                ? '<button type="button" class="crp-mini-chip crp-calc-jump" data-seek-sec="' + Number(c.timestampSec) + '" title="Jump audio straight to this spoken calculation at ' + esc(c.timestampLabel) + '">&#9654; Hear @ ' + esc(c.timestampLabel) + '</button>'
+                : '') +
+            '</div>' +
+            '<div>';
+          cSteps.forEach(function (st, si) {
+            html += '<div class="crp-calc-step">' +
+              '<span style="min-width:17px;height:17px;border-radius:5px;background:rgba(251,191,36,0.20);border:1px solid rgba(251,191,36,0.42);color:#FDE68A;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:1px;flex-shrink:0;">' + (si + 1) + '</span>' +
+              '<span style="flex:1;min-width:0;">' + linkifyScientificText(st, pdbs) + '</span>' +
+            '</div>';
+          });
+          html += '</div></div>';
+        });
       }
       if (sources.length) {
         html += '<div style="font-size:10px;font-weight:800;color:' + A + ';text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;">&#128196; Primary Literature &amp; Cited Articles (' + sources.length + ')</div>';
@@ -2255,10 +2931,13 @@
       return html;
     }
 
-    function updateSourcesUI(driveId) {
+    function updateSourcesUI(driveId, preserveOpen) {
       if (!sourcesChip || !sourcesDrawer) return;
-      sourcesDrawer.style.display = 'none';
-      sourcesChip.classList.remove('active');
+      ensureWorkedCalculations(driveId);
+      if (!preserveOpen) {
+        sourcesDrawer.style.display = 'none';
+        sourcesChip.classList.remove('active');
+      }
       var meta = epMetaById[driveId] && epMetaById[driveId].ep;
       if (!meta) {
         sourcesChip.style.display = 'none';
@@ -2271,8 +2950,9 @@
         return t && !/\.(md|pdf|txt|docx?|cif|pdb|json)\b/i.test(t) && !/^Pilot\s+\d+\b/i.test(t);
       }).length;
       var pdbs = extractEpisodePdbs(meta);
+      var calcs = getEpisodeCalculations(driveId);
       var notes = meta.notes;
-      if (!cleanCount && !pdbs.length && !notes) {
+      if (!cleanCount && !pdbs.length && !calcs.length && !notes) {
         sourcesChip.style.display = 'none';
         sourcesDrawer.innerHTML = '';
         return;
@@ -2280,6 +2960,7 @@
       var chipParts = [];
       if (cleanCount > 0) chipParts.push('&#128218; ' + cleanCount + ' Source' + (cleanCount === 1 ? '' : 's'));
       else chipParts.push('&#128218; Sources');
+      if (calcs.length > 0) chipParts.push('&#129518; ' + calcs.length + ' Calc' + (calcs.length === 1 ? '' : 's'));
       if (pdbs.length > 0) chipParts.push('&#128300; ' + pdbs.length + ' PDB' + (pdbs.length === 1 ? '' : 's'));
       sourcesChip.innerHTML = chipParts.join(' &middot; ');
       sourcesDrawer.innerHTML = buildSourcesAndPdbBodyHTML(driveId, true);
@@ -2768,7 +3449,11 @@
       currentCleanTitle = cleanTitle;
       currentGhUrl = ghUrl || (epMetaById[driveId] && epMetaById[driveId].ep && epMetaById[driveId].ep.gh) || '';
       milestonesSent = { activeId: driveId };
-      if (titleEl) titleEl.textContent = cleanTitle;
+      if (titleEl) {
+        titleEl.textContent = cleanTitle;
+        titleEl.classList.remove('crp-title-expanded');
+        titleEl.title = cleanTitle.length > 110 ? 'Tap to expand/collapse full description' : cleanTitle;
+      }
       if (estudiaLink) {
         estudiaLink.href = ESTUDIA_BASE + '/?hub=' + encodeURIComponent(HUB) + '&ep=' + encodeURIComponent(driveId);
       }
@@ -2797,6 +3482,8 @@
         syncMediaPositionState();
       });
       audioEl.addEventListener('play', function () {
+        audioEl._crpUserPaused = false;
+        audioEl._crpRemotePaused = false;
         if (playBtn) playBtn.innerHTML = '&#10074;&#10074;';
         if (pulseEl) { pulseEl.style.background = A; pulseEl.style.boxShadow = '0 0 10px ' + A; }
         applySpeed(savedRate);
@@ -2808,12 +3495,15 @@
       });
       audioEl.addEventListener('waiting', function () { if (statusEl) statusEl.textContent = 'Buffering audio...'; });
       audioEl.addEventListener('playing', function () {
+        audioEl._crpUserPaused = false;
+        audioEl._crpRemotePaused = false;
         if (playBtn) playBtn.innerHTML = '&#10074;&#10074;';
         setMediaPlaybackState('playing');
         syncMediaPositionState();
         if (statusEl && statusEl.textContent === 'Buffering audio...') statusEl.textContent = 'Variable-Speed Stream \u2022 ' + savedRate + '\u00d7';
       });
       audioEl.addEventListener('pause', function () {
+        if (audioEl.ended) return;
         if (playBtn) playBtn.innerHTML = '&#9654;';
         if (pulseEl) { pulseEl.style.background = '#F59E0B'; pulseEl.style.boxShadow = '0 0 8px #F59E0B'; }
         setMediaPlaybackState('paused');
@@ -2854,30 +3544,34 @@
         }
       });
       audioEl.addEventListener('ended', function () {
-        if (playBtn) playBtn.innerHTML = '&#9654;';
-        setMediaPlaybackState('paused');
-        if (statusEl) statusEl.textContent = 'Episode finished';
-        if (currentDriveId) {
+        var finishedId = currentDriveId;
+        var finishedTitle = currentCleanTitle;
+        var finishedWasCounted = !!milestonesSent.countedRun;
+        if (sleepMode === 'end') {
+          sleepMode = 'off';
+          syncSleepUI();
+          if (playBtn) playBtn.innerHTML = '&#9654;';
+          setMediaPlaybackState('paused');
+          if (statusEl) statusEl.textContent = 'Finished \u2022 Sleep timer stopped playback';
+        } else if (autoNextOn) {
+          // Trigger next episode immediately BEFORE setting paused state or heavy DOM updates so iOS background audio stays alive!
+          playAdjacentEpisode(1);
+        } else {
+          if (playBtn) playBtn.innerHTML = '&#9654;';
+          setMediaPlaybackState('paused');
+          if (statusEl) statusEl.textContent = 'Episode finished';
+        }
+        if (finishedId) {
           try {
-            localStorage.removeItem('crp_pos_' + currentDriveId);
+            localStorage.removeItem('crp_pos_' + finishedId);
           } catch (e) {}
-          if (!milestonesSent.countedRun) {
-            milestonesSent.countedRun = true;
-            recordEpisodeCompletedPlay(currentDriveId);
+          if (!finishedWasCounted) {
+            recordEpisodeCompletedPlay(finishedId);
           } else {
             refreshCardStates();
             syncDoneChipUI();
           }
-          track('episode_complete', { episode_title: currentCleanTitle, episode_id: currentDriveId });
-        }
-        if (sleepMode === 'end') {
-          sleepMode = 'off';
-          syncSleepUI();
-          if (statusEl) statusEl.textContent = 'Finished \u2022 Sleep timer stopped playback';
-          return;
-        }
-        if (autoNextOn) {
-          playAdjacentEpisode(1);
+          track('episode_complete', { episode_title: finishedTitle, episode_id: finishedId });
         }
       });
       document.addEventListener('visibilitychange', function () {
@@ -2898,8 +3592,26 @@
       });
     }
 
+    if (titleEl) titleEl.addEventListener('click', function () { titleEl.classList.toggle('crp-title-expanded'); });
     if (prevBtn) prevBtn.addEventListener('click', function () { playAdjacentEpisode(-1); });
-    if (playBtn) playBtn.addEventListener('click', function () { if (audioEl && currentDriveId) { if (audioEl.paused) audioEl.play(); else audioEl.pause(); } });
+    if (playBtn) playBtn.addEventListener('click', function () {
+      if (audioEl && currentDriveId) {
+        if (audioEl.paused) {
+          try {
+            if (navigator.audioSession) {
+              navigator.audioSession.type = 'auto';
+              navigator.audioSession.type = 'playback';
+            }
+          } catch (e) {}
+          audioEl.play().catch(function () {
+            var keepAt = audioEl.currentTime || 0;
+            loadNativeStream(currentDriveId, currentCleanTitle, currentStreamStage || 'gh', keepAt);
+          });
+        } else {
+          audioEl.pause();
+        }
+      }
+    });
     if (rewBtn) rewBtn.addEventListener('click', function () { if (audioEl) { audioEl.currentTime = Math.max(0, (audioEl.currentTime || 0) - 15); updateTimeUI(); } });
     if (fwdBtn) fwdBtn.addEventListener('click', function () {
       if (audioEl) { var dur = isFinite(audioEl.duration) ? audioEl.duration : (audioEl.currentTime + 30); audioEl.currentTime = Math.min(dur, (audioEl.currentTime || 0) + 30); updateTimeUI(); }
@@ -2966,6 +3678,29 @@
       trSearchIn.addEventListener('input', function () {
         trSearchQuery = trSearchIn.value || '';
         renderTranscriptDrawer();
+      });
+    }
+    if (player) {
+      player.addEventListener('click', function (ev) {
+        var jb = ev && ev.target && ev.target.closest ? ev.target.closest('.crp-calc-jump') : null;
+        if (!jb) return;
+        ev.preventDefault();
+        var sec = parseFloat(jb.getAttribute('data-seek-sec') || '0') || 0;
+        if (usingFallback) {
+          usingFallback = false;
+          if (frameEl) frameEl.src = 'about:blank';
+          if (fallbackWrap) fallbackWrap.style.display = 'none';
+          if (nativeWrap) nativeWrap.style.display = 'block';
+          if (modeBtn) modeBtn.textContent = 'Backup Player';
+          if (currentDriveId) loadNativeStream(currentDriveId, currentCleanTitle, currentGhUrl ? 'gh' : 'proxy', sec);
+        } else if (audioEl) {
+          audioEl.currentTime = sec;
+          audioEl.play().catch(function () {});
+          updateTimeUI();
+          syncActiveTranscriptHighlight();
+          if (statusEl) statusEl.textContent = 'Jumped to ' + fmtTime(sec);
+        }
+        track('worked_calc_jump', { episode_id: currentDriveId || '', episode_title: currentCleanTitle || '', seek_sec: sec });
       });
     }
     if (transcriptDrawer) {
@@ -3190,26 +3925,182 @@
       }
       return 'font-weight:600;color:#E2E8F0;background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.14);';
     }
+    function isScientistCvPage() {
+      var hostname = window.location.hostname.toLowerCase();
+      return HUB === 'scientist' || hostname === 'my-scientist.carrd.co';
+    }
+    function buildSponsorLinkHTML(pillBase) {
+      if (isScientistCvPage()) return '';
+      var sponsorUrl = (net.patronage || {}).github_sponsors_url || 'https://github.com/sponsors/yorekms';
+      return '<a href="' + esc(sponsorUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' +
+        pillBase + 'color:#FBCFE8;background:rgba(131,24,67,0.42);border:1px solid rgba(244,114,182,0.58);">&#9825; Sponsor on GitHub &#8599;</a>';
+    }
+    function buildKofiLinkHTML(pillBase) {
+      if (isScientistCvPage()) return '';
+      var kofiUrl = (net.patronage || {}).kofi_url || 'https://ko-fi.com/yorekms';
+      return '<a href="' + esc(kofiUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' +
+        pillBase + 'color:#FFEDD5;background:rgba(154,52,18,0.46);border:1px solid rgba(251,146,60,0.62);">&#9749; Support on Ko-fi &#8599;</a>';
+    }
+
     function buildAuthorBoxHTML() {
       var au = net.author || {};
-      var name = au.name || 'Matthew S. Yorek';
+      var pat = net.patronage || {};
+      var name = au.name || 'Matthew S. Yorek, M.S.';
       var role = au.role || 'Biomedical Research, Electrophysiology & Data Engineering';
-      var email = au.email || 'yorekms@gmail.com';
+      var email = pat.email || au.email || 'yorekms@gmail.com';
       var orcid = au.orcid || '0000-0002-4737-9367';
       var orcidUrl = au.orcid_url || ('https://orcid.org/' + orcid);
       var pubmedUrl = au.pubmed_url || 'https://www.ncbi.nlm.nih.gov/myncbi/1XAQAfuLLOMkz/bibliography/public/';
+      var cvUrl = pat.scientist_cv_url || 'https://my-scientist.carrd.co';
+      var totalEps = net.master_total || 1951;
+      var wordsLbl = pat.transcribed_words || '15.19M';
       var pillBase = 'display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap;';
-      return '<div id="crp-author-cred-box" style="width:100%;max-width:1510px;margin:0 auto 10px auto;padding:8px 14px;background:rgba(9,14,26,0.90);border:1px solid rgba(255,255,255,0.16);border-left:3px solid ' + A + ';border-radius:13px;box-shadow:0 8px 24px rgba(0,0,0,0.36);backdrop-filter:blur(14px);box-sizing:border-box;font-family:' + FONT + ';display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;text-align:left;">' +
+      return '<div id="crp-author-cred-box" style="width:100%;max-width:1510px;margin:0 auto 10px auto;padding:8px 14px;background:rgba(9,14,26,0.92);border:1px solid rgba(255,255,255,0.16);border-left:3px solid ' + A + ';border-radius:13px;box-shadow:0 8px 24px rgba(0,0,0,0.36);backdrop-filter:blur(14px);box-sizing:border-box;font-family:' + FONT + ';display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;text-align:left;">' +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;">' +
           '<span style="font-size:13px;font-weight:800;color:#FFFFFF;letter-spacing:-0.01em;">' + esc(name) + '</span>' +
           '<span style="font-size:11.5px;font-weight:600;color:#94A3B8;">&bull; ' + esc(role) + '</span>' +
+          '<span style="font-size:10.5px;font-weight:800;color:#6EE7B7;background:rgba(6,78,59,0.48);border:1px solid rgba(52,211,153,0.45);padding:2px 8px;border-radius:999px;">100% Ad-Free Open Science &middot; ' + esc(totalEps.toLocaleString ? totalEps.toLocaleString() : totalEps) + ' Treatises &middot; ' + esc(wordsLbl) + ' Words</span>' +
         '</div>' +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
-          '<a href="' + esc(pubmedUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#BAE6FD;background:rgba(14,116,144,0.36);border:1px solid rgba(56,189,248,0.52);">&#128218; PubMed Bibliography &#8599;</a>' +
+          (isScientistCvPage() ? '' : '<button type="button" id="crp-open-lab-btn" class="crp-hub-pill" style="' + pillBase + 'color:#FEF3C7;background:linear-gradient(135deg,rgba(146,64,14,0.72),rgba(120,53,15,0.58));border:1px solid rgba(251,191,36,0.72);cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(245,158,11,0.22);">&#128300; Open-Science Lab &amp; Support</button>') +
+          buildSponsorLinkHTML(pillBase) +
+          buildKofiLinkHTML(pillBase) +
+          '<a href="' + esc(cvUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#E9D5FF;background:rgba(88,28,135,0.42);border:1px solid rgba(192,132,252,0.52);">&#129516; Scientist CV &#8599;</a>' +
+          '<a href="' + esc(pubmedUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#BAE6FD;background:rgba(14,116,144,0.36);border:1px solid rgba(56,189,248,0.52);">&#128218; PubMed &#8599;</a>' +
           '<a href="' + esc(orcidUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#D9F99D;background:rgba(63,98,18,0.42);border:1px solid rgba(163,230,53,0.55);"><span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#A6CE39;color:#090E1A;font-size:9.5px;font-weight:900;line-height:1;">iD</span> ORCID ' + esc(orcid) + ' &#8599;</a>' +
           '<a href="mailto:' + esc(email) + '" class="crp-hub-pill" style="' + pillBase + 'color:#E2E8F0;background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.42);">&#9993;&#65039; ' + esc(email) + '</a>' +
         '</div>' +
       '</div>';
+    }
+    function buildLabModalInnerHTML() {
+      var au = net.author || {};
+      var pat = net.patronage || {};
+      var email = pat.email || au.email || 'yorekms@gmail.com';
+      var orcid = au.orcid || '0000-0002-4737-9367';
+      var orcidUrl = au.orcid_url || ('https://orcid.org/' + orcid);
+      var pubmedUrl = au.pubmed_url || 'https://www.ncbi.nlm.nih.gov/myncbi/1XAQAfuLLOMkz/bibliography/public/';
+      var totalEps = net.master_total || 1951;
+      var wordsLbl = pat.transcribed_words || '15.19M';
+      var otCount = pat.ordinary_tuesday_chapters || 295;
+      var otUrl = pat.ordinary_tuesday_url || 'https://my-ordinary-tuesday.carrd.co';
+      var pdfUrl = pat.book_pdf_url || 'https://github.com/yorekms/my-ordinary-tuesday/releases/download/latest-book/Ordinary_Tuesday_Book_Draft_Latest.pdf';
+      var cvUrl = pat.scientist_cv_url || 'https://my-scientist.carrd.co';
+      var payBtns = '';
+      var mkPay = function (url, lbl, bg, col, bd) {
+        if (!url) return '';
+        return '<a href="' + esc(url) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;font-size:12px;font-weight:800;text-decoration:none;background:' + bg + ';color:' + col + ';border:1px solid ' + bd + ';">' + lbl + ' &#8599;</a>';
+      };
+      if (!isScientistCvPage()) {
+        payBtns += mkPay(pat.github_sponsors_url || 'https://github.com/sponsors/yorekms', '&#128154; GitHub Sponsors', '#16A34A', '#FFFFFF', '#4ADE80');
+        payBtns += mkPay(pat.kofi_url || 'https://ko-fi.com/yorekms', '&#9749; Buy Lab Compute / Coffee (Ko-fi)', '#F59E0B', '#090E1A', '#FDE68A');
+      }
+      payBtns += mkPay(pat.stripe_once_url, '&#9889; One-Time Contribution', '#38BDF8', '#090E1A', '#7DD3FC');
+      payBtns += mkPay(pat.stripe_monthly_url, '&#128257; Monthly Lab Patron', '#818CF8', '#090E1A', '#C7D2FE');
+      payBtns += mkPay(pat.fiscal_sponsor_url, '&#127963;&#65039; 501(c)(3) Research Grant', '#10B981', '#090E1A', '#6EE7B7');
+      var portals = [
+        { t: '&#128293; How Not to Die on an Ordinary Tuesday', d: otCount + ' forensic & ER survival chapters, 60-sec Daily Triage & 24 Lying Lab fakeouts.', u: otUrl },
+        { t: '&#128214; Free ' + otCount + '-Chapter Illustrated Book (PDF)', d: '1,300+ page print-ready illustrated survival reference — 100% free download.', u: pdfUrl },
+        { t: '&#129516; MY·Scientist CV & Peer-Reviewed Papers', d: '18+ peer-reviewed electrophysiology, lipidomics, neurovascular & imaging studies.', u: cvUrl },
+        { t: '&#129514; Condensate Pharmacology Preprints', d: 'Biomolecular condensates, IDR partitioning & small-molecule phase behavior.', u: 'https://yorekms.github.io/condensate-pharmacology/' },
+        { t: '&#9889; Seizure Transcriptomics Workbench', d: 'Interactive neuroinflammation & seizure multi-omics exploration suite.', u: 'https://yorekms.github.io/seizure-transcriptomics-workbench/' },
+        { t: '&#10052;&#65039; TRPM8 Osmo-Cold Oscillator & Zenodo Atlas', d: 'Biophysical cold/osmotic channel dynamics + Zenodo IDR dataset (10.5281/zenodo.24509495).', u: 'https://yorekms.github.io/trpm8-osmo-cold/' }
+      ];
+      return '<div style="width:100%;max-width:760px;max-height:90vh;overflow-y:auto;background:#0B1222;border:1px solid rgba(56,189,248,0.45);border-top:4px solid #F59E0B;border-radius:18px;padding:22px 24px;box-shadow:0 24px 64px rgba(0,0,0,0.75);color:#F8FAFC;font-family:' + FONT + ';text-align:left;box-sizing:border-box;">' +
+        '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:12px;margin-bottom:14px;">' +
+          '<div>' +
+            '<div style="font-size:10.5px;font-weight:800;letter-spacing:0.09em;text-transform:uppercase;color:#FBBF24;margin-bottom:3px;">INDEPENDENT OPEN-SCIENCE LAB &middot; ZERO ADS &middot; ZERO PAYWALLS</div>' +
+            '<div style="font-size:20px;font-weight:900;color:#FFFFFF;letter-spacing:-0.02em;">Matthew S. Yorek, M.S.</div>' +
+            '<div style="font-size:12.5px;color:#CBD5E1;margin-top:2px;">Biomedical Research, Patch-Clamp Electrophysiology, Multi-Omics &amp; Open Scientific Software</div>' +
+          '</div>' +
+          '<button type="button" id="crp-lab-modal-close" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.4);color:#E2E8F0;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">&#10005; Close</button>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:14px;">' +
+          '<div style="background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.11);border-radius:10px;padding:9px 11px;"><div style="font-size:17px;font-weight:900;color:#38BDF8;">' + esc(totalEps.toLocaleString ? totalEps.toLocaleString() : totalEps) + '</div><div style="font-size:10.5px;color:#94A3B8;font-weight:700;">Long-Form Audio Treatises</div></div>' +
+          '<div style="background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.11);border-radius:10px;padding:9px 11px;"><div style="font-size:17px;font-weight:900;color:#6EE7B7;">' + esc(wordsLbl) + '</div><div style="font-size:10.5px;color:#94A3B8;font-weight:700;">Whisper-Indexed Words</div></div>' +
+          '<div style="background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.11);border-radius:10px;padding:9px 11px;"><div style="font-size:17px;font-weight:900;color:#FCA5A5;">' + esc(otCount) + ' Chapters</div><div style="font-size:10.5px;color:#94A3B8;font-weight:700;">Illustrated Survival Book</div></div>' +
+          '<div style="background:rgba(15,23,42,0.88);border:1px solid rgba(255,255,255,0.11);border-radius:10px;padding:9px 11px;"><div style="font-size:17px;font-weight:900;color:#FDE68A;">19 Hubs &middot; 15 RSS</div><div style="font-size:10.5px;color:#94A3B8;font-weight:700;">Open Research Portals</div></div>' +
+        '</div>' +
+        '<div style="font-size:11px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;color:#94A3B8;margin-bottom:7px;">Explore Free Research Portals, Tools &amp; Book Downloads</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:15px;">' +
+          portals.map(function (p) {
+            return '<a href="' + esc(p.u) + '" target="_blank" rel="noopener" style="display:block;padding:10px 12px;border-radius:10px;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.12);text-decoration:none;color:#F8FAFC;">' +
+              '<div style="font-size:12.2px;font-weight:800;color:#E0F2FE;margin-bottom:3px;">' + p.t + ' &#8599;</div>' +
+              '<div style="font-size:11px;color:#94A3B8;line-height:1.38;">' + esc(p.d) + '</div></a>';
+          }).join('') +
+        '</div>' +
+        '<div style="background:linear-gradient(135deg,rgba(120,53,15,0.34),rgba(15,23,42,0.94));border:1px solid rgba(251,191,36,0.48);border-radius:12px;padding:13px 15px;">' +
+          '<div style="font-size:12.5px;font-weight:800;color:#FEF3C7;margin-bottom:4px;">&#9889; Support Independent Open Science &amp; Research Compute</div>' +
+          '<div style="font-size:11.6px;color:#E2E8F0;line-height:1.48;margin-bottom:10px;">' + esc(pat.grant_note || 'Every audio treatise, word-level Whisper transcript, interactive simulator, and 295-chapter illustrated survival book is published 100% free without ads or paywalls. Support directly funds GPU transcription, cloud hosting, and open-source biomedical research.') + '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">' +
+            payBtns +
+            '<a href="mailto:' + esc(email) + '?subject=Open-Science%20Research%20Grant%20%2F%20Sponsorship%20Inquiry" style="display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:9px;font-size:11.8px;font-weight:800;text-decoration:none;background:#F59E0B;color:#090E1A;border:1px solid #FDE68A;">&#9993;&#65039; Research Grant / Sponsorship Inquiry</a>' +
+            '<button type="button" id="crp-lab-copy-email" data-email="' + esc(email) + '" style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:9px;font-size:11.5px;font-weight:700;background:#1E293B;color:#E2E8F0;border:1px solid #475569;cursor:pointer;font-family:inherit;">&#128203; Copy Email</button>' +
+            '<a href="' + esc(pubmedUrl) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:9px;font-size:11.5px;font-weight:700;text-decoration:none;background:rgba(14,116,144,0.35);color:#BAE6FD;border:1px solid rgba(56,189,248,0.48);">&#128218; PubMed &#8599;</a>' +
+            '<a href="' + esc(orcidUrl) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:9px;font-size:11.5px;font-weight:700;text-decoration:none;background:rgba(63,98,18,0.4);color:#D9F99D;border:1px solid rgba(163,230,53,0.5);">iD ORCID &#8599;</a>' +
+            '<button type="button" id="crp-lab-share-net" style="display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:9px;font-size:11.5px;font-weight:700;background:#1E293B;color:#E2E8F0;border:1px solid #475569;cursor:pointer;font-family:inherit;">&#128227; Share Network</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    function wireLabModalInner(modal) {
+      var cl = modal.querySelector('#crp-lab-modal-close');
+      if (cl && !cl.dataset.wired) {
+        cl.dataset.wired = '1';
+        cl.addEventListener('click', function () { modal.style.display = 'none'; });
+      }
+      var cp = modal.querySelector('#crp-lab-copy-email');
+      if (cp && !cp.dataset.wired) {
+        cp.dataset.wired = '1';
+        cp.addEventListener('click', function () {
+          var em = cp.getAttribute('data-email') || 'yorekms@gmail.com';
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(em);
+          cp.textContent = '✓ Copied ' + em;
+          setTimeout(function () { cp.innerHTML = '&#128203; Copy Email'; }, 2200);
+        });
+      }
+      var sh = modal.querySelector('#crp-lab-share-net');
+      if (sh && !sh.dataset.wired) {
+        sh.dataset.wired = '1';
+        sh.addEventListener('click', function () {
+          var txt = 'Deep Dive Open-Science Audio Network & How Not to Die on an Ordinary Tuesday (1,951 free audio treatises + 295 survival chapters by Matthew S. Yorek): ' + location.origin + location.pathname;
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+          sh.textContent = '✓ Link Copied!';
+          setTimeout(function () { sh.innerHTML = '&#128227; Share Network'; }, 2200);
+        });
+      }
+    }
+    function wireLabModal() {
+      if (isScientistCvPage()) return;
+      var modal = document.getElementById('crp-lab-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'crp-lab-modal';
+        modal.style.cssText = 'display:none;position:fixed;inset:0;z-index:2147483646;background:rgba(3,7,18,0.82);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;box-sizing:border-box;';
+        modal.innerHTML = buildLabModalInnerHTML();
+        document.body.appendChild(modal);
+        modal.addEventListener('click', function (e) { if (e.target === modal) modal.style.display = 'none'; });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.style.display === 'flex') modal.style.display = 'none'; });
+      }
+      var openBtn = document.getElementById('crp-open-lab-btn');
+      if (openBtn && !openBtn.dataset.wired) {
+        openBtn.dataset.wired = '1';
+        openBtn.addEventListener('click', function () {
+          modal.innerHTML = buildLabModalInnerHTML();
+          wireLabModalInner(modal);
+          modal.style.display = 'flex';
+          track('open_science_lab_modal', { hub: HUB });
+        });
+      }
+      wireLabModalInner(modal);
+      if (!window.__crpSupportAutoOpened) {
+        try {
+          var sp = new URLSearchParams(location.search);
+          if (sp.get('support') === '1' || location.hash === '#support') {
+            window.__crpSupportAutoOpened = true;
+            modal.style.display = 'flex';
+          }
+        } catch (e) {}
+      }
     }
     function buildNavHTML() {
       var sites = net.sites || [];
@@ -3361,22 +4252,22 @@
             sec: secText || th.domain_pill || ''
           };
         }
-        var suppN = srcsT.filter(function (s) { return normalizeRoleKey(s.role) === 'supporting'; }).length;
-        var refN = srcsT.filter(function (s) { return normalizeRoleKey(s.role) === 'refuting'; }).length;
+        if (pdAud) btn.setAttribute('data-has-paired-debate', '1');
+        var pCnt = th.paper_counts || {};
+        var totPapers = srcsT.length || Number(pCnt.total || 0);
+        var suppN = srcsT.length ? srcsT.filter(function (s) { return normalizeRoleKey(s.role) === 'supporting'; }).length : Number(pCnt.supp || 0);
+        var refN = srcsT.length ? srcsT.filter(function (s) { return normalizeRoleKey(s.role) === 'refuting'; }).length : Number(pCnt.ref || 0);
         var indN = (th.evidence_balance && typeof th.evidence_balance.indirect === 'number')
           ? th.evidence_balance.indirect
-          : srcsT.filter(function (s) { return normalizeTestProximity(s) !== 'direct-test'; }).length;
+          : (srcsT.length ? srcsT.filter(function (s) { return normalizeTestProximity(s) !== 'direct-test'; }).length : Number(pCnt.ind || 0));
+        var pilCnt = pillarsT.length || Number(th.pillar_count || 0);
         var hasAud = !!(th.has_audio || (ep.gh && ep.gh.length > 5) || (ep.id && ep.id.indexOf('atlas-') !== 0));
         var searchBitsT = [
           th.code || '', th.domain_pill || '', th.subdiscipline || '', th.stance || '', th.stance_label || '',
           th.core_claim || '', th.verdict_2026 || '', th.common_paper_blindspot || '', th.falsification_criteria || '',
           (th.rivals || []).join(' '), (th.keywords || []).join(' '),
-          (th.open_escape_hatches || []).join(' ')
+          (th.open_escape_hatches || []).join(' '), th.src_search || ''
         ];
-        if (pd) searchBitsT.push((pd.title || '') + ' ' + (pd.debate_pair_label || '') + ' ' + (pd.patient_anchor || '') + ' paired debate');
-        pdbsT.forEach(function (pr) {
-          if (pr) searchBitsT.push((pr.id || '') + ' ' + (pr.title || ''));
-        });
         pillarsT.forEach(function (p) {
           if (p) searchBitsT.push((p.name || '') + ' ' + (p.claim || ''));
         });
@@ -3385,39 +4276,30 @@
         });
         var footMeta = [];
         if (th.year_span) footMeta.push('&#127963;&#65039; ' + esc(th.year_span));
-        if (srcsT.length) {
-          var pSummary = '&#128196; ' + srcsT.length + ' Verified';
+        if (totPapers > 0) {
+          var pSummary = '&#128196; ' + totPapers + ' Verified';
           if (suppN || refN) pSummary += ' (<span style="color:#6EE7B7;">' + suppN + ' Pro</span> &middot; <span style="color:#FDA4AF;">' + refN + ' Con</span>)';
           if (indN > 0) pSummary += ' &middot; <span style="color:#DDD6FE;">&#129513; ' + indN + ' Indirect/Adj</span>';
           footMeta.push(pSummary);
         } else {
           footMeta.push('&#128218; Wave ' + esc(th.wave || 2) + ' Planned');
         }
-        if (pillarsT.length) {
-          footMeta.push('<span style="color:#BAE6FD;">&#127963;&#65039; ' + pillarsT.length + ' Pillars</span>');
+        if (pilCnt > 0) {
+          footMeta.push('<span style="color:#BAE6FD;">&#127963;&#65039; ' + pilCnt + ' Pillars</span>');
         }
-        if (pdbsT.length) {
-          var pdbTags = pdbsT.slice(0, 2).map(function (pr) { return esc(pr.id); }).join(', ');
-          if (pdbsT.length > 2) pdbTags += ' +' + (pdbsT.length - 2);
-          footMeta.push('<span class="crp-pdb-chip" title="Verified RCSB PDB structures with Euclidean Angstrom distances">&#129516; PDB ' + pdbTags + '</span>');
+        if (th.has_stage2_verdict) {
+          footMeta.push('<span style="color:#6EE7B7;font-weight:800;">&#9889; Stage-2 Executed</span>');
+        } else if (th.has_sim_lab) {
+          footMeta.push('<span style="color:#C4B5FD;font-weight:800;">&#129514; Sim Lab</span>');
         }
         var bpReady = (th.podcast_status === 'blueprint-ready' || th.wave === 1);
         if (hasAud) footMeta.push('<span style="color:#38BDF8;font-weight:800;">&#127911; Podcast Live</span>');
         else if (bpReady) footMeta.push('<span style="color:#FDE68A;font-weight:800;">&#127897;&#65039; Wave ' + esc(th.wave || 1) + ' Queued</span>');
-        var debBtnHtml = '';
-        if (pd) {
-          if (pdAud) {
-            debBtnHtml = '<button type="button" class="crp-theory-debate-btn" data-play-debate="' + esc(pd.id) + '" title="' + esc((pd.title || 'Play Paired Adversarial Debate') + (pd.debate_pair_label ? (' — ' + pd.debate_pair_label) : '')) + '">&#9876;&#65039; Play Paired Debate</button>';
-          } else {
-            debBtnHtml = '<button type="button" class="crp-theory-debate-btn queued" data-open-theory="' + esc(ep.id) + '" title="Paired Adversarial Debate Queued (Wave 18)">&#9876;&#65039; Debate Queued</button>';
-          }
-        }
         var cardClsT = 'crp-ep-btn' + (hasAud ? '' : ' crp-atlas-only');
         return '<a href="https://drive.google.com/uc?export=download&amp;id=' + esc(ep.id) + '"' +
           (ep.gh ? ' data-gh-url="' + esc(ep.gh) + '"' : '') +
           ' data-ep-label="' + esc(ep.label) + '" data-sec="' + secIdx + '" data-kind="scientific-theory"' +
           ' data-stance="' + esc(th.stance) + '" data-wave="' + esc(th.wave || 2) + '"' +
-          (pd ? ' data-has-paired-debate="1"' : '') +
           (bpReady || hasAud ? ' data-bp-ready="1"' : '') +
           (hasAud ? ' data-has-audio="1"' : ' data-atlas-only="1"') +
           ' data-theory-id="' + esc(ep.id) + '" data-search-extra="' + esc(searchBitsT.join(' ')) + '"' +
@@ -3431,10 +4313,70 @@
           (subT ? '<span class="crp-ep-sub">' + esc(subT) + '</span>' : '') +
           '<span class="crp-theory-foot">' +
             '<span class="crp-theory-meta">' + footMeta.join(' &middot; ') + '</span>' +
-            '<span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
-              debBtnHtml +
-              '<button type="button" class="crp-theory-open-btn" data-open-theory="' + esc(ep.id) + '">&#128214; Dossier &amp; Papers</button>' +
-            '</span>' +
+            '<button type="button" class="crp-theory-open-btn" data-open-theory="' + esc(ep.id) + '">&#128214; Dossier &amp; Papers</button>' +
+          '</span>' +
+          '</a>';
+      }
+      if (IS_TRIAL_ATLAS && ep && ep.trial) {
+        var tr = ep.trial;
+        var tm = trialTierMeta(tr.tier);
+        var pr = tr.protocol || {};
+        var ch = tr.chemistry || {};
+        var srcsTr = Array.isArray(ep.sources) ? ep.sources : [];
+        var pdbsTr = Array.isArray(ep.pdbs) ? ep.pdbs : [];
+        var ancsTr = Array.isArray(pr.ancestor_trials) ? pr.ancestor_trials : [];
+        var fwTr = tr.forensic_warts || {};
+        var fwLvlTr = fwTr.alert_level || 'monitored';
+        var hasAudTr = !!(tr.has_audio || (ep.gh && ep.gh.length > 5) || (ep.id && ep.id.indexOf('trial-') !== 0));
+        var isEstTr = (String(pr.enrollment_type || '').toUpperCase() === 'ESTIMATED');
+        var enrShort = pr.enrollment ? ((isEstTr ? 'Est. N=' : 'N=') + Number(pr.enrollment).toLocaleString()) : 'Active';
+        var tfShort = pr.timeframe_display || ((pr.start_date || '') + (pr.completion_date || pr.primary_completion_date ? ' \u2192 ' + (pr.completion_date || pr.primary_completion_date) : ''));
+        var headTr = tr.compound + (tr.code_name ? ' (' + tr.code_name + ')' : '') + (pr.nct ? ' \u00b7 ' + pr.nct + ' (' + enrShort + ')' : '');
+        var subTr = excerptFromNotes(tr.molecular_logic || ep.notes || '', 175);
+        var searchBitsTr = [
+          tr.code || '', tr.compound || '', tr.code_name || '', tr.sponsor || '', tr.domain_pill || '',
+          tr.modality || '', tr.target || '', pr.nct || '', pr.official_title || '', pr.brief_title || '',
+          ch.chembl_id || '', ch.pubchem_cid || '', ch.formula || '',
+          tr.molecular_logic || '', tr.predecessor_graveyard || '', tr.key_stipulations || '', tr.falsification_criteria || '',
+          fwTr.badge_label || '', fwTr.retraction_and_regulatory_record || '', fwTr.scientific_and_protocol_mistakes || '', fwTr.drug_safety_and_patient_warts || '',
+          (pr.conditions || []).join(' ')
+        ];
+        pdbsTr.forEach(function (p) { if (p && p.id) searchBitsTr.push('PDB ' + p.id + ' ' + (p.title || '')); });
+        ancsTr.forEach(function (a) { if (a && a.nct) searchBitsTr.push(a.nct + ' ' + (a.title || '')); });
+        srcsTr.forEach(function (s) { if (s && s.title) searchBitsTr.push(s.title + ' ' + (s.detail || '')); });
+
+        var footTr = [];
+        if (tfShort) footTr.push('<span style="color:#E2E8F0;font-weight:700;">&#128197; ' + esc(tfShort) + '</span>');
+        if (pr.has_results) footTr.push('<span style="color:#6EE7B7;font-weight:800;">&#128202; Results Posted</span>');
+        if (fwLvlTr === 'retracted-withdrawn') footTr.push('<span style="color:#FDA4AF;font-weight:900;">' + esc(fwTr.badge_label || '\u26a0\ufe0f Retracted / Withdrawn') + '</span>');
+        else if (fwLvlTr === 'major-wart') footTr.push('<span style="color:#FDE68A;font-weight:800;">' + esc(fwTr.badge_label || '\u26a0\ufe0f Safety / Protocol Wart') + '</span>');
+        if (pdbsTr.length) footTr.push('<span style="color:#5EEAD4;">&#128300; PDB ' + esc(pdbsTr.map(function (p) { return p.id; }).join(', ')) + '</span>');
+        if (tr.has_active_comparator) footTr.push('<span style="color:#6EE7B7;font-weight:800;">&#9876;&#65039; Active Control</span>');
+        if (hasAudTr) footTr.push('<span style="color:#38BDF8;font-weight:800;">&#127911; Podcast Live</span>');
+        else footTr.push('<span style="color:#FDE68A;font-weight:800;">&#127897;&#65039; Ep ' + esc(ep.ep || tr.ep) + ' (Cohort ' + esc(tr.wave || 1) + ')</span>');
+
+        var cardClsTr = 'crp-ep-btn' + (hasAudTr ? '' : ' crp-atlas-only');
+        return '<a href="https://drive.google.com/uc?export=download&amp;id=' + esc(ep.id) + '"' +
+          (ep.gh ? ' data-gh-url="' + esc(ep.gh) + '"' : '') +
+          ' data-ep-label="' + esc(ep.label) + '" data-sec="' + secIdx + '" data-kind="clinical-trial"' +
+          ' data-stance="' + esc(tr.tier) + '" data-wave="' + esc(tr.wave || 1) + '"' +
+          (tr.has_active_comparator ? ' data-active-comp="1"' : '') +
+          (pr.has_results ? ' data-has-results="1"' : '') +
+          ((fwLvlTr === 'retracted-withdrawn' || fwLvlTr === 'major-wart') ? ' data-has-wart="1"' : '') +
+          (fwLvlTr === 'retracted-withdrawn' ? ' data-retracted="1"' : '') +
+          (hasAudTr ? ' data-has-audio="1"' : ' data-atlas-only="1"') +
+          ' data-trial-id="' + esc(ep.id) + '" data-search-extra="' + esc(searchBitsTr.join(' ')) + '"' +
+          ' class="' + cardClsTr + '" style="border-left:3px solid ' + (fwLvlTr === 'retracted-withdrawn' ? '#F87171' : tm.color) + ';" role="button">' +
+          '<span class="crp-ep-top">' +
+            '<span class="crp-ep-ico" title="' + (hasAudTr ? 'Play 5-Act Deep Dive Podcast' : 'Inspect 5-Tab Clinical Trial Dossier') + '">' + (hasAudTr ? '&#9654;' : '&#129514;') + '</span>' +
+            '<span class="crp-ep-lbl">' + esc(headTr) + '</span>' +
+            '<span style="font-size:10px;font-weight:800;color:' + tm.color + ';background:' + tm.bg + ';border:1px solid ' + tm.border + ';padding:2px 8px;border-radius:999px;white-space:nowrap;">' + esc(tm.short) + '</span>' +
+            (hasAudTr ? '<span class="crp-ep-cnt" style="display:none;"></span><span class="crp-ep-chk" role="checkbox" aria-checked="false" title="Mark as Listened">&#10003;</span>' : '') +
+          '</span>' +
+          (subTr ? '<span class="crp-ep-sub">' + esc(subTr) + '</span>' : '') +
+          '<span class="crp-theory-foot">' +
+            '<span class="crp-theory-meta">' + footTr.join(' &middot; ') + '</span>' +
+            '<button type="button" class="crp-theory-open-btn crp-trial-open-btn" data-open-trial="' + esc(ep.id) + '">&#128214; 5-Tab Trial Dossier</button>' +
           '</span>' +
           '</a>';
       }
@@ -3509,19 +4451,60 @@
       html += '<button type="button" id="crp-done-filter-pill" class="crp-done-pill" title="Click to toggle hiding episodes you have already listened to">&#10003; 0 / ' + total + ' Listened</button>';
       html += '<a href="' + TOPICS_URL + '?hub=' + encodeURIComponent(HUB) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-sec-pill" style="text-decoration:none;border-color:rgba(244,114,182,0.55);color:#F9A8D4;font-weight:800;" title="Browse the Cross-Network Master Topic, Drug, 1-\u00c5ngstr\u00f6m PDB &amp; One-Medicine Index">&#128450;&#65039; Topic &amp; Drug Index</a>';
       html += '<a href="' + STUDIO_BASE + '/?view=listen&amp;hub=' + encodeURIComponent(HUB) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-sec-pill" style="text-decoration:none;border-color:' + A + '88;color:' + A + ';font-weight:800;" title="Open standalone iPhone &amp; Android Pocket App (offline downloads, lock-screen playback &amp; full transcripts)">&#128241; Get Pocket App</a>';
-      html += '</div><div style="position:relative;flex:1;min-width:190px;max-width:280px;"><input id="crp-ep-search" type="search" placeholder="Search ' + total + (IS_THEORY_ATLAS ? ' theories, assays, papers...' : ' episodes...') + '" aria-label="Search episodes" style="width:100%;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:rgba(15,23,42,0.92);color:#F8FAFC;font-size:12px;outline:none;box-sizing:border-box;font-family:inherit;" /></div>';
-      if (IS_THEORY_ATLAS) {
+      html += '</div><div style="position:relative;flex:1;min-width:190px;max-width:280px;"><input id="crp-ep-search" type="search" placeholder="Search ' + total + (IS_THEORY_ATLAS ? ' theories, assays, papers...' : (IS_TRIAL_ATLAS ? ' compounds, NCTs, PDBs, targets...' : ' episodes...')) + '" aria-label="Search episodes" style="width:100%;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:rgba(15,23,42,0.92);color:#F8FAFC;font-size:12px;outline:none;box-sizing:border-box;font-family:inherit;" /></div>';
+      if (IS_TRIAL_ATLAS) {
+        var p3Count = 0;
+        var gemCount = 0;
+        var actCompCount = 0;
+        var trAudCount = 0;
+        var trWave1Count = 0;
+        var trRetractCount = 0;
+        var trWartCount = 0;
+        var trResCount = 0;
+        secs.forEach(function (s) {
+          (s.episodes || []).forEach(function (ep) {
+            if (ep && ep.trial) {
+              if (ep.trial.tier === 'phase3') p3Count++; else gemCount++;
+              if (ep.trial.has_active_comparator) actCompCount++;
+              if (ep.trial.wave === 1) trWave1Count++;
+              if (ep.trial.protocol && ep.trial.protocol.has_results) trResCount++;
+              var fwl = (ep.trial.forensic_warts && ep.trial.forensic_warts.alert_level) || '';
+              if (fwl === 'retracted-withdrawn') trRetractCount++;
+              if (fwl === 'retracted-withdrawn' || fwl === 'major-wart') trWartCount++;
+              if (ep.trial.has_audio || (ep.gh && ep.gh.length > 5) || (ep.id && ep.id.indexOf('trial-') !== 0)) trAudCount++;
+            }
+          });
+        });
+        html += '<div class="crp-fmt-bar"><span style="font-size:9.8px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;margin-right:2px;">Trial Stage &amp; Forensic Lens:</span>';
+        html += '<button type="button" class="crp-stance-pill active" data-stance-filter="all">All Compounds (' + total + ')</button>';
+        if (trAudCount > 0) {
+          html += '<button type="button" class="crp-stance-pill" data-stance-filter="audio-live"><span class="crp-fmt-dot" style="background:#38BDF8;"></span>&#127911; Podcast Live (' + trAudCount + ')</button>';
+        }
+        html += '<button type="button" class="crp-stance-pill" data-stance-filter="phase3"><span class="crp-fmt-dot" style="background:#10B981;"></span>&#127942; Phase 3 Marquee (' + p3Count + ')</button>';
+        html += '<button type="button" class="crp-stance-pill" data-stance-filter="gems"><span class="crp-fmt-dot" style="background:#A78BFA;"></span>&#128142; Phase 1/2 Gems (' + gemCount + ')</button>';
+        if (actCompCount > 0) {
+          html += '<button type="button" class="crp-stance-pill" data-stance-filter="active-comp"><span class="crp-fmt-dot" style="background:#F59E0B;"></span>&#9876;&#65039; Active Comparator (' + actCompCount + ')</button>';
+        }
+        if (trRetractCount > 0) {
+          html += '<button type="button" class="crp-stance-pill" data-stance-filter="retracted"><span class="crp-fmt-dot" style="background:#F87171;"></span>&#9888;&#65039; Retracted / Withdrawn / Halted (' + trRetractCount + ')</button>';
+        }
+        if (trWartCount > 0) {
+          html += '<button type="button" class="crp-stance-pill" data-stance-filter="warts"><span class="crp-fmt-dot" style="background:#FBBF24;"></span>&#128269; Major Warts &amp; Boxed Warnings (' + trWartCount + ')</button>';
+        }
+        if (trResCount > 0) {
+          html += '<button type="button" class="crp-stance-pill" data-stance-filter="has-results"><span class="crp-fmt-dot" style="background:#34D399;"></span>&#128202; Registry Results Posted (' + trResCount + ')</button>';
+        }
+        html += '</div></div>';
+      } else if (IS_THEORY_ATLAS) {
         var stCounts = {};
         var w1Count = 0;
         var audCount = 0;
-        var debCount = 0;
         secs.forEach(function (s) {
           (s.episodes || []).forEach(function (ep) {
             if (ep && ep.theory) {
               stCounts[ep.theory.stance] = (stCounts[ep.theory.stance] || 0) + 1;
               if (ep.theory.podcast_status === 'blueprint-ready' || ep.theory.has_audio || ep.theory.wave === 1) w1Count++;
               if (ep.theory.has_audio || (ep.gh && ep.gh.length > 5)) audCount++;
-              if (ep.theory.paired_debate) debCount++;
             }
           });
         });
@@ -3529,9 +4512,6 @@
         html += '<button type="button" class="crp-stance-pill active" data-stance-filter="all">All Theories (' + total + ')</button>';
         if (audCount > 0) {
           html += '<button type="button" class="crp-stance-pill" data-stance-filter="audio-live"><span class="crp-fmt-dot" style="background:#38BDF8;"></span>&#127911; Podcast Live (' + audCount + ')</button>';
-        }
-        if (debCount > 0) {
-          html += '<button type="button" class="crp-stance-pill" data-stance-filter="paired-debate"><span class="crp-fmt-dot" style="background:#C084FC;"></span>&#9876;&#65039; Paired Debates (' + debCount + ')</button>';
         }
         if (w1Count > 0) {
           html += '<button type="button" class="crp-stance-pill" data-stance-filter="wave1"><span class="crp-fmt-dot" style="background:#FDE68A;"></span>&#127897;&#65039; Deep Dives Ready (' + w1Count + ')</button>';
@@ -3771,10 +4751,15 @@
                 (activeFmt === 'vice' && btn.getAttribute('data-vice') === '1') ||
                 (bKind === activeFmt);
               var bStance = btn.getAttribute('data-stance') || '';
-              var stanceOk = (!IS_THEORY_ATLAS || activeStance === 'all') ||
+              var stanceOk = (!(IS_THEORY_ATLAS || IS_TRIAL_ATLAS) || activeStance === 'all') ||
                 (activeStance === 'audio-live' && btn.getAttribute('data-has-audio') === '1') ||
                 (activeStance === 'paired-debate' && btn.getAttribute('data-has-paired-debate') === '1') ||
-                (activeStance === 'wave1' && btn.getAttribute('data-bp-ready') === '1') ||
+                (activeStance === 'wave1' && (IS_TRIAL_ATLAS ? btn.getAttribute('data-wave') === '1' : btn.getAttribute('data-bp-ready') === '1')) ||
+                (IS_TRIAL_ATLAS && activeStance === 'gems' && bStance !== 'phase3') ||
+                (IS_TRIAL_ATLAS && activeStance === 'active-comp' && btn.getAttribute('data-active-comp') === '1') ||
+                (IS_TRIAL_ATLAS && activeStance === 'retracted' && btn.getAttribute('data-retracted') === '1') ||
+                (IS_TRIAL_ATLAS && activeStance === 'warts' && btn.getAttribute('data-has-wart') === '1') ||
+                (IS_TRIAL_ATLAS && activeStance === 'has-results' && btn.getAttribute('data-has-results') === '1') ||
                 (bStance === activeStance);
               var show = secMatch && doneOk && fmtOk && stanceOk && (!q || txt.indexOf(q) !== -1);
               btn.style.display = show ? 'flex' : 'none';
@@ -3899,7 +4884,7 @@
                 fFals: mkSet(th.falsification_criteria || ''),
                 fBlind: mkSet((th.common_paper_blindspot || '') + ' ' + (th.rivals || []).join(' ')),
                 fCore: mkSet((ep.label || '') + ' ' + (th.core_claim || '') + ' ' + (th.verdict_2026 || '')),
-                fSrc: mkSet((ep.sources || []).map(function (s) { return s && s.title ? s.title : ''; }).join(' '))
+                fSrc: mkSet((ep.sources || []).map(function (s) { return s && s.title ? s.title : ''; }).join(' ') + ' ' + ((th && th.src_search) || ''))
               });
             });
           });
@@ -4037,6 +5022,7 @@
           var expAll = document.getElementById('crp-diag-export-all');
           if (expAll) {
             expAll.addEventListener('click', function () {
+              Promise.all(top.map(function (m) { return ensureTheoryShardLoaded(m.ep); })).then(function () {
               var payload = {
                 input_study_excerpt: raw,
                 matched_theories: top.map(function (m) {
@@ -4059,6 +5045,7 @@
               if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(brief).catch(function () {});
               expAll.textContent = '✓ Head-to-Head Brief Copied!';
               setTimeout(function () { expAll.innerHTML = '&#9876;&#65039; Copy Head-to-Head Study Spec (JSON + AI Prompt)'; }, 2200);
+              });
             });
           }
           track('theory_reverse_diagnose', { top_code: top[0].th.code || '', match_count: scored.length });
@@ -4141,7 +5128,7 @@
                 query = urlQ;
               }
               var urlStance = (sp.get('stance') || '').trim().toLowerCase();
-              if (urlStance && IS_THEORY_ATLAS) {
+              if (urlStance && (IS_THEORY_ATLAS || IS_TRIAL_ATLAS)) {
                 var stPill = hubEl.querySelector('.crp-stance-pill[data-stance-filter="' + urlStance.replace(/[^a-z0-9-]/g, '') + '"]');
                 if (stPill) {
                   activeStance = stPill.getAttribute('data-stance-filter') || 'all';
@@ -4155,6 +5142,10 @@
               if (urlTheory && IS_THEORY_ATLAS) {
                 setTimeout(function () { openTheoryModal(urlTheory); }, 180);
               }
+              var urlTrial = (sp.get('trial') || sp.get('nct') || '').trim();
+              if (urlTrial && IS_TRIAL_ATLAS) {
+                setTimeout(function () { openTrialModal(urlTrial); }, 180);
+              }
           } catch (e) {}
         }
         var fromHash = sectionForHash(location.hash);
@@ -4165,6 +5156,7 @@
         });
       }
       wireRssModal();
+      wireLabModal();
       handleDeepLinkEpisode();
     }
 
@@ -4204,23 +5196,20 @@
               recordEpisodeCompletedPlay(match[1]);
               return;
             }
-            if (IS_THEORY_ATLAS && e.target && e.target.closest) {
-              var debPlayEl = e.target.closest('.crp-theory-debate-btn[data-play-debate]');
-              if (debPlayEl) {
-                var did = debPlayEl.getAttribute('data-play-debate');
-                var dWrap = did && epMetaById[did];
-                if (dWrap && dWrap.ep) {
-                  playEpisode(dWrap.ep.id, dWrap.ep.label, dWrap.ep.gh || '', dWrap.sec || '', 0);
-                  return;
-                }
-              }
-              if (e.target.closest('.crp-theory-open-btn, .crp-theory-debate-btn[data-open-theory]')) {
-                openTheoryModal(match[1]);
-                return;
-              }
+            if (IS_THEORY_ATLAS && e.target && e.target.closest && e.target.closest('.crp-theory-open-btn')) {
+              openTheoryModal(match[1]);
+              return;
             }
             if (IS_THEORY_ATLAS && (link.getAttribute('data-atlas-only') === '1' || match[1].indexOf('atlas-') === 0)) {
               openTheoryModal(match[1]);
+              return;
+            }
+            if (IS_TRIAL_ATLAS && e.target && e.target.closest && e.target.closest('.crp-trial-open-btn')) {
+              openTrialModal(match[1]);
+              return;
+            }
+            if (IS_TRIAL_ATLAS && (link.getAttribute('data-atlas-only') === '1' || match[1].indexOf('trial-') === 0)) {
+              openTrialModal(match[1]);
               return;
             }
             if (e.target && e.target.closest && e.target.closest('.crp-ep-chk')) {
@@ -4240,8 +5229,10 @@
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachInterceptors);
     else attachInterceptors();
+    setTimeout(function () { ensureWorkedCalculations(); }, 180);
     setInterval(attachInterceptors, 1200);
     window.__crpOpenTheoryModal = openTheoryModal;
+    window.__crpOpenTrialModal = openTrialModal;
     window.CRP_HUB_INFO = { hub: HUB, version: PLAYER_VERSION, episodes: (cfg.sections || []).reduce(function (n, s) { return n + (s.episodes || []).length; }, 0) };
   }
 })();
