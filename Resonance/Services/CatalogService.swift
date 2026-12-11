@@ -77,10 +77,44 @@ final class CatalogService: ObservableObject {
 
     @Published private(set) var channels: [SubjectChannel] = []
     @Published private(set) var episodes: [PodcastEpisode] = []
+    @Published private(set) var populatedSeries: [(EpisodeSeries, Int)] = []
     @Published private(set) var isSyncing: Bool = false
     @Published private(set) var lastSyncError: String?
 
+    private var episodeSeriesLookup: [String: Set<EpisodeSeries>] = [:]
+    private var lastSavedAt: Date?
     private let cacheFileURL: URL
+
+    /// True if cached catalog snapshot is less than 6 hours old (avoids re-downloading 23 MB on every launch; manual ↻ always refreshes!).
+    var isCacheFresh: Bool {
+        guard !episodes.isEmpty, let saved = lastSavedAt else { return false }
+        return Date().timeIntervalSince(saved) < 6 * 3600
+    }
+
+    func episodeMatchesSeries(_ driveId: String, _ series: EpisodeSeries) -> Bool {
+        episodeSeriesLookup[driveId]?.contains(series) ?? false
+    }
+
+    private func rebuildSeriesIndex(for list: [PodcastEpisode]) {
+        var lookup: [String: Set<EpisodeSeries>] = [:]
+        var counts: [EpisodeSeries: Int] = [:]
+        lookup.reserveCapacity(list.count)
+        for ep in list {
+            var matched = Set<EpisodeSeries>()
+            for s in EpisodeSeries.allCases where s.matches(ep) {
+                matched.insert(s)
+                counts[s, default: 0] += 1
+            }
+            if !matched.isEmpty {
+                lookup[ep.driveId] = matched
+            }
+        }
+        self.episodeSeriesLookup = lookup
+        self.populatedSeries = EpisodeSeries.allCases.compactMap { s in
+            let c = counts[s] ?? 0
+            return c > 0 ? (s, c) : nil
+        }
+    }
 
     private init() {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
@@ -268,9 +302,12 @@ final class CatalogService: ObservableObject {
                 return a.title < b.title
             }
 
+        let now = Date()
         self.channels = builtChannels
         self.episodes = sortedEpisodes
-        saveSnapshot(CatalogSnapshot(savedAt: Date(), channels: builtChannels, episodes: sortedEpisodes))
+        self.lastSavedAt = now
+        rebuildSeriesIndex(for: sortedEpisodes)
+        saveSnapshot(CatalogSnapshot(savedAt: now, channels: builtChannels, episodes: sortedEpisodes))
     }
 
     // MARK: - Fetch Transcript & Companion Study Kit
@@ -311,6 +348,8 @@ final class CatalogService: ObservableObject {
             return copy
         }
         self.episodes = playable
+        self.lastSavedAt = snap.savedAt
+        rebuildSeriesIndex(for: playable)
     }
 
     private func saveSnapshot(_ snap: CatalogSnapshot) {

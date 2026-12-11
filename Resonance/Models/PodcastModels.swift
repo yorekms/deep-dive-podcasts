@@ -304,16 +304,16 @@ struct PodcastEpisode: Codable, Hashable, Identifiable, Sendable {
         if k == "debate" || tagLow.hasPrefix("debate") || tagLow.hasPrefix("paired debate") || (pairedWith?.isEmpty == false) {
             return .debates
         }
-        if k == "one-angstrom-giants" || tag.range(of: #"one[-\s]+(?:å|a)ngstr(?:ö|o)m\s*(?:·\s*)?giants"#, options: [.regularExpression, .caseInsensitive]) != nil {
+        if k == "one-angstrom-giants" || EpisodeSeries.matchesRegex(EpisodeSeries.reOneAngstromGiants, in: tag) {
             return .oneAngstromGiants
         }
-        if k == "shoulders-of-giants" || tag.range(of: #"^shoulders?\s+of\s+giants"#, options: [.regularExpression, .caseInsensitive]) != nil {
+        if k == "shoulders-of-giants" || EpisodeSeries.matchesRegex(EpisodeSeries.reShouldersPrefix, in: tag) {
             return .shouldersOfGiants
         }
-        if k == "vice" || tag.range(of: #"biology,\s*humor\s*(?:&|and)\s*vice"#, options: [.regularExpression, .caseInsensitive]) != nil {
+        if k == "vice" || EpisodeSeries.matchesRegex(EpisodeSeries.reVice, in: tag) {
             return .vice
         }
-        if k == "enhancement" || tag.range(of: #"no[-\s]+free[-\s]+lunch|^enhancement\b"#, options: [.regularExpression, .caseInsensitive]) != nil {
+        if k == "enhancement" || EpisodeSeries.matchesRegex(EpisodeSeries.reEnhancement, in: tag) {
             return .enhancement
         }
         if k == "one-medicine" || tagLow.hasPrefix("one medicine") {
@@ -322,13 +322,13 @@ struct PodcastEpisode: Codable, Hashable, Identifiable, Sendable {
         if k == "clinical-cluster" || tagLow.hasPrefix("clinical cluster") {
             return .clinicalClusters
         }
-        if k == "one-angstrom" || tag.range(of: #"^(?:one|1)[-\s]+(?:å|a)ngstr(?:ö|o)m"#, options: [.regularExpression, .caseInsensitive]) != nil {
+        if k == "one-angstrom" || EpisodeSeries.matchesRegex(EpisodeSeries.reOneAngstromPrefix, in: tag) {
             return .oneAngstrom
         }
-        if primaryHub == "clinical-trials" || trial != nil || k == "clinical-trial" || k == "clinical-trials" || tag.range(of: #"clinical\s+trials?\s+atlas"#, options: [.regularExpression, .caseInsensitive]) != nil {
+        if primaryHub == "clinical-trials" || trial != nil || k == "clinical-trial" || k == "clinical-trials" || EpisodeSeries.matchesRegex(EpisodeSeries.reClinicalTrialsAtlas, in: tag) {
             return .clinicalTrials
         }
-        if k == "scientific-theory" || primaryHub == "scientific-theories" || tag.range(of: #"scientific\s+theories\s+atlas|epistemic\s+atlas"#, options: [.regularExpression, .caseInsensitive]) != nil {
+        if k == "scientific-theory" || primaryHub == "scientific-theories" || EpisodeSeries.matchesRegex(EpisodeSeries.reScientificTheories, in: tag) {
             return .scientificTheories
         }
         if primaryHub == "characters" || tagLow.hasPrefix("notable characters") {
@@ -357,6 +357,21 @@ enum EpisodeSeries: String, CaseIterable, Identifiable, Sendable {
     case scientificTheories = "scientific-theory"
     case notableCharacters = "notable-characters"
     case clinicalTrials = "clinical-trials"
+
+    // Pre-compiled ICU regexes so filtering/rendering never recompiles regexes on the main thread
+    static let reOneAngstromGiants = try? NSRegularExpression(pattern: #"one[-\s]+(?:å|a)ngstr(?:ö|o)m\s*(?:·\s*)?giants"#, options: [.caseInsensitive])
+    static let reOneAngstrom = try? NSRegularExpression(pattern: #"(?:one|1)[-\s]+(?:å|a)ngstr(?:ö|o)m"#, options: [.caseInsensitive])
+    static let reOneAngstromPrefix = try? NSRegularExpression(pattern: #"^(?:one|1)[-\s]+(?:å|a)ngstr(?:ö|o)m"#, options: [.caseInsensitive])
+    static let reShouldersPrefix = try? NSRegularExpression(pattern: #"^shoulders?\s+of\s+giants"#, options: [.caseInsensitive])
+    static let reVice = try? NSRegularExpression(pattern: #"biology,\s*humor\s*(?:&|and)\s*vice"#, options: [.caseInsensitive])
+    static let reEnhancement = try? NSRegularExpression(pattern: #"no[-\s]+free[-\s]+lunch|^enhancement\b"#, options: [.caseInsensitive])
+    static let reScientificTheories = try? NSRegularExpression(pattern: #"scientific\s+theories\s+atlas|epistemic\s+atlas"#, options: [.caseInsensitive])
+    static let reClinicalTrialsAtlas = try? NSRegularExpression(pattern: #"clinical\s+trials?\s+atlas"#, options: [.caseInsensitive])
+
+    static func matchesRegex(_ re: NSRegularExpression?, in text: String) -> Bool {
+        guard let re, !text.isEmpty else { return false }
+        return re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+    }
 
     var id: String { rawValue }
 
@@ -426,11 +441,11 @@ enum EpisodeSeries: String, CaseIterable, Identifiable, Sendable {
         case .oneAngstrom:
             return k == "one-angstrom"
                 || k == "one-angstrom-giants"
-                || tag.range(of: #"(?:one|1)[-\s]+(?:å|a)ngstr(?:ö|o)m"#, options: [.regularExpression, .caseInsensitive]) != nil
+                || Self.matchesRegex(Self.reOneAngstrom, in: tag)
                 || secsLow.contains(where: { $0.contains("1-angstrom") || $0.contains("ångström") })
         case .oneAngstromGiants:
             return k == "one-angstrom-giants"
-                || tag.range(of: #"one[-\s]+(?:å|a)ngstr(?:ö|o)m\s*(?:·\s*)?giants"#, options: [.regularExpression, .caseInsensitive]) != nil
+                || Self.matchesRegex(Self.reOneAngstromGiants, in: tag)
         case .clinicalClusters:
             return k == "clinical-cluster"
                 || tagLow.hasPrefix("clinical cluster")
@@ -441,15 +456,15 @@ enum EpisodeSeries: String, CaseIterable, Identifiable, Sendable {
                 || (ep.pairedWith?.isEmpty == false)
         case .vice:
             return k == "vice"
-                || tag.range(of: #"biology,\s*humor\s*(?:&|and)\s*vice"#, options: [.regularExpression, .caseInsensitive]) != nil
+                || Self.matchesRegex(Self.reVice, in: tag)
         case .enhancement:
             return k == "enhancement"
-                || tag.range(of: #"no[-\s]+free[-\s]+lunch|^enhancement\b"#, options: [.regularExpression, .caseInsensitive]) != nil
+                || Self.matchesRegex(Self.reEnhancement, in: tag)
         case .scientificTheories:
             return k == "scientific-theory"
                 || ep.primaryHub == "scientific-theories"
                 || ep.hubs.contains("scientific-theories")
-                || tag.range(of: #"scientific\s+theories\s+atlas|epistemic\s+atlas"#, options: [.regularExpression, .caseInsensitive]) != nil
+                || Self.matchesRegex(Self.reScientificTheories, in: tag)
         case .notableCharacters:
             return ep.primaryHub == "characters"
                 || ep.hubs.contains("characters")
@@ -459,7 +474,7 @@ enum EpisodeSeries: String, CaseIterable, Identifiable, Sendable {
                 || ep.trial != nil
                 || k == "clinical-trial"
                 || k == "clinical-trials"
-                || tag.range(of: #"clinical\s+trials?\s+atlas"#, options: [.regularExpression, .caseInsensitive]) != nil
+                || Self.matchesRegex(Self.reClinicalTrialsAtlas, in: tag)
         }
     }
 }

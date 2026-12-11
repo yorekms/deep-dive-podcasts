@@ -39,7 +39,7 @@ struct CatalogAndTrialsView: View {
                 if !inHub { return false }
             }
 
-            if let series = seriesFilter, !series.matches(ep) {
+            if let series = seriesFilter, !catalog.episodeMatchesSeries(ep.driveId, series) {
                 return false
             }
 
@@ -88,6 +88,7 @@ struct CatalogAndTrialsView: View {
     }
 
     var body: some View {
+        let currentList = filteredEpisodes
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 // Heading & Search
@@ -104,7 +105,7 @@ struct CatalogAndTrialsView: View {
                         }
                         return selectedChannel?.label ?? "Deep Dive Catalog"
                     }()
-                    Text("\(headingTitle) (\(filteredEpisodes.count))")
+                    Text("\(headingTitle) (\(currentList.count))")
                         .font(.title3.weight(.heavy))
                         .foregroundStyle(.white)
 
@@ -172,11 +173,8 @@ struct CatalogAndTrialsView: View {
                         }
                     }
 
-                    // Cross-Hub Curated Series & Collections (Shoulders of Giants, One Medicine, One Ångström, etc.)
-                    let populatedSeries: [(EpisodeSeries, Int)] = EpisodeSeries.allCases.compactMap { s in
-                        let c = catalog.episodes.filter { s.matches($0) }.count
-                        return c > 0 ? (s, c) : nil
-                    }
+                    // Cross-Hub Curated Series & Collections (pre-indexed once in CatalogService — zero per-frame regex scans!)
+                    let populatedSeries = catalog.populatedSeries
                     if !populatedSeries.isEmpty {
                         HStack {
                             Text("SERIES & COLLECTIONS (\(populatedSeries.count))")
@@ -250,7 +248,6 @@ struct CatalogAndTrialsView: View {
 
                 // Episode Cards
                 LazyVStack(spacing: 10) {
-                    let currentList = filteredEpisodes
                     ForEach(currentList) { ep in
                         episodeCard(ep, in: currentList)
                     }
@@ -299,7 +296,7 @@ struct CatalogAndTrialsView: View {
                 let hubSet = targetChannel.map { Set($0.episodeIds) }
                 let hasOverlap = catalog.episodes.contains { ep in
                     let inHub = hubSet?.contains(ep.driveId) ?? ep.hubs.contains(slug)
-                    return inHub && activeSeries.matches(ep)
+                    return inHub && catalog.episodeMatchesSeries(ep.driveId, activeSeries)
                 }
                 if !hasOverlap {
                     seriesFilter = nil
@@ -349,7 +346,7 @@ struct CatalogAndTrialsView: View {
                 if let picked = series, let ch = selectedChannel {
                     let hubSet = Set(ch.episodeIds)
                     let hasOverlap = catalog.episodes.contains { ep in
-                        hubSet.contains(ep.driveId) && picked.matches(ep)
+                        hubSet.contains(ep.driveId) && catalog.episodeMatchesSeries(ep.driveId, picked)
                     }
                     if !hasOverlap {
                         hubFilter = "all"

@@ -2,7 +2,16 @@ import AVFoundation
 import Combine
 import Foundation
 import MediaPlayer
+import Network
 import UIKit
+
+/// Isolated observable clock so ticking playback seconds ONLY redraws the scrubber/mini-player
+/// instead of re-evaluating the entire RootContentView + 2,000-episode catalog every second.
+@MainActor
+final class PlaybackClock: ObservableObject {
+    @Published var currentTime: Double = 0
+    @Published var duration: Double = 2400
+}
 
 @MainActor
 final class AudioPlayerEngine: ObservableObject {
@@ -18,15 +27,25 @@ final class AudioPlayerEngine: ObservableObject {
         var id: String { rawValue }
     }
 
+    let clock = PlaybackClock()
+
     @Published private(set) var activeEpisode: PodcastEpisode?
     @Published private(set) var upNextEpisode: PodcastEpisode?
     @Published private(set) var isPlaying: Bool = false
     @Published private(set) var isBuffering: Bool = false
-    @Published private(set) var currentTime: Double = 0
-    @Published private(set) var duration: Double = 2400
     @Published private(set) var isUpNextPrebuffered: Bool = false
     @Published private(set) var resumedBannerTime: Double?
     @Published private(set) var errorBanner: String?
+
+    var currentTime: Double {
+        get { clock.currentTime }
+        set { clock.currentTime = newValue }
+    }
+
+    var duration: Double {
+        get { clock.duration }
+        set { clock.duration = newValue }
+    }
 
     @Published var playbackRate: Float {
         didSet {
@@ -70,6 +89,7 @@ final class AudioPlayerEngine: ObservableObject {
     private var itemToEpisode: [ObjectIdentifier: PodcastEpisode] = [:]
 
     private var timeObserverToken: Any?
+    private var boundaryObserverToken: Any?
     private var currentItemCancellable: AnyCancellable?
     private var itemStatusCancellable: AnyCancellable?
     private var timeControlCancellable: AnyCancellable?
@@ -80,6 +100,13 @@ final class AudioPlayerEngine: ObservableObject {
     private var artworkTask: Task<Void, Never>?
     private var cachedArtworkImage: MPMediaItemArtwork?
     private var cachedArtworkURLString: String?
+
+    // Power-Efficiency & Network Awareness State
+    private let pathMonitor = NWPathMonitor()
+    private var isOnExpensiveNetwork: Bool = false
+    private var isAppInForeground: Bool = true
+    private var playCountCache: [String: Int] = [:]
+    private var savedPositionCache: [String: Double] = [:]
 
     // Background / Interruption / Retry State
     private var audioSessionConfigured: Bool = false
@@ -104,6 +131,10 @@ final class AudioPlayerEngine: ObservableObject {
             self.autoNextEnabled = defaults.bool(forKey: "resonance_autonext_v1")
         }
 
+        isAppInForeground = (UIApplication.shared.applicationState != .background)
+        hydrateProgressCaches()
+        startNetworkPathMonitor()
+
         queuePlayer.automaticallyWaitsToMinimizeStalling = true
         queuePlayer.defaultRate = playbackRate
         updateActionAtItemEnd()
@@ -112,7 +143,42 @@ final class AudioPlayerEngine: ObservableObject {
         configureRemoteCommands()
         observeQueueCurrentItemAndTimeControl()
         registerSystemNotifications()
-        attachPeriodicTimeObserver()
+        if isAppInForeground {
+            attachForegroundTimeObserver()
+        }
+    }
+
+    private func hydrateProgressCaches() {
+        for (key, value) in defaults.dictionaryRepresentation() {
+            if key.hasPrefix("res_cnt_"), let count = value as? Int, count > 0 {
+                let id = String(key.dropFirst("res_cnt_".count))
+                playCountCache[id] = count
+            } else if key.hasPrefix("res_pos_"), let sec = value as? Double, sec > 2 {
+                let id = String(key.dropFirst("res_pos_".count))
+                savedPositionCache[id] = sec
+            }
+        }
+    }
+
+    private func startNetworkPathMonitor() {
+        pathMonitor.pathUpdateHandler = { [weak self] path in
+            let expensive = path.isExpensive || path.isConstrained
+            Task { @MainActor in
+                self?.isOnExpensiveNetwork = expensive
+            }
+        }
+        pathMonitor.start(queue: DispatchQueue.global(qos: .utility))
+    }
+
+    /// Reads exact live time directly from AVQueuePlayer (accurate even while the app is sleeping in background with periodic UI observer detached).
+    private var livePlaybackTime: Double {
+        if !isInInterEpisodePause, let cur = queuePlayer.currentItem, cur === currentPlayerItem {
+            let sec = queuePlayer.currentTime().seconds
+            if sec.isFinite && sec >= 0 {
+                return sec
+            }
+        }
+        return clock.currentTime
     }
 
     // MARK: - Audio Session (Background Audio + CarPlay Spoken-Audio Pause/Resume)
@@ -199,6 +265,7 @@ final class AudioPlayerEngine: ObservableObject {
             isPlaying = false
             isBuffering = false
             itemStatusCancellable?.cancel()
+            removePreEndBoundaryObserver()
             queuePlayer.pause()
             queuePlayer.removeAllItems()
             itemToEpisode.removeAll()
@@ -301,7 +368,7 @@ final class AudioPlayerEngine: ObservableObject {
 
     func skip(by deltaSeconds: Double) {
         guard activeEpisode != nil else { return }
-        let target = max(0, min(duration, currentTime + deltaSeconds))
+        let target = max(0, min(duration, livePlaybackTime + deltaSeconds))
         seek(to: target)
     }
 
@@ -327,7 +394,8 @@ final class AudioPlayerEngine: ObservableObject {
 
     func playNextEpisode() {
         guard let current = activeEpisode else { return }
-        if currentTime > 5 && (currentTime >= duration * 0.88 || (duration - currentTime) <= 120) {
+        let liveSec = livePlaybackTime
+        if liveSec > 5 && (liveSec >= duration * 0.88 || (duration - liveSec) <= 120) {
             markEpisodeCompleted(current.driveId)
         }
         guard let next = upNextEpisode ?? computeAdjacentEpisode(offset: 1) else { return }
@@ -355,7 +423,7 @@ final class AudioPlayerEngine: ObservableObject {
     }
 
     func playPreviousEpisode() {
-        if currentTime > 5 {
+        if livePlaybackTime > 5 {
             seek(to: 0)
             return
         }
@@ -364,33 +432,37 @@ final class AudioPlayerEngine: ObservableObject {
         }
     }
 
-    // MARK: - Progress & Listen Count Persistence
+    // MARK: - Progress & Listen Count Persistence (In-Memory O(1) Cache + UserDefaults Backing)
 
     func savedPosition(for driveId: String) -> Double {
-        defaults.double(forKey: "res_pos_\(driveId)")
+        savedPositionCache[driveId] ?? 0
     }
 
     func savePosition(_ seconds: Double, for driveId: String) {
         if seconds <= 2 {
+            savedPositionCache.removeValue(forKey: driveId)
             defaults.removeObject(forKey: "res_pos_\(driveId)")
         } else {
+            savedPositionCache[driveId] = seconds
             defaults.set(seconds, forKey: "res_pos_\(driveId)")
         }
     }
 
     func playCount(for driveId: String) -> Int {
-        defaults.integer(forKey: "res_cnt_\(driveId)")
+        playCountCache[driveId] ?? 0
     }
 
     func isListened(_ driveId: String) -> Bool {
-        playCount(for: driveId) > 0
+        (playCountCache[driveId] ?? 0) > 0
     }
 
     func setPlayCount(_ count: Int, for driveId: String) {
         let clamped = max(0, count)
         if clamped == 0 {
+            playCountCache.removeValue(forKey: driveId)
             defaults.removeObject(forKey: "res_cnt_\(driveId)")
         } else {
+            playCountCache[driveId] = clamped
             defaults.set(clamped, forKey: "res_cnt_\(driveId)")
         }
         progressRevision &+= 1
@@ -451,8 +523,9 @@ final class AudioPlayerEngine: ObservableObject {
         )
         let item = AVPlayerItem(asset: asset)
         item.audioTimePitchAlgorithm = .timeDomain
-        // Keep initial forward buffer snappy (10s) so cold-launch playback starts right away without stalling on "Buffering..."
-        item.preferredForwardBufferDuration = 10
+        // Use system automatic burst buffering (0) so iOS starts fast (~1s) and then downloads multi-minute chunks
+        // in one burst — letting the 5G/LTE cellular modem sleep >90% of the time instead of waking every 10s!
+        item.preferredForwardBufferDuration = 0
         return (item, false)
     }
 
@@ -491,7 +564,7 @@ final class AudioPlayerEngine: ObservableObject {
                       self.activeItemRetryCount < 2 else { return }
                 self.activeItemRetryCount += 1
                 if let (freshItem, isLocal) = self.buildPlayerItem(for: ep, preferFreshRemote: true) {
-                    self.replaceActiveItemPreservingQueue(with: freshItem, isLocal: isLocal, for: ep, resumeAt: self.currentTime)
+                    self.replaceActiveItemPreservingQueue(with: freshItem, isLocal: isLocal, for: ep, resumeAt: self.livePlaybackTime)
                 }
             }
         }
@@ -545,6 +618,7 @@ final class AudioPlayerEngine: ObservableObject {
             }
             itemStatusCancellable?.cancel()
             startupWatchdogTask?.cancel()
+            removePreEndBoundaryObserver()
             isInInterEpisodePause = true
             currentPlayerItem = newItem
             currentItemIsLocal = true
@@ -635,6 +709,7 @@ final class AudioPlayerEngine: ObservableObject {
                     if itemSeconds.isFinite && itemSeconds > 30 {
                         self.duration = itemSeconds
                     }
+                    self.installPreEndBoundaryObserver()
                     let startPlayback: () -> Void = { [weak self] in
                         guard let self, self.currentPlayerItem === item, !self.explicitlyPausedByUser else { return }
                         self.queuePlayer.defaultRate = self.playbackRate
@@ -668,7 +743,7 @@ final class AudioPlayerEngine: ObservableObject {
     private func handleActiveItemFailure() {
         guard let ep = activeEpisode else { return }
         activeItemRetryCount += 1
-        let resumeAt = currentTime
+        let resumeAt = livePlaybackTime
 
         // Retries 1 & 2: Mint a fresh GitHub Release 302 signed URL (handles 30-min JWT expiry or transient cell drops!)
         if activeItemRetryCount <= 2, let (freshItem, isLocal) = buildPlayerItem(for: ep, preferFreshRemote: true) {
@@ -792,6 +867,19 @@ final class AudioPlayerEngine: ObservableObject {
         }
     }
 
+    private func shouldAllowDiskPrebuffer(remainingSeconds: Double) -> Bool {
+        // On Low Power Mode + cellular, skip 40–118 MB disk pre-downloads and rely on the lightweight 90s fresh-JWT queue item.
+        if isOnExpensiveNetwork && ProcessInfo.processInfo.isLowPowerModeEnabled {
+            return false
+        }
+        // On Wi-Fi, pre-buffer Up Next cleanly after steady playback.
+        if !isOnExpensiveNetwork {
+            return true
+        }
+        // On 5G/LTE cellular, wait until the last ~5.5 minutes so skipping episodes never burns cellular battery downloading unwatched files.
+        return remainingSeconds <= 330
+    }
+
     private func syncQueuedUpNextItem(forceFreshRemote: Bool = false) {
         prebufferTask?.cancel()
         if let queued = queuedNextPlayerItem {
@@ -834,9 +922,10 @@ final class AudioPlayerEngine: ObservableObject {
             }
         }
 
-        // Pre-download next episode onto local flash storage ONLY once active playback is flowing!
-        if !isUpNextPrebuffered && currentlyFlowing {
-            startPrebufferTask(for: nextEp, initialDelayNs: 3_000_000_000)
+        let remaining = max(0, duration - livePlaybackTime)
+        if !isUpNextPrebuffered && currentlyFlowing && shouldAllowDiskPrebuffer(remainingSeconds: remaining) {
+            let delayNs: UInt64 = isOnExpensiveNetwork ? 2_000_000_000 : 15_000_000_000
+            startPrebufferTask(for: nextEp, initialDelayNs: delayNs)
         }
     }
 
@@ -855,8 +944,10 @@ final class AudioPlayerEngine: ObservableObject {
                 isUpNextPrebuffered = isLocal
             }
         }
-        if !isUpNextPrebuffered && prebufferTask == nil {
-            startPrebufferTask(for: nextEp, initialDelayNs: 3_000_000_000)
+        let remaining = max(0, duration - livePlaybackTime)
+        if !isUpNextPrebuffered && prebufferTask == nil && shouldAllowDiskPrebuffer(remainingSeconds: remaining) {
+            let delayNs: UInt64 = isOnExpensiveNetwork ? 2_000_000_000 : 15_000_000_000
+            startPrebufferTask(for: nextEp, initialDelayNs: delayNs)
         }
     }
 
@@ -919,64 +1010,110 @@ final class AudioPlayerEngine: ObservableObject {
         }
     }
 
-    // MARK: - Periodic Observer & Pre-End JWT Freshness Guard
+    // MARK: - Foreground-Only Time Observer & Low-Power Background Boundary Guard
 
-    private func attachPeriodicTimeObserver() {
-        let interval = CMTime(seconds: 0.5, preferredTimescale: 600)
+    private func attachForegroundTimeObserver() {
+        guard timeObserverToken == nil else { return }
+        // 1.0s foreground-only tick (half the work of 0.5s, and COMPLETELY detached when locked/backgrounded!)
+        let interval = CMTime(seconds: 1.0, preferredTimescale: 600)
         timeObserverToken = queuePlayer.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] cmTime in
             Task { @MainActor in
-                guard let self, !self.isInInterEpisodePause, let ep = self.activeEpisode else { return }
+                guard let self, self.isAppInForeground, !self.isInInterEpisodePause, let ep = self.activeEpisode else { return }
                 let sec = cmTime.seconds
                 guard sec.isFinite && sec >= 0 else { return }
-                self.currentTime = sec
-                if abs(sec - self.lastSavedTimestamp) >= 4.0 {
+                self.clock.currentTime = sec
+                // Persist position every 15s (plus on pause/seek/background) instead of hammering UserDefaults every 4s
+                if abs(sec - self.lastSavedTimestamp) >= 15.0 {
                     self.lastSavedTimestamp = sec
                     self.savePosition(sec, for: ep.driveId)
                 }
                 if self.duration > 60 && sec > 10 && (sec >= self.duration * 0.90 || (self.duration - sec) <= 90) {
                     self.markEpisodeCompleted(ep.driveId)
                 }
+            }
+        }
+    }
 
-                // Background Auto-Next Health Watchdog:
-                // GitHub Releases 302 JWT tokens expire after 30 minutes (1800s).
-                // If an episode is >15 min in and Up Next wasn't downloaded to local disk yet,
-                // refresh the remote AVPlayerItem ~120s before the end so its token is 100% fresh!
-                guard self.autoNextEnabled, self.sleepTimer != .endOfEpisode else { return }
-                if self.upNextEpisode == nil {
-                    self.recomputeUpNext()
-                    return
-                }
-                guard let nextEp = self.upNextEpisode else { return }
-                let remaining = self.duration - sec
+    private func detachForegroundTimeObserver() {
+        if let token = timeObserverToken {
+            queuePlayer.removeTimeObserver(token)
+            timeObserverToken = nil
+        }
+    }
 
-                // If prebuffer failed earlier (e.g. dead zone), retry while cellular is back & audio is actively playing
-                if self.queuePlayer.timeControlStatus == .playing
-                    && sec > 4
-                    && !self.queuedNextIsLocal
-                    && self.prebufferTask == nil
-                    && Date().timeIntervalSince(self.lastPrebufferRetryTime) > 90 {
-                    self.startPrebufferTask(for: nextEp)
-                }
+    private func removePreEndBoundaryObserver() {
+        if let token = boundaryObserverToken {
+            queuePlayer.removeTimeObserver(token)
+            boundaryObserverToken = nil
+        }
+    }
 
-                // Within 2 minutes of episode end: ensure queued item is either local file:// OR has a fresh (<15m) JWT!
-                if remaining <= 120 && remaining > 4 && !self.queuedNextIsLocal {
-                    let age = self.queuedNextInsertedAt.map { Date().timeIntervalSince($0) } ?? 9999
-                    let needsRefresh = self.queuedNextPlayerItem == nil
-                        || self.queuedNextPlayerItem?.status == .failed
-                        || age > 900
-                    if needsRefresh {
-                        self.syncQueuedUpNextItem(forceFreshRemote: false)
-                    }
-                }
+    /// Installs just TWO lightweight CoreMedia boundary triggers per episode (`-5 min` and `-90 sec`)
+    /// so locked-screen playback sleeps in Apple's ultra-low-power hardware audio mode (~2 wakes/episode vs 7,200/hr)
+    /// while still pre-buffering Up Next and refreshing 30-min GitHub JWTs reliably before Auto-Next!
+    private func installPreEndBoundaryObserver() {
+        removePreEndBoundaryObserver()
+        let dur = duration
+        guard dur > 40 else { return }
+
+        var triggerSeconds: [Double] = []
+        if dur > 360 {
+            triggerSeconds.append(dur - 300) // 5 minutes before end: pre-buffer Up Next (even on cellular!)
+        }
+        let jwtGuardTime = max(15, dur - 90) // 90 seconds before end: completion + fresh 30-min JWT guard
+        if !triggerSeconds.contains(where: { abs($0 - jwtGuardTime) < 15 }) {
+            triggerSeconds.append(jwtGuardTime)
+        }
+        let times = triggerSeconds.map { NSValue(time: CMTime(seconds: $0, preferredTimescale: 600)) }
+        guard !times.isEmpty else { return }
+
+        boundaryObserverToken = queuePlayer.addBoundaryTimeObserver(forTimes: times, queue: .main) { [weak self] in
+            Task { @MainActor in
+                self?.handlePreEndBoundaryWake()
+            }
+        }
+    }
+
+    private func handlePreEndBoundaryWake() {
+        guard !isInInterEpisodePause, let ep = activeEpisode else { return }
+        let sec = livePlaybackTime
+        let remaining = max(0, duration - sec)
+
+        if duration > 60 && sec > 10 && (sec >= duration * 0.90 || remaining <= 95) {
+            markEpisodeCompleted(ep.driveId)
+        }
+
+        guard autoNextEnabled, sleepTimer != .endOfEpisode else { return }
+        if upNextEpisode == nil {
+            recomputeUpNext()
+            return
+        }
+        guard let nextEp = upNextEpisode else { return }
+
+        // At ~5 minutes before end: pre-buffer Up Next onto local flash if not already local (and not blocked by Low Power Mode + cellular)
+        if !queuedNextIsLocal && prebufferTask == nil && shouldAllowDiskPrebuffer(remainingSeconds: remaining) {
+            startPrebufferTask(for: nextEp, initialDelayNs: 0)
+        }
+
+        // Within ~2 minutes of episode end: ensure queued remote item has a fresh (<15 min) GitHub JWT!
+        if remaining <= 125 && remaining > 4 && !queuedNextIsLocal {
+            let age = queuedNextInsertedAt.map { Date().timeIntervalSince($0) } ?? 9999
+            let needsRefresh = queuedNextPlayerItem == nil
+                || queuedNextPlayerItem?.status == .failed
+                || age > 900
+            if needsRefresh {
+                syncQueuedUpNextItem(forceFreshRemote: false)
             }
         }
     }
 
     private func saveCurrentPositionIfNeeded(force: Bool = false) {
-        guard let ep = activeEpisode, currentTime > 3 else { return }
-        if force || abs(currentTime - lastSavedTimestamp) >= 2.0 {
-            lastSavedTimestamp = currentTime
-            savePosition(currentTime, for: ep.driveId)
+        let liveSec = livePlaybackTime
+        guard let ep = activeEpisode, liveSec > 3 else { return }
+        if force || abs(liveSec - lastSavedTimestamp) >= 5.0 {
+            lastSavedTimestamp = liveSec
+            clock.currentTime = liveSec
+            savePosition(liveSec, for: ep.driveId)
         }
     }
 
@@ -1074,7 +1211,7 @@ final class AudioPlayerEngine: ObservableObject {
                 guard let self,
                       let curItem = self.currentPlayerItem,
                       ObjectIdentifier(curItem) == failedID else { return }
-                let remaining = self.duration - self.currentTime
+                let remaining = self.duration - self.livePlaybackTime
                 if remaining <= 25 && self.autoNextEnabled && !self.explicitlyPausedByUser,
                    let nextEp = self.upNextEpisode ?? self.computeAdjacentEpisode(offset: 1) {
                     if let curEp = self.activeEpisode {
@@ -1116,7 +1253,7 @@ final class AudioPlayerEngine: ObservableObject {
                               let ep = self.activeEpisode else { return }
                         // Still stalled after 9s (likely expired 30-min GitHub JWT or dropped TCP socket) -> refresh URL seamlessly!
                         if let (freshItem, isLocal) = self.buildPlayerItem(for: ep, preferFreshRemote: true) {
-                            self.replaceActiveItemPreservingQueue(with: freshItem, isLocal: isLocal, for: ep, resumeAt: self.currentTime)
+                            self.replaceActiveItemPreservingQueue(with: freshItem, isLocal: isLocal, for: ep, resumeAt: self.livePlaybackTime)
                         }
                     }
                 }
@@ -1148,7 +1285,7 @@ final class AudioPlayerEngine: ObservableObject {
                     self.interruptionStartedAt = nil
                     if shouldAutoResume {
                         // Smart 1.5-second rewind after Siri finishes reading a message so you catch the full sentence!
-                        let rewindTarget = max(0, self.currentTime - 1.5)
+                        let rewindTarget = max(0, self.livePlaybackTime - 1.5)
                         self.seek(to: rewindTarget)
                         self.activateAndPlay()
                     }
@@ -1167,17 +1304,34 @@ final class AudioPlayerEngine: ObservableObject {
                       let reason = AVAudioSession.RouteChangeReason(rawValue: reasonVal) else { return }
                 if reason == .oldDeviceUnavailable {
                     // Cleanly pause & step back 2s so putting the AirPod back in / pressing Play loses nothing
-                    let smartBack = max(0, self.currentTime - 2.0)
+                    let smartBack = max(0, self.livePlaybackTime - 2.0)
                     self.pause(byUser: false)
                     self.seek(to: smartBack)
                 }
             }
         }
 
-        // 6. App Moving to Background: persist exact timestamp
+        // 6. App Lifecycle: detach periodic UI observer in background so iOS enters ultra-low-power hardware audio sleep!
         nc.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
                 self?.saveCurrentPositionIfNeeded(force: true)
+            }
+        }
+        nc.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                self.isAppInForeground = false
+                self.saveCurrentPositionIfNeeded(force: true)
+                self.detachForegroundTimeObserver()
+                self.updateNowPlayingInfo()
+            }
+        }
+        nc.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                self.isAppInForeground = true
+                self.clock.currentTime = self.livePlaybackTime
+                self.attachForegroundTimeObserver()
             }
         }
     }
@@ -1257,12 +1411,13 @@ final class AudioPlayerEngine: ObservableObject {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             return
         }
+        let liveSec = livePlaybackTime
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: ep.splitTitle.headline,
             MPMediaItemPropertyArtist: ep.channelTitle,
             MPMediaItemPropertyAlbumTitle: "Deep Dive Podcast Network",
             MPMediaItemPropertyPlaybackDuration: duration,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: liveSec,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? playbackRate : Float(0.0),
             MPNowPlayingInfoPropertyDefaultPlaybackRate: playbackRate,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue

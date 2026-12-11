@@ -39,6 +39,11 @@ struct ScientificCitationText: View {
     let text: String
     var knownPdbs: [PdbStructure] = []
 
+    private static let reNCT = try? NSRegularExpression(pattern: #"\bNCT\d{8}\b"#, options: [.caseInsensitive])
+    private static let rePDB = try? NSRegularExpression(pattern: #"\bPDB\s*[:#=-]?\s*([1-9][A-Za-z0-9]{3})\b"#, options: [.caseInsensitive])
+    private static let rePMID = try? NSRegularExpression(pattern: #"\bPMID[:\s]+(\d{5,9})\b"#, options: [.caseInsensitive])
+    private static let rePMC = try? NSRegularExpression(pattern: #"\bPMC\d{5,9}\b"#, options: [.caseInsensitive])
+
     private struct ExtractedLink: Identifiable, Hashable {
         var id: String { "\(label)|\(url.absoluteString)" }
         let label: String
@@ -56,19 +61,20 @@ struct ScientificCitationText: View {
             results.append(ExtractedLink(label: label, url: u, tint: tint))
         }
 
+        let ns = text as NSString
+        let fullRange = NSRange(location: 0, length: ns.length)
+
         // 1. NCT IDs (e.g., NCT04620733)
-        if let re = try? NSRegularExpression(pattern: #"\bNCT\d{8}\b"#, options: [.caseInsensitive]) {
-            let ns = text as NSString
-            for m in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+        if let re = Self.reNCT {
+            for m in re.matches(in: text, range: fullRange) {
                 let code = ns.substring(with: m.range).uppercased()
                 appendUnique("\(code) ↗", "https://clinicaltrials.gov/study/\(code)", "emerald")
             }
         }
 
         // 2. Explicit PDB codes (e.g., PDB 8HUO) + episode's known PDBs mentioned in text
-        if let re = try? NSRegularExpression(pattern: #"\bPDB\s*[:#=-]?\s*([1-9][A-Za-z0-9]{3})\b"#, options: [.caseInsensitive]) {
-            let ns = text as NSString
-            for m in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) where m.numberOfRanges > 1 {
+        if let re = Self.rePDB {
+            for m in re.matches(in: text, range: fullRange) where m.numberOfRanges > 1 {
                 let pdb = ns.substring(with: m.range(at: 1)).uppercased()
                 appendUnique("PDB \(pdb) ↗", "https://www.rcsb.org/structure/\(pdb)", "cyan")
             }
@@ -78,16 +84,14 @@ struct ScientificCitationText: View {
         }
 
         // 3. PMIDs & PMCs
-        if let re = try? NSRegularExpression(pattern: #"\bPMID[:\s]+(\d{5,9})\b"#, options: [.caseInsensitive]) {
-            let ns = text as NSString
-            for m in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) where m.numberOfRanges > 1 {
+        if let re = Self.rePMID {
+            for m in re.matches(in: text, range: fullRange) where m.numberOfRanges > 1 {
                 let pmid = ns.substring(with: m.range(at: 1))
                 appendUnique("PMID \(pmid) ↗", "https://pubmed.ncbi.nlm.nih.gov/\(pmid)/", "amber")
             }
         }
-        if let re = try? NSRegularExpression(pattern: #"\bPMC\d{5,9}\b"#, options: [.caseInsensitive]) {
-            let ns = text as NSString
-            for m in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+        if let re = Self.rePMC {
+            for m in re.matches(in: text, range: fullRange) {
                 let pmc = ns.substring(with: m.range).uppercased()
                 appendUnique("\(pmc) ↗", "https://pmc.ncbi.nlm.nih.gov/articles/\(pmc)/", "emerald")
             }
@@ -265,11 +269,12 @@ struct TrialDossierView: View {
 
 struct MiniPlayerBar: View {
     @ObservedObject var player: AudioPlayerEngine
+    @ObservedObject var clock: PlaybackClock
     let onTapExpand: () -> Void
 
     var body: some View {
         if let ep = player.activeEpisode {
-            let pct = player.duration > 0 ? min(1.0, max(0, player.currentTime / player.duration)) : 0
+            let pct = clock.duration > 0 ? min(1.0, max(0, clock.currentTime / clock.duration)) : 0
             VStack(spacing: 0) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
@@ -300,7 +305,7 @@ struct MiniPlayerBar: View {
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            Text("\(TimeFormatter.clock(player.currentTime)) / \(TimeFormatter.clock(player.duration)) · \(String(format: "%g×", player.playbackRate))")
+                            Text("\(TimeFormatter.clock(clock.currentTime)) / \(TimeFormatter.clock(clock.duration)) · \(String(format: "%g×", player.playbackRate))")
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(ResonancePalette.cyan)
                         }

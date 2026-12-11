@@ -113,7 +113,7 @@ struct RootContentView: View {
                             selectedTab = .player
                         }
                     )
-                    MiniPlayerBar(player: player) {
+                    MiniPlayerBar(player: player, clock: player.clock) {
                         selectedTab = .player
                     }
                 }
@@ -160,7 +160,7 @@ struct RootContentView: View {
                             selectedTab = .player
                         }
                     )
-                    MiniPlayerBar(player: player) {
+                    MiniPlayerBar(player: player, clock: player.clock) {
                         selectedTab = .player
                     }
                 }
@@ -181,7 +181,8 @@ struct RootContentView: View {
         .task {
             if catalog.episodes.isEmpty {
                 await catalog.refreshCatalog()
-            } else {
+            } else if !catalog.isCacheFresh {
+                // Only auto-sync 23 MB of hub JSONs in the background when cache is >6 hours old (manual ↻ always refreshes immediately)
                 Task { await catalog.refreshCatalog() }
             }
             if player.activeEpisode == nil, !catalog.episodes.isEmpty {

@@ -14,8 +14,6 @@ struct NowPlayingView: View {
 
     @State private var isOverviewExpanded: Bool = false
     @State private var openDrawer: StudyDrawer = .none
-    @State private var isScrubbing: Bool = false
-    @State private var scrubSeconds: Double = 0
     @State private var transcriptDoc: TranscriptDocument?
     @State private var isLoadingTranscript: Bool = false
     @State private var followTranscript: Bool = true
@@ -224,39 +222,13 @@ struct NowPlayingView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                         }
 
-                        // Scrubber Slider
-                        VStack(spacing: 4) {
-                            Slider(
-                                value: Binding(
-                                    get: { isScrubbing ? scrubSeconds : player.currentTime },
-                                    set: { newVal in
-                                        isScrubbing = true
-                                        scrubSeconds = newVal
-                                    }
-                                ),
-                                in: 0...max(60, player.duration),
-                                onEditingChanged: { editing in
-                                    if !editing {
-                                        player.seek(to: scrubSeconds)
-                                        isScrubbing = false
-                                    }
-                                }
-                            )
-                            .tint(accent)
-
-                            HStack {
-                                Text(TimeFormatter.clock(isScrubbing ? scrubSeconds : player.currentTime))
-                                Spacer()
-                                if player.isBuffering {
-                                    Text("Buffering...")
-                                        .foregroundStyle(ResonancePalette.cyan)
-                                }
-                                Spacer()
-                                Text("-\(TimeFormatter.clock(max(0, player.duration - (isScrubbing ? scrubSeconds : player.currentTime))))")
-                            }
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                        }
+                        // Isolated Scrubber Slider (ONLY this lightweight row observes PlaybackClock 1×/sec!)
+                        PlayerScrubberBar(
+                            clock: player.clock,
+                            isBuffering: player.isBuffering,
+                            accent: accent,
+                            onSeek: { player.seek(to: $0) }
+                        )
 
                         // Primary Transport Buttons (Prev, -15s, Play/Pause, +30s, Next)
                         HStack(spacing: 18) {
@@ -727,53 +699,15 @@ struct NowPlayingView: View {
             } else if turns.isEmpty {
                 ScientificCitationText(text: ep.description, knownPdbs: ep.pdbs)
             } else {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 8) {
-                            ForEach(turns) { turn in
-                                let active = player.currentTime >= turn.startTime && player.currentTime < turn.endTime
-                                Button {
-                                    player.seek(to: turn.startTime)
-                                    if !player.isPlaying { player.play() }
-                                } label: {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        HStack {
-                                            Text(turn.speaker)
-                                                .font(.caption2.weight(.heavy))
-                                                .foregroundStyle(active ? ResonancePalette.cyan : ResonancePalette.amber)
-                                            Spacer()
-                                            Text(TimeFormatter.clock(turn.startTime))
-                                                .font(.caption2.monospacedDigit())
-                                                .foregroundStyle(.secondary)
-                                        }
-                                        Text(turn.text)
-                                            .font(.footnote)
-                                            .foregroundStyle(.white)
-                                            .multilineTextAlignment(.leading)
-                                    }
-                                    .padding(10)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(active ? ResonancePalette.cyan.opacity(0.16) : ResonancePalette.background)
-                                    .clipShape(RoundedRectangle(cornerRadius: 11))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 11)
-                                            .stroke(active ? ResonancePalette.cyan : ResonancePalette.border, lineWidth: 1)
-                                    )
-                                }
-                                .buttonStyle(.plain)
-                                .id(turn.id)
-                            }
-                        }
+                SynchronizedTranscriptList(
+                    turns: turns,
+                    clock: player.clock,
+                    followTranscript: followTranscript,
+                    onJumpToTime: { startSec in
+                        player.seek(to: startSec)
+                        if !player.isPlaying { player.play() }
                     }
-                    .frame(height: 360)
-                    .onChange(of: Int(player.currentTime / 3)) { _, _ in
-                        guard followTranscript,
-                              let activeTurn = turns.first(where: { player.currentTime >= $0.startTime && player.currentTime < $0.endTime }) else { return }
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            proxy.scrollTo(activeTurn.id, anchor: .center)
-                        }
-                    }
-                }
+                )
             }
         }
         .padding(14)
@@ -897,5 +831,110 @@ struct NowPlayingView: View {
         .background(ResonancePalette.card)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.border, lineWidth: 1))
+    }
+}
+
+// MARK: - Isolated Clock-Observing Subviews (Zero Full-Screen Redraws Per Second!)
+
+private struct PlayerScrubberBar: View {
+    @ObservedObject var clock: PlaybackClock
+    let isBuffering: Bool
+    let accent: Color
+    let onSeek: (Double) -> Void
+
+    @State private var isScrubbing: Bool = false
+    @State private var scrubSeconds: Double = 0
+
+    var body: some View {
+        let shownTime = isScrubbing ? scrubSeconds : clock.currentTime
+        let total = max(60, clock.duration)
+        VStack(spacing: 4) {
+            Slider(
+                value: Binding(
+                    get: { shownTime },
+                    set: { newVal in
+                        isScrubbing = true
+                        scrubSeconds = newVal
+                    }
+                ),
+                in: 0...total,
+                onEditingChanged: { editing in
+                    if !editing {
+                        onSeek(scrubSeconds)
+                        isScrubbing = false
+                    }
+                }
+            )
+            .tint(accent)
+
+            HStack {
+                Text(TimeFormatter.clock(shownTime))
+                Spacer()
+                if isBuffering {
+                    Text("Buffering...")
+                        .foregroundStyle(ResonancePalette.cyan)
+                }
+                Spacer()
+                Text("-\(TimeFormatter.clock(max(0, total - shownTime)))")
+            }
+            .font(.caption2.monospacedDigit())
+            .foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct SynchronizedTranscriptList: View {
+    let turns: [TranscriptTurn]
+    @ObservedObject var clock: PlaybackClock
+    let followTranscript: Bool
+    let onJumpToTime: (Double) -> Void
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 8) {
+                    ForEach(turns) { turn in
+                        let active = clock.currentTime >= turn.startTime && clock.currentTime < turn.endTime
+                        Button {
+                            onJumpToTime(turn.startTime)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack {
+                                    Text(turn.speaker)
+                                        .font(.caption2.weight(.heavy))
+                                        .foregroundStyle(active ? ResonancePalette.cyan : ResonancePalette.amber)
+                                    Spacer()
+                                    Text(TimeFormatter.clock(turn.startTime))
+                                        .font(.caption2.monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                                Text(turn.text)
+                                    .font(.footnote)
+                                    .foregroundStyle(.white)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            .padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(active ? ResonancePalette.cyan.opacity(0.16) : ResonancePalette.background)
+                            .clipShape(RoundedRectangle(cornerRadius: 11))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 11)
+                                    .stroke(active ? ResonancePalette.cyan : ResonancePalette.border, lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .id(turn.id)
+                    }
+                }
+            }
+            .frame(height: 360)
+            .onChange(of: Int(clock.currentTime / 3)) { _, _ in
+                guard followTranscript,
+                      let activeTurn = turns.first(where: { clock.currentTime >= $0.startTime && clock.currentTime < $0.endTime }) else { return }
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    proxy.scrollTo(activeTurn.id, anchor: .center)
+                }
+            }
+        }
     }
 }
