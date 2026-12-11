@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Molecular Cinema · 4-Mode Stage Director — Deep-Dive Podcast Network</title>
+<script src="https://3dmol.org/build/3Dmol-min.js"></script>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0e1627;
+    --panel2: #131e36;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --teal: #2dd4bf;
+    --coral: #f43f5e;
+    --gold: #facc15;
+    --emerald: #4ade80;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: radial-gradient(circle at top, #0f1c38 0%, var(--bg) 55%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px 22px;
+    background: rgba(7, 11, 20, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.02rem; letter-spacing: -0.01em; }
+  .brand-pill {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 3px 9px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(56,189,248,0.2), rgba(168,85,247,0.2));
+    border: 1px solid rgba(56,189,248,0.38); color: var(--cyan);
+  }
+  .hero-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-tab {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 10px; font-size: 0.83rem; font-weight: 600;
+    cursor: pointer; transition: all 0.18s ease;
+  }
+  .hero-tab:hover { border-color: rgba(56,189,248,0.5); color: var(--text); }
+  .hero-tab.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(45,212,191,0.14));
+    border-color: var(--cyan); color: #fff; box-shadow: 0 0 18px rgba(56,189,248,0.18);
+  }
+
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 18px 20px 44px; }
+  .ep-header { margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .ep-title { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.02em; color: #f8fafc; max-width: 960px; }
+  .ep-sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; max-width: 920px; }
+  .ep-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-link {
+    font-size: 0.78rem; font-weight: 600; padding: 6px 11px; border-radius: 8px;
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+  }
+  .chip-link:hover { border-color: var(--cyan); text-decoration: none; }
+
+  /* Main 2-column Stage + Synced Narrative Grid */
+  .stage-grid {
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr);
+    gap: 16px; align-items: stretch;
+  }
+  @media (max-width: 1020px) {
+    .stage-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Visual Stage Viewport */
+  .viewport-card {
+    position: relative; background: #04070e;
+    border: 1px solid var(--border); border-radius: 16px;
+    overflow: hidden; min-height: 460px; aspect-ratio: 16 / 9;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  }
+  .video-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transition: opacity 0.65s ease, filter 0.65s ease, transform 0.65s ease;
+    background: #070b14;
+  }
+  .video-layer.ambient-dim { opacity: 0.22; filter: blur(2.5px) saturate(0.85); transform: scale(1.03); }
+  .video-layer.hidden-vid { opacity: 0; pointer-events: none; }
+
+  /* Mode Badges Top-Left & Controls Top-Right */
+  .stage-hud-top {
+    position: absolute; top: 14px; left: 14px; right: 14px; z-index: 12;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    pointer-events: none;
+  }
+  .stage-hud-top > * { pointer-events: auto; }
+  .mode-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    background: rgba(7, 11, 20, 0.78); backdrop-filter: blur(8px);
+    border: 1px solid rgba(56,189,248,0.42); color: var(--cyan);
+  }
+  .mode-badge.mode-math { border-color: rgba(250,204,21,0.5); color: var(--gold); }
+  .mode-badge.mode-ambient { border-color: rgba(148,163,184,0.35); color: #cbd5e1; }
+  .mode-badge.mode-3d { border-color: rgba(74,222,128,0.55); color: var(--emerald); }
+
+  .hud-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .hud-btn {
+    padding: 7px 12px; border-radius: 9px; font-size: 0.78rem; font-weight: 700;
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(10, 16, 30, 0.84); color: #f8fafc; backdrop-filter: blur(8px);
+    transition: all 0.16s ease;
+  }
+  .hud-btn:hover { background: rgba(56,189,248,0.22); border-color: var(--cyan); }
+  .hud-btn.primary { background: rgba(56,189,248,0.22); border-color: var(--cyan); color: #e0f2fe; }
+  .hud-btn.active-essay { background: rgba(168,85,247,0.28); border-color: var(--purple); color: #f3e8ff; }
+
+  /* Mode 1 Caption Overlay (Bottom) */
+  .stage-caption {
+    position: relative; z-index: 10;
+    padding: 18px 20px 16px;
+    background: linear-gradient(to top, rgba(4, 7, 14, 0.94) 0%, rgba(4, 7, 14, 0.72) 68%, transparent 100%);
+    transition: opacity 0.35s ease;
+  }
+  .stage-caption.hidden { opacity: 0; pointer-events: none; }
+  .stage-caption h2 { font-size: 1.08rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .stage-caption p { font-size: 0.86rem; color: #cbd5e1; max-width: 780px; }
+  .contact-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .contact-pill {
+    font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 6px;
+    background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.32); color: #bae6fd;
+  }
+
+  /* Mode 2 Worked-Math Blackboard Overlay */
+  .overlay-pane {
+    position: absolute; inset: 0; z-index: 11;
+    padding: 58px 24px 20px; overflow-y: auto;
+    display: flex; flex-direction: column; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+  }
+  .overlay-pane.visible { opacity: 1; pointer-events: auto; }
+  .math-board {
+    background: rgba(9, 15, 29, 0.92); backdrop-filter: blur(10px);
+    border: 1px solid rgba(250,204,21,0.34); border-radius: 14px;
+    padding: 18px 22px; max-height: 100%; overflow-y: auto;
+  }
+  .math-board h3 { color: var(--gold); font-size: 1rem; margin-bottom: 10px; }
+  .math-steps { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .math-steps li {
+    font-size: 0.83rem; color: #cbd5e1; padding: 7px 11px; border-radius: 8px;
+    background: rgba(15, 23, 42, 0.65); border-left: 3px solid rgba(148,163,184,0.25);
+    transition: all 0.25s ease;
+  }
+  .math-steps li.active-step {
+    background: rgba(250,204,21,0.12); border-left-color: var(--gold); color: #fff;
+  }
+
+  /* Mode 3 Ambient Backstage Overlay */
+  .ambient-card {
+    background: rgba(8, 13, 25, 0.78); backdrop-filter: blur(10px);
+    border: 1px solid rgba(148,163,184,0.24); border-radius: 14px;
+    padding: 20px 24px; max-width: 680px; margin: 0 auto;
+  }
+  .ambient-act { font-size: 0.73rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); margin-bottom: 5px; }
+  .ambient-card h3 { font-size: 1.18rem; color: #fff; margin-bottom: 8px; }
+  .ambient-card p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 12px; }
+  .ambient-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .ambient-tag { font-size: 0.74rem; padding: 4px 10px; border-radius: 6px; background: rgba(45,212,191,0.14); border: 1px solid rgba(45,212,191,0.35); color: #99f6e4; }
+  .live-quote-bar {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(148,163,184,0.18);
+    font-size: 0.86rem; color: #f8fafc; font-style: italic;
+  }
+
+  /* Live 3DMol Takeover Overlay */
+  #live3dWrap {
+    position: absolute; inset: 0; z-index: 15; background: #070b14;
+    display: none; flex-direction: column;
+  }
+  #live3dWrap.active { display: flex; }
+  #viewer3d { flex: 1; width: 100%; height: 100%; position: relative; }
+  .live3d-bar {
+    position: absolute; bottom: 14px; left: 14px; right: 14px; z-index: 18;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 10px;
+    background: rgba(7,11,20,0.88); border: 1px solid rgba(74,222,128,0.4);
+    font-size: 0.8rem;
+  }
+
+  /* Right Column: Live Karaoke Transcript + Stage Jump List */
+  .side-panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    display: flex; flex-direction: column; max-height: 540px; overflow: hidden;
+  }
+  .side-head {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(19, 30, 54, 0.7);
+  }
+  .side-head span { font-size: 0.82rem; font-weight: 700; color: #f8fafc; }
+  .side-head small { font-size: 0.74rem; color: var(--muted); }
+  .transcript-scroll { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .turn-item {
+    padding: 9px 11px; border-radius: 10px; cursor: pointer;
+    border: 1px solid transparent; transition: all 0.16s ease;
+    font-size: 0.82rem; color: var(--muted);
+  }
+  .turn-item:hover { background: rgba(56,189,248,0.08); color: var(--text); }
+  .turn-item.active {
+    background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45);
+    color: #fff;
+  }
+  .turn-meta { font-size: 0.7rem; font-weight: 700; color: var(--cyan); margin-bottom: 2px; display: flex; justify-content: space-between; }
+
+  /* Audio Transport + Visual Chapters Scrubber (Mode 4) */
+  .transport-card {
+    margin-top: 14px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 18px;
+  }
+  .transport-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .play-btn {
+    width: 44px; height: 44px; border-radius: 50%; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff;
+    font-size: 1.05rem; font-weight: 800; display: grid; place-items: center;
+    box-shadow: 0 4px 16px rgba(56,189,248,0.35);
+  }
+  .ctrl-btn {
+    padding: 7px 11px; border-radius: 8px; background: var(--panel2);
+    border: 1px solid var(--border); color: var(--text); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+  .ctrl-btn:hover { border-color: var(--cyan); }
+  .ctrl-btn.jump-next {
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.22));
+    border-color: rgba(56,189,248,0.5); color: #fff; margin-left: auto;
+  }
+  .timecode { font-variant-numeric: tabular-nums; font-size: 0.84rem; color: var(--muted); font-weight: 600; }
+
+  .scrubber-wrap { position: relative; padding: 14px 0 8px; }
+  .scrubber-track {
+    position: relative; height: 8px; background: rgba(148,163,184,0.22);
+    border-radius: 999px; cursor: pointer;
+  }
+  .scrubber-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--teal));
+    border-radius: 999px; pointer-events: none;
+  }
+  .marker-band {
+    position: absolute; top: -1px; height: 10px; border-radius: 4px; opacity: 0.55; pointer-events: none;
+  }
+  .marker-band.pdb { background: var(--coral); }
+  .marker-band.math { background: var(--gold); }
+  .marker-diamond {
+    position: absolute; top: -18px; transform: translateX(-50%);
+    font-size: 0.78rem; cursor: pointer; user-select: none;
+    transition: transform 0.15s ease;
+  }
+  .marker-diamond:hover { transform: translateX(-50%) scale(1.25); }
+
+  /* Bottom Staged Storyboard Strip (Self-Paced Visual Essay + Jump Cards) */
+  .strip-head {
+    margin-top: 20px; margin-bottom: 10px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .strip-head h3 { font-size: 0.96rem; font-weight: 700; color: #f8fafc; }
+  .strip-head span { font-size: 0.8rem; color: var(--muted); }
+  .stage-strip {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 12px;
+  }
+  .stage-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; cursor: pointer; transition: all 0.18s ease;
+    display: flex; flex-direction: column;
+  }
+  .stage-card:hover { border-color: rgba(56,189,248,0.6); transform: translateY(-2px); }
+  .stage-card.active { border-color: var(--cyan); box-shadow: 0 0 20px rgba(56,189,248,0.22); }
+  .stage-thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #04070e; display: block; }
+  .stage-card-body { padding: 10px 12px; }
+  .stage-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 700; color: var(--cyan); margin-bottom: 3px; }
+  .stage-card-title { font-size: 0.85rem; font-weight: 700; color: #f8fafc; line-height: 1.3; }
+  .stage-card-pdbs { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span>🎬 Molecular Cinema</span>
+    <span class="brand-pill">4-Mode Stage Director</span>
+  </div>
+  <div class="hero-tabs" id="heroTabs"></div>
+</div>
+
+<div class="wrap">
+  <div class="ep-header">
+    <div>
+      <div class="ep-title" id="epTitle">Loading Molecular Cinema...</div>
+      <div class="ep-sub" id="epSub"></div>
+    </div>
+    <div class="ep-links" id="epLinks"></div>
+  </div>
+
+  <div class="stage-grid">
+    <!-- Left: 4-Mode Visual Stage Viewport -->
+    <div class="viewport-card" id="viewportCard">
+      <video id="ambientVid" class="video-layer ambient-dim" autoplay loop muted playsinline></video>
+      <video id="stageVid" class="video-layer hidden-vid" autoplay loop muted playsinline></video>
+
+      <div class="stage-hud-top">
+        <div class="mode-badge mode-ambient" id="modeBadge">📖 Ambient Backstage</div>
+        <div class="hud-actions">
+          <button class="hud-btn" id="essayToggleBtn" title="Browse staged animations without audio sync">📚 Visual Essay Mode</button>
+          <button class="hud-btn primary" id="open3dBtn" title="Pause cinema and inspect this PDB interactively in WebGL">🔬 Pause &amp; Spin in Live 3D</button>
+        </div>
+      </div>
+
+      <!-- Mode 2: Worked-Math Blackboard -->
+      <div class="overlay-pane" id="mathPane">
+        <div class="math-board">
+          <h3 id="mathTitle">🧮 Worked Calculation Pause</h3>
+          <ol class="math-steps" id="mathSteps"></ol>
+        </div>
+      </div>
+
+      <!-- Mode 3: Calm Ambient Backstage Card -->
+      <div class="overlay-pane visible" id="ambientPane">
+        <div class="ambient-card">
+          <div class="ambient-act" id="ambientAct">Act I</div>
+          <h3 id="ambientHeading">Loading episode...</h3>
+          <p id="ambientBody"></p>
+          <div class="ambient-footer">
+            <span class="ambient-tag" id="ambientTag"></span>
+            <button class="hud-btn primary" id="ambientSkipBtn">🧬 Jump to First Molecular Scene →</button>
+          </div>
+          <div class="live-quote-bar" id="liveQuote">Press Play to start synced audio &amp; staged molecular build-up...</div>
+        </div>
+      </div>
+
+      <!-- Mode 1: Active Molecular Stage Bottom Caption -->
+      <div class="stage-caption hidden" id="stageCaption">
+        <h2 id="capTitle"></h2>
+        <p id="capDesc"></p>
+        <div class="contact-pills" id="capPills"></div>
+      </div>
+
+      <!-- Interactive 3Dmol.js Takeover Layer -->
+      <div id="live3dWrap">
+        <div id="viewer3d"></div>
+        <div class="live3d-bar">
+          <span id="live3dInfo">Interactive WebGL · Drag to rotate · Scroll to zoom</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <a id="rcsbLink" href="#" target="_blank" rel="noopener" class="hud-btn">↗ Open on RCSB PDB</a>
+            <button class="hud-btn primary" id="close3dBtn">▶ Resume Cinema</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Live Karaoke Whisper Transcript -->
+    <div class="side-panel">
+      <div class="side-head">
+        <span>📄 Synced Whisper Transcript</span>
+        <small id="turnCount">Click any turn to seek</small>
+      </div>
+      <div class="transcript-scroll" id="transcriptScroll"></div>
+    </div>
+  </div>
+
+  <!-- Mode 4: Audio Transport + Visual Chapters Scrubber -->
+  <div class="transport-card">
+    <div class="transport-top">
+      <button class="play-btn" id="playBtn" aria-label="Play or Pause">▶</button>
+      <button class="ctrl-btn" id="back15Btn">↺ 15s</button>
+      <button class="ctrl-btn" id="fwd15Btn">15s ↻</button>
+      <button class="ctrl-btn" id="speedBtn">1.0×</button>
+      <span class="timecode" id="timecode">00:00 / 00:00</span>
+      <button class="ctrl-btn jump-next" id="nextVisualBtn">Next Molecular Stage 🧬 ⏭</button>
+    </div>
+    <div class="scrubber-wrap">
+      <div class="scrubber-track" id="scrubberTrack">
+        <div class="scrubber-fill" id="scrubberFill"></div>
+        <div id="scrubberMarkers"></div>
+      </div>
+    </div>
+    <audio id="audioEl" preload="metadata"></audio>
+  </div>
+
+  <!-- Bottom Staged Storyboard Strip -->
+  <div class="strip-head">
+    <h3>🎞️ Sequentially Staged Molecular Build-Up</h3>
+    <span>Click any stage to jump audio directly to that timestamp — or toggle Visual Essay Mode to inspect freely</span>
+  </div>
+  <div class="stage-strip" id="stageStrip"></div>
+</div>
+
+<script>
+const fmt = s => {
+  if (!isFinite(s) || s < 0) return "00:00";
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return `${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+};
+
+let CONFIG = null;
+let WORKED_CALCS = {};
+let HERO = null;
+let TURNS = [];
+let ESSAY_MODE = false;
+let ESSAY_STAGE_IDX = 0;
+let ACTIVE_MODE = "ambient";
+let ACTIVE_STAGE_ID = null;
+let ACTIVE_TURN_IDX = -1;
+let SPEEDS = [1.0, 1.25, 1.5, 1.75, 2.0];
+let SPEED_IDX = 0;
+let VIEWER_3D = null;
+
+const audioEl = document.getElementById("audioEl");
+const ambientVid = document.getElementById("ambientVid");
+const stageVid = document.getElementById("stageVid");
+const modeBadge = document.getElementById("modeBadge");
+const mathPane = document.getElementById("mathPane");
+const ambientPane = document.getElementById("ambientPane");
+const stageCaption = document.getElementById("stageCaption");
+
+async function boot() {
+  const [cfgRes, wcRes] = await Promise.all([
+    fetch("cinema.json"),
+    fetch("../data/worked-calculations.json").catch(() => null)
+  ]);
+  CONFIG = await cfgRes.json();
+  if (wcRes && wcRes.ok) {
+    const wcJson = await wcRes.json();
+    WORKED_CALCS = wcJson.episodes || {};
+  }
+  renderHeroTabs();
+  const params = new URLSearchParams(location.search);
+  const reqEp = Number(params.get("ep"));
+  const initial = CONFIG.heroes.find(h => h.ep === reqEp) || CONFIG.heroes[0];
+  await loadHero(initial);
+}
+
+function renderHeroTabs() {
+  const box = document.getElementById("heroTabs");
+  box.innerHTML = "";
+  CONFIG.heroes.forEach(h => {
+    const b = document.createElement("button");
+    b.className = "hero-tab";
+    b.dataset.ep = h.ep;
+    b.textContent = `${h.icon} ${h.shortLabel}`;
+    b.onclick = () => {
+      const url = new URL(location.href);
+      url.searchParams.set("ep", h.ep);
+      history.replaceState({}, "", url);
+      loadHero(h);
+    };
+    box.appendChild(b);
+  });
+}
+
+async function loadHero(hero) {
+  HERO = hero;
+  ESSAY_MODE = false;
+  ACTIVE_STAGE_ID = null;
+  ACTIVE_TURN_IDX = -1;
+  closeLive3D(false);
+
+  document.querySelectorAll(".hero-tab").forEach(t =>
+    t.classList.toggle("active", Number(t.dataset.ep) === hero.ep)
+  );
+  document.getElementById("essayToggleBtn").classList.remove("active-essay");
+  document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay Mode";
+
+  document.getElementById("epTitle").textContent = hero.title;
+  document.getElementById("epSub").textContent = hero.subtitle;
+  document.getElementById("epLinks").innerHTML = `
+    <a class="chip-link" href="../?hub=${hero.hub}">← Back to ${hero.hubTitle}</a>
+    <a class="chip-link" href="${CONFIG.releaseBase}/${hero.pse}" download>🧪 Download PyMOL .pse</a>
+    <a class="chip-link" href="https://www.rcsb.org/structure/${hero.pdbs[0]}" target="_blank" rel="noopener">🧬 PDBs: ${hero.pdbs.join(", ")}</a>
+  `;
+
+  // Load ambient Stage 0 video
+  ambientVid.poster = `${CONFIG.releaseBase}/${hero.ambientPoster}`;
+  ambientVid.src = `${CONFIG.releaseBase}/${hero.ambientVideo}`;
+  ambientVid.play().catch(() => {});
+  stageVid.classList.add("hidden-vid");
+
+  // Load audio
+  audioEl.pause();
+  audioEl.src = hero.audio;
+  audioEl.playbackRate = SPEEDS[SPEED_IDX];
+  document.getElementById("playBtn").textContent = "▶";
+  document.getElementById("timecode").textContent = `00:00 / ${fmt(hero.duration)}`;
+
+  // Build scrubber markers & stage strip
+  renderMarkers();
+  renderStageStrip();
+
+  // Load Whisper transcript
+  const scrollBox = document.getElementById("transcriptScroll");
+  scrollBox.innerHTML = `<div style="padding:14px;color:var(--muted);font-size:0.84rem;">Loading Whisper transcript...</div>`;
+  try {
+    const tr = await fetch(hero.transcript).then(r => r.json());
+    TURNS = tr.transcript || [];
+    document.getElementById("turnCount").textContent = `${TURNS.length} turns · click to seek`;
+    scrollBox.innerHTML = "";
+    TURNS.forEach((t, idx) => {
+      const el = document.createElement("div");
+      el.className = "turn-item";
+      el.id = `turn-${idx}`;
+      el.innerHTML = `<div class="turn-meta"><span>${t.speaker || "Host"}</span><span>${fmt(t.startTime)}</span></div><div>${t.text}</div>`;
+      el.onclick = () => {
+        ESSAY_MODE = false;
+        document.getElementById("essayToggleBtn").classList.remove("active-essay");
+        audioEl.currentTime = t.startTime;
+        audioEl.play().catch(() => {});
+      };
+      scrollBox.appendChild(el);
+    });
+  } catch (err) {
+    TURNS = [];
+    scrollBox.innerHTML = `<div style="padding:14px;color:var(--muted);">Transcript unavailable offline.</div>`;
+  }
+
+  updateDirector(0);
+}
+
+function renderMarkers() {
+  const box = document.getElementById("scrubberMarkers");
+  box.innerHTML = "";
+  const dur = HERO.duration || 1;
+  HERO.stages.forEach(st => {
+    const band = document.createElement("div");
+    band.className = "marker-band pdb";
+    band.style.left = `${(st.start / dur) * 100}%`;
+    band.style.width = `${Math.max(1.2, ((st.end - st.start) / dur) * 100)}%`;
+    box.appendChild(band);
+
+    const d = document.createElement("div");
+    d.className = "marker-diamond";
+    d.style.left = `${(st.start / dur) * 100}%`;
+    d.title = `Stage ${st.stageNum}: ${st.shortTitle} (${fmt(st.start)})`;
+    d.textContent = "🧬";
+    d.onclick = e => {
+      e.stopPropagation();
+      jumpToStage(st);
+    };
+    box.appendChild(d);
+  });
+  (HERO.mathWindows || []).forEach(mw => {
+    const band = document.createElement("div");
+    band.className = "marker-band math";
+    band.style.left = `${(mw.start / dur) * 100}%`;
+    band.style.width = `${Math.max(1.2, ((mw.end - mw.start) / dur) * 100)}%`;
+    box.appendChild(band);
+
+    const d = document.createElement("div");
+    d.className = "marker-diamond";
+    d.style.left = `${(mw.start / dur) * 100}%`;
+    d.title = `${mw.label} (${fmt(mw.start)})`;
+    d.textContent = "🧮";
+    d.onclick = e => {
+      e.stopPropagation();
+      ESSAY_MODE = false;
+      audioEl.currentTime = mw.start;
+      audioEl.play().catch(() => {});
+    };
+    box.appendChild(d);
+  });
+}
+
+function renderStageStrip() {
+  const strip = document.getElementById("stageStrip");
+  strip.innerHTML = "";
+  HERO.stages.forEach((st, idx) => {
+    const card = document.createElement("div");
+    card.className = "stage-card";
+    card.dataset.stageId = st.id;
+    card.innerHTML = `
+      <img class="stage-thumb" src="${CONFIG.releaseBase}/${st.poster}" alt="${st.title}" loading="lazy" />
+      <div class="stage-card-body">
+        <div class="stage-card-top"><span>Stage ${st.stageNum}</span><span>${fmt(st.start)} – ${fmt(st.end)}</span></div>
+        <div class="stage-card-title">${st.shortTitle}</div>
+        <div class="stage-card-pdbs">PDB: ${st.pdbs.join(" · ")}</div>
+      </div>
+    `;
+    card.onclick = () => {
+      if (ESSAY_MODE) {
+        ESSAY_STAGE_IDX = idx;
+        showMolecularStage(st);
+      } else {
+        jumpToStage(st);
+      }
+    };
+    strip.appendChild(card);
+  });
+}
+
+function jumpToStage(st) {
+  ESSAY_MODE = false;
+  document.getElementById("essayToggleBtn").classList.remove("active-essay");
+  document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay Mode";
+  audioEl.currentTime = st.start + 0.2;
+  audioEl.play().catch(() => {});
+  updateDirector(st.start + 0.2);
+}
+
+function showMolecularStage(st) {
+  ACTIVE_MODE = "stage";
+  modeBadge.className = "mode-badge";
+  modeBadge.textContent = `🧬 Stage ${st.stageNum} of ${HERO.stages.length} · ${st.pdbs.join(" + ")}`;
+  ambientPane.classList.remove("visible");
+  mathPane.classList.remove("visible");
+  stageCaption.classList.remove("hidden");
+
+  if (ACTIVE_STAGE_ID !== st.id) {
+    ACTIVE_STAGE_ID = st.id;
+    stageVid.poster = `${CONFIG.releaseBase}/${st.poster}`;
+    stageVid.src = `${CONFIG.releaseBase}/${st.video}`;
+    stageVid.play().catch(() => {});
+  }
+  stageVid.classList.remove("hidden-vid");
+
+  document.getElementById("capTitle").textContent = st.title;
+  document.getElementById("capDesc").textContent = st.caption;
+  document.getElementById("capPills").innerHTML = st.contacts.map(c => `<span class="contact-pill">${c}</span>`).join("");
+
+  document.querySelectorAll(".stage-card").forEach(c =>
+    c.classList.toggle("active", c.dataset.stageId === st.id)
+  );
+}
+
+function showMathBlackboard(mw, t) {
+  ACTIVE_MODE = "math";
+  ACTIVE_STAGE_ID = null;
+  modeBadge.className = "mode-badge mode-math";
+  modeBadge.textContent = `🧮 Live Worked Math Blackboard`;
+  stageVid.classList.add("hidden-vid");
+  stageCaption.classList.add("hidden");
+  ambientPane.classList.remove("visible");
+  mathPane.classList.add("visible");
+
+  const cards = WORKED_CALCS[HERO.driveId] || [];
+  const card = cards[mw.index] || cards[0];
+  document.getElementById("mathTitle").textContent = card ? `🧮 ${card.title}` : `🧮 ${mw.label}`;
+  const steps = (card && card.steps) ? card.steps : ["Follow along with the hosts' worked calculation aloud."];
+  const frac = Math.min(0.99, Math.max(0, (t - mw.start) / Math.max(1, mw.end - mw.start)));
+  const activeStep = Math.floor(frac * steps.length);
+  const ul = document.getElementById("mathSteps");
+  ul.innerHTML = steps.map((s, i) => `<li class="${i === activeStep ? "active-step" : ""}"><strong>Step ${i + 1}.</strong> ${s}</li>`).join("");
+
+  document.querySelectorAll(".stage-card").forEach(c => c.classList.remove("active"));
+}
+
+function showAmbientBackstage(t) {
+  ACTIVE_MODE = "ambient";
+  ACTIVE_STAGE_ID = null;
+  modeBadge.className = "mode-badge mode-ambient";
+  modeBadge.textContent = `📖 Ambient Backstage · Narrative Mode`;
+  stageVid.classList.add("hidden-vid");
+  stageCaption.classList.add("hidden");
+  mathPane.classList.remove("visible");
+  ambientPane.classList.add("visible");
+
+  const cc = (HERO.contextCards || []).find(c => t >= c.start && t < c.end)
+    || (HERO.contextCards && HERO.contextCards[0])
+    || { act: "Deep-Dive Narrative", heading: HERO.title, body: HERO.subtitle, badge: HERO.hubTitle };
+  document.getElementById("ambientAct").textContent = cc.act;
+  document.getElementById("ambientHeading").textContent = cc.heading;
+  document.getElementById("ambientBody").textContent = cc.body;
+  document.getElementById("ambientTag").textContent = cc.badge;
+
+  const nextSt = HERO.stages.find(s => s.start > t) || HERO.stages[0];
+  const skipBtn = document.getElementById("ambientSkipBtn");
+  skipBtn.textContent = `🧬 Jump to Stage ${nextSt.stageNum} (${fmt(nextSt.start)}) →`;
+  skipBtn.onclick = () => jumpToStage(nextSt);
+
+  document.querySelectorAll(".stage-card").forEach(c => c.classList.remove("active"));
+}
+
+function updateDirector(t) {
+  if (!HERO) return;
+  const dur = audioEl.duration || HERO.duration || 1;
+  document.getElementById("timecode").textContent = `${fmt(t)} / ${fmt(dur)}`;
+  document.getElementById("scrubberFill").style.width = `${Math.min(100, (t / dur) * 100)}%`;
+
+  // Sync karaoke transcript turn
+  if (TURNS.length) {
+    let idx = TURNS.findIndex(tr => t >= tr.startTime && t < tr.endTime);
+    if (idx === -1) idx = TURNS.reduce((acc, tr, i) => (t >= tr.startTime ? i : acc), 0);
+    if (idx !== ACTIVE_TURN_IDX && idx >= 0) {
+      if (ACTIVE_TURN_IDX >= 0) {
+        const prev = document.getElementById(`turn-${ACTIVE_TURN_IDX}`);
+        if (prev) prev.classList.remove("active");
+      }
+      ACTIVE_TURN_IDX = idx;
+      const cur = document.getElementById(`turn-${idx}`);
+      if (cur) {
+        cur.classList.add("active");
+        cur.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      const q = TURNS[idx].text;
+      document.getElementById("liveQuote").textContent = `“${q.length > 210 ? q.slice(0, 207) + "…" : q}”`;
+    }
+  }
+
+  if (ESSAY_MODE) return;
+
+  // Determine active Director Mode
+  const activeStage = HERO.stages.find(s => t >= s.start && t < s.end);
+  if (activeStage) {
+    showMolecularStage(activeStage);
+    return;
+  }
+  const activeMath = (HERO.mathWindows || []).find(m => t >= m.start && t < m.end);
+  if (activeMath) {
+    showMathBlackboard(activeMath, t);
+    return;
+  }
+  showAmbientBackstage(t);
+}
+
+/* Interactive 3Dmol.js Takeover */
+async function openLive3D() {
+  audioEl.pause();
+  const st = HERO.stages.find(s => s.id === ACTIVE_STAGE_ID) || HERO.stages[ESSAY_STAGE_IDX] || HERO.stages[0];
+  const pdbId = st.livePdb || HERO.pdbs[0];
+  const focus = st.liveFocus || "";
+  const wrap = document.getElementById("live3dWrap");
+  wrap.classList.add("active");
+  modeBadge.className = "mode-badge mode-3d";
+  modeBadge.textContent = `🔬 Live Interactive 3D · PDB ${pdbId}`;
+  document.getElementById("rcsbLink").href = `https://www.rcsb.org/structure/${pdbId}`;
+  document.getElementById("live3dInfo").textContent = `Loading live RCSB PDB ${pdbId}.cif...`;
+
+  const container = document.getElementById("viewer3d");
+  container.innerHTML = "";
+  VIEWER_3D = $3Dmol.createViewer(container, { backgroundColor: "#070b14" });
+  try {
+    const cifText = await fetch(`https://files.rcsb.org/download/${pdbId}.cif`).then(r => r.text());
+    VIEWER_3D.addModel(cifText, "cif");
+    VIEWER_3D.setStyle({}, { cartoon: { color: "spectrum", opacity: 0.92 } });
+    if (focus) {
+      VIEWER_3D.setStyle({ resn: focus }, { stick: { radius: 0.28, colorscheme: "Jmol" }, sphere: { scale: 0.35, color: "#f43f5e" } });
+      VIEWER_3D.zoomTo({ resn: focus }, 900);
+    } else {
+      VIEWER_3D.zoomTo();
+    }
+    VIEWER_3D.spin("y", 0.35);
+    VIEWER_3D.render();
+    document.getElementById("live3dInfo").textContent = `Live RCSB PDB ${pdbId} ${focus ? `(Focused on ${focus})` : ""} · Drag to rotate · Scroll to zoom`;
+  } catch (e) {
+    document.getElementById("live3dInfo").textContent = `Could not fetch ${pdbId}.cif from RCSB — open on RCSB PDB directly.`;
+  }
+}
+
+function closeLive3D(resumeAudio = true) {
+  document.getElementById("live3dWrap").classList.remove("active");
+  if (VIEWER_3D) {
+    try { VIEWER_3D.spin(false); } catch (e) {}
+    VIEWER_3D = null;
+  }
+  if (resumeAudio && !ESSAY_MODE) {
+    audioEl.play().catch(() => {});
+  }
+  if (HERO) updateDirector(audioEl.currentTime || 0);
+}
+
+/* Controls Wiring */
+document.getElementById("playBtn").onclick = () => {
+  if (audioEl.paused) audioEl.play().catch(() => {});
+  else audioEl.pause();
+};
+audioEl.onplay = () => { document.getElementById("playBtn").textContent = "⏸"; };
+audioEl.onpause = () => { document.getElementById("playBtn").textContent = "▶"; };
+audioEl.ontimeupdate = () => updateDirector(audioEl.currentTime);
+
+document.getElementById("back15Btn").onclick = () => { audioEl.currentTime = Math.max(0, audioEl.currentTime - 15); };
+document.getElementById("fwd15Btn").onclick = () => { audioEl.currentTime = Math.min(HERO.duration, audioEl.currentTime + 15); };
+document.getElementById("speedBtn").onclick = () => {
+  SPEED_IDX = (SPEED_IDX + 1) % SPEEDS.length;
+  audioEl.playbackRate = SPEEDS[SPEED_IDX];
+  document.getElementById("speedBtn").textContent = `${SPEEDS[SPEED_IDX].toFixed(2).replace(/\.00$/, ".0")}×`;
+};
+document.getElementById("nextVisualBtn").onclick = () => {
+  const t = audioEl.currentTime;
+  const next = HERO.stages.find(s => s.start > t + 1) || HERO.stages[0];
+  jumpToStage(next);
+};
+document.getElementById("scrubberTrack").onclick = e => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const f = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+  const dur = audioEl.duration || HERO.duration || 1;
+  audioEl.currentTime = f * dur;
+  updateDirector(audioEl.currentTime);
+};
+document.getElementById("essayToggleBtn").onclick = () => {
+  ESSAY_MODE = !ESSAY_MODE;
+  const btn = document.getElementById("essayToggleBtn");
+  btn.classList.toggle("active-essay", ESSAY_MODE);
+  if (ESSAY_MODE) {
+    audioEl.pause();
+    btn.textContent = "📚 Visual Essay: ON (Click Stages)";
+    showMolecularStage(HERO.stages[ESSAY_STAGE_IDX] || HERO.stages[0]);
+  } else {
+    btn.textContent = "📚 Visual Essay Mode";
+    updateDirector(audioEl.currentTime || 0);
+  }
+};
+document.getElementById("open3dBtn").onclick = openLive3D;
+document.getElementById("close3dBtn").onclick = () => closeLive3D(true);
+
+boot();
+</script>
+</body>
+</html>
