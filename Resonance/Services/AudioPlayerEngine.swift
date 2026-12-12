@@ -17,14 +17,33 @@ final class PlaybackClock: ObservableObject {
 final class AudioPlayerEngine: ObservableObject {
     static let shared = AudioPlayerEngine()
     static let supportedSpeeds: [Float] = [0.75, 1.0, 1.25, 1.5, 1.75, 2.0]
+    static let quickSpeedPresets: [Float] = [0.8, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5]
+    static let skipBackwardOptions: [Int] = [10, 15, 30, 45]
+    static let skipForwardOptions: [Int] = [15, 30, 45, 60]
+    static let interEpisodePauseOptions: [Double] = [0.0, 1.0, 2.0, 3.0, 5.0]
 
     enum SleepTimerOption: String, CaseIterable, Identifiable {
         case off = "Off"
+        case m5 = "5m"
+        case m10 = "10m"
         case m15 = "15m"
         case m30 = "30m"
         case m45 = "45m"
+        case m60 = "60m"
         case endOfEpisode = "End of Episode"
         var id: String { rawValue }
+
+        var minutes: Int? {
+            switch self {
+            case .m5: return 5
+            case .m10: return 10
+            case .m15: return 15
+            case .m30: return 30
+            case .m45: return 45
+            case .m60: return 60
+            case .off, .endOfEpisode: return nil
+            }
+        }
     }
 
     let clock = PlaybackClock()
@@ -49,6 +68,11 @@ final class AudioPlayerEngine: ObservableObject {
 
     @Published var playbackRate: Float {
         didSet {
+            let clamped = max(0.5, min(3.0, (playbackRate * 20).rounded() / 20))
+            if abs(clamped - playbackRate) > 0.001 {
+                playbackRate = clamped
+                return
+            }
             UserDefaults.standard.set(playbackRate, forKey: "resonance_speed_v1")
             queuePlayer.defaultRate = playbackRate
             if isPlaying && !isInInterEpisodePause {
@@ -66,11 +90,50 @@ final class AudioPlayerEngine: ObservableObject {
         }
     }
 
+    @Published var skipBackwardSeconds: Int {
+        didSet {
+            UserDefaults.standard.set(skipBackwardSeconds, forKey: "resonance_skip_back_v1")
+            MPRemoteCommandCenter.shared().skipBackwardCommand.preferredIntervals = [NSNumber(value: skipBackwardSeconds)]
+        }
+    }
+
+    @Published var skipForwardSeconds: Int {
+        didSet {
+            UserDefaults.standard.set(skipForwardSeconds, forKey: "resonance_skip_fwd_v1")
+            MPRemoteCommandCenter.shared().skipForwardCommand.preferredIntervals = [NSNumber(value: skipForwardSeconds)]
+        }
+    }
+
+    @Published var interEpisodePauseSeconds: Double {
+        didSet {
+            UserDefaults.standard.set(interEpisodePauseSeconds, forKey: "resonance_pause_gap_v1")
+            syncQueuedUpNextItem()
+        }
+    }
+
+    @Published var smartResumeEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(smartResumeEnabled, forKey: "resonance_smart_resume_v1")
+        }
+    }
+
+    @Published var autoDeletePlayedDownloads: Bool {
+        didSet {
+            UserDefaults.standard.set(autoDeletePlayedDownloads, forKey: "resonance_autodelete_dl_v1")
+        }
+    }
+
     @Published var sleepTimer: SleepTimerOption = .off {
         didSet { configureSleepTimer() }
     }
     @Published private(set) var sleepRemainingSeconds: Int?
     @Published private(set) var progressRevision: Int = 0
+    @Published private(set) var favoriteDriveIds: Set<String> = []
+    @Published private(set) var recentHistory: [ListeningHistoryEntry] = []
+
+    var isCellularOrConstrained: Bool {
+        isOnExpensiveNetwork
+    }
 
     // MARK: - Private Native CoreMedia State
 
@@ -94,6 +157,10 @@ final class AudioPlayerEngine: ObservableObject {
     private var itemStatusCancellable: AnyCancellable?
     private var timeControlCancellable: AnyCancellable?
     private var sleepCountdownTimer: Timer?
+    private var sleepTargetDate: Date?
+    private var pausedSleepRemainingSeconds: TimeInterval?
+    private var sleepFireWorkItem: DispatchWorkItem?
+    private var sleepFadeTask: Task<Void, Never>?
     private var prebufferTask: Task<Void, Never>?
     private var stallRecoveryTask: Task<Void, Never>?
     private var startupWatchdogTask: Task<Void, Never>?
@@ -107,6 +174,8 @@ final class AudioPlayerEngine: ObservableObject {
     private var isAppInForeground: Bool = true
     private var playCountCache: [String: Int] = [:]
     private var savedPositionCache: [String: Double] = [:]
+    private var lastPausedAt: Date?
+    private var pendingAutoDeleteDriveIds: Set<String> = []
 
     // Background / Interruption / Retry State
     private var audioSessionConfigured: Bool = false
@@ -124,15 +193,32 @@ final class AudioPlayerEngine: ObservableObject {
 
     private init() {
         let savedSpeed = defaults.float(forKey: "resonance_speed_v1")
-        self.playbackRate = Self.supportedSpeeds.contains(savedSpeed) ? savedSpeed : 1.0
+        self.playbackRate = (savedSpeed >= 0.5 && savedSpeed <= 3.0) ? savedSpeed : 1.0
         if defaults.object(forKey: "resonance_autonext_v1") == nil {
             self.autoNextEnabled = true
         } else {
             self.autoNextEnabled = defaults.bool(forKey: "resonance_autonext_v1")
         }
+        let savedBack = defaults.integer(forKey: "resonance_skip_back_v1")
+        self.skipBackwardSeconds = Self.skipBackwardOptions.contains(savedBack) ? savedBack : 15
+        let savedFwd = defaults.integer(forKey: "resonance_skip_fwd_v1")
+        self.skipForwardSeconds = Self.skipForwardOptions.contains(savedFwd) ? savedFwd : 30
+        if defaults.object(forKey: "resonance_pause_gap_v1") == nil {
+            self.interEpisodePauseSeconds = 2.0
+        } else {
+            let savedGap = defaults.double(forKey: "resonance_pause_gap_v1")
+            self.interEpisodePauseSeconds = max(0.0, min(5.0, savedGap))
+        }
+        if defaults.object(forKey: "resonance_smart_resume_v1") == nil {
+            self.smartResumeEnabled = true
+        } else {
+            self.smartResumeEnabled = defaults.bool(forKey: "resonance_smart_resume_v1")
+        }
+        self.autoDeletePlayedDownloads = defaults.bool(forKey: "resonance_autodelete_dl_v1")
 
         isAppInForeground = (UIApplication.shared.applicationState != .background)
         hydrateProgressCaches()
+        hydrateLibraryCaches()
         startNetworkPathMonitor()
 
         queuePlayer.automaticallyWaitsToMinimizeStalling = true
@@ -157,6 +243,16 @@ final class AudioPlayerEngine: ObservableObject {
                 let id = String(key.dropFirst("res_pos_".count))
                 savedPositionCache[id] = sec
             }
+        }
+    }
+
+    private func hydrateLibraryCaches() {
+        if let favs = defaults.stringArray(forKey: "resonance_favorites_v1") {
+            favoriteDriveIds = Set(favs)
+        }
+        if let histData = defaults.data(forKey: "resonance_history_v1"),
+           let decoded = try? JSONDecoder().decode([ListeningHistoryEntry].self, from: histData) {
+            recentHistory = decoded
         }
     }
 
@@ -233,10 +329,15 @@ final class AudioPlayerEngine: ObservableObject {
         if let playlist, !playlist.isEmpty {
             self.playlistContext = playlist
         }
+        let previousActiveId = activeEpisode?.driveId
         saveCurrentPositionIfNeeded()
+        if let prevId = previousActiveId, prevId != episode.driveId {
+            flushPendingAutoDeletes(excluding: episode.driveId)
+        }
         stallRecoveryTask?.cancel()
         startupWatchdogTask?.cancel()
         prebufferTask?.cancel()
+        cancelSleepFadeAndRestoreVolume()
 
         if !isAutoSkip {
             errorBanner = nil
@@ -312,10 +413,31 @@ final class AudioPlayerEngine: ObservableObject {
         queuePlayer.insert(item, after: nil)
 
         observeActiveItem(item, initialSeekSeconds: shouldRestore ? savedSec : nil)
+        recordHistory(for: episode.driveId)
         recomputeUpNext()
         loadLockScreenArtwork(for: episode)
         activateAndPlay()
+        resumeSleepTimerIfPaused()
         armStartupWatchdog(for: episode.driveId)
+    }
+
+    func playNext(_ episode: PodcastEpisode) {
+        guard let cur = activeEpisode else {
+            loadEpisode(episode, playlist: CatalogService.shared.episodes, autoPlay: true)
+            return
+        }
+        guard cur.driveId != episode.driveId else { return }
+        if playlistContext.isEmpty {
+            playlistContext = CatalogService.shared.episodes
+        }
+        playlistContext.removeAll { $0.driveId == episode.driveId }
+        if let curIdx = playlistContext.firstIndex(where: { $0.driveId == cur.driveId }) {
+            playlistContext.insert(episode, at: curIdx + 1)
+        } else {
+            playlistContext.insert(cur, at: 0)
+            playlistContext.insert(episode, at: 1)
+        }
+        recomputeUpNext()
     }
 
     func togglePlayPause() {
@@ -331,11 +453,17 @@ final class AudioPlayerEngine: ObservableObject {
         explicitlyPausedByUser = false
         wasPlayingBeforeInterruption = false
         consecutiveAutoSkipCount = 0
+        cancelSleepFadeAndRestoreVolume()
 
         if isInInterEpisodePause {
             playNextEpisode()
             return
         }
+
+        // Smart Resume: if paused for >= 5 minutes, gently rewind 3s so you catch the full sentence context.
+        let pausedDuration = lastPausedAt.map { Date().timeIntervalSince($0) } ?? 0
+        lastPausedAt = nil
+        let shouldSmartRewind = smartResumeEnabled && pausedDuration >= 300 && livePlaybackTime > 5
 
         // If cold-launched lazily (currentPlayerItem == nil), failed, or paused >20 min on a remote GitHub 30-min JWT,
         // load a fresh AVPlayerItem cleanly so playback starts on the first tap without ever hanging on "Buffering...".
@@ -344,11 +472,20 @@ final class AudioPlayerEngine: ObservableObject {
             || queuePlayer.currentItem == nil
             || currentPlayerItem?.status == .failed
             || staleRemote {
+            if shouldSmartRewind {
+                let target = max(0, livePlaybackTime - 3.0)
+                savePosition(target, for: ep.driveId)
+            }
             loadEpisode(ep, autoPlay: true)
             return
         }
 
+        if shouldSmartRewind {
+            seek(to: max(0, livePlaybackTime - 3.0))
+        }
+        recordHistory(for: ep.driveId)
         activateAndPlay()
+        resumeSleepTimerIfPaused()
         armStartupWatchdog(for: ep.driveId)
     }
 
@@ -356,7 +493,10 @@ final class AudioPlayerEngine: ObservableObject {
         if byUser {
             explicitlyPausedByUser = true
             wasPlayingBeforeInterruption = false
+            lastPausedAt = Date()
         }
+        cancelSleepFadeAndRestoreVolume()
+        pauseSleepTimerIfRunning()
         stallRecoveryTask?.cancel()
         startupWatchdogTask?.cancel()
         queuePlayer.pause()
@@ -439,12 +579,19 @@ final class AudioPlayerEngine: ObservableObject {
     }
 
     func savePosition(_ seconds: Double, for driveId: String) {
+        let wasInProgress = (savedPositionCache[driveId] ?? 0) > 5
         if seconds <= 2 {
             savedPositionCache.removeValue(forKey: driveId)
             defaults.removeObject(forKey: "res_pos_\(driveId)")
+            if wasInProgress {
+                progressRevision &+= 1
+            }
         } else {
             savedPositionCache[driveId] = seconds
             defaults.set(seconds, forKey: "res_pos_\(driveId)")
+            if !wasInProgress && seconds > 5 {
+                progressRevision &+= 1
+            }
         }
     }
 
@@ -480,6 +627,85 @@ final class AudioPlayerEngine: ObservableObject {
         countedCompletionForId = driveId
         incrementPlayCount(for: driveId)
         savePosition(0, for: driveId)
+        if autoDeletePlayedDownloads && OfflineStore.shared.isSavedOffline(driveId) {
+            if activeEpisode?.driveId == driveId {
+                pendingAutoDeleteDriveIds.insert(driveId)
+            } else {
+                OfflineStore.shared.removeOfflineDownload(driveId: driveId)
+            }
+        }
+    }
+
+    private func flushPendingAutoDeletes(excluding keepDriveId: String?) {
+        guard !pendingAutoDeleteDriveIds.isEmpty else { return }
+        let toDelete = pendingAutoDeleteDriveIds.filter { $0 != keepDriveId }
+        for id in toDelete {
+            pendingAutoDeleteDriveIds.remove(id)
+            if autoDeletePlayedDownloads && OfflineStore.shared.isSavedOffline(id) {
+                OfflineStore.shared.removeOfflineDownload(driveId: id)
+            }
+        }
+    }
+
+    // MARK: - Favorites, History & In-Progress Library
+
+    func isFavorite(_ driveId: String) -> Bool {
+        favoriteDriveIds.contains(driveId)
+    }
+
+    func toggleFavorite(_ driveId: String) {
+        if favoriteDriveIds.contains(driveId) {
+            favoriteDriveIds.remove(driveId)
+        } else {
+            favoriteDriveIds.insert(driveId)
+        }
+        defaults.set(Array(favoriteDriveIds), forKey: "resonance_favorites_v1")
+    }
+
+    func recordHistory(for driveId: String) {
+        let now = Date()
+        if let first = recentHistory.first, first.driveId == driveId, now.timeIntervalSince(first.lastPlayedAt) < 60 {
+            return
+        }
+        recentHistory.removeAll { $0.driveId == driveId }
+        recentHistory.insert(ListeningHistoryEntry(driveId: driveId, lastPlayedAt: now), at: 0)
+        if recentHistory.count > 100 {
+            recentHistory = Array(recentHistory.prefix(100))
+        }
+        persistHistory()
+    }
+
+    func clearHistory() {
+        recentHistory = []
+        defaults.removeObject(forKey: "resonance_history_v1")
+    }
+
+    private func persistHistory() {
+        if let data = try? JSONEncoder().encode(recentHistory) {
+            defaults.set(data, forKey: "resonance_history_v1")
+        }
+    }
+
+    var inProgressDriveIds: [String] {
+        let historyOrder = Dictionary(uniqueKeysWithValues: recentHistory.enumerated().map { ($0.element.driveId, $0.offset) })
+        let candidates = savedPositionCache.compactMap { (id, sec) -> (String, Double)? in
+            guard sec > 5, !isListened(id) else { return nil }
+            return (id, sec)
+        }
+        return candidates.sorted { a, b in
+            let ia = historyOrder[a.0] ?? Int.max
+            let ib = historyOrder[b.0] ?? Int.max
+            if ia != ib { return ia < ib }
+            return a.1 > b.1
+        }.map(\.0)
+    }
+
+    func clearInProgress(for driveId: String) {
+        savePosition(0, for: driveId)
+        if activeEpisode?.driveId == driveId {
+            resumedBannerTime = nil
+        }
+        progressRevision &+= 1
     }
 
     // MARK: - Internal AVQueuePlayer Gapless Queuing & Pre-Buffering
@@ -659,6 +885,8 @@ final class AudioPlayerEngine: ObservableObject {
 
         activeEpisode = nextEp
         defaults.set(nextEp.driveId, forKey: "resonance_last_drive_id_v1")
+        flushPendingAutoDeletes(excluding: nextEp.driveId)
+        recordHistory(for: nextEp.driveId)
         currentTime = 0
         duration = max(60, nextEp.durationSeconds)
         countedCompletionForId = nil
@@ -848,7 +1076,8 @@ final class AudioPlayerEngine: ObservableObject {
 
     private func insertUpNextWithSpacer(nextItem: AVPlayerItem, isLocal: Bool, nextEp: PodcastEpisode, after curItem: AVPlayerItem) {
         var anchor = curItem
-        if let silenceURL = OfflineStore.shared.interEpisodeSilenceURL(durationSeconds: 2.0) {
+        if interEpisodePauseSeconds >= 0.5,
+           let silenceURL = OfflineStore.shared.interEpisodeSilenceURL(durationSeconds: interEpisodePauseSeconds) {
             let spacer = AVPlayerItem(url: silenceURL)
             if queuePlayer.canInsert(spacer, after: curItem) {
                 queuePlayer.insert(spacer, after: curItem)
@@ -983,7 +1212,9 @@ final class AudioPlayerEngine: ObservableObject {
                         let anchor: AVPlayerItem
                         if let spacer = self.queuedSpacerItem, self.queuePlayer.items().contains(where: { $0 === spacer }) {
                             anchor = spacer
-                        } else if !self.isInInterEpisodePause, let silenceURL = OfflineStore.shared.interEpisodeSilenceURL(durationSeconds: 2.0) {
+                        } else if !self.isInInterEpisodePause,
+                                  self.interEpisodePauseSeconds >= 0.5,
+                                  let silenceURL = OfflineStore.shared.interEpisodeSilenceURL(durationSeconds: self.interEpisodePauseSeconds) {
                             let newSpacer = AVPlayerItem(url: silenceURL)
                             if self.queuePlayer.canInsert(newSpacer, after: cur) {
                                 self.queuePlayer.insert(newSpacer, after: cur)
@@ -1114,6 +1345,9 @@ final class AudioPlayerEngine: ObservableObject {
             lastSavedTimestamp = liveSec
             clock.currentTime = liveSec
             savePosition(liveSec, for: ep.driveId)
+            if force {
+                progressRevision &+= 1
+            }
         }
     }
 
@@ -1323,6 +1557,7 @@ final class AudioPlayerEngine: ObservableObject {
                 self.isAppInForeground = false
                 self.saveCurrentPositionIfNeeded(force: true)
                 self.detachForegroundTimeObserver()
+                self.detachSleepDisplayTimer()
                 self.updateNowPlayingInfo()
             }
         }
@@ -1332,6 +1567,7 @@ final class AudioPlayerEngine: ObservableObject {
                 self.isAppInForeground = true
                 self.clock.currentTime = self.livePlaybackTime
                 self.attachForegroundTimeObserver()
+                self.refreshSleepDisplayTimer()
             }
         }
     }
@@ -1363,18 +1599,26 @@ final class AudioPlayerEngine: ObservableObject {
         }
 
         rcc.skipBackwardCommand.isEnabled = true
-        rcc.skipBackwardCommand.preferredIntervals = [15]
+        rcc.skipBackwardCommand.preferredIntervals = [NSNumber(value: skipBackwardSeconds)]
         rcc.skipBackwardCommand.addTarget { [weak self] event in
-            let delta = (event as? MPSkipIntervalCommandEvent)?.interval ?? 15
-            Task { @MainActor in self?.skip(by: -delta) }
+            let eventInterval = (event as? MPSkipIntervalCommandEvent)?.interval
+            Task { @MainActor in
+                guard let self else { return }
+                let delta = eventInterval ?? Double(self.skipBackwardSeconds)
+                self.skip(by: -delta)
+            }
             return .success
         }
 
         rcc.skipForwardCommand.isEnabled = true
-        rcc.skipForwardCommand.preferredIntervals = [30]
+        rcc.skipForwardCommand.preferredIntervals = [NSNumber(value: skipForwardSeconds)]
         rcc.skipForwardCommand.addTarget { [weak self] event in
-            let delta = (event as? MPSkipIntervalCommandEvent)?.interval ?? 30
-            Task { @MainActor in self?.skip(by: delta) }
+            let eventInterval = (event as? MPSkipIntervalCommandEvent)?.interval
+            Task { @MainActor in
+                guard let self else { return }
+                let delta = eventInterval ?? Double(self.skipForwardSeconds)
+                self.skip(by: delta)
+            }
             return .success
         }
 
@@ -1446,35 +1690,144 @@ final class AudioPlayerEngine: ObservableObject {
         }
     }
 
-    // MARK: - Sleep Timer
+    // MARK: - Sleep Timer (Battery-Safe One-Shot + Gentle 5s Volume Fade-Out)
 
-    private func configureSleepTimer() {
-        sleepCountdownTimer?.invalidate()
-        sleepCountdownTimer = nil
-        updateActionAtItemEnd()
-        switch sleepTimer {
-        case .off, .endOfEpisode:
-            sleepRemainingSeconds = nil
-            syncQueuedUpNextItem()
-        case .m15:
-            startSleepCountdown(minutes: 15)
-        case .m30:
-            startSleepCountdown(minutes: 30)
-        case .m45:
-            startSleepCountdown(minutes: 45)
+    func extendSleepTimer(byMinutes minutes: Int = 5) {
+        let extra = TimeInterval(max(1, minutes) * 60)
+        cancelSleepFadeAndRestoreVolume()
+        if sleepTimer == .off || sleepTimer == .endOfEpisode {
+            sleepTimer = .m5
+            return
+        }
+        if let target = sleepTargetDate {
+            let newRem = max(0, target.timeIntervalSinceNow) + extra
+            scheduleSleepRemaining(newRem)
+        } else if let pausedRem = pausedSleepRemainingSeconds {
+            let newRem = pausedRem + extra
+            pausedSleepRemainingSeconds = newRem
+            sleepRemainingSeconds = Int(newRem.rounded(.up))
+        } else {
+            scheduleSleepRemaining(extra)
         }
     }
 
-    private func startSleepCountdown(minutes: Int) {
-        sleepRemainingSeconds = minutes * 60
+    private func configureSleepTimer() {
+        detachSleepDisplayTimer()
+        sleepFireWorkItem?.cancel()
+        sleepFireWorkItem = nil
+        cancelSleepFadeAndRestoreVolume()
+        sleepTargetDate = nil
+        pausedSleepRemainingSeconds = nil
+        updateActionAtItemEnd()
+
+        if let mins = sleepTimer.minutes {
+            scheduleSleepRemaining(TimeInterval(mins * 60))
+        } else {
+            sleepRemainingSeconds = nil
+            syncQueuedUpNextItem()
+        }
+    }
+
+    private func scheduleSleepRemaining(_ seconds: TimeInterval) {
+        detachSleepDisplayTimer()
+        sleepFireWorkItem?.cancel()
+        sleepFireWorkItem = nil
+        let clamped = max(1, seconds)
+        sleepRemainingSeconds = Int(clamped.rounded(.up))
+
+        if !isPlaying {
+            sleepTargetDate = nil
+            pausedSleepRemainingSeconds = clamped
+            return
+        }
+
+        pausedSleepRemainingSeconds = nil
+        let target = Date().addingTimeInterval(clamped)
+        sleepTargetDate = target
+
+        let fadeLead: TimeInterval = min(5.0, max(0.0, clamped - 0.5))
+        let delayUntilFade = max(0.0, clamped - fadeLead)
+        let work = DispatchWorkItem { [weak self] in
+            Task { @MainActor in
+                self?.beginSleepFadeOut(duration: fadeLead)
+            }
+        }
+        sleepFireWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + delayUntilFade, execute: work)
+
+        refreshSleepDisplayTimer()
+    }
+
+    private func pauseSleepTimerIfRunning() {
+        guard let target = sleepTargetDate else { return }
+        let rem = max(1, target.timeIntervalSinceNow)
+        sleepTargetDate = nil
+        pausedSleepRemainingSeconds = rem
+        sleepRemainingSeconds = Int(rem.rounded(.up))
+        sleepFireWorkItem?.cancel()
+        sleepFireWorkItem = nil
+        detachSleepDisplayTimer()
+    }
+
+    private func resumeSleepTimerIfPaused() {
+        guard sleepTimer.minutes != nil, let rem = pausedSleepRemainingSeconds else { return }
+        scheduleSleepRemaining(rem)
+    }
+
+    private func beginSleepFadeOut(duration fadeDuration: TimeInterval) {
+        guard sleepTimer.minutes != nil, isPlaying else { return }
+        sleepFadeTask?.cancel()
+        sleepFadeTask = Task { [weak self] in
+            let steps = 15
+            if fadeDuration > 0.2 {
+                let stepNs = UInt64((fadeDuration / Double(steps)) * 1_000_000_000)
+                for i in 1...steps {
+                    try? await Task.sleep(nanoseconds: stepNs)
+                    guard !Task.isCancelled else { return }
+                    let vol = max(0.0, 1.0 - Float(i) / Float(steps))
+                    await MainActor.run {
+                        self?.queuePlayer.volume = vol
+                    }
+                }
+            }
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                guard let self, self.sleepTimer.minutes != nil else { return }
+                self.sleepTimer = .off
+                self.pause(byUser: true)
+                self.queuePlayer.volume = 1.0
+            }
+        }
+    }
+
+    private func cancelSleepFadeAndRestoreVolume() {
+        sleepFadeTask?.cancel()
+        sleepFadeTask = nil
+        if queuePlayer.volume != 1.0 {
+            queuePlayer.volume = 1.0
+        }
+    }
+
+    private func detachSleepDisplayTimer() {
+        sleepCountdownTimer?.invalidate()
+        sleepCountdownTimer = nil
+    }
+
+    private func refreshSleepDisplayTimer() {
+        detachSleepDisplayTimer()
+        guard isAppInForeground, let target = sleepTargetDate else { return }
+        let rem = Int(max(0, target.timeIntervalSinceNow).rounded(.up))
+        sleepRemainingSeconds = rem
         sleepCountdownTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                guard let self, self.isPlaying, let rem = self.sleepRemainingSeconds else { return }
-                if rem <= 1 {
-                    self.sleepTimer = .off
-                    self.pause(byUser: true)
-                } else {
-                    self.sleepRemainingSeconds = rem - 1
+                guard let self, self.isAppInForeground, let tgt = self.sleepTargetDate else {
+                    self?.detachSleepDisplayTimer()
+                    return
+                }
+                let remaining = Int(max(0, tgt.timeIntervalSinceNow).rounded(.up))
+                self.sleepRemainingSeconds = remaining
+                if remaining <= 0 {
+                    self.detachSleepDisplayTimer()
                 }
             }
         }

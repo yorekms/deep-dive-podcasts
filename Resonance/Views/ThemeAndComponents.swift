@@ -1,4 +1,7 @@
+import AVKit
+import SafariServices
 import SwiftUI
+import UIKit
 
 enum ResonancePalette {
     static let background = Color(red: 0.043, green: 0.059, blue: 0.090)     // #0B0F17
@@ -30,6 +33,154 @@ extension Color {
             blue: Double(b) / 255.0,
             opacity: 1.0
         )
+    }
+}
+
+// MARK: - Subtle iOS Haptics & SF Symbol Helpers
+
+@MainActor
+enum Haptics {
+    static func light() {
+        let gen = UIImpactFeedbackGenerator(style: .light)
+        gen.impactOccurred()
+    }
+
+    static func medium() {
+        let gen = UIImpactFeedbackGenerator(style: .medium)
+        gen.impactOccurred()
+    }
+
+    static func selection() {
+        let gen = UISelectionFeedbackGenerator()
+        gen.selectionChanged()
+    }
+
+    static func success() {
+        let gen = UINotificationFeedbackGenerator()
+        gen.notificationOccurred(.success)
+    }
+}
+
+enum SkipSymbol {
+    static func backward(_ seconds: Int) -> String {
+        switch seconds {
+        case 10: return "gobackward.10"
+        case 30: return "gobackward.30"
+        case 45: return "gobackward.45"
+        case 60: return "gobackward.60"
+        default: return "gobackward.15"
+        }
+    }
+
+    static func forward(_ seconds: Int) -> String {
+        switch seconds {
+        case 10: return "goforward.10"
+        case 15: return "goforward.15"
+        case 45: return "goforward.45"
+        case 60: return "goforward.60"
+        default: return "goforward.30"
+        }
+    }
+}
+
+// MARK: - Native AirPlay / Bluetooth Speaker Output Picker
+
+struct AirPlayRoutePickerButton: UIViewRepresentable {
+    var tintColor: UIColor = .white
+    var activeTintColor: UIColor = UIColor(ResonancePalette.cyan)
+
+    func makeUIView(context: Context) -> AVRoutePickerView {
+        let picker = AVRoutePickerView()
+        picker.backgroundColor = .clear
+        picker.tintColor = tintColor
+        picker.activeTintColor = activeTintColor
+        picker.prioritizesVideoDevices = false
+        return picker
+    }
+
+    func updateUIView(_ uiView: AVRoutePickerView, context: Context) {
+        uiView.tintColor = tintColor
+        uiView.activeTintColor = activeTintColor
+    }
+}
+
+// MARK: - In-App Safari Sheet (Keeps Audio Rolling While Viewing PubMed, PDB, NCT & Estudia)
+
+struct IdentifiableURL: Identifiable, Hashable {
+    let id = UUID()
+    let url: URL
+}
+
+struct InAppSafariView: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        let cfg = SFSafariViewController.Configuration()
+        cfg.entersReaderIfAvailable = false
+        cfg.barCollapsingEnabled = true
+        let vc = SFSafariViewController(url: url, configuration: cfg)
+        vc.preferredBarTintColor = UIColor(ResonancePalette.background)
+        vc.preferredControlTintColor = UIColor(ResonancePalette.cyan)
+        vc.dismissButtonStyle = .done
+        return vc
+    }
+
+    func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
+}
+
+// MARK: - Reusable Artwork Thumbnail & Circular Download Progress Ring
+
+struct EpisodeCoverArtwork: View {
+    let urlString: String?
+    let accent: Color
+    var size: CGFloat = 52
+    var cornerRadius: CGFloat = 11
+
+    var body: some View {
+        AsyncImage(url: urlString.flatMap(URL.init(string:))) { phase in
+            switch phase {
+            case .success(let image):
+                image.resizable().scaledToFill()
+            default:
+                ZStack {
+                    LinearGradient(
+                        colors: [accent.opacity(0.32), ResonancePalette.cardElevated],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                    Image(systemName: "waveform")
+                        .font(.system(size: max(14, size * 0.34), weight: .bold))
+                        .foregroundStyle(accent)
+                }
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .stroke(Color.white.opacity(0.10), lineWidth: 1)
+        )
+    }
+}
+
+struct DownloadProgressRing: View {
+    let progress: Double
+    var size: CGFloat = 24
+    var tint: Color = ResonancePalette.cyan
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(tint.opacity(0.22), lineWidth: 2.5)
+            Circle()
+                .trim(from: 0, to: CGFloat(max(0.04, min(1.0, progress))))
+                .stroke(tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            RoundedRectangle(cornerRadius: 1.5)
+                .fill(tint)
+                .frame(width: size * 0.28, height: size * 0.28)
+        }
+        .frame(width: size, height: size)
     }
 }
 
@@ -150,7 +301,7 @@ struct TrialDossierView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("🧪 CLINICAL TRIAL PROTOCOL DOSSIER · \(dossier.code ?? "ATLAS")")
+                    Text("CLINICAL TRIAL DOSSIER · \(dossier.code ?? "ATLAS")")
                         .font(.caption2.weight(.heavy))
                         .foregroundStyle(ResonancePalette.emerald)
                     Text("\(dossier.compound ?? episode.splitTitle.headline)\(dossier.codeName.map { " (\($0))" } ?? "")")
@@ -171,7 +322,7 @@ struct TrialDossierView: View {
                             .font(.caption2.weight(.bold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(ResonancePalette.emerald.opacity(0.2))
+                            .background(ResonancePalette.emerald.opacity(0.18))
                             .foregroundStyle(ResonancePalette.emerald)
                             .clipShape(Capsule())
                     }
@@ -242,12 +393,13 @@ struct TrialDossierView: View {
         .padding(14)
         .background(ResonancePalette.card)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.emerald.opacity(0.45), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.emerald.opacity(0.35), lineWidth: 1))
     }
 
     private func dossierTabPill(_ index: Int, _ label: String) -> some View {
         let active = selectedTab == index
         return Button {
+            Haptics.selection()
             selectedTab = index
         } label: {
             Text(label)
@@ -257,9 +409,6 @@ struct TrialDossierView: View {
                 .background(active ? ResonancePalette.emerald : ResonancePalette.background)
                 .foregroundStyle(active ? Color.black : Color(white: 0.85))
                 .clipShape(Capsule())
-                .overlay(
-                    Capsule().stroke(active ? ResonancePalette.emerald : ResonancePalette.border, lineWidth: 1)
-                )
         }
         .buttonStyle(.plain)
     }
@@ -274,63 +423,73 @@ struct MiniPlayerBar: View {
 
     var body: some View {
         if let ep = player.activeEpisode {
+            let accent = Color(hex: ep.accentHex)
             let pct = clock.duration > 0 ? min(1.0, max(0, clock.currentTime / clock.duration)) : 0
             VStack(spacing: 0) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Rectangle().fill(Color.white.opacity(0.08))
                         Rectangle()
-                            .fill(ResonancePalette.cyan)
+                            .fill(accent)
                             .frame(width: geo.size.width * pct)
                     }
                 }
-                .frame(height: 3)
+                .frame(height: 2.5)
 
-                HStack(spacing: 12) {
+                HStack(spacing: 11) {
+                    Button(action: onTapExpand) {
+                        HStack(spacing: 10) {
+                            EpisodeCoverArtwork(urlString: ep.coverUrl, accent: accent, size: 40, cornerRadius: 9)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(ep.splitTitle.headline)
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                                Text("\(ep.channelTitle) · \(TimeFormatter.clock(max(0, clock.duration - clock.currentTime))) left")
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    .buttonStyle(.plain)
+
                     Button {
+                        Haptics.light()
                         player.togglePlayPause()
                     } label: {
                         Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 16, weight: .black))
-                            .foregroundStyle(.black)
-                            .frame(width: 38, height: 38)
-                            .background(ResonancePalette.cyan)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
-                    .buttonStyle(.plain)
-
-                    Button(action: onTapExpand) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(ep.splitTitle.headline)
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.white)
-                                .lineLimit(1)
-                            Text("\(TimeFormatter.clock(clock.currentTime)) / \(TimeFormatter.clock(clock.duration)) · \(String(format: "%g×", player.playbackRate))")
-                                .font(.caption2.monospacedDigit())
-                                .foregroundStyle(ResonancePalette.cyan)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 34, height: 34)
+                            .background(Color.white.opacity(0.10))
+                            .clipShape(Circle())
                     }
                     .buttonStyle(.plain)
 
                     Button {
-                        player.skip(by: 30)
+                        Haptics.light()
+                        player.skip(by: Double(player.skipForwardSeconds))
                     } label: {
-                        Image(systemName: "goforward.30")
+                        Image(systemName: SkipSymbol.forward(player.skipForwardSeconds))
                             .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 34, height: 34)
+                            .foregroundStyle(.white.opacity(0.9))
+                            .frame(width: 32, height: 32)
                     }
                     .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 12)
-                .padding(.vertical, 9)
+                .padding(.vertical, 8)
             }
             .background(.ultraThinMaterial)
-            .background(ResonancePalette.card)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.cyan.opacity(0.4), lineWidth: 1))
-            .shadow(color: .black.opacity(0.45), radius: 12, y: 4)
+            .background(ResonancePalette.card.opacity(0.92))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
+            )
+            .shadow(color: .black.opacity(0.5), radius: 14, y: 5)
             .padding(.horizontal, 12)
             .padding(.bottom, 6)
         }

@@ -6,15 +6,27 @@ struct CatalogAndTrialsView: View {
     @ObservedObject var player: AudioPlayerEngine
     @ObservedObject var offline: OfflineStore
     let onSelectEpisodeToPlay: (PodcastEpisode, [PodcastEpisode]) -> Void
+    let onPlayRandom: () -> Void
+    let onOpenSettings: () -> Void
+
+    enum SortMode: String, CaseIterable, Identifiable {
+        case standard = "Default Order"
+        case newest = "Newest First"
+        case shortest = "Shortest First"
+        case unplayedFirst = "Unplayed First"
+        var id: String { rawValue }
+    }
 
     @State private var hubFilter: String = "all"
     @State private var seriesFilter: EpisodeSeries? = nil
     @State private var sectionFilter: String = "all"
     @State private var trialTierFilter: String = "all"
+    @State private var sortMode: SortMode = .standard
     @State private var wrapHubGrid: Bool = false
     @State private var wrapSeriesGrid: Bool = false
     @State private var searchQuery: String = ""
     @State private var dossierSheetEpisode: PodcastEpisode?
+    @State private var queuedToastTitle: String?
 
     private var effectiveHub: String {
         lockedToClinicalTrials ? "clinical-trials" : hubFilter
@@ -22,6 +34,20 @@ struct CatalogAndTrialsView: View {
 
     private var selectedChannel: SubjectChannel? {
         catalog.channels.first { $0.slug == effectiveHub }
+    }
+
+    private var inProgressStripEpisodes: [PodcastEpisode] {
+        let _ = player.progressRevision
+        guard !lockedToClinicalTrials,
+              effectiveHub == "all",
+              seriesFilter == nil,
+              searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return []
+        }
+        let ids = player.inProgressDriveIds.prefix(6)
+        guard !ids.isEmpty else { return [] }
+        let byId = Dictionary(uniqueKeysWithValues: catalog.episodes.map { ($0.driveId, $0) })
+        return ids.compactMap { byId[$0] }
     }
 
     private var filteredEpisodes: [PodcastEpisode] {
@@ -78,41 +104,49 @@ struct CatalogAndTrialsView: View {
             return false
         }
 
-        guard selectedChannel != nil else { return matched }
-        return matched.sorted { a, b in
-            let oa = a.hubOrderMap[effectiveHub] ?? 999_999
-            let ob = b.hubOrderMap[effectiveHub] ?? 999_999
-            if oa != ob { return oa < ob }
-            return (a.epNumber ?? 0) > (b.epNumber ?? 0)
+        switch sortMode {
+        case .standard:
+            guard selectedChannel != nil else { return matched }
+            return matched.sorted { a, b in
+                let oa = a.hubOrderMap[effectiveHub] ?? 999_999
+                let ob = b.hubOrderMap[effectiveHub] ?? 999_999
+                if oa != ob { return oa < ob }
+                return (a.epNumber ?? 0) > (b.epNumber ?? 0)
+            }
+        case .newest:
+            return matched.sorted { a, b in
+                let na = a.epNumber ?? 0
+                let nb = b.epNumber ?? 0
+                if na != nb { return na > nb }
+                return a.title < b.title
+            }
+        case .shortest:
+            return matched.sorted { a, b in
+                if a.durationSeconds != b.durationSeconds { return a.durationSeconds < b.durationSeconds }
+                return a.title < b.title
+            }
+        case .unplayedFirst:
+            return matched.sorted { a, b in
+                let la = player.isListened(a.driveId)
+                let lb = player.isListened(b.driveId)
+                if la != lb { return !la }
+                return (a.epNumber ?? 0) > (b.epNumber ?? 0)
+            }
         }
     }
 
     var body: some View {
         let currentList = filteredEpisodes
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                // Heading & Search
-                VStack(alignment: .leading, spacing: 6) {
-                    let headingTitle: String = {
-                        if lockedToClinicalTrials {
-                            return "🧪 Clinical Trials Atlas"
-                        }
-                        if let series = seriesFilter, let ch = selectedChannel {
-                            return "\(series.label) · \(ch.label)"
-                        }
-                        if let series = seriesFilter {
-                            return series.label
-                        }
-                        return selectedChannel?.label ?? "Deep Dive Catalog"
-                    }()
-                    Text("\(headingTitle) (\(currentList.count))")
-                        .font(.title3.weight(.heavy))
-                        .foregroundStyle(.white)
+        let continueList = inProgressStripEpisodes
 
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                // Search Bar + Quick Surprise Me
+                HStack(spacing: 8) {
                     HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
                             .foregroundStyle(.secondary)
-                        TextField("Search compounds, NCTs, PDBs, mechanisms...", text: $searchQuery)
+                        TextField("Search topics, compounds, NCTs, PDBs...", text: $searchQuery)
                             .textFieldStyle(.plain)
                             .font(.subheadline)
                             .foregroundStyle(.white)
@@ -125,67 +159,124 @@ struct CatalogAndTrialsView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    .padding(11)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
                     .background(ResonancePalette.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(ResonancePalette.border, lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.white.opacity(0.08), lineWidth: 1))
+
+                    Button {
+                        Haptics.light()
+                        onPlayRandom()
+                    } label: {
+                        Image(systemName: "shuffle")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(.black)
+                            .frame(width: 42, height: 42)
+                            .background(ResonancePalette.cyan)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Play Random Episode")
                 }
 
-                // All 15 Selectable Subject Hub Pills (when in Browse tab)
+                // Queued Feedback Banner
+                if let toast = queuedToastTitle {
+                    HStack(spacing: 8) {
+                        Image(systemName: "text.insert")
+                            .foregroundStyle(ResonancePalette.cyan)
+                        Text("Up Next: \(toast)")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                        Spacer()
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(ResonancePalette.cyan.opacity(0.16))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+
+                // Continue Listening Shelf (shows right at top whenever you have half-finished episodes!)
+                if !continueList.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("CONTINUE LISTENING")
+                            .font(.caption2.weight(.heavy))
+                            .foregroundStyle(.secondary)
+
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 10) {
+                                ForEach(continueList) { ep in
+                                    continueListeningCard(ep, in: continueList)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Visual 15-Hub Cover Shelf + Status Filter Chips
                 if !lockedToClinicalTrials {
+                    let unplayedCount = catalog.episodes.filter { !player.isListened($0.driveId) }.count
+                    let playedCount = catalog.episodes.count - unplayedCount
+
+                    // Quick Status Filter Pills
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 7) {
+                            statusQuickChip("all", "All (\(catalog.episodes.count))")
+                            statusQuickChip("unplayed", "Unplayed (\(unplayedCount))")
+                            statusQuickChip("played", "Listened (\(playedCount))")
+                        }
+                    }
+
+                    // Subject Hubs Cover Shelf
                     HStack {
                         Text("SUBJECT HUBS (\(catalog.channels.count))")
                             .font(.caption2.weight(.heavy))
                             .foregroundStyle(.secondary)
                         Spacer()
                         Button {
-                            wrapHubGrid.toggle()
+                            Haptics.selection()
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                wrapHubGrid.toggle()
+                            }
                         } label: {
-                            Text(wrapHubGrid ? "Single Row ▴" : "All Hubs Grid ▾")
+                            Text(wrapHubGrid ? "Compact Row" : "See All \(catalog.channels.count)")
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(ResonancePalette.cyan)
                         }
                         .buttonStyle(.plain)
                     }
 
-                    let unplayedCount = catalog.episodes.filter { !player.isListened($0.driveId) }.count
-                    let playedCount = catalog.episodes.count - unplayedCount
-
                     if wrapHubGrid {
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                            filterHubButton("all", "All Episodes", count: catalog.episodes.count)
-                            filterHubButton("unplayed", "Unplayed", count: unplayedCount)
-                            filterHubButton("played", "✓ Listened", count: playedCount)
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                             ForEach(catalog.channels) { ch in
-                                filterHubButton(ch.slug, ch.label, count: ch.episodeCount)
+                                visualHubCard(ch, compact: false)
                             }
                         }
                     } else {
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(alignment: .top, spacing: 8) {
-                                filterHubButton("all", "All Episodes", count: catalog.episodes.count)
-                                filterHubButton("unplayed", "Unplayed", count: unplayedCount)
-                                filterHubButton("played", "✓ Listened", count: playedCount)
+                            HStack(alignment: .top, spacing: 10) {
                                 ForEach(catalog.channels) { ch in
-                                    filterHubButton(ch.slug, ch.label, count: ch.episodeCount)
+                                    visualHubCard(ch, compact: true)
                                 }
                             }
                         }
                     }
 
-                    // Cross-Hub Curated Series & Collections (pre-indexed once in CatalogService — zero per-frame regex scans!)
+                    // Cross-Hub Curated Series & Collections
                     let populatedSeries = catalog.populatedSeries
                     if !populatedSeries.isEmpty {
                         HStack {
-                            Text("SERIES & COLLECTIONS (\(populatedSeries.count))")
+                            Text("SERIES & COLLECTIONS")
                                 .font(.caption2.weight(.heavy))
                                 .foregroundStyle(.secondary)
                             Spacer()
                             if seriesFilter != nil {
                                 Button {
+                                    Haptics.selection()
                                     seriesFilter = nil
                                 } label: {
-                                    Text("Clear Series ✕")
+                                    Text("Clear")
                                         .font(.caption2.weight(.bold))
                                         .foregroundStyle(ResonancePalette.amber)
                                 }
@@ -193,15 +284,17 @@ struct CatalogAndTrialsView: View {
                                 .padding(.trailing, 8)
                             }
                             Button {
-                                wrapSeriesGrid.toggle()
+                                Haptics.selection()
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    wrapSeriesGrid.toggle()
+                                }
                             } label: {
-                                Text(wrapSeriesGrid ? "Single Row ▴" : "All Series Grid ▾")
+                                Text(wrapSeriesGrid ? "Single Row" : "All Series")
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(ResonancePalette.cyan)
                             }
                             .buttonStyle(.plain)
                         }
-                        .padding(.top, 4)
 
                         if wrapSeriesGrid {
                             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
@@ -246,6 +339,33 @@ struct CatalogAndTrialsView: View {
                     }
                 }
 
+                // Results Header + Sort Picker
+                HStack(alignment: .center) {
+                    Text("\(currentHeadingTitle) · \(currentList.count)")
+                        .font(.subheadline.weight(.heavy))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    Spacer()
+                    Menu {
+                        ForEach(SortMode.allCases) { mode in
+                            Button {
+                                Haptics.selection()
+                                sortMode = mode
+                            } label: {
+                                if sortMode == mode {
+                                    Label(mode.rawValue, systemImage: "checkmark")
+                                } else {
+                                    Text(mode.rawValue)
+                                }
+                            }
+                        }
+                    } label: {
+                        Label(sortMode == .standard ? "Sort" : sortMode.rawValue, systemImage: "arrow.up.arrow.down")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(ResonancePalette.cyan)
+                    }
+                }
+
                 // Episode Cards
                 LazyVStack(spacing: 10) {
                     ForEach(currentList) { ep in
@@ -254,10 +374,37 @@ struct CatalogAndTrialsView: View {
                 }
             }
             .padding(.horizontal, 14)
-            .padding(.top, 10)
-            .padding(.bottom, 90)
+            .padding(.top, 8)
+            .padding(.bottom, 96)
         }
         .background(ResonancePalette.background.ignoresSafeArea())
+        .navigationTitle(lockedToClinicalTrials ? "Clinical Trials" : "Browse")
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    Haptics.light()
+                    Task { await catalog.refreshCatalog() }
+                } label: {
+                    if catalog.isSyncing {
+                        ProgressView().controlSize(.small).tint(ResonancePalette.cyan)
+                    } else {
+                        Image(systemName: "arrow.clockwise")
+                            .foregroundStyle(ResonancePalette.cyan)
+                    }
+                }
+                .disabled(catalog.isSyncing)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    Haptics.light()
+                    onOpenSettings()
+                } label: {
+                    Image(systemName: "gearshape")
+                        .foregroundStyle(.white.opacity(0.85))
+                }
+            }
+        }
         .refreshable {
             await catalog.refreshCatalog()
         }
@@ -279,57 +426,163 @@ struct CatalogAndTrialsView: View {
                 }
             }
             .presentationDetents([.medium, .large])
+            .preferredColorScheme(.dark)
         }
+    }
+
+    private var currentHeadingTitle: String {
+        if lockedToClinicalTrials {
+            return "Clinical Trials Atlas"
+        }
+        if let series = seriesFilter, let ch = selectedChannel {
+            return "\(series.label) · \(ch.label)"
+        }
+        if let series = seriesFilter {
+            return series.label
+        }
+        if effectiveHub == "unplayed" { return "Unplayed Episodes" }
+        if effectiveHub == "played" { return "Listened Episodes" }
+        return selectedChannel?.label ?? "All Episodes"
     }
 
     // MARK: - Subviews
 
-    private func filterHubButton(_ slug: String, _ title: String, count: Int) -> some View {
+    private func continueListeningCard(_ ep: PodcastEpisode, in list: [PodcastEpisode]) -> some View {
+        let accent = Color(hex: ep.accentHex)
+        let saved = player.savedPosition(for: ep.driveId)
+        let remaining = max(0, ep.durationSeconds - saved)
+        let pct = ep.durationSeconds > 0 ? min(1.0, saved / ep.durationSeconds) : 0
+
+        return Button {
+            Haptics.light()
+            onSelectEpisodeToPlay(ep, list)
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    EpisodeCoverArtwork(urlString: ep.coverUrl, accent: accent, size: 46, cornerRadius: 10)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(ep.splitTitle.headline)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.white)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                        Text("\(TimeFormatter.clock(remaining)) left")
+                            .font(.caption2.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(accent)
+                    }
+                }
+                ProgressView(value: pct)
+                    .tint(accent)
+            }
+            .padding(10)
+            .frame(width: 230, alignment: .leading)
+            .background(ResonancePalette.card)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func statusQuickChip(_ slug: String, _ title: String) -> some View {
         let active = effectiveHub == slug
         return Button {
+            Haptics.selection()
             hubFilter = slug
             sectionFilter = "all"
             trialTierFilter = "all"
-            // If a series filter is active and doesn't overlap with this newly picked hub, clear it so the user sees the hub's episodes
-            if let activeSeries = seriesFilter, slug != "all", slug != "unplayed", slug != "played" {
-                let targetChannel = catalog.channels.first { $0.slug == slug }
-                let hubSet = targetChannel.map { Set($0.episodeIds) }
+        } label: {
+            Text(title)
+                .font(.caption.weight(.bold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(active ? ResonancePalette.cyan : ResonancePalette.card)
+                .foregroundStyle(active ? .black : .white)
+                .clipShape(Capsule())
+                .overlay(Capsule().stroke(active ? ResonancePalette.cyan : Color.white.opacity(0.09), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func visualHubCard(_ ch: SubjectChannel, compact: Bool) -> some View {
+        let active = effectiveHub == ch.slug
+        let accent = Color(hex: ch.accent)
+
+        return Button {
+            Haptics.selection()
+            if hubFilter == ch.slug {
+                hubFilter = "all"
+            } else {
+                hubFilter = ch.slug
+            }
+            sectionFilter = "all"
+            trialTierFilter = "all"
+            if let activeSeries = seriesFilter, hubFilter != "all" {
+                let hubSet = Set(ch.episodeIds)
                 let hasOverlap = catalog.episodes.contains { ep in
-                    let inHub = hubSet?.contains(ep.driveId) ?? ep.hubs.contains(slug)
-                    return inHub && catalog.episodeMatchesSeries(ep.driveId, activeSeries)
+                    hubSet.contains(ep.driveId) && catalog.episodeMatchesSeries(ep.driveId, activeSeries)
                 }
                 if !hasOverlap {
                     seriesFilter = nil
                 }
             }
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.caption.weight(.bold))
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(wrapHubGrid ? 3 : 2)
-                    .fixedSize(horizontal: !wrapHubGrid, vertical: true)
-                if wrapHubGrid {
-                    Spacer(minLength: 0)
+            Group {
+                if compact {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ZStack(alignment: .bottomTrailing) {
+                            EpisodeCoverArtwork(urlString: ch.coverUrl, accent: accent, size: 96, cornerRadius: 13)
+                            Text("\(ch.episodeCount)")
+                                .font(.caption2.monospacedDigit().weight(.heavy))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(.ultraThinMaterial)
+                                .background(Color.black.opacity(0.55))
+                                .foregroundStyle(.white)
+                                .clipShape(Capsule())
+                                .padding(5)
+                        }
+                        Text(ch.label)
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(active ? accent : .white)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .frame(width: 96, alignment: .leading)
+                    }
+                    .padding(6)
+                    .background(active ? accent.opacity(0.18) : ResonancePalette.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(active ? accent : Color.white.opacity(0.07), lineWidth: active ? 1.5 : 1)
+                    )
+                } else {
+                    HStack(spacing: 10) {
+                        EpisodeCoverArtwork(urlString: ch.coverUrl, accent: accent, size: 46, cornerRadius: 10)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(ch.label)
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(active ? .black : .white)
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                            Text("\(ch.episodeCount) eps")
+                                .font(.caption2.monospacedDigit().weight(.semibold))
+                                .foregroundStyle(active ? Color.black.opacity(0.75) : accent)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(9)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                    .background(active ? accent : ResonancePalette.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
+                            .stroke(active ? accent : Color.white.opacity(0.07), lineWidth: 1)
+                    )
                 }
-                Text("\(count) \(count == 1 ? "ep" : "eps")")
-                    .font(.caption2.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(active ? Color.black.opacity(0.75) : ResonancePalette.cyan)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .frame(
-                maxWidth: wrapHubGrid ? .infinity : nil,
-                maxHeight: wrapHubGrid ? .infinity : nil,
-                alignment: .topLeading
-            )
-            .background(active ? ResonancePalette.cyan : ResonancePalette.card)
-            .foregroundStyle(active ? .black : .white)
-            .clipShape(RoundedRectangle(cornerRadius: 11))
-            .overlay(
-                RoundedRectangle(cornerRadius: 11)
-                    .stroke(active ? ResonancePalette.cyan : ResonancePalette.border, lineWidth: 1)
-            )
         }
         .buttonStyle(.plain)
     }
@@ -338,11 +591,11 @@ struct CatalogAndTrialsView: View {
         let active = seriesFilter == series
         let tint = Color(hex: tintHex)
         return Button {
+            Haptics.selection()
             if seriesFilter == series && series != nil {
                 seriesFilter = nil
             } else {
                 seriesFilter = series
-                // If the currently selected hub has zero episodes in this series, widen to All Episodes automatically
                 if let picked = series, let ch = selectedChannel {
                     let hubSet = Set(ch.episodeIds)
                     let hasOverlap = catalog.episodes.contains { ep in
@@ -356,7 +609,7 @@ struct CatalogAndTrialsView: View {
                 }
             }
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.caption.weight(.bold))
                     .multilineTextAlignment(.leading)
@@ -369,8 +622,8 @@ struct CatalogAndTrialsView: View {
                     .font(.caption2.monospacedDigit().weight(.semibold))
                     .foregroundStyle(active ? Color.black.opacity(0.75) : tint)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 8)
             .frame(
                 maxWidth: wrapSeriesGrid ? .infinity : nil,
                 maxHeight: wrapSeriesGrid ? .infinity : nil,
@@ -378,10 +631,10 @@ struct CatalogAndTrialsView: View {
             )
             .background(active ? tint : tint.opacity(0.10))
             .foregroundStyle(active ? .black : .white)
-            .clipShape(RoundedRectangle(cornerRadius: 11))
+            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 11)
-                    .stroke(active ? tint : tint.opacity(0.40), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .stroke(active ? tint : tint.opacity(0.28), lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -390,6 +643,7 @@ struct CatalogAndTrialsView: View {
     private func tierPill(_ id: String, _ label: String) -> some View {
         let active = trialTierFilter == id
         return Button {
+            Haptics.selection()
             trialTierFilter = id
         } label: {
             Text(label)
@@ -399,7 +653,6 @@ struct CatalogAndTrialsView: View {
                 .background(active ? ResonancePalette.emerald : ResonancePalette.card)
                 .foregroundStyle(active ? .black : .white)
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(active ? ResonancePalette.emerald : ResonancePalette.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -407,6 +660,7 @@ struct CatalogAndTrialsView: View {
     private func sectionPill(_ pill: String, _ label: String) -> some View {
         let active = sectionFilter == pill
         return Button {
+            Haptics.selection()
             sectionFilter = pill
         } label: {
             Text(label)
@@ -416,67 +670,41 @@ struct CatalogAndTrialsView: View {
                 .background(active ? ResonancePalette.cyan : ResonancePalette.card)
                 .foregroundStyle(active ? .black : Color(white: 0.85))
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(active ? ResonancePalette.cyan : ResonancePalette.border, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
 
     private func episodeCard(_ ep: PodcastEpisode, in list: [PodcastEpisode]) -> some View {
+        let accent = Color(hex: ep.accentHex)
         let isCurrent = player.activeEpisode?.driveId == ep.driveId
         let cnt = player.playCount(for: ep.driveId)
         let savedSec = player.savedPosition(for: ep.driveId)
         let split = ep.splitTitle
         let isOff = offline.isSavedOffline(ep.driveId)
+        let isFav = player.isFavorite(ep.driveId)
 
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: 9) {
             Button {
+                Haptics.light()
                 onSelectEpisodeToPlay(ep, list)
             } label: {
-                HStack(alignment: .top, spacing: 10) {
+                HStack(alignment: .top, spacing: 11) {
+                    EpisodeCoverArtwork(urlString: ep.coverUrl, accent: accent, size: 50, cornerRadius: 10)
+
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {
                             Text(ep.channelTitle)
                                 .font(.caption2.weight(.bold))
-                                .foregroundStyle(ResonancePalette.cyan)
+                                .foregroundStyle(accent)
                                 .lineLimit(1)
                             Text("· \(ep.formattedDuration)")
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(.secondary)
                             if cnt > 0 {
-                                Text("✓ \(cnt)×")
-                                    .font(.caption2.weight(.heavy))
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(ResonancePalette.emerald.opacity(0.2))
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.caption2)
                                     .foregroundStyle(ResonancePalette.emerald)
-                                    .clipShape(Capsule())
                             }
-                        }
-
-                        if let tierLabel = ep.trial?.tierLabel {
-                            Text("🧪 \(tierLabel)")
-                                .font(.caption2.weight(.bold))
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 2)
-                                .background(ResonancePalette.emerald.opacity(0.16))
-                                .foregroundStyle(ResonancePalette.emerald)
-                                .clipShape(Capsule())
-                        } else if let series = ep.primarySeries {
-                            let sColor = Color(hex: series.tintHex)
-                            Text(series.badgeText)
-                                .font(.caption2.weight(.bold))
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 2)
-                                .background(sColor.opacity(0.16))
-                                .foregroundStyle(sColor)
-                                .clipShape(Capsule())
-                        }
-
-                        if let paired = ep.pairedTitle, !paired.isEmpty {
-                            Text("⚔️ Paired Debate · Companion to “\(paired)”")
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(ResonancePalette.purple)
-                                .lineLimit(1)
                         }
 
                         Text(split.headline)
@@ -485,18 +713,32 @@ struct CatalogAndTrialsView: View {
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
 
+                        if let tierLabel = ep.trial?.tierLabel {
+                            Text("🧪 \(tierLabel)")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(ResonancePalette.emerald)
+                                .lineLimit(1)
+                        } else if let series = ep.primarySeries {
+                            Text(series.badgeText)
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(Color(hex: series.tintHex))
+                                .lineLimit(1)
+                        }
+
                         Text(split.overflow.isEmpty ? ep.description : split.overflow)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }
-                    Spacer()
+
+                    Spacer(minLength: 4)
+
                     Image(systemName: isCurrent && player.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 14, weight: .black))
-                        .foregroundStyle(isCurrent ? .black : ResonancePalette.cyan)
-                        .frame(width: 38, height: 38)
-                        .background(isCurrent ? ResonancePalette.cyan : ResonancePalette.background)
+                        .font(.system(size: 13, weight: .black))
+                        .foregroundStyle(isCurrent ? .black : accent)
+                        .frame(width: 34, height: 34)
+                        .background(isCurrent ? accent : Color.white.opacity(0.08))
                         .clipShape(Circle())
                 }
             }
@@ -504,58 +746,127 @@ struct CatalogAndTrialsView: View {
 
             if savedSec > 5 && cnt == 0 && ep.durationSeconds > 0 {
                 let resumePct = min(1.0, savedSec / ep.durationSeconds)
-                VStack(alignment: .leading, spacing: 3) {
-                    ProgressView(value: resumePct).tint(ResonancePalette.cyan)
-                    Text("Resume at \(TimeFormatter.clock(savedSec))")
+                HStack(spacing: 8) {
+                    ProgressView(value: resumePct).tint(accent)
+                    Text("\(TimeFormatter.clock(max(0, ep.durationSeconds - savedSec))) left")
                         .font(.caption2.monospacedDigit())
-                        .foregroundStyle(ResonancePalette.cyan)
+                        .foregroundStyle(accent)
                 }
             }
 
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Button {
+                    Haptics.light()
                     Task { await offline.toggleOfflineDownload(for: ep) }
                 } label: {
-                    if offline.activeDownloads[ep.driveId] != nil {
-                        ProgressView().controlSize(.mini).tint(ResonancePalette.cyan)
-                    } else {
-                        Text(isOff ? "✓ Downloaded" : "⬇ Offline")
+                    if let pct = offline.activeDownloads[ep.driveId] {
+                        HStack(spacing: 5) {
+                            DownloadProgressRing(progress: pct, size: 18)
+                            Text("\(Int((pct * 100).rounded()))%")
+                                .font(.caption2.monospacedDigit().weight(.bold))
+                                .foregroundStyle(ResonancePalette.cyan)
+                        }
+                    } else if isOff {
+                        Label("Offline", systemImage: "checkmark.circle.fill")
                             .font(.caption2.weight(.bold))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(isOff ? ResonancePalette.emerald.opacity(0.2) : ResonancePalette.background)
-                            .foregroundStyle(isOff ? ResonancePalette.emerald : ResonancePalette.cyan)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(ResonancePalette.border, lineWidth: 1))
+                            .foregroundStyle(ResonancePalette.emerald)
+                    } else {
+                        Label("Download", systemImage: "arrow.down.circle")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.secondary)
                     }
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    Haptics.light()
+                    player.toggleFavorite(ep.driveId)
+                } label: {
+                    Image(systemName: isFav ? "heart.fill" : "heart")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(isFav ? Color.pink : .secondary)
                 }
                 .buttonStyle(.plain)
 
                 if ep.trial != nil {
                     Button {
+                        Haptics.selection()
                         dossierSheetEpisode = ep
                     } label: {
-                        Text("🧪 4-Tab Dossier")
-                            .font(.caption2.weight(.heavy))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
+                        Label("Dossier", systemImage: "flask.fill")
+                            .font(.caption2.weight(.bold))
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
                             .background(ResonancePalette.emerald.opacity(0.16))
                             .foregroundStyle(ResonancePalette.emerald)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(ResonancePalette.emerald.opacity(0.45), lineWidth: 1))
+                            .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
                 }
 
                 Spacer()
+
+                Menu {
+                    Button {
+                        Haptics.light()
+                        player.playNext(ep)
+                        showQueuedToast(ep.splitTitle.headline)
+                    } label: {
+                        Label("Play Next", systemImage: "text.insert")
+                    }
+
+                    if let pid = ep.pairedWith,
+                       let companion = catalog.episodes.first(where: { $0.driveId == pid }) {
+                        Button {
+                            Haptics.light()
+                            onSelectEpisodeToPlay(companion, list)
+                        } label: {
+                            Label("Play Companion Debate", systemImage: "arrow.left.arrow.right")
+                        }
+                    }
+
+                    Button {
+                        player.setPlayCount(cnt > 0 ? 0 : 1, for: ep.driveId)
+                    } label: {
+                        Label(
+                            cnt > 0 ? "Mark as Unplayed" : "Mark as Listened",
+                            systemImage: cnt > 0 ? "circle" : "checkmark.circle"
+                        )
+                    }
+
+                    ShareLink(
+                        item: ep.shareURL,
+                        subject: Text(split.headline),
+                        message: Text("Deep Dive Podcast: “\(split.headline)” (\(ep.channelTitle))")
+                    ) {
+                        Label("Share Episode", systemImage: "square.and.arrow.up")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 28, height: 24)
+                }
             }
         }
         .padding(13)
-        .background(isCurrent ? ResonancePalette.cyan.opacity(0.12) : ResonancePalette.card)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .background(isCurrent ? accent.opacity(0.13) : ResonancePalette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(isCurrent ? ResonancePalette.cyan : (cnt > 0 ? ResonancePalette.emerald.opacity(0.4) : ResonancePalette.border), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(isCurrent ? accent.opacity(0.65) : Color.white.opacity(0.07), lineWidth: 1)
         )
+    }
+
+    private func showQueuedToast(_ title: String) {
+        queuedToastTitle = title
+        Task {
+            try? await Task.sleep(nanoseconds: 2_200_000_000)
+            await MainActor.run {
+                if queuedToastTitle == title {
+                    queuedToastTitle = nil
+                }
+            }
+        }
     }
 }

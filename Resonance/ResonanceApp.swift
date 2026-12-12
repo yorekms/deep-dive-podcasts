@@ -16,7 +16,7 @@ struct ResonanceApp: App {
 
 struct RootContentView: View {
     enum MainTab: Hashable {
-        case player, browse, random, downloads
+        case player, browse, library, downloads
     }
 
     @ObservedObject var catalog: CatalogService
@@ -24,6 +24,8 @@ struct RootContentView: View {
     @ObservedObject var offline: OfflineStore
 
     @State private var selectedTab: MainTab = .player
+    @State private var showSettingsSheet: Bool = false
+    @State private var inAppSafariURL: IdentifiableURL?
 
     private func playRandomEpisode() {
         let all = catalog.episodes
@@ -36,72 +38,27 @@ struct RootContentView: View {
         var shuffledQueue = candidates.filter { $0.driveId != pick.driveId }.shuffled()
         shuffledQueue.insert(pick, at: 0)
         player.loadEpisode(pick, playlist: shuffledQueue, autoPlay: true)
+        selectedTab = .player
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Top App Header
-            HStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 9)
-                        .fill(
-                            LinearGradient(
-                                colors: [ResonancePalette.cyan, Color.blue],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    Text("RS")
-                        .font(.caption.weight(.black))
-                        .foregroundStyle(.black)
-                }
-                .frame(width: 30, height: 30)
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Resonance")
-                        .font(.subheadline.weight(.heavy))
-                        .foregroundStyle(.white)
-                    Text(catalog.isSyncing
-                         ? "Syncing 15 Subject Hubs..."
-                         : "\(catalog.episodes.count) eps · \(max(15, catalog.channels.count)) hubs · Native iOS")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-
-                Button {
-                    Task { await catalog.refreshCatalog() }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(ResonancePalette.cyan)
-                        .frame(width: 32, height: 32)
-                        .background(ResonancePalette.card)
-                        .clipShape(RoundedRectangle(cornerRadius: 9))
-                        .overlay(RoundedRectangle(cornerRadius: 9).stroke(ResonancePalette.border, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .background(ResonancePalette.background)
-
-            Divider().overlay(ResonancePalette.border)
-
-            TabView(selection: $selectedTab) {
+        TabView(selection: $selectedTab) {
+            NavigationStack {
                 NowPlayingView(
                     catalog: catalog,
                     player: player,
                     offline: offline,
                     onJumpToBrowse: { selectedTab = .browse },
-                    onPlayRandom: { playRandomEpisode() }
+                    onPlayRandom: { playRandomEpisode() },
+                    onOpenSettings: { showSettingsSheet = true }
                 )
-                .tabItem {
-                    Label("Player", systemImage: "play.circle.fill")
-                }
-                .tag(MainTab.player)
+            }
+            .tabItem {
+                Label("Player", systemImage: "play.circle.fill")
+            }
+            .tag(MainTab.player)
 
+            NavigationStack {
                 ZStack(alignment: .bottom) {
                     CatalogAndTrialsView(
                         lockedToClinicalTrials: false,
@@ -111,45 +68,43 @@ struct RootContentView: View {
                         onSelectEpisodeToPlay: { ep, list in
                             player.loadEpisode(ep, playlist: list, autoPlay: true)
                             selectedTab = .player
-                        }
+                        },
+                        onPlayRandom: { playRandomEpisode() },
+                        onOpenSettings: { showSettingsSheet = true }
                     )
                     MiniPlayerBar(player: player, clock: player.clock) {
                         selectedTab = .player
                     }
                 }
-                .tabItem {
-                    Label("Episodes", systemImage: "square.grid.2x2.fill")
-                }
-                .tag(MainTab.browse)
+            }
+            .tabItem {
+                Label("Browse", systemImage: "square.grid.2x2.fill")
+            }
+            .tag(MainTab.browse)
 
-                VStack(spacing: 16) {
-                    Image(systemName: "shuffle.circle.fill")
-                        .font(.system(size: 52))
-                        .foregroundStyle(ResonancePalette.cyan)
-                    Text("Rolling a Random Episode...")
-                        .font(.headline.weight(.bold))
-                        .foregroundStyle(.white)
-                    Button {
-                        playRandomEpisode()
+            NavigationStack {
+                ZStack(alignment: .bottom) {
+                    LibraryView(
+                        catalog: catalog,
+                        player: player,
+                        offline: offline,
+                        onSelectEpisodeToPlay: { ep, list in
+                            player.loadEpisode(ep, playlist: list, autoPlay: true)
+                            selectedTab = .player
+                        },
+                        onOpenSettings: { showSettingsSheet = true }
+                    )
+                    MiniPlayerBar(player: player, clock: player.clock) {
                         selectedTab = .player
-                    } label: {
-                        Label("Play Random Episode", systemImage: "shuffle")
-                            .font(.subheadline.weight(.heavy))
-                            .foregroundStyle(.black)
-                            .padding(.horizontal, 18)
-                            .padding(.vertical, 12)
-                            .background(ResonancePalette.cyan)
-                            .clipShape(Capsule())
                     }
-                    .buttonStyle(.plain)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(ResonancePalette.background.ignoresSafeArea())
-                .tabItem {
-                    Label("Random", systemImage: "shuffle")
-                }
-                .tag(MainTab.random)
+            }
+            .tabItem {
+                Label("Library", systemImage: "books.vertical.fill")
+            }
+            .tag(MainTab.library)
 
+            NavigationStack {
                 ZStack(alignment: .bottom) {
                     OfflineDownloadsView(
                         catalog: catalog,
@@ -158,31 +113,39 @@ struct RootContentView: View {
                         onSelectEpisodeToPlay: { ep, list in
                             player.loadEpisode(ep, playlist: list, autoPlay: true)
                             selectedTab = .player
-                        }
+                        },
+                        onOpenSettings: { showSettingsSheet = true }
                     )
                     MiniPlayerBar(player: player, clock: player.clock) {
                         selectedTab = .player
                     }
                 }
-                .tabItem {
-                    Label("Downloads", systemImage: "arrow.down.circle.fill")
-                }
-                .tag(MainTab.downloads)
             }
-            .tint(ResonancePalette.cyan)
-            .onChange(of: selectedTab) { _, newTab in
-                guard newTab == .random else { return }
-                playRandomEpisode()
-                Task { @MainActor in
-                    selectedTab = .player
-                }
+            .tabItem {
+                Label("Downloads", systemImage: "arrow.down.circle.fill")
             }
+            .tag(MainTab.downloads)
+        }
+        .tint(ResonancePalette.cyan)
+        .environment(\.openURL, OpenURLAction { url in
+            if let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" {
+                inAppSafariURL = IdentifiableURL(url: url)
+                return .handled
+            }
+            return .systemAction
+        })
+        .sheet(isPresented: $showSettingsSheet) {
+            SettingsSheetView(catalog: catalog, player: player, offline: offline)
+        }
+        .sheet(item: $inAppSafariURL) { item in
+            InAppSafariView(url: item.url)
+                .ignoresSafeArea()
         }
         .task {
             if catalog.episodes.isEmpty {
                 await catalog.refreshCatalog()
             } else if !catalog.isCacheFresh {
-                // Only auto-sync 23 MB of hub JSONs in the background when cache is >6 hours old (manual ↻ always refreshes immediately)
+                // Only auto-sync hub JSONs in the background when cache is >6 hours old (manual ↻ always refreshes immediately)
                 Task { await catalog.refreshCatalog() }
             }
             if player.activeEpisode == nil, !catalog.episodes.isEmpty {

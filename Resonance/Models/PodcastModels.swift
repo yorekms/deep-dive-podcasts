@@ -290,6 +290,19 @@ struct PodcastEpisode: Codable, Hashable, Identifiable, Sendable {
         return URL(string: fallbackStreamUrl)
     }
 
+    var shareURL: URL {
+        let hubEnc = primaryHub.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? primaryHub
+        let idEnc = driveId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? driveId
+        return URL(string: "https://yorekms.github.io/deep-dive-podcasts/resonance/?hub=\(hubEnc)&driveId=\(idEnc)")
+            ?? URL(string: "https://yorekms.github.io/deep-dive-podcasts/resonance/")!
+    }
+
+    var estudiaURL: URL? {
+        let hubEnc = primaryHub.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? primaryHub
+        let idEnc = driveId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? driveId
+        return URL(string: "https://yorekms.github.io/deep-dive-podcasts/estudia/?hub=\(hubEnc)&ep=\(idEnc)")
+    }
+
     var formattedDuration: String {
         TimeFormatter.compactDuration(durationSeconds)
     }
@@ -535,7 +548,13 @@ struct TranscriptDocument: Codable, Hashable, Sendable {
     let transcript: [TranscriptTurn]?
 }
 
-// MARK: - Cached Catalog Snapshot
+// MARK: - Listening History & Cached Catalog Snapshot
+
+struct ListeningHistoryEntry: Codable, Hashable, Identifiable, Sendable {
+    var id: String { driveId }
+    let driveId: String
+    let lastPlayedAt: Date
+}
 
 struct CatalogSnapshot: Codable {
     let savedAt: Date

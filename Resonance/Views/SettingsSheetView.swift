@@ -1,0 +1,133 @@
+import SwiftUI
+
+struct SettingsSheetView: View {
+    @ObservedObject var catalog: CatalogService
+    @ObservedObject var player: AudioPlayerEngine
+    @ObservedObject var offline: OfflineStore
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var clearedPrebufferMessage: Bool = false
+
+    private var appVersionLabel: String {
+        let ver = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "11"
+        return "Version \(ver) (\(build))"
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Skip Back", selection: $player.skipBackwardSeconds) {
+                        ForEach(AudioPlayerEngine.skipBackwardOptions, id: \.self) { sec in
+                            Text("\(sec) seconds").tag(sec)
+                        }
+                    }
+
+                    Picker("Skip Forward", selection: $player.skipForwardSeconds) {
+                        ForEach(AudioPlayerEngine.skipForwardOptions, id: \.self) { sec in
+                            Text("\(sec) seconds").tag(sec)
+                        }
+                    }
+
+                    Picker("Pause Between Episodes", selection: $player.interEpisodePauseSeconds) {
+                        ForEach(AudioPlayerEngine.interEpisodePauseOptions, id: \.self) { gap in
+                            Text(gap == 0 ? "None (Instant)" : String(format: "%g seconds", gap)).tag(gap)
+                        }
+                    }
+
+                    Toggle("Auto-Play Next Episode", isOn: $player.autoNextEnabled)
+
+                    Toggle("Smart Resume", isOn: $player.smartResumeEnabled)
+                } header: {
+                    Text("Playback")
+                } footer: {
+                    Text("Smart Resume automatically steps back 3 seconds when you resume after pausing for 5 minutes or longer.")
+                }
+
+                Section {
+                    Toggle("Wi-Fi Only Downloads", isOn: $offline.wifiOnlyDownloads)
+                    Toggle("Auto-Delete Played Downloads", isOn: $player.autoDeletePlayedDownloads)
+
+                    HStack {
+                        Text("Offline Episodes")
+                        Spacer()
+                        Text("\(offline.savedEpisodes.count) · \(offline.formattedTotalSize)")
+                            .foregroundStyle(.secondary)
+                    }
+
+                    HStack {
+                        Text("Up-Next Buffer Cache")
+                        Spacer()
+                        Text(offline.formattedPrebufferSize)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Button {
+                        Haptics.light()
+                        offline.clearPrebufferCache(excluding: player.activeEpisode?.driveId)
+                        clearedPrebufferMessage = true
+                    } label: {
+                        Label(
+                            clearedPrebufferMessage ? "Buffer Cache Cleared" : "Clear Buffer Cache",
+                            systemImage: clearedPrebufferMessage ? "checkmark.circle" : "trash"
+                        )
+                        .foregroundStyle(clearedPrebufferMessage ? ResonancePalette.emerald : ResonancePalette.cyan)
+                    }
+                } header: {
+                    Text("Downloads & Storage")
+                } footer: {
+                    Text("Auto-Delete removes downloaded audio after you finish an episode and move on, freeing iPhone storage automatically.")
+                }
+
+                Section {
+                    HStack {
+                        Text("Deep Dive Catalog")
+                        Spacer()
+                        Text("\(catalog.episodes.count) episodes · \(catalog.channels.count) hubs")
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Button {
+                        Haptics.light()
+                        Task { await catalog.refreshCatalog() }
+                    } label: {
+                        HStack {
+                            Label(catalog.isSyncing ? "Syncing Catalog..." : "Refresh Catalog Now", systemImage: "arrow.clockwise")
+                            Spacer()
+                            if catalog.isSyncing {
+                                ProgressView().controlSize(.small)
+                            }
+                        }
+                    }
+                    .disabled(catalog.isSyncing)
+                } header: {
+                    Text("Catalog")
+                }
+
+                Section {
+                    HStack {
+                        Text("Resonance")
+                        Spacer()
+                        Text(appVersionLabel)
+                            .foregroundStyle(.secondary)
+                    }
+                } footer: {
+                    Text("Deep Dive Podcast Network · Synchronized transcripts, primary literature citations, RCSB PDB 3D structures, and Clinical Trials Atlas.")
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(ResonancePalette.background)
+            .tint(ResonancePalette.cyan)
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                        .fontWeight(.semibold)
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+}

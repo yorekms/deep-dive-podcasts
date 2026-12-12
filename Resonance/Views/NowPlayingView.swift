@@ -6,6 +6,7 @@ struct NowPlayingView: View {
     @ObservedObject var offline: OfflineStore
     let onJumpToBrowse: () -> Void
     let onPlayRandom: () -> Void
+    let onOpenSettings: () -> Void
 
     enum StudyDrawer: String, Identifiable {
         case none, dossier, sources, transcript, recap, quiz
@@ -19,6 +20,9 @@ struct NowPlayingView: View {
     @State private var followTranscript: Bool = true
     @State private var transcriptQuery: String = ""
     @State private var quizSelections: [Int: Int] = [:]
+    @State private var showSpeedSheet: Bool = false
+    @State private var showSleepSheet: Bool = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         ScrollView {
@@ -26,470 +30,527 @@ struct NowPlayingView: View {
                 let accent = Color(hex: ep.accentHex)
                 let split = ep.splitTitle
                 let extraNotes = ep.description.trimmingCharacters(in: .whitespacesAndNewlines)
-                let hasExpandable = !split.overflow.isEmpty || split.headline.count > 105 || extraNotes.count > 80
+                let hasExpandable = !split.overflow.isEmpty || split.headline.count > 95 || extraNotes.count > 80
+                let companionDebate = ep.pairedWith.flatMap { pid in
+                    catalog.episodes.first { $0.driveId == pid }
+                }
 
                 VStack(alignment: .leading, spacing: 14) {
-                    // Quick Navigation Row
-                    HStack(spacing: 8) {
-                        Button(action: onJumpToBrowse) {
-                            Label("Episodes (\(catalog.episodes.count))", systemImage: "list.bullet")
-                                .font(.caption.weight(.bold))
-                                .padding(.horizontal, 11)
-                                .padding(.vertical, 8)
-                                .background(ResonancePalette.card)
-                                .foregroundStyle(.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 11))
-                                .overlay(RoundedRectangle(cornerRadius: 11).stroke(ResonancePalette.border, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-
-                        Button(action: onPlayRandom) {
-                            Label("Random", systemImage: "shuffle")
-                                .font(.caption.weight(.heavy))
-                                .padding(.horizontal, 11)
-                                .padding(.vertical, 8)
-                                .background(ResonancePalette.cyan.opacity(0.18))
-                                .foregroundStyle(ResonancePalette.cyan)
-                                .clipShape(RoundedRectangle(cornerRadius: 11))
-                                .overlay(RoundedRectangle(cornerRadius: 11).stroke(ResonancePalette.cyan.opacity(0.45), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-
-                        Spacer()
-
-                        if let estudiaURL = URL(string: "https://yorekms.github.io/deep-dive-podcasts/estudia/?hub=\(ep.primaryHub)&ep=\(ep.driveId)") {
-                            Link(destination: estudiaURL) {
-                                Text("🎓 Estudia!")
-                                    .font(.caption.weight(.heavy))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 8)
-                                    .background(ResonancePalette.amber.opacity(0.2))
-                                    .foregroundStyle(ResonancePalette.amber)
-                                    .clipShape(RoundedRectangle(cornerRadius: 11))
-                                    .overlay(RoundedRectangle(cornerRadius: 11).stroke(ResonancePalette.amber.opacity(0.45), lineWidth: 1))
-                            }
-                        }
-                    }
-
-                    // Main Player Card (Transport buttons locked in place; overview expands BELOW controls!)
-                    VStack(alignment: .leading, spacing: 12) {
-                        // Status & Offline Bar
-                        HStack(spacing: 6) {
-                            if offline.isSavedOffline(ep.driveId) {
-                                Text("✓ Saved Offline")
-                                    .font(.caption2.weight(.bold))
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(ResonancePalette.emerald.opacity(0.2))
-                                    .foregroundStyle(ResonancePalette.emerald)
-                                    .clipShape(Capsule())
-                            } else {
-                                Text("Native CoreMedia · CarPlay Ready")
-                                    .font(.caption2.weight(.semibold))
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(ResonancePalette.cyan.opacity(0.16))
-                                    .foregroundStyle(ResonancePalette.cyan)
-                                    .clipShape(Capsule())
-                            }
-
-                            if player.autoNextEnabled && player.isUpNextPrebuffered {
-                                Text("⏭ Next Ready")
-                                    .font(.caption2.weight(.bold))
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(ResonancePalette.emerald.opacity(0.18))
-                                    .foregroundStyle(ResonancePalette.emerald)
-                                    .clipShape(Capsule())
-                            }
-
-                            Spacer()
-
-                            Button {
-                                Task { await offline.toggleOfflineDownload(for: ep) }
-                            } label: {
-                                if offline.activeDownloads[ep.driveId] != nil {
-                                    ProgressView()
-                                        .controlSize(.small)
-                                        .tint(ResonancePalette.cyan)
-                                } else {
-                                    Label(
-                                        offline.isSavedOffline(ep.driveId) ? "Offline ✓" : "Save Offline",
-                                        systemImage: offline.isSavedOffline(ep.driveId) ? "checkmark.circle.fill" : "arrow.down.circle"
-                                    )
-                                    .font(.caption.weight(.bold))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(ResonancePalette.background)
-                                    .foregroundStyle(offline.isSavedOffline(ep.driveId) ? ResonancePalette.emerald : ResonancePalette.cyan)
-                                    .clipShape(Capsule())
-                                    .overlay(Capsule().stroke(ResonancePalette.border, lineWidth: 1))
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
-
-                        // Cover Art + Clamped 2-Line Headline + Teaser
-                        HStack(alignment: .top, spacing: 12) {
-                            AsyncImage(url: ep.coverUrl.flatMap(URL.init(string:))) { phase in
-                                switch phase {
-                                case .success(let image):
-                                    image.resizable().scaledToFill()
-                                default:
-                                    ZStack {
-                                        RoundedRectangle(cornerRadius: 12).fill(ResonancePalette.cardElevated)
-                                        Text("DD").font(.headline.weight(.black)).foregroundStyle(accent)
-                                    }
-                                }
-                            }
-                            .frame(width: 60, height: 60)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(ResonancePalette.border, lineWidth: 1))
-
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(ep.channelTitle.uppercased())
-                                    .font(.caption2.weight(.heavy))
-                                    .foregroundStyle(accent)
-                                    .lineLimit(1)
-
-                                if let tierLbl = ep.trial?.tierLabel {
-                                    Text("🧪 \(tierLbl)")
-                                        .font(.caption2.weight(.bold))
-                                        .padding(.horizontal, 7)
-                                        .padding(.vertical, 2)
-                                        .background(ResonancePalette.emerald.opacity(0.18))
-                                        .foregroundStyle(ResonancePalette.emerald)
-                                        .clipShape(Capsule())
-                                } else if let series = ep.primarySeries {
-                                    let sColor = Color(hex: series.tintHex)
-                                    Text(series.badgeText)
-                                        .font(.caption2.weight(.bold))
-                                        .padding(.horizontal, 7)
-                                        .padding(.vertical, 2)
-                                        .background(sColor.opacity(0.18))
-                                        .foregroundStyle(sColor)
-                                        .clipShape(Capsule())
-                                }
-
-                                Text(split.headline)
-                                    .font(.headline.weight(.bold))
-                                    .foregroundStyle(.white)
-                                    .lineLimit(2)
-                                    .onTapGesture {
-                                        if hasExpandable { isOverviewExpanded.toggle() }
-                                    }
-
-                                if hasExpandable {
-                                    HStack(spacing: 8) {
-                                        Text(split.overflow.isEmpty ? extraNotes : split.overflow)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                            .lineLimit(1)
-                                        Button {
-                                            isOverviewExpanded.toggle()
-                                        } label: {
-                                            Text(isOverviewExpanded ? "Less ▴" : "More ▾")
-                                                .font(.caption2.weight(.heavy))
-                                                .padding(.horizontal, 8)
-                                                .padding(.vertical, 3)
-                                                .background(ResonancePalette.background)
-                                                .foregroundStyle(ResonancePalette.cyan)
-                                                .clipShape(Capsule())
-                                                .overlay(Capsule().stroke(ResonancePalette.border, lineWidth: 1))
-                                        }
-                                        .buttonStyle(.plain)
-                                    }
-                                }
-                            }
-                        }
-
-                        // Resumed Banner
-                        if let resumed = player.resumedBannerTime {
-                            HStack {
-                                Text("Resumed from \(TimeFormatter.clock(resumed))")
-                                    .font(.caption.monospacedDigit())
-                                    .foregroundStyle(ResonancePalette.cyan)
-                                Spacer()
-                                Button("Start from 0:00") {
-                                    player.restartFromBeginning()
-                                }
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.white)
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(ResonancePalette.cyan.opacity(0.14))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
-
-                        // Isolated Scrubber Slider (ONLY this lightweight row observes PlaybackClock 1×/sec!)
-                        PlayerScrubberBar(
-                            clock: player.clock,
-                            isBuffering: player.isBuffering,
-                            accent: accent,
-                            onSeek: { player.seek(to: $0) }
+                    // Main Hero Player Card (Transport buttons locked in place; overview expands below controls)
+                    ZStack(alignment: .top) {
+                        // Subtle ambient Hub-accent glow
+                        RadialGradient(
+                            colors: [accent.opacity(0.22), Color.clear],
+                            center: .topLeading,
+                            startRadius: 10,
+                            endRadius: 240
                         )
+                        .allowsHitTesting(false)
 
-                        // Primary Transport Buttons (Prev, -15s, Play/Pause, +30s, Next)
-                        HStack(spacing: 18) {
-                            Button {
-                                player.playPreviousEpisode()
-                            } label: {
-                                Image(systemName: "backward.end.fill")
-                                    .font(.system(size: 18, weight: .bold))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 42, height: 42)
-                                    .background(ResonancePalette.background)
-                                    .clipShape(Circle())
-                            }
-                            .buttonStyle(.plain)
+                        VStack(alignment: .leading, spacing: 14) {
+                            // Hero Artwork + Title Block
+                            HStack(alignment: .top, spacing: 14) {
+                                EpisodeCoverArtwork(
+                                    urlString: ep.coverUrl,
+                                    accent: accent,
+                                    size: 92,
+                                    cornerRadius: 16
+                                )
+                                .shadow(color: accent.opacity(0.25), radius: 12, y: 4)
 
-                            Button {
-                                player.skip(by: -15)
-                            } label: {
-                                Label("15s", systemImage: "gobackward.15")
-                                    .labelStyle(.iconOnly)
-                                    .font(.system(size: 22, weight: .bold))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 48, height: 44)
-                                    .background(ResonancePalette.background)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(ResonancePalette.border, lineWidth: 1))
-                            }
-                            .buttonStyle(.plain)
-
-                            Button {
-                                player.togglePlayPause()
-                            } label: {
-                                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                                    .font(.system(size: 26, weight: .black))
-                                    .foregroundStyle(.black)
-                                    .frame(width: 62, height: 62)
-                                    .background(accent)
-                                    .clipShape(Circle())
-                                    .shadow(color: accent.opacity(0.4), radius: 10, y: 3)
-                            }
-                            .buttonStyle(.plain)
-
-                            Button {
-                                player.skip(by: 30)
-                            } label: {
-                                Label("30s", systemImage: "goforward.30")
-                                    .labelStyle(.iconOnly)
-                                    .font(.system(size: 22, weight: .bold))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 48, height: 44)
-                                    .background(ResonancePalette.background)
-                                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(ResonancePalette.border, lineWidth: 1))
-                            }
-                            .buttonStyle(.plain)
-
-                            Button {
-                                player.playNextEpisode()
-                            } label: {
-                                Image(systemName: "forward.end.fill")
-                                    .font(.system(size: 18, weight: .bold))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 42, height: 42)
-                                    .background(ResonancePalette.background)
-                                    .clipShape(Circle())
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .frame(maxWidth: .infinity)
-
-                        Divider().overlay(ResonancePalette.border)
-
-                        // Speed Selector + Sleep + Auto-Next + Listened Count
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 6) {
-                                ForEach(AudioPlayerEngine.supportedSpeeds, id: \.self) { spd in
-                                    let selected = abs(player.playbackRate - spd) < 0.01
-                                    Button {
-                                        player.playbackRate = spd
-                                    } label: {
-                                        Text(String(format: "%g×", spd))
-                                            .font(.caption.monospacedDigit().weight(.heavy))
-                                            .padding(.horizontal, 9)
-                                            .padding(.vertical, 6)
-                                            .background(selected ? ResonancePalette.cyan : ResonancePalette.background)
-                                            .foregroundStyle(selected ? .black : .white)
-                                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
-                        }
-
-                        HStack(spacing: 8) {
-                            Button {
-                                player.autoNextEnabled.toggle()
-                            } label: {
-                                Text("Auto-Next: \(player.autoNextEnabled ? "On" : "Off")")
-                                    .font(.caption2.weight(.bold))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 7)
-                                    .background(player.autoNextEnabled ? ResonancePalette.cyan.opacity(0.18) : ResonancePalette.background)
-                                    .foregroundStyle(player.autoNextEnabled ? ResonancePalette.cyan : .secondary)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(ResonancePalette.border, lineWidth: 1))
-                            }
-                            .buttonStyle(.plain)
-
-                            Menu {
-                                ForEach(AudioPlayerEngine.SleepTimerOption.allCases) { opt in
-                                    Button(opt.rawValue) { player.sleepTimer = opt }
-                                }
-                            } label: {
-                                let remText = player.sleepRemainingSeconds.map { " (\(TimeFormatter.clock(Double($0))))" } ?? ""
-                                Text("🌙 Sleep: \(player.sleepTimer.rawValue)\(remText)")
-                                    .font(.caption2.weight(.bold))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 7)
-                                    .background(ResonancePalette.background)
-                                    .foregroundStyle(.white)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(ResonancePalette.border, lineWidth: 1))
-                            }
-
-                            Spacer()
-
-                            let count = player.playCount(for: ep.driveId)
-                            if count > 0 {
-                                HStack(spacing: 4) {
-                                    Button {
-                                        player.setPlayCount(0, for: ep.driveId)
-                                    } label: {
-                                        Text("✓ \(count)×")
+                                VStack(alignment: .leading, spacing: 5) {
+                                    HStack(alignment: .center, spacing: 6) {
+                                        Text(ep.channelTitle.uppercased())
                                             .font(.caption2.weight(.heavy))
-                                            .padding(.horizontal, 9)
-                                            .padding(.vertical, 7)
-                                            .background(ResonancePalette.emerald.opacity(0.2))
-                                            .foregroundStyle(ResonancePalette.emerald)
-                                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                                    }
-                                    .buttonStyle(.plain)
+                                            .foregroundStyle(accent)
+                                            .lineLimit(1)
 
-                                    Button {
-                                        player.incrementPlayCount(for: ep.driveId)
-                                    } label: {
-                                        Text("+1×")
-                                            .font(.caption2.monospaced().weight(.heavy))
-                                            .padding(.horizontal, 7)
-                                            .padding(.vertical, 7)
-                                            .background(ResonancePalette.background)
-                                            .foregroundStyle(ResonancePalette.emerald)
-                                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(ResonancePalette.border, lineWidth: 1))
+                                        Spacer(minLength: 4)
+
+                                        downloadTopButton(for: ep)
                                     }
-                                    .buttonStyle(.plain)
+
+                                    if let tierLbl = ep.trial?.tierLabel {
+                                        Text("🧪 \(tierLbl)")
+                                            .font(.caption2.weight(.bold))
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 3)
+                                            .background(ResonancePalette.emerald.opacity(0.16))
+                                            .foregroundStyle(ResonancePalette.emerald)
+                                            .clipShape(Capsule())
+                                    } else if let series = ep.primarySeries {
+                                        let sColor = Color(hex: series.tintHex)
+                                        Text(series.badgeText)
+                                            .font(.caption2.weight(.bold))
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 3)
+                                            .background(sColor.opacity(0.16))
+                                            .foregroundStyle(sColor)
+                                            .clipShape(Capsule())
+                                    }
+
+                                    Text(split.headline)
+                                        .font(.headline.weight(.bold))
+                                        .foregroundStyle(.white)
+                                        .lineLimit(2)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                        .onTapGesture {
+                                            if hasExpandable {
+                                                withAnimation(.easeInOut(duration: 0.2)) {
+                                                    isOverviewExpanded.toggle()
+                                                }
+                                            }
+                                        }
+
+                                    HStack(spacing: 6) {
+                                        if offline.isSavedOffline(ep.driveId) {
+                                            Label("Offline", systemImage: "checkmark.circle.fill")
+                                                .font(.caption2.weight(.semibold))
+                                                .foregroundStyle(ResonancePalette.emerald)
+                                        }
+                                        if player.playCount(for: ep.driveId) > 0 {
+                                            Text("Played \(player.playCount(for: ep.driveId))×")
+                                                .font(.caption2.weight(.semibold))
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        if hasExpandable {
+                                            Spacer(minLength: 0)
+                                            Button {
+                                                withAnimation(.easeInOut(duration: 0.2)) {
+                                                    isOverviewExpanded.toggle()
+                                                }
+                                            } label: {
+                                                Label(
+                                                    isOverviewExpanded ? "Hide Notes" : "Notes",
+                                                    systemImage: isOverviewExpanded ? "chevron.up" : "chevron.down"
+                                                )
+                                                .font(.caption2.weight(.bold))
+                                                .foregroundStyle(ResonancePalette.cyan)
+                                            }
+                                            .buttonStyle(.plain)
+                                        }
+                                    }
                                 }
-                            } else {
+                            }
+
+                            // Resumed Position Banner
+                            if let resumed = player.resumedBannerTime {
+                                HStack {
+                                    Image(systemName: "clock.arrow.circlepath")
+                                        .font(.caption)
+                                        .foregroundStyle(ResonancePalette.cyan)
+                                    Text("Resumed at \(TimeFormatter.clock(resumed))")
+                                        .font(.caption.monospacedDigit())
+                                        .foregroundStyle(.white.opacity(0.9))
+                                    Spacer()
+                                    Button("Start Over") {
+                                        Haptics.light()
+                                        player.restartFromBeginning()
+                                    }
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(ResonancePalette.cyan)
+                                }
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 7)
+                                .background(ResonancePalette.cyan.opacity(0.12))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                            }
+
+                            // Isolated Scrubber Bar (only this row observes PlaybackClock 1×/sec!)
+                            PlayerScrubberBar(
+                                clock: player.clock,
+                                isBuffering: player.isBuffering,
+                                accent: accent,
+                                onSeek: { player.seek(to: $0) }
+                            )
+
+                            // Primary Transport Row
+                            HStack(spacing: 18) {
                                 Button {
-                                    player.setPlayCount(1, for: ep.driveId)
+                                    Haptics.light()
+                                    player.playPreviousEpisode()
                                 } label: {
-                                    Text("○ Mark Listened")
-                                        .font(.caption2.weight(.bold))
-                                        .padding(.horizontal, 9)
-                                        .padding(.vertical, 7)
-                                        .background(ResonancePalette.background)
-                                        .foregroundStyle(.secondary)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(ResonancePalette.border, lineWidth: 1))
+                                    Image(systemName: "backward.end.fill")
+                                        .font(.system(size: 18, weight: .semibold))
+                                        .foregroundStyle(.white.opacity(0.85))
+                                        .frame(width: 42, height: 42)
+                                }
+                                .buttonStyle(.plain)
+
+                                Button {
+                                    Haptics.light()
+                                    player.skip(by: -Double(player.skipBackwardSeconds))
+                                } label: {
+                                    Image(systemName: SkipSymbol.backward(player.skipBackwardSeconds))
+                                        .font(.system(size: 25, weight: .semibold))
+                                        .foregroundStyle(.white)
+                                        .frame(width: 48, height: 48)
+                                }
+                                .buttonStyle(.plain)
+
+                                Button {
+                                    Haptics.medium()
+                                    player.togglePlayPause()
+                                } label: {
+                                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                                        .font(.system(size: 27, weight: .black))
+                                        .foregroundStyle(.black)
+                                        .frame(width: 66, height: 66)
+                                        .background(accent)
+                                        .clipShape(Circle())
+                                        .shadow(color: accent.opacity(0.45), radius: 14, y: 4)
+                                }
+                                .buttonStyle(.plain)
+
+                                Button {
+                                    Haptics.light()
+                                    player.skip(by: Double(player.skipForwardSeconds))
+                                } label: {
+                                    Image(systemName: SkipSymbol.forward(player.skipForwardSeconds))
+                                        .font(.system(size: 25, weight: .semibold))
+                                        .foregroundStyle(.white)
+                                        .frame(width: 48, height: 48)
+                                }
+                                .buttonStyle(.plain)
+
+                                Button {
+                                    Haptics.light()
+                                    player.playNextEpisode()
+                                } label: {
+                                    Image(systemName: "forward.end.fill")
+                                        .font(.system(size: 18, weight: .semibold))
+                                        .foregroundStyle(.white.opacity(0.85))
+                                        .frame(width: 42, height: 42)
                                 }
                                 .buttonStyle(.plain)
                             }
-                        }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 2)
 
-                        // Expandable Long Overview Drawer (opens BELOW buttons so controls never move!)
-                        if hasExpandable && isOverviewExpanded {
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack {
-                                    Text("EPISODE OVERVIEW")
-                                        .font(.caption2.weight(.heavy))
-                                        .foregroundStyle(ResonancePalette.cyan)
-                                    Spacer()
-                                    Button("Hide ▴") { isOverviewExpanded = false }
-                                        .font(.caption2.weight(.bold))
-                                        .foregroundStyle(ResonancePalette.cyan)
+                            Divider().overlay(Color.white.opacity(0.08))
+
+                            // Calm Single Utility Strip (Speed · Sleep · AirPlay · Favorite · Share · More)
+                            HStack(spacing: 0) {
+                                // 1. Playback Speed Popover
+                                Button {
+                                    Haptics.selection()
+                                    showSpeedSheet = true
+                                } label: {
+                                    VStack(spacing: 3) {
+                                        Text(formatSpeed(player.playbackRate))
+                                            .font(.caption.monospacedDigit().weight(.heavy))
+                                            .foregroundStyle(abs(player.playbackRate - 1.0) > 0.01 ? ResonancePalette.cyan : .white)
+                                        Text("Speed")
+                                            .font(.system(size: 10, weight: .medium))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity, minHeight: 42)
                                 }
-                                ScrollView {
-                                    VStack(alignment: .leading, spacing: 8) {
-                                        if !split.overflow.isEmpty {
-                                            ScientificCitationText(text: split.overflow, knownPdbs: ep.pdbs)
+                                .buttonStyle(.plain)
+
+                                // 2. Sleep Timer Sheet
+                                Button {
+                                    Haptics.selection()
+                                    showSleepSheet = true
+                                } label: {
+                                    let isSleepActive = player.sleepTimer != .off
+                                    VStack(spacing: 3) {
+                                        Image(systemName: isSleepActive ? "moon.zzz.fill" : "moon")
+                                            .font(.system(size: 16, weight: .semibold))
+                                            .foregroundStyle(isSleepActive ? ResonancePalette.amber : .white.opacity(0.88))
+                                        Text(sleepShortLabel)
+                                            .font(.system(size: 10, weight: .medium).monospacedDigit())
+                                            .foregroundStyle(isSleepActive ? ResonancePalette.amber : .secondary)
+                                    }
+                                    .frame(maxWidth: .infinity, minHeight: 42)
+                                }
+                                .buttonStyle(.plain)
+
+                                // 3. Native AirPlay / Speaker Route Picker
+                                VStack(spacing: 2) {
+                                    AirPlayRoutePickerButton()
+                                        .frame(width: 38, height: 24)
+                                    Text("Output")
+                                        .font(.system(size: 10, weight: .medium))
+                                        .foregroundStyle(.secondary)
+                                }
+                                .frame(maxWidth: .infinity, minHeight: 42)
+
+                                // 4. Favorite / Bookmark Episode
+                                Button {
+                                    Haptics.light()
+                                    player.toggleFavorite(ep.driveId)
+                                } label: {
+                                    let fav = player.isFavorite(ep.driveId)
+                                    VStack(spacing: 3) {
+                                        Image(systemName: fav ? "heart.fill" : "heart")
+                                            .font(.system(size: 16, weight: .semibold))
+                                            .foregroundStyle(fav ? Color.pink : .white.opacity(0.88))
+                                        Text(fav ? "Saved" : "Save")
+                                            .font(.system(size: 10, weight: .medium))
+                                            .foregroundStyle(fav ? Color.pink : .secondary)
+                                    }
+                                    .frame(maxWidth: .infinity, minHeight: 42)
+                                }
+                                .buttonStyle(.plain)
+
+                                // 5. Native iOS Share Episode Link
+                                ShareLink(
+                                    item: ep.shareURL,
+                                    subject: Text(split.headline),
+                                    message: Text("Deep Dive Podcast: “\(split.headline)” (\(ep.channelTitle))")
+                                ) {
+                                    VStack(spacing: 3) {
+                                        Image(systemName: "square.and.arrow.up")
+                                            .font(.system(size: 16, weight: .semibold))
+                                            .foregroundStyle(.white.opacity(0.88))
+                                        Text("Share")
+                                            .font(.system(size: 10, weight: .medium))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity, minHeight: 42)
+                                }
+                                .buttonStyle(.plain)
+
+                                // 6. More Actions Menu
+                                Menu {
+                                    let count = player.playCount(for: ep.driveId)
+                                    if count > 0 {
+                                        Button {
+                                            player.incrementPlayCount(for: ep.driveId)
+                                        } label: {
+                                            Label("Add Another Listen (\(count + 1)×)", systemImage: "plus.circle")
                                         }
-                                        if !extraNotes.isEmpty && extraNotes != split.overflow {
-                                            ScientificCitationText(text: extraNotes, knownPdbs: ep.pdbs)
+                                        Button {
+                                            player.setPlayCount(0, for: ep.driveId)
+                                        } label: {
+                                            Label("Mark as Unplayed", systemImage: "circle")
+                                        }
+                                    } else {
+                                        Button {
+                                            player.setPlayCount(1, for: ep.driveId)
+                                        } label: {
+                                            Label("Mark as Listened", systemImage: "checkmark.circle")
                                         }
                                     }
+
+                                    Button {
+                                        player.autoNextEnabled.toggle()
+                                    } label: {
+                                        Label(
+                                            player.autoNextEnabled ? "Auto-Play Next: On" : "Auto-Play Next: Off",
+                                            systemImage: player.autoNextEnabled ? "repeat.circle.fill" : "repeat.circle"
+                                        )
+                                    }
+
+                                    Button {
+                                        player.restartFromBeginning()
+                                    } label: {
+                                        Label("Restart from 0:00", systemImage: "arrow.counterclockwise")
+                                    }
+
+                                    if let estudiaURL = ep.estudiaURL {
+                                        Button {
+                                            openURL(estudiaURL)
+                                        } label: {
+                                            Label("Open in Estudia! Flashcards", systemImage: "graduationcap")
+                                        }
+                                    }
+
+                                    Divider()
+
+                                    Button {
+                                        onOpenSettings()
+                                    } label: {
+                                        Label("Playback Settings", systemImage: "gearshape")
+                                    }
+                                } label: {
+                                    VStack(spacing: 3) {
+                                        Image(systemName: "ellipsis.circle")
+                                            .font(.system(size: 16, weight: .semibold))
+                                            .foregroundStyle(.white.opacity(0.88))
+                                        Text("More")
+                                            .font(.system(size: 10, weight: .medium))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity, minHeight: 42)
                                 }
-                                .frame(maxHeight: 140)
                             }
-                            .padding(10)
-                            .background(ResonancePalette.background)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(ResonancePalette.border, lineWidth: 1))
-                        }
 
-                        if let err = player.errorBanner {
-                            Text(err)
-                                .font(.caption)
-                                .foregroundStyle(ResonancePalette.amber)
+                            // Expandable Show Notes Drawer (opens BELOW controls so buttons never move)
+                            if hasExpandable && isOverviewExpanded {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    HStack {
+                                        Text("SHOW NOTES")
+                                            .font(.caption2.weight(.heavy))
+                                            .foregroundStyle(ResonancePalette.cyan)
+                                        Spacer()
+                                        Button("Hide") {
+                                            withAnimation(.easeInOut(duration: 0.2)) {
+                                                isOverviewExpanded = false
+                                            }
+                                        }
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(ResonancePalette.cyan)
+                                    }
+                                    ScrollView {
+                                        VStack(alignment: .leading, spacing: 8) {
+                                            if !split.overflow.isEmpty {
+                                                ScientificCitationText(text: split.overflow, knownPdbs: ep.pdbs)
+                                            }
+                                            if !extraNotes.isEmpty && extraNotes != split.overflow {
+                                                ScientificCitationText(text: extraNotes, knownPdbs: ep.pdbs)
+                                            }
+                                        }
+                                    }
+                                    .frame(maxHeight: 160)
+                                }
+                                .padding(11)
+                                .background(ResonancePalette.background.opacity(0.85))
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                            }
+
+                            if let notice = offline.lastDownloadNotice {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "wifi.exclamationmark")
+                                        .foregroundStyle(ResonancePalette.amber)
+                                    Text(notice)
+                                        .font(.caption)
+                                        .foregroundStyle(ResonancePalette.amber)
+                                    Spacer()
+                                    Button {
+                                        offline.lastDownloadNotice = nil
+                                    } label: {
+                                        Image(systemName: "xmark")
+                                            .font(.caption2.weight(.bold))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                .padding(9)
+                                .background(ResonancePalette.amber.opacity(0.12))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                            }
+
+                            if let err = player.errorBanner {
+                                Text(err)
+                                    .font(.caption)
+                                    .foregroundStyle(ResonancePalette.amber)
+                            }
                         }
+                        .padding(16)
                     }
-                    .padding(15)
                     .background(ResonancePalette.card)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(ResonancePalette.border, lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                    )
 
-                    // Companion Dossier / Sources / Transcript / Recap / Quiz Pills
+                    // Paired Debate 1-Tap Companion Card
+                    if let paired = companionDebate {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("⚔️ PAIRED DEBATE COMPANION")
+                                    .font(.caption2.weight(.heavy))
+                                    .foregroundStyle(ResonancePalette.purple)
+                                Text(paired.splitTitle.headline)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            Button("Play Next") {
+                                Haptics.light()
+                                player.playNext(paired)
+                            }
+                            .font(.caption2.weight(.bold))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(ResonancePalette.purple.opacity(0.18))
+                            .foregroundStyle(ResonancePalette.purple)
+                            .clipShape(Capsule())
+                            .buttonStyle(.plain)
+                        }
+                        .padding(12)
+                        .background(ResonancePalette.card)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(ResonancePalette.purple.opacity(0.32), lineWidth: 1)
+                        )
+                    }
+
+                    // Companion Research Drawers (Dossier, Sources & PDBs, Transcript, Recap, Quiz)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             if ep.trial != nil {
-                                drawerPill(.dossier, "🧪 Trial Dossier", tint: ResonancePalette.emerald)
+                                drawerPill(.dossier, "Trial Dossier", icon: "flask.fill", tint: ResonancePalette.emerald)
                             }
                             if !ep.sources.isEmpty || !ep.pdbs.isEmpty {
-                                drawerPill(.sources, "📚 Sources (\(ep.sources.count + ep.pdbs.count))", tint: ResonancePalette.cyan)
+                                drawerPill(.sources, "Sources (\(ep.sources.count + ep.pdbs.count))", icon: "doc.text.fill", tint: ResonancePalette.cyan)
                             }
-                            drawerPill(.transcript, "💬 Transcript", tint: ResonancePalette.cyan)
-                            drawerPill(.recap, "⚡ Recap & Vocab", tint: ResonancePalette.amber)
-                            drawerPill(.quiz, "🧠 Quiz", tint: ResonancePalette.purple)
+                            drawerPill(.transcript, "Transcript", icon: "text.bubble.fill", tint: ResonancePalette.cyan)
+                            drawerPill(.recap, "Recap & Vocab", icon: "sparkles", tint: ResonancePalette.amber)
+                            drawerPill(.quiz, "Quiz", icon: "brain.head.profile", tint: ResonancePalette.purple)
                         }
                     }
 
-                    // Selected Companion Drawer Body
+                    // Selected Companion Drawer Body (or Up Next Preview)
                     switch openDrawer {
                     case .none:
                         if let next = player.upNextEpisode {
-                            HStack {
+                            HStack(spacing: 11) {
+                                EpisodeCoverArtwork(
+                                    urlString: next.coverUrl,
+                                    accent: Color(hex: next.accentHex),
+                                    size: 44,
+                                    cornerRadius: 9
+                                )
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("UP NEXT IN QUEUE\(player.isUpNextPrebuffered ? " · PRE-BUFFERED ON IPHONE" : "")")
-                                        .font(.caption2.weight(.heavy))
-                                        .foregroundStyle(player.isUpNextPrebuffered ? ResonancePalette.emerald : ResonancePalette.cyan)
+                                    HStack(spacing: 5) {
+                                        Text("UP NEXT")
+                                            .font(.caption2.weight(.heavy))
+                                            .foregroundStyle(ResonancePalette.cyan)
+                                        if player.autoNextEnabled && player.isUpNextPrebuffered {
+                                            Circle()
+                                                .fill(ResonancePalette.emerald)
+                                                .frame(width: 6, height: 6)
+                                            Text("Ready")
+                                                .font(.caption2.weight(.semibold))
+                                                .foregroundStyle(ResonancePalette.emerald)
+                                        }
+                                    }
                                     Text(next.splitTitle.headline)
                                         .font(.caption.weight(.bold))
                                         .foregroundStyle(.white)
                                         .lineLimit(1)
+                                    Text("\(next.channelTitle) · \(next.formattedDuration)")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
                                 }
                                 Spacer()
                                 Button {
+                                    Haptics.light()
                                     player.playNextEpisode()
                                 } label: {
-                                    Text("Play Next ⏭")
-                                        .font(.caption2.weight(.heavy))
-                                        .padding(.horizontal, 10)
-                                        .padding(.vertical, 6)
-                                        .background(ResonancePalette.cardElevated)
+                                    Image(systemName: "play.fill")
+                                        .font(.caption.weight(.bold))
                                         .foregroundStyle(.white)
-                                        .clipShape(Capsule())
+                                        .frame(width: 34, height: 34)
+                                        .background(Color.white.opacity(0.10))
+                                        .clipShape(Circle())
                                 }
                                 .buttonStyle(.plain)
                             }
                             .padding(12)
                             .background(ResonancePalette.card)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(ResonancePalette.border, lineWidth: 1))
+                            .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                    .stroke(Color.white.opacity(0.07), lineWidth: 1)
+                            )
                         }
 
                     case .dossier:
@@ -507,11 +568,11 @@ struct NowPlayingView: View {
                         recapAndVocabDrawer(for: ep)
 
                     case .quiz:
-                        quizDrawer()
+                        quizDrawer(for: ep)
                     }
                 }
                 .padding(.horizontal, 14)
-                .padding(.top, 10)
+                .padding(.top, 8)
                 .padding(.bottom, 28)
                 .onChange(of: ep.driveId) { _, newId in
                     isOverviewExpanded = false
@@ -527,21 +588,115 @@ struct NowPlayingView: View {
             } else {
                 VStack(spacing: 14) {
                     ProgressView().tint(ResonancePalette.cyan)
-                    Text(catalog.isSyncing ? "Syncing 15 Deep Dive Subject Hubs..." : "Select an episode to begin listening")
+                    Text(catalog.isSyncing ? "Loading Deep Dive catalog..." : "Pick an episode from Browse to start listening")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    if !catalog.isSyncing {
+                        Button("Browse Episodes", action: onJumpToBrowse)
+                            .font(.subheadline.weight(.bold))
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 10)
+                            .background(ResonancePalette.cyan)
+                            .foregroundStyle(.black)
+                            .clipShape(Capsule())
+                            .buttonStyle(.plain)
+                    }
                 }
-                .frame(maxWidth: .infinity, minHeight: 320)
+                .frame(maxWidth: .infinity, minHeight: 360)
             }
         }
         .background(ResonancePalette.background.ignoresSafeArea())
+        .navigationTitle("Now Playing")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    Haptics.light()
+                    onPlayRandom()
+                } label: {
+                    Label("Surprise Me", systemImage: "shuffle")
+                        .labelStyle(.titleAndIcon)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(ResonancePalette.cyan)
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    Haptics.light()
+                    onOpenSettings()
+                } label: {
+                    Image(systemName: "gearshape")
+                        .foregroundStyle(.white.opacity(0.85))
+                }
+            }
+        }
+        .sheet(isPresented: $showSpeedSheet) {
+            PlaybackSpeedSheet(player: player)
+                .presentationDetents([.height(275)])
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showSleepSheet) {
+            SleepTimerSheet(player: player)
+                .presentationDetents([.height(370)])
+                .presentationDragIndicator(.visible)
+        }
+    }
+
+    // MARK: - Helpers & Top Download Control
+
+    private var sleepShortLabel: String {
+        if let rem = player.sleepRemainingSeconds {
+            return TimeFormatter.clock(Double(rem))
+        }
+        if player.sleepTimer == .endOfEpisode {
+            return "End Ep"
+        }
+        return "Sleep"
+    }
+
+    private func formatSpeed(_ rate: Float) -> String {
+        if abs(rate - rate.rounded()) < 0.01 {
+            return String(format: "%.0f×", rate)
+        }
+        if abs(rate * 10 - (rate * 10).rounded()) < 0.01 {
+            return String(format: "%.1f×", rate)
+        }
+        return String(format: "%.2f×", rate)
+    }
+
+    @ViewBuilder
+    private func downloadTopButton(for ep: PodcastEpisode) -> some View {
+        Button {
+            Haptics.light()
+            Task { await offline.toggleOfflineDownload(for: ep) }
+        } label: {
+            if let pct = offline.activeDownloads[ep.driveId] {
+                HStack(spacing: 4) {
+                    DownloadProgressRing(progress: pct, size: 22)
+                    Text("\(Int((pct * 100).rounded()))%")
+                        .font(.caption2.monospacedDigit().weight(.bold))
+                        .foregroundStyle(ResonancePalette.cyan)
+                }
+            } else if offline.isSavedOffline(ep.driveId) {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.system(size: 20))
+                    .foregroundStyle(ResonancePalette.emerald)
+            } else {
+                Image(systemName: "arrow.down.circle")
+                    .font(.system(size: 20))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(offline.isSavedOffline(ep.driveId) ? "Remove Offline Download" : "Download Episode")
     }
 
     // MARK: - Drawer Subviews
 
-    private func drawerPill(_ target: StudyDrawer, _ title: String, tint: Color) -> some View {
+    private func drawerPill(_ target: StudyDrawer, _ title: String, icon: String, tint: Color) -> some View {
         let active = openDrawer == target
         return Button {
+            Haptics.selection()
             if active {
                 openDrawer = .none
             } else {
@@ -552,14 +707,14 @@ struct NowPlayingView: View {
                 }
             }
         } label: {
-            Text(title)
+            Label(title, systemImage: icon)
                 .font(.caption.weight(.bold))
                 .padding(.horizontal, 13)
                 .padding(.vertical, 8)
                 .background(active ? tint : ResonancePalette.card)
                 .foregroundStyle(active ? .black : .white)
                 .clipShape(Capsule())
-                .overlay(Capsule().stroke(active ? tint : tint.opacity(0.45), lineWidth: 1))
+                .overlay(Capsule().stroke(active ? tint : Color.white.opacity(0.10), lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
@@ -575,7 +730,7 @@ struct NowPlayingView: View {
     private func sourcesAndPdbDrawer(for ep: PodcastEpisode) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if !ep.pdbs.isEmpty {
-                Text("🔬 1-ÅNGSTRÖM RCSB PDB STRUCTURES (\(ep.pdbs.count))")
+                Text("1-ÅNGSTRÖM RCSB PDB STRUCTURES (\(ep.pdbs.count))")
                     .font(.caption2.weight(.heavy))
                     .foregroundStyle(ResonancePalette.cyan)
 
@@ -596,7 +751,7 @@ struct NowPlayingView: View {
                         if let t = p.title, !t.isEmpty {
                             Text(t).font(.caption).foregroundStyle(.white)
                         }
-                        HStack(spacing: 8) {
+                        HStack(spacing: 12) {
                             if let u = p.rcsbEntryURL {
                                 Link("RCSB Entry ↗", destination: u)
                                     .font(.caption2.weight(.bold))
@@ -608,7 +763,7 @@ struct NowPlayingView: View {
                                     .foregroundStyle(ResonancePalette.emerald)
                             }
                             if let paper = p.paperURL {
-                                Link("Structure Paper ↗", destination: paper)
+                                Link("Paper ↗", destination: paper)
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(ResonancePalette.amber)
                             }
@@ -621,7 +776,7 @@ struct NowPlayingView: View {
             }
 
             if !ep.sources.isEmpty {
-                Text("📖 PRIMARY LITERATURE & REGISTRIES (\(ep.sources.count))")
+                Text("PRIMARY LITERATURE & REGISTRIES (\(ep.sources.count))")
                     .font(.caption2.weight(.heavy))
                     .foregroundStyle(ResonancePalette.amber)
 
@@ -653,7 +808,7 @@ struct NowPlayingView: View {
         .padding(14)
         .background(ResonancePalette.card)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.border, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.08), lineWidth: 1))
     }
 
     private func transcriptDrawer(for ep: PodcastEpisode) -> some View {
@@ -670,29 +825,45 @@ struct NowPlayingView: View {
                     .foregroundStyle(ResonancePalette.cyan)
                 Spacer()
                 Button {
+                    Haptics.selection()
                     followTranscript.toggle()
                 } label: {
-                    Text(followTranscript ? "Follow: On" : "Follow: Off")
+                    Text(followTranscript ? "Auto-Scroll: On" : "Auto-Scroll: Off")
                         .font(.caption2.weight(.bold))
-                        .padding(.horizontal, 8)
+                        .padding(.horizontal, 9)
                         .padding(.vertical, 4)
-                        .background(followTranscript ? ResonancePalette.cyan.opacity(0.2) : ResonancePalette.background)
+                        .background(followTranscript ? ResonancePalette.cyan.opacity(0.18) : ResonancePalette.background)
                         .foregroundStyle(followTranscript ? ResonancePalette.cyan : .secondary)
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.plain)
             }
 
-            TextField("Search dialogue...", text: $transcriptQuery)
-                .textFieldStyle(.plain)
-                .font(.caption)
-                .padding(8)
-                .background(ResonancePalette.background)
-                .foregroundStyle(.white)
-                .clipShape(RoundedRectangle(cornerRadius: 9))
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                TextField("Search dialogue...", text: $transcriptQuery)
+                    .textFieldStyle(.plain)
+                    .font(.caption)
+                    .foregroundStyle(.white)
+                if !transcriptQuery.isEmpty {
+                    Button {
+                        transcriptQuery = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(8)
+            .background(ResonancePalette.background)
+            .clipShape(RoundedRectangle(cornerRadius: 9))
 
             if isLoadingTranscript {
-                ProgressView("Loading synchronized transcript...")
+                ProgressView("Loading transcript...")
                     .font(.caption)
                     .tint(ResonancePalette.cyan)
                     .padding(.vertical, 20)
@@ -704,6 +875,7 @@ struct NowPlayingView: View {
                     clock: player.clock,
                     followTranscript: followTranscript,
                     onJumpToTime: { startSec in
+                        Haptics.light()
                         player.seek(to: startSec)
                         if !player.isPlaying { player.play() }
                     }
@@ -713,7 +885,7 @@ struct NowPlayingView: View {
         .padding(14)
         .background(ResonancePalette.card)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.border, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.08), lineWidth: 1))
     }
 
     private func recapAndVocabDrawer(for ep: PodcastEpisode) -> some View {
@@ -764,20 +936,30 @@ struct NowPlayingView: View {
         .padding(14)
         .background(ResonancePalette.card)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.border, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.08), lineWidth: 1))
     }
 
-    private func quizDrawer() -> some View {
+    private func quizDrawer(for ep: PodcastEpisode) -> some View {
         let questions = transcriptDoc?.teenKit?.quiz ?? []
         return VStack(alignment: .leading, spacing: 12) {
-            Text("BRAIN CHECK QUIZ")
-                .font(.caption2.weight(.heavy))
-                .foregroundStyle(ResonancePalette.purple)
+            HStack {
+                Text("KNOWLEDGE CHECK")
+                    .font(.caption2.weight(.heavy))
+                    .foregroundStyle(ResonancePalette.purple)
+                Spacer()
+                if let estudiaURL = ep.estudiaURL {
+                    Link(destination: estudiaURL) {
+                        Label("Estudia! Deck", systemImage: "graduationcap.fill")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(ResonancePalette.amber)
+                    }
+                }
+            }
 
             if isLoadingTranscript {
                 ProgressView("Loading quiz...").tint(ResonancePalette.purple)
             } else if questions.isEmpty {
-                Text("No quiz items attached to this episode yet — tap 🎓 Estudia! above for the 7,600+ Q&A flashcard deck.")
+                Text("No quiz items attached to this episode yet — tap Estudia! Deck above for the 7,600+ Q&A flashcard collection.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
@@ -792,6 +974,7 @@ struct NowPlayingView: View {
                             let isCorrect = oIdx == q.correctIndex
                             let isPicked = picked == oIdx
                             Button {
+                                Haptics.selection()
                                 quizSelections[qIdx] = oIdx
                             } label: {
                                 Text(opt)
@@ -830,7 +1013,163 @@ struct NowPlayingView: View {
         .padding(14)
         .background(ResonancePalette.card)
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.border, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.08), lineWidth: 1))
+    }
+}
+
+// MARK: - Playback Speed Sheet (Fine 0.05× / 0.1× Control + Quick Presets)
+
+private struct PlaybackSpeedSheet: View {
+    @ObservedObject var player: AudioPlayerEngine
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 18) {
+            HStack {
+                Text("Playback Speed")
+                    .font(.headline.weight(.bold))
+                    .foregroundStyle(.white)
+                Spacer()
+                Button("Done") { dismiss() }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(ResonancePalette.cyan)
+            }
+
+            HStack(spacing: 24) {
+                Button {
+                    Haptics.selection()
+                    player.playbackRate = max(0.5, player.playbackRate - 0.1)
+                } label: {
+                    Image(systemName: "minus.circle.fill")
+                        .font(.system(size: 32))
+                        .foregroundStyle(.white.opacity(0.85))
+                }
+                .buttonStyle(.plain)
+
+                Text(String(format: "%.2f×", player.playbackRate))
+                    .font(.system(size: 34, weight: .heavy, design: .rounded).monospacedDigit())
+                    .foregroundStyle(ResonancePalette.cyan)
+                    .frame(minWidth: 112)
+
+                Button {
+                    Haptics.selection()
+                    player.playbackRate = min(3.0, player.playbackRate + 0.1)
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.system(size: 32))
+                        .foregroundStyle(.white.opacity(0.85))
+                }
+                .buttonStyle(.plain)
+            }
+
+            Slider(
+                value: Binding(
+                    get: { Double(player.playbackRate) },
+                    set: { player.playbackRate = Float(($0 * 20).rounded() / 20) }
+                ),
+                in: 0.5...3.0,
+                step: 0.05
+            )
+            .tint(ResonancePalette.cyan)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(AudioPlayerEngine.quickSpeedPresets, id: \.self) { preset in
+                        let selected = abs(player.playbackRate - preset) < 0.02
+                        Button {
+                            Haptics.selection()
+                            player.playbackRate = preset
+                        } label: {
+                            Text(String(format: "%g×", preset))
+                                .font(.caption.monospacedDigit().weight(.heavy))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(selected ? ResonancePalette.cyan : ResonancePalette.card)
+                                .foregroundStyle(selected ? .black : .white)
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(ResonancePalette.background.ignoresSafeArea())
+        .preferredColorScheme(.dark)
+    }
+}
+
+// MARK: - Sleep Timer Sheet (5m–60m, End of Episode, +5m Extend & Gentle Fade)
+
+private struct SleepTimerSheet: View {
+    @ObservedObject var player: AudioPlayerEngine
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Sleep Timer")
+                        .font(.headline.weight(.bold))
+                        .foregroundStyle(.white)
+                    Text("Gently fades audio out over the final 5 seconds.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Done") { dismiss() }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(ResonancePalette.cyan)
+            }
+
+            if let rem = player.sleepRemainingSeconds {
+                HStack {
+                    Label("Pausing in \(TimeFormatter.clock(Double(rem)))", systemImage: "moon.zzz.fill")
+                        .font(.subheadline.monospacedDigit().weight(.bold))
+                        .foregroundStyle(ResonancePalette.amber)
+                    Spacer()
+                    Button("+5 min") {
+                        Haptics.light()
+                        player.extendSleepTimer(byMinutes: 5)
+                    }
+                    .font(.caption.weight(.heavy))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(ResonancePalette.amber.opacity(0.2))
+                    .foregroundStyle(ResonancePalette.amber)
+                    .clipShape(Capsule())
+                    .buttonStyle(.plain)
+                }
+                .padding(12)
+                .background(ResonancePalette.card)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 9) {
+                ForEach(AudioPlayerEngine.SleepTimerOption.allCases) { opt in
+                    let active = player.sleepTimer == opt
+                    Button {
+                        Haptics.selection()
+                        player.sleepTimer = opt
+                        if opt != .off { dismiss() }
+                    } label: {
+                        Text(opt.rawValue)
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 11)
+                            .background(active ? ResonancePalette.amber : ResonancePalette.card)
+                            .foregroundStyle(active ? .black : .white)
+                            .clipShape(RoundedRectangle(cornerRadius: 11))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(ResonancePalette.background.ignoresSafeArea())
+        .preferredColorScheme(.dark)
     }
 }
 
