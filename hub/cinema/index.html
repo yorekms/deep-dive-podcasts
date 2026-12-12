@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Molecular Cinema · 4-Mode Stage Director — Deep-Dive Podcast Network</title>
+<title>Molecular Cinema · Interactive Spinning 3D Stage Director — Deep-Dive Podcast Network</title>
 <script src="https://3dmol.org/build/3Dmol-min.js"></script>
 <style>
   :root {
@@ -34,7 +34,7 @@
   .topbar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 12px; padding: 14px 22px;
-    background: rgba(7, 11, 20, 0.88);
+    background: rgba(7, 11, 20, 0.9);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     position: sticky; top: 0; z-index: 40;
@@ -43,8 +43,8 @@
   .brand-pill {
     font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
     padding: 3px 9px; border-radius: 999px;
-    background: linear-gradient(90deg, rgba(56,189,248,0.2), rgba(168,85,247,0.2));
-    border: 1px solid rgba(56,189,248,0.38); color: var(--cyan);
+    background: linear-gradient(90deg, rgba(74,222,128,0.18), rgba(56,189,248,0.22));
+    border: 1px solid rgba(74,222,128,0.45); color: var(--emerald);
   }
   .hero-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
   .hero-tab {
@@ -58,10 +58,10 @@
     border-color: var(--cyan); color: #fff; box-shadow: 0 0 18px rgba(56,189,248,0.18);
   }
 
-  .wrap { max-width: 1400px; margin: 0 auto; padding: 18px 20px 44px; }
-  .ep-header { margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
-  .ep-title { font-size: 1.38rem; font-weight: 800; letter-spacing: -0.02em; color: #f8fafc; max-width: 960px; }
-  .ep-sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; max-width: 920px; }
+  .wrap { max-width: 1420px; margin: 0 auto; padding: 18px 20px 44px; }
+  .ep-header { margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .ep-title { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; color: #f8fafc; max-width: 960px; }
+  .ep-sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; max-width: 920px; }
   .ep-links { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip-link {
     font-size: 0.78rem; font-weight: 600; padding: 6px 11px; border-radius: 8px;
@@ -78,128 +78,130 @@
     .stage-grid { grid-template-columns: minmax(0, 1fr); }
   }
 
-  /* Visual Stage Viewport */
+  .stage-col {
+    display: flex; flex-direction: column; gap: 10px;
+    width: 100%; max-width: 100%; min-width: 0;
+  }
+
+  /* Top Control Strip — Completely OUTSIDE & ABOVE the molecular viewport */
+  .stage-toolbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 14px; border-radius: 14px;
+    background: var(--panel); border: 1px solid var(--border);
+  }
+  .mode-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    background: rgba(74, 222, 128, 0.14);
+    border: 1px solid rgba(74,222,128,0.45); color: var(--emerald);
+  }
+  .mode-badge.mode-mp4 {
+    background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.45); color: var(--cyan);
+  }
+  .mode-badge.mode-math {
+    background: rgba(250,204,21,0.14); border-color: rgba(250,204,21,0.5); color: var(--gold);
+  }
+
+  .toolbar-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tool-btn {
+    padding: 6px 11px; border-radius: 8px; font-size: 0.77rem; font-weight: 700;
+    cursor: pointer; border: 1px solid rgba(148,163,184,0.24);
+    background: var(--panel2); color: var(--text);
+    transition: all 0.16s ease;
+  }
+  .tool-btn:hover { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: #fff; }
+  .tool-btn.active {
+    background: rgba(74,222,128,0.2); border-color: var(--emerald); color: #dcfce7;
+  }
+  .tool-btn.active-cyan {
+    background: rgba(56,189,248,0.22); border-color: var(--cyan); color: #e0f2fe;
+  }
+  .tool-btn.active-essay {
+    background: rgba(168,85,247,0.26); border-color: var(--purple); color: #f3e8ff;
+  }
+
+  /* Pure Unobstructed 16:9 Molecular Stage — ZERO text sits on top of the molecule! */
   .viewport-card {
-    position: relative; background: #04070e;
+    position: relative; background: #050912;
     border: 1px solid var(--border); border-radius: 16px;
     overflow: hidden; width: 100%; max-width: 100%; min-width: 0;
     aspect-ratio: 16 / 9;
-    display: flex; flex-direction: column; justify-content: flex-end;
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
   }
+  #viewer3d {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    cursor: grab; z-index: 5; background: #070b14;
+  }
+  #viewer3d:active { cursor: grabbing; }
+  #viewer3d.hidden-layer { opacity: 0; pointer-events: none; z-index: 1; }
+
   .video-layer {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    transition: opacity 0.65s ease, filter 0.65s ease, transform 0.65s ease;
-    background: #070b14;
+    transition: opacity 0.45s ease;
+    background: #070b14; z-index: 4;
   }
-  .video-layer.ambient-dim { opacity: 0.22; filter: blur(2.5px) saturate(0.85); transform: scale(1.03); }
-  .video-layer.hidden-vid { opacity: 0; pointer-events: none; }
+  .video-layer.hidden-vid { opacity: 0; pointer-events: none; z-index: 1; }
 
-  /* Mode Badges Top-Left & Controls Top-Right */
-  .stage-hud-top {
-    position: absolute; top: 14px; left: 14px; right: 14px; z-index: 12;
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
-    pointer-events: none;
+  .loading-pill {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 9; padding: 10px 16px; border-radius: 999px;
+    background: rgba(7, 11, 20, 0.88); border: 1px solid rgba(56,189,248,0.45);
+    color: var(--cyan); font-size: 0.82rem; font-weight: 700;
+    pointer-events: none; display: none;
   }
-  .stage-hud-top > * { pointer-events: auto; }
-  .mode-badge {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
-    letter-spacing: 0.04em; text-transform: uppercase;
-    background: rgba(7, 11, 20, 0.78); backdrop-filter: blur(8px);
-    border: 1px solid rgba(56,189,248,0.42); color: var(--cyan);
-  }
-  .mode-badge.mode-math { border-color: rgba(250,204,21,0.5); color: var(--gold); }
-  .mode-badge.mode-ambient { border-color: rgba(148,163,184,0.35); color: #cbd5e1; }
-  .mode-badge.mode-3d { border-color: rgba(74,222,128,0.55); color: var(--emerald); }
+  .loading-pill.show { display: inline-flex; align-items: center; gap: 8px; }
 
-  .hud-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .hud-btn {
-    padding: 7px 12px; border-radius: 9px; font-size: 0.78rem; font-weight: 700;
-    cursor: pointer; border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(10, 16, 30, 0.84); color: #f8fafc; backdrop-filter: blur(8px);
-    transition: all 0.16s ease;
+  /* Dedicated Director's Info Dock — Completely OUTSIDE & BELOW the molecule! */
+  .stage-dock {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
   }
-  .hud-btn:hover { background: rgba(56,189,248,0.22); border-color: var(--cyan); }
-  .hud-btn.primary { background: rgba(56,189,248,0.22); border-color: var(--cyan); color: #e0f2fe; }
-  .hud-btn.active-essay { background: rgba(168,85,247,0.28); border-color: var(--purple); color: #f3e8ff; }
-
-  /* Mode 1 Caption Overlay (Bottom) */
-  .stage-caption {
-    position: relative; z-index: 10;
-    padding: 18px 20px 16px;
-    background: linear-gradient(to top, rgba(4, 7, 14, 0.94) 0%, rgba(4, 7, 14, 0.72) 68%, transparent 100%);
-    transition: opacity 0.35s ease;
+  .dock-top-row {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
   }
-  .stage-caption.hidden { opacity: 0; pointer-events: none; }
-  .stage-caption h2 { font-size: 1.08rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
-  .stage-caption p { font-size: 0.86rem; color: #cbd5e1; max-width: 780px; }
-  .contact-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .dock-kicker {
+    font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--teal);
+  }
+  .dock-hint {
+    font-size: 0.74rem; color: var(--muted); font-weight: 600;
+  }
+  .dock-title { font-size: 1.05rem; font-weight: 800; color: #f8fafc; line-height: 1.3; }
+  .dock-desc { font-size: 0.86rem; color: #cbd5e1; line-height: 1.5; }
+  .contact-pills { display: flex; flex-wrap: wrap; gap: 6px; }
   .contact-pill {
-    font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 6px;
-    background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.32); color: #bae6fd;
+    font-size: 0.73rem; font-weight: 600; padding: 4px 9px; border-radius: 6px;
+    background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); color: #bae6fd;
+  }
+  .dock-quote {
+    padding-top: 9px; border-top: 1px solid rgba(148,163,184,0.14);
+    font-size: 0.82rem; color: #94a3b8; font-style: italic;
   }
 
-  /* Mode 2 Worked-Math Blackboard Overlay */
-  .overlay-pane {
-    position: absolute; inset: 0; z-index: 11;
-    padding: 58px 24px 20px; overflow-y: auto;
-    display: flex; flex-direction: column; justify-content: center;
-    opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+  /* Worked-Math Panel inside the Info Dock (never covers the 3D structure!) */
+  .math-dock {
+    display: none; background: rgba(250,204,21,0.06);
+    border: 1px solid rgba(250,204,21,0.34); border-radius: 12px;
+    padding: 12px 14px;
   }
-  .overlay-pane.visible { opacity: 1; pointer-events: auto; }
-  .math-board {
-    background: rgba(9, 15, 29, 0.92); backdrop-filter: blur(10px);
-    border: 1px solid rgba(250,204,21,0.34); border-radius: 14px;
-    padding: 18px 22px; max-height: 100%; overflow-y: auto;
-  }
-  .math-board h3 { color: var(--gold); font-size: 1rem; margin-bottom: 10px; }
-  .math-steps { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .math-dock.visible { display: block; }
+  .math-dock h3 { color: var(--gold); font-size: 0.92rem; margin-bottom: 8px; }
+  .math-steps { list-style: none; display: flex; flex-direction: column; gap: 6px; }
   .math-steps li {
-    font-size: 0.83rem; color: #cbd5e1; padding: 7px 11px; border-radius: 8px;
+    font-size: 0.8rem; color: #cbd5e1; padding: 6px 10px; border-radius: 7px;
     background: rgba(15, 23, 42, 0.65); border-left: 3px solid rgba(148,163,184,0.25);
-    transition: all 0.25s ease;
+    transition: all 0.22s ease;
   }
   .math-steps li.active-step {
-    background: rgba(250,204,21,0.12); border-left-color: var(--gold); color: #fff;
+    background: rgba(250,204,21,0.14); border-left-color: var(--gold); color: #fff;
   }
 
-  /* Mode 3 Ambient Backstage Overlay */
-  .ambient-card {
-    background: rgba(8, 13, 25, 0.78); backdrop-filter: blur(10px);
-    border: 1px solid rgba(148,163,184,0.24); border-radius: 14px;
-    padding: 20px 24px; max-width: 680px; margin: 0 auto;
-  }
-  .ambient-act { font-size: 0.73rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); margin-bottom: 5px; }
-  .ambient-card h3 { font-size: 1.18rem; color: #fff; margin-bottom: 8px; }
-  .ambient-card p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 12px; }
-  .ambient-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-  .ambient-tag { font-size: 0.74rem; padding: 4px 10px; border-radius: 6px; background: rgba(45,212,191,0.14); border: 1px solid rgba(45,212,191,0.35); color: #99f6e4; }
-  .live-quote-bar {
-    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(148,163,184,0.18);
-    font-size: 0.86rem; color: #f8fafc; font-style: italic;
-  }
-
-  /* Live 3DMol Takeover Overlay */
-  #live3dWrap {
-    position: absolute; inset: 0; z-index: 15; background: #070b14;
-    display: none; flex-direction: column;
-  }
-  #live3dWrap.active { display: flex; }
-  #viewer3d { flex: 1; width: 100%; height: 100%; position: relative; }
-  .live3d-bar {
-    position: absolute; bottom: 14px; left: 14px; right: 14px; z-index: 18;
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-    padding: 10px 14px; border-radius: 10px;
-    background: rgba(7,11,20,0.88); border: 1px solid rgba(74,222,128,0.4);
-    font-size: 0.8rem;
-  }
-
-  /* Right Column: Live Karaoke Transcript + Stage Jump List */
+  /* Right Column: Live Karaoke Transcript */
   .side-panel {
     background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
     display: flex; flex-direction: column; width: 100%; min-width: 0;
-    height: clamp(380px, 36vw, 500px); overflow: hidden;
+    height: clamp(460px, 46vw, 680px); overflow: hidden;
   }
   .side-head {
     padding: 12px 16px; border-bottom: 1px solid var(--border);
@@ -221,7 +223,7 @@
   }
   .turn-meta { font-size: 0.7rem; font-weight: 700; color: var(--cyan); margin-bottom: 2px; display: flex; justify-content: space-between; }
 
-  /* Audio Transport + Visual Chapters Scrubber (Mode 4) */
+  /* Audio Transport + Visual Chapters Scrubber */
   .transport-card {
     margin-top: 14px; background: var(--panel); border: 1px solid var(--border);
     border-radius: 14px; padding: 14px 18px;
@@ -266,7 +268,7 @@
   }
   .marker-diamond:hover { transform: translateX(-50%) scale(1.25); }
 
-  /* Bottom Staged Storyboard Strip (Self-Paced Visual Essay + Jump Cards) */
+  /* Bottom Staged Storyboard Strip */
   .strip-head {
     margin-top: 20px; margin-bottom: 10px;
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
@@ -282,7 +284,7 @@
     display: flex; flex-direction: column;
   }
   .stage-card:hover { border-color: rgba(56,189,248,0.6); transform: translateY(-2px); }
-  .stage-card.active { border-color: var(--cyan); box-shadow: 0 0 20px rgba(56,189,248,0.22); }
+  .stage-card.active { border-color: var(--emerald); box-shadow: 0 0 20px rgba(74,222,128,0.2); }
   .stage-thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #04070e; display: block; }
   .stage-card-body { padding: 10px 12px; }
   .stage-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 700; color: var(--cyan); margin-bottom: 3px; }
@@ -295,7 +297,7 @@
 <div class="topbar">
   <div class="brand">
     <span>🎬 Molecular Cinema</span>
-    <span class="brand-pill">4-Mode Stage Director</span>
+    <span class="brand-pill">Live Spinning 3D · Zero-Overlay</span>
   </div>
   <div class="hero-tabs" id="heroTabs"></div>
 </div>
@@ -310,62 +312,49 @@
   </div>
 
   <div class="stage-grid">
-    <!-- Left: 4-Mode Visual Stage Viewport -->
-    <div class="viewport-card" id="viewportCard">
-      <video id="ambientVid" class="video-layer ambient-dim" autoplay loop muted playsinline></video>
-      <video id="stageVid" class="video-layer hidden-vid" autoplay loop muted playsinline></video>
-
-      <div class="stage-hud-top">
-        <div class="mode-badge mode-ambient" id="modeBadge">📖 Ambient Backstage</div>
-        <div class="hud-actions">
-          <button class="hud-btn" id="essayToggleBtn" title="Browse staged animations without audio sync">📚 Visual Essay Mode</button>
-          <button class="hud-btn primary" id="open3dBtn" title="Pause cinema and inspect this PDB interactively in WebGL">🔬 Pause &amp; Spin in Live 3D</button>
+    <!-- Left Column: Toolbar (ABOVE) -> Pure Unobstructed Viewport -> Info Dock (BELOW) -->
+    <div class="stage-col">
+      <div class="stage-toolbar">
+        <div class="mode-badge" id="modeBadge">🔬 Live Interactive 3D</div>
+        <div class="toolbar-actions">
+          <button class="tool-btn active" id="mode3dBtn" title="Grab, spin, and zoom live RCSB 3D structure while audio plays">🔬 Live 3D</button>
+          <button class="tool-btn" id="modeMp4Btn" title="Switch to pre-rendered ray-traced PyMOL video loop">🎬 PyMOL MP4</button>
+          <button class="tool-btn active-cyan" id="spinBtn" title="Toggle gentle continuous rotation">🔄 Auto-Spin: ON</button>
+          <button class="tool-btn" id="focusBtn" title="Zoom directly onto the active site / ligand">🎯 Pocket</button>
+          <button class="tool-btn" id="fullBtn" title="Zoom out to full protein complex">🌐 Full</button>
+          <button class="tool-btn" id="essayToggleBtn" title="Browse stages freely without moving audio">📚 Visual Essay</button>
         </div>
       </div>
 
-      <!-- Mode 2: Worked-Math Blackboard -->
-      <div class="overlay-pane" id="mathPane">
-        <div class="math-board">
+      <!-- Pure Unobstructed 16:9 Stage (ZERO text overlaid on the molecule!) -->
+      <div class="viewport-card" id="viewportCard">
+        <div id="viewer3d" aria-label="Interactive 3D Molecular Viewer — drag to rotate, scroll to zoom"></div>
+        <video id="ambientVid" class="video-layer hidden-vid" autoplay loop muted playsinline></video>
+        <video id="stageVid" class="video-layer hidden-vid" autoplay loop muted playsinline></video>
+        <div class="loading-pill" id="loadingPill">⏳ Loading Live 3D PDB...</div>
+      </div>
+
+      <!-- Dedicated Director's Info Dock BELOW the structure -->
+      <div class="stage-dock" id="stageDock">
+        <div class="dock-top-row">
+          <span class="dock-kicker" id="dockKicker">Stage 1</span>
+          <span class="dock-hint" id="dockHint">🖱️ Grab &amp; drag the molecule above to spin · Scroll to zoom</span>
+        </div>
+        <div class="dock-title" id="dockTitle">Loading molecular scene...</div>
+        <div class="dock-desc" id="dockDesc"></div>
+        <div class="contact-pills" id="dockPills"></div>
+
+        <!-- Live Worked Math Blackboard (appears cleanly inside dock when audio hits a Math Pause) -->
+        <div class="math-dock" id="mathDock">
           <h3 id="mathTitle">🧮 Worked Calculation Pause</h3>
           <ol class="math-steps" id="mathSteps"></ol>
         </div>
-      </div>
 
-      <!-- Mode 3: Calm Ambient Backstage Card -->
-      <div class="overlay-pane visible" id="ambientPane">
-        <div class="ambient-card">
-          <div class="ambient-act" id="ambientAct">Act I</div>
-          <h3 id="ambientHeading">Loading episode...</h3>
-          <p id="ambientBody"></p>
-          <div class="ambient-footer">
-            <span class="ambient-tag" id="ambientTag"></span>
-            <button class="hud-btn primary" id="ambientSkipBtn">🧬 Jump to First Molecular Scene →</button>
-          </div>
-          <div class="live-quote-bar" id="liveQuote">Press Play to start synced audio &amp; staged molecular build-up...</div>
-        </div>
-      </div>
-
-      <!-- Mode 1: Active Molecular Stage Bottom Caption -->
-      <div class="stage-caption hidden" id="stageCaption">
-        <h2 id="capTitle"></h2>
-        <p id="capDesc"></p>
-        <div class="contact-pills" id="capPills"></div>
-      </div>
-
-      <!-- Interactive 3Dmol.js Takeover Layer -->
-      <div id="live3dWrap">
-        <div id="viewer3d"></div>
-        <div class="live3d-bar">
-          <span id="live3dInfo">Interactive WebGL · Drag to rotate · Scroll to zoom</span>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <a id="rcsbLink" href="#" target="_blank" rel="noopener" class="hud-btn">↗ Open on RCSB PDB</a>
-            <button class="hud-btn primary" id="close3dBtn">▶ Resume Cinema</button>
-          </div>
-        </div>
+        <div class="dock-quote" id="liveQuote">Press Play below to start synced audio — or grab and spin the 3D molecule anytime.</div>
       </div>
     </div>
 
-    <!-- Right: Live Karaoke Whisper Transcript -->
+    <!-- Right Column: Live Karaoke Whisper Transcript -->
     <div class="side-panel">
       <div class="side-head">
         <span>📄 Synced Whisper Transcript</span>
@@ -375,7 +364,7 @@
     </div>
   </div>
 
-  <!-- Mode 4: Audio Transport + Visual Chapters Scrubber -->
+  <!-- Audio Transport + Visual Chapters Scrubber -->
   <div class="transport-card">
     <div class="transport-top">
       <button class="play-btn" id="playBtn" aria-label="Play or Pause">▶</button>
@@ -397,7 +386,7 @@
   <!-- Bottom Staged Storyboard Strip -->
   <div class="strip-head">
     <h3>🎞️ Sequentially Staged Molecular Build-Up</h3>
-    <span>Click any stage to jump audio directly to that timestamp — or toggle Visual Essay Mode to inspect freely</span>
+    <span>Click any stage to load its 3D pocket &amp; jump audio directly to that timestamp — or toggle Visual Essay to inspect freely</span>
   </div>
   <div class="stage-strip" id="stageStrip"></div>
 </div>
@@ -415,20 +404,29 @@ let HERO = null;
 let TURNS = [];
 let ESSAY_MODE = false;
 let ESSAY_STAGE_IDX = 0;
-let ACTIVE_MODE = "ambient";
 let ACTIVE_STAGE_ID = null;
 let ACTIVE_TURN_IDX = -1;
 let SPEEDS = [1.0, 1.25, 1.5, 1.75, 2.0];
 let SPEED_IDX = 0;
+
+// Interactive Spinning 3D is now the DEFAULT primary view!
+let RENDER_MODE = "3d"; // "3d" | "mp4"
+let AUTO_SPIN = true;
 let VIEWER_3D = null;
+let CURRENT_3D_KEY = "";
+let CURRENT_3D_PDB = "";
+let CURRENT_3D_FOCUS = "";
+const CIF_CACHE = {};
+
+const CHAIN_COLORS = ["#38bdf8", "#a855f7", "#2dd4bf", "#f59e0b", "#60a5fa", "#fb7185", "#4ade80", "#818cf8"];
 
 const audioEl = document.getElementById("audioEl");
 const ambientVid = document.getElementById("ambientVid");
 const stageVid = document.getElementById("stageVid");
+const viewer3dEl = document.getElementById("viewer3d");
+const loadingPill = document.getElementById("loadingPill");
 const modeBadge = document.getElementById("modeBadge");
-const mathPane = document.getElementById("mathPane");
-const ambientPane = document.getElementById("ambientPane");
-const stageCaption = document.getElementById("stageCaption");
+const mathDock = document.getElementById("mathDock");
 
 async function boot() {
   const [cfgRes, wcRes] = await Promise.all([
@@ -465,32 +463,244 @@ function renderHeroTabs() {
   });
 }
 
+function setRenderMode(mode) {
+  RENDER_MODE = mode;
+  document.getElementById("mode3dBtn").classList.toggle("active", mode === "3d");
+  document.getElementById("modeMp4Btn").classList.toggle("active-cyan", mode === "mp4");
+  document.getElementById("spinBtn").style.display = mode === "3d" ? "" : "none";
+  document.getElementById("focusBtn").style.display = mode === "3d" ? "" : "none";
+  document.getElementById("fullBtn").style.display = mode === "3d" ? "" : "none";
+
+  if (mode === "3d") {
+    viewer3dEl.classList.remove("hidden-layer");
+    ambientVid.classList.add("hidden-vid");
+    stageVid.classList.add("hidden-vid");
+    document.getElementById("dockHint").textContent = "🖱️ Grab & drag the molecule above to spin · Scroll to zoom";
+    const st = getCurrentStageObject();
+    load3DModel(st.livePdb || HERO.pdbs[0], st.liveFocus || "", false);
+  } else {
+    viewer3dEl.classList.add("hidden-layer");
+    loadingPill.classList.remove("show");
+    document.getElementById("dockHint").textContent = "🎬 Pre-rendered ray-traced PyMOL HD loop · Click Live 3D anytime to grab & spin";
+    syncVideoLayer();
+  }
+  updateModeBadge();
+}
+
+function setAutoSpin(enabled) {
+  AUTO_SPIN = enabled;
+  const btn = document.getElementById("spinBtn");
+  btn.textContent = enabled ? "🔄 Auto-Spin: ON" : "⏸ Spin Paused";
+  btn.classList.toggle("active-cyan", enabled);
+  if (VIEWER_3D) {
+    try {
+      VIEWER_3D.spin(enabled ? "y" : false, enabled ? 0.42 : 0);
+    } catch (e) {}
+  }
+}
+
+function getCurrentStageObject() {
+  if (!HERO) return { stageNum: 1, pdbs: [], livePdb: "", liveFocus: "", title: "", caption: "", contacts: [] };
+  return HERO.stages.find(s => s.id === ACTIVE_STAGE_ID)
+    || HERO.stages[ESSAY_STAGE_IDX]
+    || HERO.stages[0];
+}
+
+function updateModeBadge() {
+  if (!HERO) return;
+  const st = getCurrentStageObject();
+  const pdbLabel = (st && st.livePdb) ? st.livePdb : (HERO.pdbs[0] || "");
+  if (mathDock.classList.contains("visible")) {
+    modeBadge.className = "mode-badge mode-math";
+    modeBadge.textContent = RENDER_MODE === "3d"
+      ? `🧮 Worked Math · Live 3D (${pdbLabel})`
+      : `🧮 Worked Math · PyMOL Cinema`;
+  } else if (RENDER_MODE === "3d") {
+    modeBadge.className = "mode-badge";
+    modeBadge.textContent = ACTIVE_STAGE_ID
+      ? `🔬 Live 3D · Stage ${st.stageNum}/${HERO.stages.length} (${pdbLabel})`
+      : `🔬 Live Interactive 3D · PDB ${pdbLabel}`;
+  } else {
+    modeBadge.className = "mode-badge mode-mp4";
+    modeBadge.textContent = ACTIVE_STAGE_ID
+      ? `🎬 PyMOL MP4 · Stage ${st.stageNum}/${HERO.stages.length} (${st.pdbs.join(" + ")})`
+      : `🎬 PyMOL MP4 · Ambient Overview`;
+  }
+}
+
+function buildFocusSelection(focus) {
+  if (!focus) return null;
+  if (focus.length === 1 && /^[A-Z0-9]$/i.test(focus)) {
+    return { chain: focus };
+  }
+  return { resn: focus };
+}
+
+async function load3DModel(pdbId, focus = "", forceReload = false) {
+  if (!pdbId) return;
+  const key = `${pdbId}::${focus}`;
+  if (!forceReload && key === CURRENT_3D_KEY && VIEWER_3D) {
+    if (AUTO_SPIN) VIEWER_3D.spin("y", 0.42);
+    return;
+  }
+  CURRENT_3D_KEY = key;
+  CURRENT_3D_PDB = pdbId;
+  CURRENT_3D_FOCUS = focus;
+
+  loadingPill.textContent = `⏳ Loading Live 3D PDB ${pdbId}...`;
+  loadingPill.classList.add("show");
+
+  try {
+    let cifText = CIF_CACHE[pdbId];
+    if (!cifText) {
+      const resp = await fetch(`https://files.rcsb.org/download/${pdbId}.cif`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      cifText = await resp.text();
+      CIF_CACHE[pdbId] = cifText;
+    }
+
+    // Abort if user switched hero/stage mid-fetch
+    if (CURRENT_3D_KEY !== key) return;
+
+    if (!VIEWER_3D) {
+      viewer3dEl.innerHTML = "";
+      VIEWER_3D = $3Dmol.createViewer(viewer3dEl, {
+        backgroundColor: "#070b14",
+        antialias: true
+      });
+      // Pause auto-spin smoothly the moment the user grabs the molecule so it never fights their hand!
+      viewer3dEl.addEventListener("pointerdown", () => {
+        if (AUTO_SPIN) setAutoSpin(false);
+      });
+    } else {
+      VIEWER_3D.clear();
+    }
+
+    const model = VIEWER_3D.addModel(cifText, "cif");
+    const atoms = model.selectedAtoms({});
+    const chains = [...new Set(atoms.filter(a => !a.hetflag).map(a => a.chain))].sort();
+
+    // Hide waters/solvents completely
+    VIEWER_3D.setStyle({ resn: ["HOH", "WAT", "DOD", "SO4", "GOL", "EDO", "PEG", "CL", "NA"] }, {});
+
+    // Crisp per-chain cartoon coloring
+    if (chains.length <= 1) {
+      VIEWER_3D.setStyle({ hetflag: false }, { cartoon: { color: "spectrum", opacity: 0.94 } });
+    } else {
+      chains.forEach((ch, idx) => {
+        VIEWER_3D.setStyle(
+          { chain: ch, hetflag: false },
+          { cartoon: { color: CHAIN_COLORS[idx % CHAIN_COLORS.length], opacity: 0.92 } }
+        );
+      });
+    }
+
+    // Highlight nucleic acids (DNA/RNA) in bold coral/gold sticks+cartoon
+    VIEWER_3D.setStyle(
+      { resn: ["DA", "DT", "DG", "DC", "A", "U", "G", "C"] },
+      { cartoon: { color: "#f43f5e", thickness: 0.5 }, stick: { radius: 0.16, colorscheme: "Jmol" } }
+    );
+
+    // Highlight non-solvent ligands & catalytic metals in glowing ball-and-stick
+    const ligSel = {
+      hetflag: true,
+      not: { resn: ["HOH", "WAT", "DOD", "SO4", "PO4", "GOL", "EDO", "PEG", "DMS", "CL", "NA", "ACT", "FMT", "MPD", "MES"] }
+    };
+    VIEWER_3D.setStyle(ligSel, {
+      stick: { radius: 0.24, colorscheme: "Jmol" },
+      sphere: { scale: 0.34, colorscheme: "Jmol" }
+    });
+    VIEWER_3D.setStyle(
+      { resn: ["ZN", "MN", "MG", "CA", "FE"] },
+      { sphere: { scale: 0.9, color: "#4ade80" } }
+    );
+
+    const focusSel = buildFocusSelection(focus);
+    let zoomed = false;
+    if (focusSel) {
+      const matchAtoms = model.selectedAtoms(focusSel);
+      if (matchAtoms && matchAtoms.length > 0) {
+        if (focusSel.resn) {
+          // Emphasize ligand + surrounding 4.8-A pocket sidechains in gold!
+          VIEWER_3D.addStyle(
+            { hetflag: false, within: { distance: 4.8, sel: focusSel } },
+            { stick: { radius: 0.14, color: "#facc15" } }
+          );
+          VIEWER_3D.setStyle(focusSel, {
+            stick: { radius: 0.28, colorscheme: "Jmol" },
+            sphere: { scale: 0.38, color: "#f43f5e" }
+          });
+          VIEWER_3D.zoomTo(focusSel, 700);
+          VIEWER_3D.zoom(0.78, 400);
+        } else {
+          VIEWER_3D.zoomTo(focusSel, 700);
+        }
+        zoomed = true;
+      }
+    }
+    if (!zoomed) {
+      VIEWER_3D.zoomTo({}, 600);
+    }
+
+    VIEWER_3D.resize();
+    VIEWER_3D.render();
+    if (AUTO_SPIN) {
+      VIEWER_3D.spin("y", 0.42);
+    }
+    updateModeBadge();
+  } catch (err) {
+    console.error("3Dmol load failed:", err);
+    document.getElementById("dockHint").textContent = `Could not fetch ${pdbId}.cif from RCSB — switched to ray-traced PyMOL MP4.`;
+    setRenderMode("mp4");
+  } finally {
+    loadingPill.classList.remove("show");
+  }
+}
+
+function syncVideoLayer() {
+  if (RENDER_MODE !== "mp4") return;
+  const st = HERO.stages.find(s => s.id === ACTIVE_STAGE_ID);
+  if (st) {
+    ambientVid.classList.add("hidden-vid");
+    stageVid.classList.remove("hidden-vid");
+    const targetSrc = `${CONFIG.releaseBase}/${st.video}`;
+    if (stageVid.src !== targetSrc) {
+      stageVid.poster = `${CONFIG.releaseBase}/${st.poster}`;
+      stageVid.src = targetSrc;
+      stageVid.play().catch(() => {});
+    }
+  } else {
+    stageVid.classList.add("hidden-vid");
+    ambientVid.classList.remove("hidden-vid");
+    ambientVid.play().catch(() => {});
+  }
+}
+
 async function loadHero(hero) {
   HERO = hero;
   ESSAY_MODE = false;
+  ESSAY_STAGE_IDX = 0;
   ACTIVE_STAGE_ID = null;
   ACTIVE_TURN_IDX = -1;
-  closeLive3D(false);
+  CURRENT_3D_KEY = "";
 
   document.querySelectorAll(".hero-tab").forEach(t =>
     t.classList.toggle("active", Number(t.dataset.ep) === hero.ep)
   );
   document.getElementById("essayToggleBtn").classList.remove("active-essay");
-  document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay Mode";
+  document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay";
 
   document.getElementById("epTitle").textContent = hero.title;
   document.getElementById("epSub").textContent = hero.subtitle;
   document.getElementById("epLinks").innerHTML = `
     <a class="chip-link" href="../?hub=${hero.hub}">← Back to ${hero.hubTitle}</a>
     <a class="chip-link" href="${CONFIG.releaseBase}/${hero.pse}" download>🧪 Download PyMOL .pse</a>
-    <a class="chip-link" href="https://www.rcsb.org/structure/${hero.pdbs[0]}" target="_blank" rel="noopener">🧬 PDBs: ${hero.pdbs.join(", ")}</a>
+    <a class="chip-link" href="https://www.rcsb.org/structure/${hero.pdbs[0]}" target="_blank" rel="noopener">🧬 RCSB PDB: ${hero.pdbs.join(", ")}</a>
   `;
 
-  // Load ambient Stage 0 video
+  // Preload ambient Stage 0 video for MP4 toggle
   ambientVid.poster = `${CONFIG.releaseBase}/${hero.ambientPoster}`;
   ambientVid.src = `${CONFIG.releaseBase}/${hero.ambientVideo}`;
-  ambientVid.play().catch(() => {});
-  stageVid.classList.add("hidden-vid");
 
   // Load audio
   audioEl.pause();
@@ -499,9 +709,17 @@ async function loadHero(hero) {
   document.getElementById("playBtn").textContent = "▶";
   document.getElementById("timecode").textContent = `00:00 / ${fmt(hero.duration)}`;
 
-  // Build scrubber markers & stage strip
   renderMarkers();
   renderStageStrip();
+
+  // Immediately launch Interactive Spinning 3D of Stage 1 (zero text blocking!)
+  setAutoSpin(true);
+  if (RENDER_MODE === "3d") {
+    const firstSt = hero.stages[0];
+    load3DModel(firstSt.livePdb || hero.pdbs[0], firstSt.liveFocus || "", true);
+  } else {
+    syncVideoLayer();
+  }
 
   // Load Whisper transcript
   const scrollBox = document.getElementById("transcriptScroll");
@@ -519,6 +737,7 @@ async function loadHero(hero) {
       el.onclick = () => {
         ESSAY_MODE = false;
         document.getElementById("essayToggleBtn").classList.remove("active-essay");
+        document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay";
         audioEl.currentTime = t.startTime;
         audioEl.play().catch(() => {});
       };
@@ -606,31 +825,31 @@ function renderStageStrip() {
 function jumpToStage(st) {
   ESSAY_MODE = false;
   document.getElementById("essayToggleBtn").classList.remove("active-essay");
-  document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay Mode";
+  document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay";
   audioEl.currentTime = st.start + 0.2;
   audioEl.play().catch(() => {});
   updateDirector(st.start + 0.2);
 }
 
 function showMolecularStage(st) {
-  ACTIVE_MODE = "stage";
-  modeBadge.className = "mode-badge";
-  modeBadge.textContent = `🧬 Stage ${st.stageNum} of ${HERO.stages.length} · ${st.pdbs.join(" + ")}`;
-  ambientPane.classList.remove("visible");
-  mathPane.classList.remove("visible");
-  stageCaption.classList.remove("hidden");
+  mathDock.classList.remove("visible");
+  const changed = ACTIVE_STAGE_ID !== st.id;
+  ACTIVE_STAGE_ID = st.id;
 
-  if (ACTIVE_STAGE_ID !== st.id) {
-    ACTIVE_STAGE_ID = st.id;
-    stageVid.poster = `${CONFIG.releaseBase}/${st.poster}`;
-    stageVid.src = `${CONFIG.releaseBase}/${st.video}`;
-    stageVid.play().catch(() => {});
+  document.getElementById("dockKicker").textContent = `Stage ${st.stageNum} of ${HERO.stages.length} · PDB ${st.pdbs.join(" + ")} (${fmt(st.start)} – ${fmt(st.end)})`;
+  document.getElementById("dockTitle").textContent = st.title;
+  document.getElementById("dockDesc").textContent = st.caption;
+  document.getElementById("dockPills").innerHTML = st.contacts.map(c => `<span class="contact-pill">${c}</span>`).join("");
+
+  if (RENDER_MODE === "3d") {
+    if (changed) {
+      setAutoSpin(true);
+      load3DModel(st.livePdb || HERO.pdbs[0], st.liveFocus || "", false);
+    }
+  } else {
+    syncVideoLayer();
   }
-  stageVid.classList.remove("hidden-vid");
-
-  document.getElementById("capTitle").textContent = st.title;
-  document.getElementById("capDesc").textContent = st.caption;
-  document.getElementById("capPills").innerHTML = st.contacts.map(c => `<span class="contact-pill">${c}</span>`).join("");
+  updateModeBadge();
 
   document.querySelectorAll(".stage-card").forEach(c =>
     c.classList.toggle("active", c.dataset.stageId === st.id)
@@ -638,49 +857,36 @@ function showMolecularStage(st) {
 }
 
 function showMathBlackboard(mw, t) {
-  ACTIVE_MODE = "math";
-  ACTIVE_STAGE_ID = null;
-  modeBadge.className = "mode-badge mode-math";
-  modeBadge.textContent = `🧮 Live Worked Math Blackboard`;
-  stageVid.classList.add("hidden-vid");
-  stageCaption.classList.add("hidden");
-  ambientPane.classList.remove("visible");
-  mathPane.classList.add("visible");
-
+  mathDock.classList.add("visible");
   const cards = WORKED_CALCS[HERO.driveId] || [];
   const card = cards[mw.index] || cards[0];
   document.getElementById("mathTitle").textContent = card ? `🧮 ${card.title}` : `🧮 ${mw.label}`;
   const steps = (card && card.steps) ? card.steps : ["Follow along with the hosts' worked calculation aloud."];
   const frac = Math.min(0.99, Math.max(0, (t - mw.start) / Math.max(1, mw.end - mw.start)));
   const activeStep = Math.floor(frac * steps.length);
-  const ul = document.getElementById("mathSteps");
-  ul.innerHTML = steps.map((s, i) => `<li class="${i === activeStep ? "active-step" : ""}"><strong>Step ${i + 1}.</strong> ${s}</li>`).join("");
-
-  document.querySelectorAll(".stage-card").forEach(c => c.classList.remove("active"));
+  document.getElementById("mathSteps").innerHTML = steps
+    .map((s, i) => `<li class="${i === activeStep ? "active-step" : ""}"><strong>Step ${i + 1}.</strong> ${s}</li>`)
+    .join("");
+  updateModeBadge();
 }
 
-function showAmbientBackstage(t) {
-  ACTIVE_MODE = "ambient";
+function showNarrativeContext(t) {
+  mathDock.classList.remove("visible");
   ACTIVE_STAGE_ID = null;
-  modeBadge.className = "mode-badge mode-ambient";
-  modeBadge.textContent = `📖 Ambient Backstage · Narrative Mode`;
-  stageVid.classList.add("hidden-vid");
-  stageCaption.classList.add("hidden");
-  mathPane.classList.remove("visible");
-  ambientPane.classList.add("visible");
 
   const cc = (HERO.contextCards || []).find(c => t >= c.start && t < c.end)
     || (HERO.contextCards && HERO.contextCards[0])
     || { act: "Deep-Dive Narrative", heading: HERO.title, body: HERO.subtitle, badge: HERO.hubTitle };
-  document.getElementById("ambientAct").textContent = cc.act;
-  document.getElementById("ambientHeading").textContent = cc.heading;
-  document.getElementById("ambientBody").textContent = cc.body;
-  document.getElementById("ambientTag").textContent = cc.badge;
 
-  const nextSt = HERO.stages.find(s => s.start > t) || HERO.stages[0];
-  const skipBtn = document.getElementById("ambientSkipBtn");
-  skipBtn.textContent = `🧬 Jump to Stage ${nextSt.stageNum} (${fmt(nextSt.start)}) →`;
-  skipBtn.onclick = () => jumpToStage(nextSt);
+  const firstSt = HERO.stages[0];
+  document.getElementById("dockKicker").textContent = `${cc.act} · ${cc.badge}`;
+  document.getElementById("dockTitle").textContent = cc.heading;
+  document.getElementById("dockDesc").textContent = cc.body;
+  document.getElementById("dockPills").innerHTML = (firstSt ? firstSt.contacts : [])
+    .map(c => `<span class="contact-pill">${c}</span>`).join("");
+
+  if (RENDER_MODE === "mp4") syncVideoLayer();
+  updateModeBadge();
 
   document.querySelectorAll(".stage-card").forEach(c => c.classList.remove("active"));
 }
@@ -691,7 +897,6 @@ function updateDirector(t) {
   document.getElementById("timecode").textContent = `${fmt(t)} / ${fmt(dur)}`;
   document.getElementById("scrubberFill").style.width = `${Math.min(100, (t / dur) * 100)}%`;
 
-  // Sync karaoke transcript turn
   if (TURNS.length) {
     let idx = TURNS.findIndex(tr => t >= tr.startTime && t < tr.endTime);
     if (idx === -1) idx = TURNS.reduce((acc, tr, i) => (t >= tr.startTime ? i : acc), 0);
@@ -707,13 +912,12 @@ function updateDirector(t) {
         cur.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
       const q = TURNS[idx].text;
-      document.getElementById("liveQuote").textContent = `“${q.length > 210 ? q.slice(0, 207) + "…" : q}”`;
+      document.getElementById("liveQuote").textContent = `“${q.length > 220 ? q.slice(0, 217) + "…" : q}”`;
     }
   }
 
   if (ESSAY_MODE) return;
 
-  // Determine active Director Mode
   const activeStage = HERO.stages.find(s => t >= s.start && t < s.end);
   if (activeStage) {
     showMolecularStage(activeStage);
@@ -724,56 +928,30 @@ function updateDirector(t) {
     showMathBlackboard(activeMath, t);
     return;
   }
-  showAmbientBackstage(t);
-}
-
-/* Interactive 3Dmol.js Takeover */
-async function openLive3D() {
-  audioEl.pause();
-  const st = HERO.stages.find(s => s.id === ACTIVE_STAGE_ID) || HERO.stages[ESSAY_STAGE_IDX] || HERO.stages[0];
-  const pdbId = st.livePdb || HERO.pdbs[0];
-  const focus = st.liveFocus || "";
-  const wrap = document.getElementById("live3dWrap");
-  wrap.classList.add("active");
-  modeBadge.className = "mode-badge mode-3d";
-  modeBadge.textContent = `🔬 Live Interactive 3D · PDB ${pdbId}`;
-  document.getElementById("rcsbLink").href = `https://www.rcsb.org/structure/${pdbId}`;
-  document.getElementById("live3dInfo").textContent = `Loading live RCSB PDB ${pdbId}.cif...`;
-
-  const container = document.getElementById("viewer3d");
-  container.innerHTML = "";
-  VIEWER_3D = $3Dmol.createViewer(container, { backgroundColor: "#070b14" });
-  try {
-    const cifText = await fetch(`https://files.rcsb.org/download/${pdbId}.cif`).then(r => r.text());
-    VIEWER_3D.addModel(cifText, "cif");
-    VIEWER_3D.setStyle({}, { cartoon: { color: "spectrum", opacity: 0.92 } });
-    if (focus) {
-      VIEWER_3D.setStyle({ resn: focus }, { stick: { radius: 0.28, colorscheme: "Jmol" }, sphere: { scale: 0.35, color: "#f43f5e" } });
-      VIEWER_3D.zoomTo({ resn: focus }, 900);
-    } else {
-      VIEWER_3D.zoomTo();
-    }
-    VIEWER_3D.spin("y", 0.35);
-    VIEWER_3D.render();
-    document.getElementById("live3dInfo").textContent = `Live RCSB PDB ${pdbId} ${focus ? `(Focused on ${focus})` : ""} · Drag to rotate · Scroll to zoom`;
-  } catch (e) {
-    document.getElementById("live3dInfo").textContent = `Could not fetch ${pdbId}.cif from RCSB — open on RCSB PDB directly.`;
-  }
-}
-
-function closeLive3D(resumeAudio = true) {
-  document.getElementById("live3dWrap").classList.remove("active");
-  if (VIEWER_3D) {
-    try { VIEWER_3D.spin(false); } catch (e) {}
-    VIEWER_3D = null;
-  }
-  if (resumeAudio && !ESSAY_MODE) {
-    audioEl.play().catch(() => {});
-  }
-  if (HERO) updateDirector(audioEl.currentTime || 0);
+  showNarrativeContext(t);
 }
 
 /* Controls Wiring */
+document.getElementById("mode3dBtn").onclick = () => setRenderMode("3d");
+document.getElementById("modeMp4Btn").onclick = () => setRenderMode("mp4");
+document.getElementById("spinBtn").onclick = () => setAutoSpin(!AUTO_SPIN);
+document.getElementById("focusBtn").onclick = () => {
+  if (!VIEWER_3D) return;
+  const focusSel = buildFocusSelection(CURRENT_3D_FOCUS);
+  if (focusSel) {
+    VIEWER_3D.zoomTo(focusSel, 600);
+    if (focusSel.resn) VIEWER_3D.zoom(0.78, 350);
+  } else {
+    VIEWER_3D.zoomTo({}, 500);
+  }
+  VIEWER_3D.render();
+};
+document.getElementById("fullBtn").onclick = () => {
+  if (!VIEWER_3D) return;
+  VIEWER_3D.zoomTo({}, 600);
+  VIEWER_3D.render();
+};
+
 document.getElementById("playBtn").onclick = () => {
   if (audioEl.paused) audioEl.play().catch(() => {});
   else audioEl.pause();
@@ -807,15 +985,19 @@ document.getElementById("essayToggleBtn").onclick = () => {
   btn.classList.toggle("active-essay", ESSAY_MODE);
   if (ESSAY_MODE) {
     audioEl.pause();
-    btn.textContent = "📚 Visual Essay: ON (Click Stages)";
+    btn.textContent = "📚 Visual Essay: ON";
     showMolecularStage(HERO.stages[ESSAY_STAGE_IDX] || HERO.stages[0]);
   } else {
-    btn.textContent = "📚 Visual Essay Mode";
+    btn.textContent = "📚 Visual Essay";
     updateDirector(audioEl.currentTime || 0);
   }
 };
-document.getElementById("open3dBtn").onclick = openLive3D;
-document.getElementById("close3dBtn").onclick = () => closeLive3D(true);
+
+window.addEventListener("resize", () => {
+  if (VIEWER_3D) {
+    try { VIEWER_3D.resize(); VIEWER_3D.render(); } catch (e) {}
+  }
+});
 
 boot();
 </script>
