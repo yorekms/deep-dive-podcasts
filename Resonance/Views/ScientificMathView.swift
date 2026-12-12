@@ -427,31 +427,34 @@ struct WorkedCalculationCard: View {
                         }
                     }
 
-                    // Highlighted Serif Equation Callout Box(es)
+                    // Highlighted Serif Equation Callout Box(es) — wraps cleanly on phone screens with zero horizontal swiping
                     if !parsed.equations.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
                             ForEach(parsed.equations, id: \.self) { eq in
-                                HStack(spacing: 0) {
+                                Text(
+                                    ScientificMathFormatter.attributedMath(
+                                        eq,
+                                        baseSize: 14.5,
+                                        baseWeight: .medium,
+                                        baseDesign: .serif,
+                                        baseColor: .white,
+                                        accentColor: ResonancePalette.cyan,
+                                        isEquationBox: true
+                                    )
+                                )
+                                .lineSpacing(4)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.leading, 14)
+                                .padding(.trailing, 11)
+                                .padding(.vertical, 9)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(ResonancePalette.cardElevated.opacity(0.9))
+                                .overlay(alignment: .leading) {
                                     Rectangle()
                                         .fill(ResonancePalette.purple)
                                         .frame(width: 3)
-                                    ScrollView(.horizontal, showsIndicators: false) {
-                                        Text(
-                                            ScientificMathFormatter.attributedMath(
-                                                eq,
-                                                baseSize: 14.5,
-                                                baseWeight: .medium,
-                                                baseDesign: .serif,
-                                                baseColor: .white,
-                                                accentColor: ResonancePalette.cyan,
-                                                isEquationBox: true
-                                            )
-                                        )
-                                        .padding(.horizontal, 11)
-                                        .padding(.vertical, 8)
-                                    }
                                 }
-                                .background(ResonancePalette.cardElevated.opacity(0.9))
                                 .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 9, style: .continuous)
@@ -571,18 +574,16 @@ struct ScientificCitationChipsOnly: View {
     var body: some View {
         let items = chips
         if !items.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(items) { item in
-                        Link(destination: item.url) {
-                            Text(item.label)
-                                .font(.caption2.weight(.bold))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(item.color.opacity(0.18))
-                                .foregroundStyle(item.color)
-                                .clipShape(Capsule())
-                        }
+            FlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
+                ForEach(items) { item in
+                    Link(destination: item.url) {
+                        Text(item.label)
+                            .font(.caption2.weight(.bold))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(item.color.opacity(0.18))
+                            .foregroundStyle(item.color)
+                            .clipShape(Capsule())
                     }
                 }
             }

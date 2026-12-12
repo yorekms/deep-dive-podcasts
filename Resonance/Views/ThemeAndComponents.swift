@@ -193,6 +193,60 @@ struct DownloadProgressRing: View {
     }
 }
 
+// MARK: - Native Wrapping FlowLayout (Zero Hidden Horizontal-Scroll Pills)
+
+struct FlowLayout: Layout {
+    var horizontalSpacing: CGFloat = 8
+    var verticalSpacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var currentX: CGFloat = 0
+        var currentY: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var maxRowWidth: CGFloat = 0
+
+        for view in subviews {
+            let size = view.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+            if currentX > 0 && currentX + size.width > maxWidth {
+                maxRowWidth = max(maxRowWidth, currentX - horizontalSpacing)
+                currentX = 0
+                currentY += rowHeight + verticalSpacing
+                rowHeight = 0
+            }
+            currentX += size.width + horizontalSpacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        maxRowWidth = max(maxRowWidth, max(0, currentX - horizontalSpacing))
+        return CGSize(
+            width: maxWidth.isFinite ? maxWidth : maxRowWidth,
+            height: currentY + rowHeight
+        )
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let maxWidth = bounds.width
+        var x = bounds.minX
+        var y = bounds.minY
+        var rowHeight: CGFloat = 0
+
+        for view in subviews {
+            let size = view.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+            if x > bounds.minX && (x - bounds.minX) + size.width > maxWidth {
+                x = bounds.minX
+                y += rowHeight + verticalSpacing
+                rowHeight = 0
+            }
+            view.place(
+                at: CGPoint(x: x, y: y),
+                proposal: ProposedViewSize(width: min(size.width, maxWidth), height: size.height)
+            )
+            x += size.width + horizontalSpacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
+}
+
 // MARK: - Auto-Extracted NCT / PDB / PMID Quick-Jump Chips
 
 struct ScientificCitationText: View {
@@ -268,21 +322,19 @@ struct ScientificCitationText: View {
 
             let links = extractedLinks
             if !links.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(links) { item in
-                            Link(destination: item.url) {
-                                Text(item.label)
-                                    .font(.caption2.weight(.bold))
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
-                                    .background(chipColor(item.tint).opacity(0.18))
-                                    .foregroundStyle(chipColor(item.tint))
-                                    .overlay(
-                                        Capsule().stroke(chipColor(item.tint).opacity(0.45), lineWidth: 1)
-                                    )
-                                    .clipShape(Capsule())
-                            }
+                FlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
+                    ForEach(links) { item in
+                        Link(destination: item.url) {
+                            Text(item.label)
+                                .font(.caption2.weight(.bold))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(chipColor(item.tint).opacity(0.18))
+                                .foregroundStyle(chipColor(item.tint))
+                                .overlay(
+                                    Capsule().stroke(chipColor(item.tint).opacity(0.45), lineWidth: 1)
+                                )
+                                .clipShape(Capsule())
                         }
                     }
                 }
@@ -375,15 +427,13 @@ struct TrialDossierView: View {
                 .buttonStyle(.plain)
             }
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    dossierTabPill(0, "1. Compound & PDB Logic")
-                    dossierTabPill(1, "2. Predecessor Graveyard")
-                    dossierTabPill(2, "3. Comparator Audit")
-                    dossierTabPill(3, "4. Stipulations & Falsification")
-                    if hasWarts {
-                        dossierTabPill(4, "5. Warts & Retractions", tint: wTint)
-                    }
+            FlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
+                dossierTabPill(0, "1. Compound & PDB Logic")
+                dossierTabPill(1, "2. Predecessor Graveyard")
+                dossierTabPill(2, "3. Comparator Audit")
+                dossierTabPill(3, "4. Stipulations & Falsification")
+                if hasWarts {
+                    dossierTabPill(4, "5. Warts & Retractions", tint: wTint)
                 }
             }
 

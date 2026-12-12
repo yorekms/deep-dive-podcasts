@@ -485,42 +485,40 @@ struct NowPlayingView: View {
                         )
                     }
 
-                    // Companion Research Drawers (+ Save Moment, Dossier, Math, Sources & PDBs, Transcript, Moments, Recap, Quiz)
+                    // Companion Research Drawers — wrapped via FlowLayout so Math, Recap & Vocab, Quiz, Moments, etc. are always visible
                     let calcs = catalog.workedCalculations(for: ep.driveId)
                     let epMoments = player.moments(for: ep.driveId)
 
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            Button {
-                                captureCurrentMoment(for: ep)
-                            } label: {
-                                Label("Save Moment", systemImage: "bookmark.fill")
-                                    .font(.caption.weight(.bold))
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
-                                    .background(ResonancePalette.amber.opacity(0.18))
-                                    .foregroundStyle(ResonancePalette.amber)
-                                    .clipShape(Capsule())
-                                    .overlay(Capsule().stroke(ResonancePalette.amber.opacity(0.45), lineWidth: 1))
-                            }
-                            .buttonStyle(.plain)
-
-                            if ep.trial != nil {
-                                drawerPill(.dossier, "Trial Dossier", icon: "flask.fill", tint: ResonancePalette.emerald)
-                            }
-                            if !calcs.isEmpty {
-                                drawerPill(.math, "Math (\(calcs.count))", icon: "function", tint: ResonancePalette.purple)
-                            }
-                            if !ep.sources.isEmpty || !ep.pdbs.isEmpty {
-                                drawerPill(.sources, "Sources (\(ep.sources.count + ep.pdbs.count))", icon: "doc.text.fill", tint: ResonancePalette.cyan)
-                            }
-                            drawerPill(.transcript, "Transcript", icon: "text.bubble.fill", tint: ResonancePalette.cyan)
-                            if !epMoments.isEmpty {
-                                drawerPill(.moments, "Moments (\(epMoments.count))", icon: "bookmark.circle.fill", tint: ResonancePalette.amber)
-                            }
-                            drawerPill(.recap, "Recap & Vocab", icon: "sparkles", tint: ResonancePalette.amber)
-                            drawerPill(.quiz, "Quiz", icon: "brain.head.profile", tint: ResonancePalette.purple)
+                    FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
+                        Button {
+                            captureCurrentMoment(for: ep)
+                        } label: {
+                            Label("Save Moment", systemImage: "bookmark.fill")
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(ResonancePalette.amber.opacity(0.18))
+                                .foregroundStyle(ResonancePalette.amber)
+                                .clipShape(Capsule())
+                                .overlay(Capsule().stroke(ResonancePalette.amber.opacity(0.45), lineWidth: 1))
                         }
+                        .buttonStyle(.plain)
+
+                        if ep.trial != nil {
+                            drawerPill(.dossier, "Trial Dossier", icon: "flask.fill", tint: ResonancePalette.emerald)
+                        }
+                        if !calcs.isEmpty {
+                            drawerPill(.math, "Math (\(calcs.count))", icon: "function", tint: ResonancePalette.purple)
+                        }
+                        if !ep.sources.isEmpty || !ep.pdbs.isEmpty {
+                            drawerPill(.sources, "Sources (\(ep.sources.count + ep.pdbs.count))", icon: "doc.text.fill", tint: ResonancePalette.cyan)
+                        }
+                        drawerPill(.transcript, "Transcript", icon: "text.bubble.fill", tint: ResonancePalette.cyan)
+                        if !epMoments.isEmpty {
+                            drawerPill(.moments, "Moments (\(epMoments.count))", icon: "bookmark.circle.fill", tint: ResonancePalette.amber)
+                        }
+                        drawerPill(.recap, "Recap & Vocab", icon: "sparkles", tint: ResonancePalette.amber)
+                        drawerPill(.quiz, "Quiz", icon: "brain.head.profile", tint: ResonancePalette.purple)
                     }
 
                     // 1-Tap Moment Saved Toast (tap to add a note right away)
@@ -729,7 +727,7 @@ struct NowPlayingView: View {
         }
         .sheet(isPresented: $showSpeedSheet) {
             PlaybackSpeedSheet(player: player)
-                .presentationDetents([.height(275)])
+                .presentationDetents([.height(315)])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showSleepSheet) {
@@ -1325,24 +1323,22 @@ private struct PlaybackSpeedSheet: View {
             )
             .tint(ResonancePalette.cyan)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(AudioPlayerEngine.quickSpeedPresets, id: \.self) { preset in
-                        let selected = abs(player.playbackRate - preset) < 0.02
-                        Button {
-                            Haptics.selection()
-                            player.playbackRate = preset
-                        } label: {
-                            Text(String(format: "%g×", preset))
-                                .font(.caption.monospacedDigit().weight(.heavy))
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
-                                .background(selected ? ResonancePalette.cyan : ResonancePalette.card)
-                                .foregroundStyle(selected ? .black : .white)
-                                .clipShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
+            FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
+                ForEach(AudioPlayerEngine.quickSpeedPresets, id: \.self) { preset in
+                    let selected = abs(player.playbackRate - preset) < 0.02
+                    Button {
+                        Haptics.selection()
+                        player.playbackRate = preset
+                    } label: {
+                        Text(String(format: "%g×", preset))
+                            .font(.caption.monospacedDigit().weight(.heavy))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(selected ? ResonancePalette.cyan : ResonancePalette.card)
+                            .foregroundStyle(selected ? .black : .white)
+                            .clipShape(Capsule())
                     }
+                    .buttonStyle(.plain)
                 }
             }
         }
