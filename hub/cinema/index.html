@@ -46,7 +46,11 @@
     background: linear-gradient(90deg, rgba(74,222,128,0.18), rgba(56,189,248,0.22));
     border: 1px solid rgba(74,222,128,0.45); color: var(--emerald);
   }
-  .hero-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hero-tabs {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    max-height: 78px; overflow-y: auto; padding-right: 4px;
+    scrollbar-width: thin; scrollbar-color: rgba(56,189,248,0.35) transparent;
+  }
   .hero-tab {
     background: var(--panel); color: var(--muted); border: 1px solid var(--border);
     padding: 7px 13px; border-radius: 10px; font-size: 0.83rem; font-weight: 600;
@@ -320,6 +324,7 @@
           <button class="tool-btn active" id="mode3dBtn" title="Grab, spin, and zoom live RCSB 3D structure while audio plays">🔬 Live 3D</button>
           <button class="tool-btn" id="modeMp4Btn" title="Switch to pre-rendered ray-traced PyMOL video animation">🎬 PyMOL MP4</button>
           <button class="tool-btn" id="styleBtn" title="Toggle Space-Filled VDW Spheres (80 nm Mesoscale style) vs Ribbon Cartoon">⚛️ Space-Fill</button>
+          <button class="tool-btn active-cyan" id="memBtn" title="Toggle 3D Lipid Bilayer &amp; Synaptic Vesicle Membrane Context">🧱 Membrane: ON</button>
           <button class="tool-btn active-cyan" id="spinBtn" title="Toggle gentle continuous rotation">🔄 Auto-Spin: ON</button>
           <button class="tool-btn" id="focusBtn" title="Zoom directly onto the active site / ligand">🎯 Pocket</button>
           <button class="tool-btn" id="fullBtn" title="Zoom out to full protein complex">🌐 Full</button>
@@ -418,7 +423,23 @@ let CURRENT_3D_KEY = "";
 let CURRENT_3D_PDB = "";
 let CURRENT_3D_FOCUS = "";
 let STYLE_MODE = "cartoon"; // "cartoon" | "spacefill"
+let SHOW_MEMBRANE = true;
 const CIF_CACHE = {};
+
+// Single-PDB transmembrane proteins that automatically receive a 3D translucent lipid bilayer slab when Membrane: ON
+const TM_MEMBRANE_PDBS = {
+  "7LGU": { axis: "z", offset: 0 },
+  "7LH2": { axis: "z", offset: 0 },
+  "7USW": { axis: "z", offset: -8 },
+  "7JGC": { axis: "z", offset: -42 },
+  "8SS9": { axis: "z", offset: -28 },
+  "8VGN": { axis: "z", offset: -18 },
+  "7EPZ": { axis: "z", offset: -14 },
+  "5EQI": { axis: "z", offset: 0 },
+  "3JC2": { axis: "y", offset: 0 },
+  "3ODU": { axis: "z", offset: 0 },
+  "4RWS": { axis: "z", offset: 0 }
+};
 
 const CHAIN_COLORS = ["#38bdf8", "#f43f5e", "#10b981", "#f59e0b", "#a855f7", "#2dd4bf", "#fb7185", "#818cf8"];
 
@@ -492,11 +513,36 @@ function setStyleMode(style, reload = true) {
   }
 }
 
+function setMembraneMode(enabled, reload = true) {
+  SHOW_MEMBRANE = !!enabled;
+  const btn = document.getElementById("memBtn");
+  if (btn) {
+    btn.textContent = SHOW_MEMBRANE ? "🧱 Membrane: ON" : "🧱 Membrane: OFF";
+    btn.classList.toggle("active-cyan", SHOW_MEMBRANE);
+  }
+  if (reload && RENDER_MODE === "3d" && CURRENT_3D_PDB) {
+    if (/\.pdb$/i.test(CURRENT_3D_PDB) && VIEWER_3D) {
+      // Zero-latency in-place style toggle without re-parsing the composite PDB!
+      if (SHOW_MEMBRANE) {
+        VIEWER_3D.setStyle({ resn: "LIP" }, { sphere: { radius: 5.7, color: "#c2955a", opacity: 0.96 } });
+        VIEWER_3D.setStyle({ resn: "LPT" }, { sphere: { radius: 5.3, color: "#475569", opacity: 0.72 } });
+        VIEWER_3D.setStyle({ resn: "VES" }, { sphere: { radius: 6.4, color: "#e5b869", opacity: 0.90 } });
+      } else {
+        VIEWER_3D.setStyle({ resn: ["LIP", "LPT", "VES"] }, {});
+      }
+      VIEWER_3D.render();
+    } else {
+      load3DModel(CURRENT_3D_PDB, CURRENT_3D_FOCUS, true);
+    }
+  }
+}
+
 function setRenderMode(mode) {
   RENDER_MODE = mode;
   document.getElementById("mode3dBtn").classList.toggle("active", mode === "3d");
   document.getElementById("modeMp4Btn").classList.toggle("active-cyan", mode === "mp4");
   document.getElementById("styleBtn").style.display = mode === "3d" ? "" : "none";
+  document.getElementById("memBtn").style.display = mode === "3d" ? "" : "none";
   document.getElementById("spinBtn").style.display = mode === "3d" ? "" : "none";
   document.getElementById("focusBtn").style.display = mode === "3d" ? "" : "none";
   document.getElementById("fullBtn").style.display = mode === "3d" ? "" : "none";
@@ -574,7 +620,7 @@ function buildFocusSelection(focus) {
 
 async function load3DModel(pdbId, focus = "", forceReload = false) {
   if (!pdbId) return;
-  const key = `${pdbId}::${focus}::${STYLE_MODE}`;
+  const key = `${pdbId}::${focus}::${STYLE_MODE}::${SHOW_MEMBRANE ? "mem" : "nomem"}`;
   if (!forceReload && key === CURRENT_3D_KEY && VIEWER_3D) {
     if (AUTO_SPIN) VIEWER_3D.spin("y", 0.42);
     return;
@@ -648,18 +694,18 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
       });
     }
 
-    // Highlight nucleic acids (DNA/RNA) in bold coral/gold
+    // Highlight nucleic acids (DNA/RNA) in bold coral/indigo
     VIEWER_3D.setStyle(
       { resn: ["DA", "DT", "DG", "DC", "A", "U", "G", "C"] },
       useSpaceFill
-        ? { sphere: { color: "#f43f5e", scale: 1.0 } }
-        : { cartoon: { color: "#f43f5e", thickness: 0.5 }, stick: { radius: 0.16, colorscheme: "Jmol" } }
+        ? { sphere: { color: isCustomPdb ? "#6366f1" : "#f43f5e", scale: isCustomPdb ? 2.85 : 1.0 } }
+        : (isCustomPdb ? { cartoon: { style: "trace", thickness: 1.0, color: "#6366f1" } } : { cartoon: { color: "#f43f5e", thickness: 0.5 }, stick: { radius: 0.16, colorscheme: "Jmol" } })
     );
 
     // Highlight non-solvent ligands & catalytic metals in glowing ball-and-stick
     const ligSel = {
       hetflag: true,
-      not: { resn: ["HOH", "WAT", "DOD", "SO4", "PO4", "GOL", "EDO", "PEG", "DMS", "CL", "NA", "ACT", "FMT", "MPD", "MES"] }
+      not: { resn: ["HOH", "WAT", "DOD", "SO4", "PO4", "GOL", "EDO", "PEG", "DMS", "CL", "NA", "ACT", "FMT", "MPD", "MES", "LIP", "LPT", "VES", "ION", "SSB"] }
     };
     VIEWER_3D.setStyle(ligSel, {
       stick: { radius: 0.24, colorscheme: "Jmol" },
@@ -669,6 +715,52 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
       { resn: ["ZN", "MN", "MG", "CA", "FE"] },
       { sphere: { scale: 0.9, color: "#4ade80" } }
     );
+
+    // Baked 80 nm Mesoscale Lipid Bilayer, 40 nm Synaptic Vesicle, Ion Plumes & Gold S-S / Nascent Peptide
+    if (isCustomPdb) {
+      if (SHOW_MEMBRANE) {
+        // Warm Johannes-Hell / Goodsell bronze-gold phospholipid headgroups
+        VIEWER_3D.setStyle({ resn: "LIP" }, { sphere: { radius: 5.7, color: "#c2955a", opacity: 0.96 } });
+        // Deep hydrophobic acyl-chain bilayer core
+        VIEWER_3D.setStyle({ resn: "LPT" }, { sphere: { radius: 5.3, color: "#475569", opacity: 0.72 } });
+        // Curved 40 nm synaptic vesicle lipid shell (isotropic Fibonacci packing)
+        VIEWER_3D.setStyle({ resn: "VES" }, { sphere: { radius: 6.4, color: "#e5b869", opacity: 0.90 } });
+      } else {
+        VIEWER_3D.setStyle({ resn: ["LIP", "LPT", "VES"] }, {});
+      }
+      // Always render active ion plumes (Ca2+/K+) & golden S-S disulfide welds / nascent polypeptide
+      VIEWER_3D.setStyle({ resn: "ION" }, { sphere: { radius: 3.4, color: "#38bdf8", opacity: 0.96 } });
+      VIEWER_3D.setStyle({ resn: "SSB" }, { sphere: { radius: 4.5, color: "#facc15", opacity: 1.0 } });
+    } else if (SHOW_MEMBRANE && TM_MEMBRANE_PDBS[pdbId.toUpperCase()]) {
+      // Procedural 3D translucent phospholipid bilayer planes for transmembrane single-PDB heroes!
+      const tmCfg = TM_MEMBRANE_PDBS[pdbId.toUpperCase()];
+      const protAtoms = atoms.filter(a => !a.hetflag);
+      if (protAtoms.length > 0) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        for (const a of protAtoms) {
+          if (a.x < minX) minX = a.x; if (a.x > maxX) maxX = a.x;
+          if (a.y < minY) minY = a.y; if (a.y > maxY) maxY = a.y;
+          if (a.z < minZ) minZ = a.z; if (a.z > maxZ) maxZ = a.z;
+        }
+        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, cz = (minZ + maxZ) / 2;
+        const pad = 34;
+        if (tmCfg.axis === "z") {
+          const w = Math.max(95, (maxX - minX) + pad * 2);
+          const h = Math.max(95, (maxY - minY) + pad * 2);
+          const mz = cz + (tmCfg.offset || 0);
+          VIEWER_3D.addBox({ center: { x: cx, y: cy, z: mz + 16 }, dimensions: { w, h, d: 3.2 }, color: "#d4a054", opacity: 0.34 });
+          VIEWER_3D.addBox({ center: { x: cx, y: cy, z: mz }, dimensions: { w, h, d: 28.0 }, color: "#334155", opacity: 0.14 });
+          VIEWER_3D.addBox({ center: { x: cx, y: cy, z: mz - 16 }, dimensions: { w, h, d: 3.2 }, color: "#d4a054", opacity: 0.34 });
+        } else {
+          const w = Math.max(95, (maxX - minX) + pad * 2);
+          const d = Math.max(95, (maxZ - minZ) + pad * 2);
+          const my = cy + (tmCfg.offset || 0);
+          VIEWER_3D.addBox({ center: { x: cx, y: my + 16, z: cz }, dimensions: { w, h: 3.2, d }, color: "#d4a054", opacity: 0.34 });
+          VIEWER_3D.addBox({ center: { x: cx, y: my, z: cz }, dimensions: { w, h: 28.0, d }, color: "#334155", opacity: 0.14 });
+          VIEWER_3D.addBox({ center: { x: cx, y: my - 16, z: cz }, dimensions: { w, h: 3.2, d }, color: "#d4a054", opacity: 0.34 });
+        }
+      }
+    }
 
     const focusSel = buildFocusSelection(focus);
     let zoomed = false;
@@ -991,6 +1083,7 @@ function updateDirector(t) {
 document.getElementById("mode3dBtn").onclick = () => setRenderMode("3d");
 document.getElementById("modeMp4Btn").onclick = () => setRenderMode("mp4");
 document.getElementById("styleBtn").onclick = () => setStyleMode(STYLE_MODE === "spacefill" ? "cartoon" : "spacefill", true);
+document.getElementById("memBtn").onclick = () => setMembraneMode(!SHOW_MEMBRANE, true);
 document.getElementById("spinBtn").onclick = () => setAutoSpin(!AUTO_SPIN);
 document.getElementById("focusBtn").onclick = () => {
   if (!VIEWER_3D) return;
