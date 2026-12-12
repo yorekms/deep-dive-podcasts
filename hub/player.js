@@ -4264,7 +4264,6 @@
             sec: secText || th.domain_pill || ''
           };
         }
-        if (pdAud) btn.setAttribute('data-has-paired-debate', '1');
         var pCnt = th.paper_counts || {};
         var totPapers = srcsT.length || Number(pCnt.total || 0);
         var suppN = srcsT.length ? srcsT.filter(function (s) { return normalizeRoleKey(s.role) === 'supporting'; }).length : Number(pCnt.supp || 0);
@@ -4314,6 +4313,7 @@
           ' data-stance="' + esc(th.stance) + '" data-wave="' + esc(th.wave || 2) + '"' +
           (bpReady || hasAud ? ' data-bp-ready="1"' : '') +
           (hasAud ? ' data-has-audio="1"' : ' data-atlas-only="1"') +
+          (pdAud ? ' data-has-paired-debate="1"' : '') +
           ' data-theory-id="' + esc(ep.id) + '" data-search-extra="' + esc(searchBitsT.join(' ')) + '"' +
           ' class="' + cardClsT + '" style="border-left:3px solid ' + st.color + ';" role="button">' +
           '<span class="crp-ep-top">' +
