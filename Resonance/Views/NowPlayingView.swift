@@ -857,48 +857,14 @@ struct NowPlayingView: View {
                 .foregroundStyle(ResonancePalette.purple)
 
             ForEach(calculations) { calc in
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .top, spacing: 8) {
-                        Text(calc.title)
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.white)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 4)
-                        if let sec = calc.timestampSec {
-                            Button {
-                                Haptics.light()
-                                player.seek(to: sec)
-                                if !player.isPlaying { player.play() }
-                            } label: {
-                                Label(
-                                    calc.timestampLabel ?? TimeFormatter.clock(sec),
-                                    systemImage: "play.fill"
-                                )
-                                .font(.caption2.monospacedDigit().weight(.heavy))
-                                .padding(.horizontal, 9)
-                                .padding(.vertical, 5)
-                                .background(ResonancePalette.purple.opacity(0.2))
-                                .foregroundStyle(ResonancePalette.purple)
-                                .clipShape(Capsule())
-                            }
-                            .buttonStyle(.plain)
-                        }
+                WorkedCalculationCard(
+                    calculation: calc,
+                    knownPdbs: ep.pdbs,
+                    onJumpToTimestamp: { sec in
+                        player.seek(to: sec)
+                        if !player.isPlaying { player.play() }
                     }
-
-                    ForEach(Array(calc.steps.enumerated()), id: \.offset) { idx, step in
-                        HStack(alignment: .top, spacing: 7) {
-                            Text("\(idx + 1).")
-                                .font(.caption2.monospacedDigit().weight(.heavy))
-                                .foregroundStyle(ResonancePalette.cyan)
-                                .frame(minWidth: 16, alignment: .trailing)
-                            ScientificCitationText(text: step, knownPdbs: ep.pdbs)
-                        }
-                    }
-                }
-                .padding(11)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(ResonancePalette.background)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                )
             }
         }
         .padding(14)
