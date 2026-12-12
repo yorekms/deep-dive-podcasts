@@ -318,7 +318,8 @@
         <div class="mode-badge" id="modeBadge">🔬 Live Interactive 3D</div>
         <div class="toolbar-actions">
           <button class="tool-btn active" id="mode3dBtn" title="Grab, spin, and zoom live RCSB 3D structure while audio plays">🔬 Live 3D</button>
-          <button class="tool-btn" id="modeMp4Btn" title="Switch to pre-rendered ray-traced PyMOL video loop">🎬 PyMOL MP4</button>
+          <button class="tool-btn" id="modeMp4Btn" title="Switch to pre-rendered ray-traced PyMOL video animation">🎬 PyMOL MP4</button>
+          <button class="tool-btn" id="styleBtn" title="Toggle Space-Filled VDW Spheres (80 nm Mesoscale style) vs Ribbon Cartoon">⚛️ Space-Fill</button>
           <button class="tool-btn active-cyan" id="spinBtn" title="Toggle gentle continuous rotation">🔄 Auto-Spin: ON</button>
           <button class="tool-btn" id="focusBtn" title="Zoom directly onto the active site / ligand">🎯 Pocket</button>
           <button class="tool-btn" id="fullBtn" title="Zoom out to full protein complex">🌐 Full</button>
@@ -416,9 +417,10 @@ let VIEWER_3D = null;
 let CURRENT_3D_KEY = "";
 let CURRENT_3D_PDB = "";
 let CURRENT_3D_FOCUS = "";
+let STYLE_MODE = "cartoon"; // "cartoon" | "spacefill"
 const CIF_CACHE = {};
 
-const CHAIN_COLORS = ["#38bdf8", "#a855f7", "#2dd4bf", "#f59e0b", "#60a5fa", "#fb7185", "#4ade80", "#818cf8"];
+const CHAIN_COLORS = ["#38bdf8", "#f43f5e", "#10b981", "#f59e0b", "#a855f7", "#2dd4bf", "#fb7185", "#818cf8"];
 
 const audioEl = document.getElementById("audioEl");
 const ambientVid = document.getElementById("ambientVid");
@@ -440,8 +442,12 @@ async function boot() {
   }
   renderHeroTabs();
   const params = new URLSearchParams(location.search);
+  const reqSlug = (params.get("slug") || "").trim();
   const reqEp = Number(params.get("ep"));
-  const initial = CONFIG.heroes.find(h => h.ep === reqEp) || CONFIG.heroes[0];
+  const initial = (reqSlug && CONFIG.heroes.find(h => h.slug === reqSlug))
+    || CONFIG.heroes.find(h => h.ep === reqEp && !h.isShowcase)
+    || CONFIG.heroes.find(h => h.ep === reqEp)
+    || CONFIG.heroes[0];
   await loadHero(initial);
 }
 
@@ -452,10 +458,21 @@ function renderHeroTabs() {
     const b = document.createElement("button");
     b.className = "hero-tab";
     b.dataset.ep = h.ep;
+    b.dataset.slug = h.slug;
+    if (h.isShowcase) {
+      b.style.borderColor = "rgba(244,114,182,0.58)";
+      b.style.color = "#fbcfe8";
+    }
     b.textContent = `${h.icon} ${h.shortLabel}`;
     b.onclick = () => {
       const url = new URL(location.href);
-      url.searchParams.set("ep", h.ep);
+      if (h.isShowcase) {
+        url.searchParams.delete("ep");
+        url.searchParams.set("slug", h.slug);
+      } else {
+        url.searchParams.delete("slug");
+        url.searchParams.set("ep", h.ep);
+      }
       history.replaceState({}, "", url);
       loadHero(h);
     };
@@ -463,10 +480,23 @@ function renderHeroTabs() {
   });
 }
 
+function setStyleMode(style, reload = true) {
+  STYLE_MODE = style === "spacefill" ? "spacefill" : "cartoon";
+  const btn = document.getElementById("styleBtn");
+  if (btn) {
+    btn.textContent = STYLE_MODE === "spacefill" ? "⚛️ Space-Fill: ON" : "🧬 Ribbon";
+    btn.classList.toggle("active-cyan", STYLE_MODE === "spacefill");
+  }
+  if (reload && RENDER_MODE === "3d" && CURRENT_3D_PDB) {
+    load3DModel(CURRENT_3D_PDB, CURRENT_3D_FOCUS, true);
+  }
+}
+
 function setRenderMode(mode) {
   RENDER_MODE = mode;
   document.getElementById("mode3dBtn").classList.toggle("active", mode === "3d");
   document.getElementById("modeMp4Btn").classList.toggle("active-cyan", mode === "mp4");
+  document.getElementById("styleBtn").style.display = mode === "3d" ? "" : "none";
   document.getElementById("spinBtn").style.display = mode === "3d" ? "" : "none";
   document.getElementById("focusBtn").style.display = mode === "3d" ? "" : "none";
   document.getElementById("fullBtn").style.display = mode === "3d" ? "" : "none";
@@ -509,7 +539,13 @@ function getCurrentStageObject() {
 function updateModeBadge() {
   if (!HERO) return;
   const st = getCurrentStageObject();
-  const pdbLabel = (st && st.livePdb) ? st.livePdb : (HERO.pdbs[0] || "");
+  const rawPdb = ACTIVE_STAGE_ID
+    ? ((st && st.livePdb) ? st.livePdb : (HERO.pdbs[0] || ""))
+    : (CURRENT_3D_PDB || HERO.initialLivePdb || (st && st.livePdb) || (HERO.pdbs[0] || ""));
+  const pdbLabel = /\.pdb$/i.test(rawPdb)
+    ? (ACTIVE_STAGE_ID && st && st.pdbs && st.pdbs.length ? st.pdbs.join(" + ") : "80 nm Space-Filled Composite")
+    : rawPdb;
+  const styleTag = STYLE_MODE === "spacefill" ? " · ⚛️ Space-Fill" : "";
   if (mathDock.classList.contains("visible")) {
     modeBadge.className = "mode-badge mode-math";
     modeBadge.textContent = RENDER_MODE === "3d"
@@ -518,8 +554,8 @@ function updateModeBadge() {
   } else if (RENDER_MODE === "3d") {
     modeBadge.className = "mode-badge";
     modeBadge.textContent = ACTIVE_STAGE_ID
-      ? `🔬 Live 3D · Stage ${st.stageNum}/${HERO.stages.length} (${pdbLabel})`
-      : `🔬 Live Interactive 3D · PDB ${pdbLabel}`;
+      ? `🔬 Live 3D${styleTag} · Stage ${st.stageNum}/${HERO.stages.length} (${pdbLabel})`
+      : `🔬 Live Interactive 3D${styleTag} · ${pdbLabel}`;
   } else {
     modeBadge.className = "mode-badge mode-mp4";
     modeBadge.textContent = ACTIVE_STAGE_ID
@@ -538,7 +574,7 @@ function buildFocusSelection(focus) {
 
 async function load3DModel(pdbId, focus = "", forceReload = false) {
   if (!pdbId) return;
-  const key = `${pdbId}::${focus}`;
+  const key = `${pdbId}::${focus}::${STYLE_MODE}`;
   if (!forceReload && key === CURRENT_3D_KEY && VIEWER_3D) {
     if (AUTO_SPIN) VIEWER_3D.spin("y", 0.42);
     return;
@@ -547,13 +583,19 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
   CURRENT_3D_PDB = pdbId;
   CURRENT_3D_FOCUS = focus;
 
-  loadingPill.textContent = `⏳ Loading Live 3D PDB ${pdbId}...`;
+  const isCustomPdb = /\.pdb$/i.test(pdbId);
+  loadingPill.textContent = isCustomPdb
+    ? `⏳ Loading 80 nm Space-Filled Assembly...`
+    : `⏳ Loading Live 3D PDB ${pdbId}...`;
   loadingPill.classList.add("show");
 
   try {
     let cifText = CIF_CACHE[pdbId];
     if (!cifText) {
-      const resp = await fetch(`https://files.rcsb.org/download/${pdbId}.cif`);
+      const fetchUrl = isCustomPdb
+        ? `models/${pdbId}`
+        : `https://files.rcsb.org/download/${pdbId}.cif`;
+      const resp = await fetch(fetchUrl);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       cifText = await resp.text();
       CIF_CACHE[pdbId] = cifText;
@@ -565,7 +607,7 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
     if (!VIEWER_3D) {
       viewer3dEl.innerHTML = "";
       VIEWER_3D = $3Dmol.createViewer(viewer3dEl, {
-        backgroundColor: "#070b14",
+        backgroundColor: "#060a12",
         antialias: true
       });
       // Pause auto-spin smoothly the moment the user grabs the molecule so it never fights their hand!
@@ -576,29 +618,42 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
       VIEWER_3D.clear();
     }
 
-    const model = VIEWER_3D.addModel(cifText, "cif");
+    const model = VIEWER_3D.addModel(cifText, isCustomPdb ? "pdb" : "cif");
     const atoms = model.selectedAtoms({});
     const chains = [...new Set(atoms.filter(a => !a.hetflag).map(a => a.chain))].sort();
 
     // Hide waters/solvents completely
     VIEWER_3D.setStyle({ resn: ["HOH", "WAT", "DOD", "SO4", "GOL", "EDO", "PEG", "CL", "NA"] }, {});
 
-    // Crisp per-chain cartoon coloring
+    const useSpaceFill = (STYLE_MODE === "spacefill");
+    const sphereScale = isCustomPdb ? 2.55 : 1.0;
+
+    // Crisp per-chain Space-Filled VDW or Ribbon Cartoon coloring
     if (chains.length <= 1) {
-      VIEWER_3D.setStyle({ hetflag: false }, { cartoon: { color: "spectrum", opacity: 0.94 } });
+      VIEWER_3D.setStyle(
+        { hetflag: false },
+        useSpaceFill
+          ? { sphere: { color: "spectrum", scale: sphereScale } }
+          : (isCustomPdb ? { cartoon: { style: "trace", thickness: 0.9, color: "spectrum" } } : { cartoon: { color: "spectrum", opacity: 0.94 } })
+      );
     } else {
       chains.forEach((ch, idx) => {
+        const col = CHAIN_COLORS[idx % CHAIN_COLORS.length];
         VIEWER_3D.setStyle(
           { chain: ch, hetflag: false },
-          { cartoon: { color: CHAIN_COLORS[idx % CHAIN_COLORS.length], opacity: 0.92 } }
+          useSpaceFill
+            ? { sphere: { color: col, scale: sphereScale } }
+            : (isCustomPdb ? { cartoon: { style: "trace", thickness: 0.9, color: col } } : { cartoon: { color: col, opacity: 0.92 } })
         );
       });
     }
 
-    // Highlight nucleic acids (DNA/RNA) in bold coral/gold sticks+cartoon
+    // Highlight nucleic acids (DNA/RNA) in bold coral/gold
     VIEWER_3D.setStyle(
       { resn: ["DA", "DT", "DG", "DC", "A", "U", "G", "C"] },
-      { cartoon: { color: "#f43f5e", thickness: 0.5 }, stick: { radius: 0.16, colorscheme: "Jmol" } }
+      useSpaceFill
+        ? { sphere: { color: "#f43f5e", scale: 1.0 } }
+        : { cartoon: { color: "#f43f5e", thickness: 0.5 }, stick: { radius: 0.16, colorscheme: "Jmol" } }
     );
 
     // Highlight non-solvent ligands & catalytic metals in glowing ball-and-stick
@@ -685,8 +740,9 @@ async function loadHero(hero) {
   CURRENT_3D_KEY = "";
 
   document.querySelectorAll(".hero-tab").forEach(t =>
-    t.classList.toggle("active", Number(t.dataset.ep) === hero.ep)
+    t.classList.toggle("active", t.dataset.slug === hero.slug)
   );
+  setStyleMode(hero.defaultStyle === "spacefill" ? "spacefill" : "cartoon", false);
   document.getElementById("essayToggleBtn").classList.remove("active-essay");
   document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay";
 
@@ -716,7 +772,7 @@ async function loadHero(hero) {
   setAutoSpin(true);
   if (RENDER_MODE === "3d") {
     const firstSt = hero.stages[0];
-    load3DModel(firstSt.livePdb || hero.pdbs[0], firstSt.liveFocus || "", true);
+    load3DModel(hero.initialLivePdb || firstSt.livePdb || hero.pdbs[0], hero.initialLivePdb ? "" : (firstSt.liveFocus || ""), true);
   } else {
     syncVideoLayer();
   }
@@ -934,6 +990,7 @@ function updateDirector(t) {
 /* Controls Wiring */
 document.getElementById("mode3dBtn").onclick = () => setRenderMode("3d");
 document.getElementById("modeMp4Btn").onclick = () => setRenderMode("mp4");
+document.getElementById("styleBtn").onclick = () => setStyleMode(STYLE_MODE === "spacefill" ? "cartoon" : "spacefill", true);
 document.getElementById("spinBtn").onclick = () => setAutoSpin(!AUTO_SPIN);
 document.getElementById("focusBtn").onclick = () => {
   if (!VIEWER_3D) return;

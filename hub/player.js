@@ -2149,7 +2149,7 @@
     var dlLink = document.getElementById('crp-dl-link');
     var estudiaLink = document.getElementById('crp-estudia-link');
     var cinemaLink = document.getElementById('crp-cinema-link');
-    var CINEMA_HERO_EPS = { 2348: 1, 3748: 1, 3946: 1, 3953: 1, 3954: 1, 3961: 1, 3962: 1, 3963: 1, 3964: 1, 3971: 1, 3973: 1, 3979: 1, 3980: 1, 3982: 1, 3988: 1, 3989: 1, 3991: 1, 3997: 1, 3998: 1, 4000: 1, 4006: 1, 4007: 1, 4009: 1, 4015: 1 };
+    var CINEMA_HERO_EPS = { 2348: 1, 3602: 1, 3748: 1, 3946: 1, 3953: 1, 3961: 1, 3962: 1, 3963: 1, 3964: 1, 3971: 1, 3973: 1, 3979: 1, 3980: 1, 3982: 1, 3988: 1, 3989: 1, 3991: 1, 3997: 1, 3998: 1, 4000: 1, 4006: 1, 4007: 1, 4009: 1, 4015: 1, 4016: 1, 4017: 1, 4024: 1, 4025: 1, 4026: 1, 4033: 1 };
     var studioLink = document.getElementById('crp-studio-link');
     var transcriptBtn = document.getElementById('crp-transcript-btn');
     var transcriptDrawer = document.getElementById('crp-transcript-drawer');
