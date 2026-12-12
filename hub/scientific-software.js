@@ -1278,7 +1278,7 @@
     au = au || (latestNet && latestNet.author) || {};
     var pat = (netObj && netObj.patronage) || (latestNet && latestNet.patronage) || {};
     var name = au.name || 'Matthew S. Yorek, M.S.';
-    var role = au.role || 'Biomedical Research, Electrophysiology & Data Engineering';
+    var role = au.role || 'Scientist & Biomedical Researcher';
     var email = pat.email || au.email || 'yorekms@gmail.com';
     var orcid = au.orcid || '0000-0002-4737-9367';
     var orcidUrl = au.orcid_url || ('https://orcid.org/' + orcid);
@@ -1346,7 +1346,7 @@
         '<div>' +
           '<div style="font-size:10.5px;font-weight:800;letter-spacing:0.09em;text-transform:uppercase;color:#FBBF24;margin-bottom:3px;">INDEPENDENT OPEN-SCIENCE LAB &middot; ZERO ADS &middot; ZERO PAYWALLS</div>' +
           '<div style="font-size:20px;font-weight:900;color:#FFFFFF;letter-spacing:-0.02em;">Matthew S. Yorek, M.S.</div>' +
-          '<div style="font-size:12.5px;color:#CBD5E1;margin-top:2px;">Biomedical Research, Patch-Clamp Electrophysiology, Multi-Omics &amp; Open Scientific Software</div>' +
+          '<div style="font-size:12.5px;color:#CBD5E1;margin-top:2px;">Scientist &amp; Biomedical Researcher</div>' +
         '</div>' +
         '<button type="button" id="crp-lab-modal-close" style="background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.4);color:#E2E8F0;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">&#10005; Close</button>' +
       '</div>' +

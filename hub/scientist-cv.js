@@ -7,7 +7,7 @@
   var CONFIG = {
     name: 'Matthew S. Yorek, M.S.',
     monogram: 'MY',
-    role: 'Scientist and Biomedical Researcher',
+    role: 'Scientist & Biomedical Researcher',
     location: 'Charlottesville, Virginia',
     tagline: 'Biomolecular Condensate Pharmacology • Ion-Channel & Epilepsy Neurophysiology • Cancer Immunology • Multi-Species Transcriptomics • Bayesian Modeling & Scientific Software',
     email: 'yorekms@gmail.com',
