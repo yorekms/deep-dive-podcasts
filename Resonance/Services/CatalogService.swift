@@ -49,6 +49,10 @@ private struct RawHubJSON: Decodable, Sendable {
     let sections: [RawSection]?
 }
 
+private struct RawWorkedCalculationsJSON: Decodable, Sendable {
+    let episodes: [String: [WorkedCalculation]]?
+}
+
 @MainActor
 final class CatalogService: ObservableObject {
     static let shared = CatalogService()
@@ -78,17 +82,23 @@ final class CatalogService: ObservableObject {
     @Published private(set) var channels: [SubjectChannel] = []
     @Published private(set) var episodes: [PodcastEpisode] = []
     @Published private(set) var populatedSeries: [(EpisodeSeries, Int)] = []
+    @Published private(set) var workedCalculationsByDriveId: [String: [WorkedCalculation]] = [:]
     @Published private(set) var isSyncing: Bool = false
     @Published private(set) var lastSyncError: String?
 
     private var episodeSeriesLookup: [String: Set<EpisodeSeries>] = [:]
     private var lastSavedAt: Date?
     private let cacheFileURL: URL
+    private let workedCalcCacheURL: URL
 
     /// True if cached catalog snapshot is less than 6 hours old (avoids re-downloading 23 MB on every launch; manual ↻ always refreshes!).
     var isCacheFresh: Bool {
         guard !episodes.isEmpty, let saved = lastSavedAt else { return false }
         return Date().timeIntervalSince(saved) < 6 * 3600
+    }
+
+    func workedCalculations(for driveId: String) -> [WorkedCalculation] {
+        workedCalculationsByDriveId[driveId] ?? []
     }
 
     func episodeMatchesSeries(_ driveId: String, _ series: EpisodeSeries) -> Bool {
@@ -120,8 +130,16 @@ final class CatalogService: ObservableObject {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
         let dir = appSupport.appendingPathComponent("ResonanceCatalog", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        self.cacheFileURL = dir.appendingPathComponent("catalog_snapshot_v1.json")
+        self.cacheFileURL = dir.appendingPathComponent("catalog_snapshot_v2.json")
+        self.workedCalcCacheURL = dir.appendingPathComponent("worked_calculations_v1.json")
+        // Clean up legacy v1 cache if present so upgraded installs immediately populate forensic_warts
+        let legacyV1 = dir.appendingPathComponent("catalog_snapshot_v1.json")
+        if !FileManager.default.fileExists(atPath: cacheFileURL.path),
+           FileManager.default.fileExists(atPath: legacyV1.path) {
+            try? FileManager.default.removeItem(at: legacyV1)
+        }
         loadCachedSnapshot()
+        loadCachedWorkedCalculations()
     }
 
     // MARK: - Sync All 15 Subject Hubs
@@ -308,6 +326,35 @@ final class CatalogService: ObservableObject {
         self.lastSavedAt = now
         rebuildSeriesIndex(for: sortedEpisodes)
         saveSnapshot(CatalogSnapshot(savedAt: now, channels: builtChannels, episodes: sortedEpisodes))
+        await refreshWorkedCalculations(bust: bust)
+    }
+
+    func ensureWorkedCalculationsLoaded() async {
+        guard workedCalculationsByDriveId.isEmpty else { return }
+        let bust = Int(Date().timeIntervalSince1970 / 300)
+        await refreshWorkedCalculations(bust: bust)
+    }
+
+    private func refreshWorkedCalculations(bust: Int) async {
+        guard let url = URL(string: "\(Self.baseURL)/hub/data/worked-calculations.json?v=\(bust)") else { return }
+        do {
+            let (data, resp) = try await URLSession.shared.data(from: url)
+            guard let http = resp as? HTTPURLResponse, http.statusCode == 200 else { return }
+            let decoded = try JSONDecoder().decode(RawWorkedCalculationsJSON.self, from: data)
+            guard let map = decoded.episodes, !map.isEmpty else { return }
+            self.workedCalculationsByDriveId = map
+            if let encoded = try? JSONEncoder().encode(map) {
+                try? encoded.write(to: workedCalcCacheURL, options: .atomic)
+            }
+        } catch {
+            // Keep previously cached worked calculations when offline
+        }
+    }
+
+    private func loadCachedWorkedCalculations() {
+        guard let data = try? Data(contentsOf: workedCalcCacheURL),
+              let decoded = try? JSONDecoder().decode([String: [WorkedCalculation]].self, from: data) else { return }
+        self.workedCalculationsByDriveId = decoded
     }
 
     // MARK: - Fetch Transcript & Companion Study Kit

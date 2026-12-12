@@ -130,6 +130,10 @@ final class AudioPlayerEngine: ObservableObject {
     @Published private(set) var progressRevision: Int = 0
     @Published private(set) var favoriteDriveIds: Set<String> = []
     @Published private(set) var recentHistory: [ListeningHistoryEntry] = []
+    @Published private(set) var manualQueue: [PodcastEpisode] = []
+    @Published private(set) var savedMoments: [AudioMoment] = []
+
+    private var didHydrateManualQueue: Bool = false
 
     var isCellularOrConstrained: Bool {
         isOnExpensiveNetwork
@@ -254,6 +258,22 @@ final class AudioPlayerEngine: ObservableObject {
            let decoded = try? JSONDecoder().decode([ListeningHistoryEntry].self, from: histData) {
             recentHistory = decoded
         }
+        if let momData = defaults.data(forKey: "resonance_moments_v1"),
+           let decoded = try? JSONDecoder().decode([AudioMoment].self, from: momData) {
+            savedMoments = decoded
+        }
+    }
+
+    func hydrateManualQueue(from episodes: [PodcastEpisode]) {
+        guard !didHydrateManualQueue, !episodes.isEmpty else { return }
+        didHydrateManualQueue = true
+        guard let ids = defaults.stringArray(forKey: "resonance_manual_queue_v1"), !ids.isEmpty else { return }
+        let byId = Dictionary(uniqueKeysWithValues: episodes.map { ($0.driveId, $0) })
+        let restored = ids.compactMap { byId[$0] }.filter { $0.driveId != activeEpisode?.driveId }
+        if !restored.isEmpty {
+            manualQueue = restored
+            recomputeUpNextIfNeededAfterQueueEdit()
+        }
     }
 
     private func startNetworkPathMonitor() {
@@ -325,7 +345,7 @@ final class AudioPlayerEngine: ObservableObject {
         defaults.string(forKey: "resonance_last_drive_id_v1")
     }
 
-    func loadEpisode(_ episode: PodcastEpisode, playlist: [PodcastEpisode]? = nil, autoPlay: Bool = true, isAutoSkip: Bool = false) {
+    func loadEpisode(_ episode: PodcastEpisode, playlist: [PodcastEpisode]? = nil, autoPlay: Bool = true, isAutoSkip: Bool = false, startAtSeconds: Double? = nil) {
         if let playlist, !playlist.isEmpty {
             self.playlistContext = playlist
         }
@@ -334,6 +354,7 @@ final class AudioPlayerEngine: ObservableObject {
         if let prevId = previousActiveId, prevId != episode.driveId {
             flushPendingAutoDeletes(excluding: episode.driveId)
         }
+        consumeFromManualQueueIfFront(driveId: episode.driveId)
         stallRecoveryTask?.cancel()
         startupWatchdogTask?.cancel()
         prebufferTask?.cancel()
@@ -352,11 +373,18 @@ final class AudioPlayerEngine: ObservableObject {
         defaults.set(episode.driveId, forKey: "resonance_last_drive_id_v1")
         duration = max(60, episode.durationSeconds)
 
-        let savedSec = savedPosition(for: episode.driveId)
-        let shouldRestore = savedSec > 5 && savedSec < (duration - 15)
-        currentTime = shouldRestore ? savedSec : 0
-        if shouldRestore {
-            resumedBannerTime = savedSec
+        let targetInitialSeek: Double?
+        if let explicitStart = startAtSeconds, explicitStart >= 0 {
+            currentTime = min(duration, explicitStart)
+            targetInitialSeek = explicitStart > 1 ? min(duration, explicitStart) : nil
+        } else {
+            let savedSec = savedPosition(for: episode.driveId)
+            let shouldRestore = savedSec > 5 && savedSec < (duration - 15)
+            currentTime = shouldRestore ? savedSec : 0
+            if shouldRestore {
+                resumedBannerTime = savedSec
+            }
+            targetInitialSeek = shouldRestore ? savedSec : nil
         }
 
         // On cold launch (`autoPlay == false`), populate the Player UI cleanly WITHOUT opening remote HTTP
@@ -412,7 +440,7 @@ final class AudioPlayerEngine: ObservableObject {
         updateActionAtItemEnd()
         queuePlayer.insert(item, after: nil)
 
-        observeActiveItem(item, initialSeekSeconds: shouldRestore ? savedSec : nil)
+        observeActiveItem(item, initialSeekSeconds: targetInitialSeek)
         recordHistory(for: episode.driveId)
         recomputeUpNext()
         loadLockScreenArtwork(for: episode)
@@ -421,23 +449,200 @@ final class AudioPlayerEngine: ObservableObject {
         armStartupWatchdog(for: episode.driveId)
     }
 
+    // MARK: - Explicit Up-Next Queue Management (Play Next / Add to Queue / Reorder / Remove)
+
     func playNext(_ episode: PodcastEpisode) {
         guard let cur = activeEpisode else {
             loadEpisode(episode, playlist: CatalogService.shared.episodes, autoPlay: true)
             return
         }
         guard cur.driveId != episode.driveId else { return }
-        if playlistContext.isEmpty {
-            playlistContext = CatalogService.shared.episodes
+        manualQueue.removeAll { $0.driveId == episode.driveId }
+        manualQueue.insert(episode, at: 0)
+        persistManualQueue()
+        recomputeUpNextIfNeededAfterQueueEdit()
+    }
+
+    func addToQueueEnd(_ episode: PodcastEpisode) {
+        guard let cur = activeEpisode else {
+            loadEpisode(episode, playlist: CatalogService.shared.episodes, autoPlay: true)
+            return
         }
-        playlistContext.removeAll { $0.driveId == episode.driveId }
-        if let curIdx = playlistContext.firstIndex(where: { $0.driveId == cur.driveId }) {
-            playlistContext.insert(episode, at: curIdx + 1)
+        guard cur.driveId != episode.driveId else { return }
+        manualQueue.removeAll { $0.driveId == episode.driveId }
+        manualQueue.append(episode)
+        persistManualQueue()
+        recomputeUpNextIfNeededAfterQueueEdit()
+    }
+
+    func removeFromManualQueue(at offsets: IndexSet) {
+        for idx in offsets.sorted(by: >) where manualQueue.indices.contains(idx) {
+            manualQueue.remove(at: idx)
+        }
+        persistManualQueue()
+        recomputeUpNextIfNeededAfterQueueEdit()
+    }
+
+    func removeFromManualQueue(driveId: String) {
+        manualQueue.removeAll { $0.driveId == driveId }
+        persistManualQueue()
+        recomputeUpNextIfNeededAfterQueueEdit()
+    }
+
+    func moveInManualQueue(from source: IndexSet, to destination: Int) {
+        let moving = source.sorted().compactMap { manualQueue.indices.contains($0) ? manualQueue[$0] : nil }
+        let removedBefore = source.filter { $0 < destination }.count
+        for idx in source.sorted(by: >) where manualQueue.indices.contains(idx) {
+            manualQueue.remove(at: idx)
+        }
+        let insertAt = max(0, min(manualQueue.count, destination - removedBefore))
+        manualQueue.insert(contentsOf: moving, at: insertAt)
+        persistManualQueue()
+        recomputeUpNextIfNeededAfterQueueEdit()
+    }
+
+    func clearManualQueue() {
+        guard !manualQueue.isEmpty else { return }
+        manualQueue.removeAll()
+        persistManualQueue()
+        recomputeUpNextIfNeededAfterQueueEdit()
+    }
+
+    func jumpToQueuedEpisode(_ episode: PodcastEpisode) {
+        manualQueue.removeAll { $0.driveId == episode.driveId }
+        persistManualQueue()
+        loadEpisode(episode, autoPlay: true)
+    }
+
+    func autoUpNextPreview(limit: Int = 12) -> [PodcastEpisode] {
+        let primaryList = playlistContext.isEmpty ? CatalogService.shared.episodes : playlistContext
+        guard !primaryList.isEmpty else { return [] }
+        let excluded = Set(([activeEpisode?.driveId].compactMap { $0 }) + manualQueue.map(\.driveId))
+        var result: [PodcastEpisode] = []
+        result.reserveCapacity(limit)
+
+        if let cur = activeEpisode, let idx = primaryList.firstIndex(where: { $0.driveId == cur.driveId }) {
+            for offset in 1..<primaryList.count {
+                let candidate = primaryList[(idx + offset) % primaryList.count]
+                if !excluded.contains(candidate.driveId) {
+                    result.append(candidate)
+                    if result.count >= limit { return result }
+                }
+            }
         } else {
-            playlistContext.insert(cur, at: 0)
-            playlistContext.insert(episode, at: 1)
+            for ep in primaryList where !excluded.contains(ep.driveId) {
+                result.append(ep)
+                if result.count >= limit { return result }
+            }
         }
-        recomputeUpNext()
+
+        if result.count < limit {
+            let already = excluded.union(result.map(\.driveId))
+            for ep in CatalogService.shared.episodes where !already.contains(ep.driveId) {
+                result.append(ep)
+                if result.count >= limit { break }
+            }
+        }
+        return result
+    }
+
+    private func consumeFromManualQueueIfFront(driveId: String) {
+        if manualQueue.first?.driveId == driveId {
+            manualQueue.removeFirst()
+            persistManualQueue()
+        }
+    }
+
+    private func persistManualQueue() {
+        defaults.set(manualQueue.map(\.driveId), forKey: "resonance_manual_queue_v1")
+    }
+
+    private func recomputeUpNextIfNeededAfterQueueEdit() {
+        let oldNextId = upNextEpisode?.driveId
+        let newNext = computeAdjacentEpisode(offset: 1)
+        upNextEpisode = newNext
+        if oldNextId != newNext?.driveId {
+            syncQueuedUpNextItem()
+        }
+    }
+
+    // MARK: - Timestamped Audio Moments (Snipd-Style Highlights & Transcript Quotes)
+
+    @discardableResult
+    func captureMoment(
+        for episode: PodcastEpisode,
+        at timestamp: Double? = nil,
+        speaker: String? = nil,
+        excerpt: String? = nil,
+        note: String? = nil
+    ) -> AudioMoment {
+        let sec = max(0, timestamp ?? livePlaybackTime)
+        let moment = AudioMoment(
+            id: UUID(),
+            driveId: episode.driveId,
+            episodeTitle: episode.splitTitle.headline,
+            channelTitle: episode.channelTitle,
+            timestampSeconds: sec,
+            speaker: speaker,
+            excerpt: excerpt,
+            note: note,
+            createdAt: Date()
+        )
+        savedMoments.insert(moment, at: 0)
+        persistMoments()
+
+        // If captured without an open transcript excerpt, quietly enrich with the matching transcript turn in background
+        if excerpt == nil || excerpt?.isEmpty == true {
+            let momentId = moment.id
+            let driveId = episode.driveId
+            Task { [weak self] in
+                guard let doc = await CatalogService.shared.fetchTranscript(for: driveId),
+                      let turns = doc.transcript, !turns.isEmpty else { return }
+                let matched = turns.first(where: { sec >= $0.startTime && sec <= $0.endTime })
+                    ?? turns.min(by: { abs($0.startTime - sec) < abs($1.startTime - sec) })
+                guard let turn = matched, abs(turn.startTime - sec) <= 90 else { return }
+                await MainActor.run {
+                    guard let self, let idx = self.savedMoments.firstIndex(where: { $0.id == momentId }) else { return }
+                    self.savedMoments[idx].speaker = turn.speaker
+                    self.savedMoments[idx].excerpt = turn.text
+                    self.persistMoments()
+                }
+            }
+        }
+        return moment
+    }
+
+    func updateMomentNote(id: UUID, note: String?) {
+        guard let idx = savedMoments.firstIndex(where: { $0.id == id }) else { return }
+        let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines)
+        savedMoments[idx].note = (trimmed?.isEmpty == true) ? nil : trimmed
+        persistMoments()
+    }
+
+    func deleteMoment(id: UUID) {
+        savedMoments.removeAll { $0.id == id }
+        persistMoments()
+    }
+
+    func moments(for driveId: String) -> [AudioMoment] {
+        savedMoments.filter { $0.driveId == driveId }
+    }
+
+    func jumpToMoment(_ moment: AudioMoment, catalog: CatalogService) {
+        if activeEpisode?.driveId == moment.driveId {
+            seek(to: moment.timestampSeconds)
+            if !isPlaying { play() }
+            return
+        }
+        if let ep = catalog.episodes.first(where: { $0.driveId == moment.driveId }) {
+            loadEpisode(ep, playlist: catalog.episodes, autoPlay: true, startAtSeconds: moment.timestampSeconds)
+        }
+    }
+
+    private func persistMoments() {
+        if let data = try? JSONEncoder().encode(savedMoments) {
+            defaults.set(data, forKey: "resonance_moments_v1")
+        }
     }
 
     func togglePlayPause() {
@@ -885,6 +1090,7 @@ final class AudioPlayerEngine: ObservableObject {
 
         activeEpisode = nextEp
         defaults.set(nextEp.driveId, forKey: "resonance_last_drive_id_v1")
+        consumeFromManualQueueIfFront(driveId: nextEp.driveId)
         flushPendingAutoDeletes(excluding: nextEp.driveId)
         recordHistory(for: nextEp.driveId)
         currentTime = 0
@@ -1041,6 +1247,11 @@ final class AudioPlayerEngine: ObservableObject {
     }
 
     private func computeAdjacentEpisode(offset: Int) -> PodcastEpisode? {
+        if offset == 1,
+           let manualNext = manualQueue.first(where: { $0.driveId != activeEpisode?.driveId }) {
+            return manualNext
+        }
+
         let primaryList = playlistContext.isEmpty ? CatalogService.shared.episodes : playlistContext
         if let cur = activeEpisode, primaryList.count > 1,
            let idx = primaryList.firstIndex(where: { $0.driveId == cur.driveId }) {

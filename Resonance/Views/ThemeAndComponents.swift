@@ -290,14 +290,26 @@ struct ScientificCitationText: View {
     }
 }
 
-// MARK: - Reusable 4-Tab Clinical Trial Dossier Card
+// MARK: - Reusable 5-Tab Clinical Trial Dossier Card
 
 struct TrialDossierView: View {
     let episode: PodcastEpisode
     let dossier: TrialDossier
     @State private var selectedTab: Int = 0
 
+    private func wartsTint(for level: String?) -> Color {
+        switch (level ?? "").lowercased() {
+        case "retracted-withdrawn": return Color.red
+        case "major-wart": return Color.orange
+        case "caution": return ResonancePalette.amber
+        default: return ResonancePalette.cyan
+        }
+    }
+
     var body: some View {
+        let hasWarts = dossier.forensicWarts != nil
+        let wTint = wartsTint(for: dossier.forensicWarts?.alertLevel)
+
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
@@ -329,12 +341,40 @@ struct TrialDossierView: View {
                 }
             }
 
+            if let warts = dossier.forensicWarts, let badge = warts.badgeLabel, !badge.isEmpty {
+                Button {
+                    Haptics.selection()
+                    selectedTab = 4
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(badge)
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(wTint)
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(2)
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(wTint)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(wTint.opacity(0.14))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(wTint.opacity(0.35), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     dossierTabPill(0, "1. Compound & PDB Logic")
                     dossierTabPill(1, "2. Predecessor Graveyard")
                     dossierTabPill(2, "3. Comparator Audit")
                     dossierTabPill(3, "4. Stipulations & Falsification")
+                    if hasWarts {
+                        dossierTabPill(4, "5. Warts & Retractions", tint: wTint)
+                    }
                 }
             }
 
@@ -361,7 +401,7 @@ struct TrialDossierView: View {
                         text: dossier.comparatorAudit ?? "See Sources & Episode Overview for comparator arm architecture.",
                         knownPdbs: episode.pdbs
                     )
-                default:
+                case 3:
                     if let stip = dossier.keyStipulations, !stip.isEmpty {
                         Text("KEY PROTOCOL STIPULATIONS")
                             .font(.caption2.weight(.heavy))
@@ -382,6 +422,33 @@ struct TrialDossierView: View {
                             .foregroundStyle(Color.pink)
                         ScientificCitationText(text: fals, knownPdbs: episode.pdbs)
                     }
+                default:
+                    if let warts = dossier.forensicWarts {
+                        if let rec = warts.retractionAndRegulatoryRecord, !rec.isEmpty {
+                            Text("RETRACTION & REGULATORY RECORD")
+                                .font(.caption2.weight(.heavy))
+                                .foregroundStyle(wTint)
+                            ScientificCitationText(text: rec, knownPdbs: episode.pdbs)
+                        }
+                        if let mistakes = warts.scientificAndProtocolMistakes, !mistakes.isEmpty {
+                            Divider().overlay(ResonancePalette.border)
+                            Text("SCIENTIFIC & PROTOCOL MISTAKES")
+                                .font(.caption2.weight(.heavy))
+                                .foregroundStyle(ResonancePalette.amber)
+                            ScientificCitationText(text: mistakes, knownPdbs: episode.pdbs)
+                        }
+                        if let safety = warts.drugSafetyAndPatientWarts, !safety.isEmpty {
+                            Divider().overlay(ResonancePalette.border)
+                            Text("DRUG SAFETY & PATIENT WARTS")
+                                .font(.caption2.weight(.heavy))
+                                .foregroundStyle(Color.pink)
+                            ScientificCitationText(text: safety, knownPdbs: episode.pdbs)
+                        }
+                    } else {
+                        Text("No forensic warts or retractions logged for this trial.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             .padding(12)
@@ -394,9 +461,12 @@ struct TrialDossierView: View {
         .background(ResonancePalette.card)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.emerald.opacity(0.35), lineWidth: 1))
+        .onChange(of: episode.driveId) { _, _ in
+            selectedTab = 0
+        }
     }
 
-    private func dossierTabPill(_ index: Int, _ label: String) -> some View {
+    private func dossierTabPill(_ index: Int, _ label: String, tint: Color = ResonancePalette.emerald) -> some View {
         let active = selectedTab == index
         return Button {
             Haptics.selection()
@@ -406,11 +476,85 @@ struct TrialDossierView: View {
                 .font(.caption.weight(.bold))
                 .padding(.horizontal, 11)
                 .padding(.vertical, 7)
-                .background(active ? ResonancePalette.emerald : ResonancePalette.background)
+                .background(active ? tint : ResonancePalette.background)
                 .foregroundStyle(active ? Color.black : Color(white: 0.85))
                 .clipShape(Capsule())
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Timestamped Moment Note Editor Sheet
+
+struct MomentNoteSheet: View {
+    let moment: AudioMoment
+    let onSave: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var noteText: String
+
+    init(moment: AudioMoment, onSave: @escaping (String) -> Void) {
+        self.moment = moment
+        self.onSave = onSave
+        self._noteText = State(initialValue: moment.note ?? "")
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("\(moment.episodeTitle) · \(moment.formattedTimestamp)")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(ResonancePalette.cyan)
+                        .lineLimit(2)
+                    if let excerpt = moment.excerpt, !excerpt.isEmpty {
+                        Text("“\(excerpt)”")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(4)
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ResonancePalette.card)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                Text("YOUR NOTE")
+                    .font(.caption2.weight(.heavy))
+                    .foregroundStyle(.secondary)
+
+                TextEditor(text: $noteText)
+                    .scrollContentBackground(.hidden)
+                    .font(.subheadline)
+                    .foregroundStyle(.white)
+                    .padding(10)
+                    .frame(minHeight: 110)
+                    .background(ResonancePalette.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(ResonancePalette.border, lineWidth: 1))
+
+                Spacer()
+            }
+            .padding(16)
+            .background(ResonancePalette.background.ignoresSafeArea())
+            .navigationTitle("Moment Note")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Cancel") { dismiss() }
+                        .foregroundStyle(.secondary)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Save") {
+                        Haptics.success()
+                        onSave(noteText)
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                    .foregroundStyle(ResonancePalette.cyan)
+                }
+            }
+        }
+        .preferredColorScheme(.dark)
     }
 }
 

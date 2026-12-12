@@ -166,6 +166,22 @@ struct TrialChemistryMeta: Codable, Hashable, Sendable {
     }
 }
 
+struct TrialForensicWarts: Codable, Hashable, Sendable {
+    let alertLevel: String?
+    let badgeLabel: String?
+    let retractionAndRegulatoryRecord: String?
+    let scientificAndProtocolMistakes: String?
+    let drugSafetyAndPatientWarts: String?
+
+    enum CodingKeys: String, CodingKey {
+        case alertLevel = "alert_level"
+        case badgeLabel = "badge_label"
+        case retractionAndRegulatoryRecord = "retraction_and_regulatory_record"
+        case scientificAndProtocolMistakes = "scientific_and_protocol_mistakes"
+        case drugSafetyAndPatientWarts = "drug_safety_and_patient_warts"
+    }
+}
+
 struct TrialDossier: Codable, Hashable, Sendable {
     let code: String?
     let wave: Int?
@@ -186,6 +202,7 @@ struct TrialDossier: Codable, Hashable, Sendable {
     let keyStipulations: String?
     let exclusionBlindspots: String?
     let falsificationCriteria: String?
+    let forensicWarts: TrialForensicWarts?
     let chemistry: TrialChemistryMeta?
     let protocolMeta: TrialProtocolMeta?
 
@@ -203,6 +220,7 @@ struct TrialDossier: Codable, Hashable, Sendable {
         case keyStipulations = "key_stipulations"
         case exclusionBlindspots = "exclusion_blindspots"
         case falsificationCriteria = "falsification_criteria"
+        case forensicWarts = "forensic_warts"
         case protocolMeta = "protocol"
     }
 
@@ -227,6 +245,7 @@ struct TrialDossier: Codable, Hashable, Sendable {
         self.keyStipulations = Self.decodeFlexibleText(c, forKey: .keyStipulations)
         self.exclusionBlindspots = Self.decodeFlexibleText(c, forKey: .exclusionBlindspots)
         self.falsificationCriteria = Self.decodeFlexibleText(c, forKey: .falsificationCriteria)
+        self.forensicWarts = try? c.decode(TrialForensicWarts.self, forKey: .forensicWarts)
         self.chemistry = try? c.decode(TrialChemistryMeta.self, forKey: .chemistry)
         self.protocolMeta = try? c.decode(TrialProtocolMeta.self, forKey: .protocolMeta)
     }
@@ -546,6 +565,76 @@ struct TranscriptDocument: Codable, Hashable, Sendable {
     let isWordLevelTranscript: Bool?
     let teenKit: StudyKit?
     let transcript: [TranscriptTurn]?
+}
+
+// MARK: - Worked Math & Spoken Calculations + Timestamped Audio Moments
+
+struct WorkedCalculation: Codable, Hashable, Identifiable, Sendable {
+    var id: String { "\(title)|\(timestampSec.map { Int($0) } ?? -1)" }
+    let title: String
+    let timestampSec: Double?
+    let timestampLabel: String?
+    let steps: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case title, timestampSec, timestampLabel, steps
+    }
+
+    init(title: String, timestampSec: Double?, timestampLabel: String?, steps: [String]) {
+        self.title = title
+        self.timestampSec = timestampSec
+        self.timestampLabel = timestampLabel
+        self.steps = steps
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.title = (try? c.decode(String.self, forKey: .title)) ?? "Worked Calculation"
+        if let d = try? c.decode(Double.self, forKey: .timestampSec) {
+            self.timestampSec = d
+        } else if let i = try? c.decode(Int.self, forKey: .timestampSec) {
+            self.timestampSec = Double(i)
+        } else {
+            self.timestampSec = nil
+        }
+        self.timestampLabel = try? c.decode(String.self, forKey: .timestampLabel)
+        self.steps = (try? c.decode([String].self, forKey: .steps)) ?? []
+    }
+}
+
+struct AudioMoment: Codable, Hashable, Identifiable, Sendable {
+    let id: UUID
+    let driveId: String
+    let episodeTitle: String
+    let channelTitle: String
+    let timestampSeconds: Double
+    var speaker: String?
+    var excerpt: String?
+    var note: String?
+    let createdAt: Date
+
+    var formattedTimestamp: String {
+        TimeFormatter.clock(timestampSeconds)
+    }
+
+    func formattedExportText(shareURL: URL?) -> String {
+        var lines: [String] = []
+        lines.append("“\(episodeTitle)” (\(channelTitle)) — \(formattedTimestamp)")
+        if let excerpt, !excerpt.isEmpty {
+            if let speaker, !speaker.isEmpty {
+                lines.append("\(speaker): “\(excerpt)”")
+            } else {
+                lines.append("“\(excerpt)”")
+            }
+        }
+        if let note, !note.isEmpty {
+            lines.append("Note: \(note)")
+        }
+        if let shareURL {
+            lines.append(shareURL.absoluteString)
+        }
+        return lines.joined(separator: "\n\n")
+    }
 }
 
 // MARK: - Listening History & Cached Catalog Snapshot

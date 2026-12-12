@@ -92,6 +92,10 @@ struct RootContentView: View {
                             player.loadEpisode(ep, playlist: list, autoPlay: true)
                             selectedTab = .player
                         },
+                        onJumpToMoment: { moment in
+                            player.jumpToMoment(moment, catalog: catalog)
+                            selectedTab = .player
+                        },
                         onOpenSettings: { showSettingsSheet = true }
                     )
                     MiniPlayerBar(player: player, clock: player.clock) {
@@ -147,6 +151,11 @@ struct RootContentView: View {
             } else if !catalog.isCacheFresh {
                 // Only auto-sync hub JSONs in the background when cache is >6 hours old (manual ↻ always refreshes immediately)
                 Task { await catalog.refreshCatalog() }
+            } else {
+                Task { await catalog.ensureWorkedCalculationsLoaded() }
+            }
+            if !catalog.episodes.isEmpty {
+                player.hydrateManualQueue(from: catalog.episodes)
             }
             if player.activeEpisode == nil, !catalog.episodes.isEmpty {
                 let restored = player.lastActiveDriveId.flatMap { id in
@@ -158,6 +167,9 @@ struct RootContentView: View {
             }
         }
         .onChange(of: catalog.episodes.count) { _, _ in
+            if !catalog.episodes.isEmpty {
+                player.hydrateManualQueue(from: catalog.episodes)
+            }
             if player.activeEpisode == nil, !catalog.episodes.isEmpty {
                 let restored = player.lastActiveDriveId.flatMap { id in
                     catalog.episodes.first { $0.driveId == id }

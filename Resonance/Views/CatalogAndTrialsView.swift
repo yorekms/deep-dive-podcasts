@@ -185,7 +185,7 @@ struct CatalogAndTrialsView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "text.insert")
                             .foregroundStyle(ResonancePalette.cyan)
-                        Text("Up Next: \(toast)")
+                        Text(toast)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
@@ -793,7 +793,7 @@ struct CatalogAndTrialsView: View {
                         Haptics.selection()
                         dossierSheetEpisode = ep
                     } label: {
-                        Label("Dossier", systemImage: "flask.fill")
+                        Label("5-Tab Dossier", systemImage: "flask.fill")
                             .font(.caption2.weight(.bold))
                             .padding(.horizontal, 9)
                             .padding(.vertical, 4)
@@ -810,9 +810,17 @@ struct CatalogAndTrialsView: View {
                     Button {
                         Haptics.light()
                         player.playNext(ep)
-                        showQueuedToast(ep.splitTitle.headline)
+                        showQueuedToast("Up Next: \(ep.splitTitle.headline)")
                     } label: {
                         Label("Play Next", systemImage: "text.insert")
+                    }
+
+                    Button {
+                        Haptics.light()
+                        player.addToQueueEnd(ep)
+                        showQueuedToast("Added to Queue: \(ep.splitTitle.headline)")
+                    } label: {
+                        Label("Add to Queue", systemImage: "text.append")
                     }
 
                     if let pid = ep.pairedWith,

@@ -9,7 +9,7 @@ struct NowPlayingView: View {
     let onOpenSettings: () -> Void
 
     enum StudyDrawer: String, Identifiable {
-        case none, dossier, sources, transcript, recap, quiz
+        case none, dossier, math, sources, transcript, moments, recap, quiz
         var id: String { rawValue }
     }
 
@@ -22,6 +22,9 @@ struct NowPlayingView: View {
     @State private var quizSelections: [Int: Int] = [:]
     @State private var showSpeedSheet: Bool = false
     @State private var showSleepSheet: Bool = false
+    @State private var showQueueSheet: Bool = false
+    @State private var recentlySavedMoment: AudioMoment?
+    @State private var editingMoment: AudioMoment?
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -481,56 +484,116 @@ struct NowPlayingView: View {
                         )
                     }
 
-                    // Companion Research Drawers (Dossier, Sources & PDBs, Transcript, Recap, Quiz)
+                    // Companion Research Drawers (+ Save Moment, Dossier, Math, Sources & PDBs, Transcript, Moments, Recap, Quiz)
+                    let calcs = catalog.workedCalculations(for: ep.driveId)
+                    let epMoments = player.moments(for: ep.driveId)
+
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
+                            Button {
+                                captureCurrentMoment(for: ep)
+                            } label: {
+                                Label("Save Moment", systemImage: "bookmark.fill")
+                                    .font(.caption.weight(.bold))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 8)
+                                    .background(ResonancePalette.amber.opacity(0.18))
+                                    .foregroundStyle(ResonancePalette.amber)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(ResonancePalette.amber.opacity(0.45), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+
                             if ep.trial != nil {
                                 drawerPill(.dossier, "Trial Dossier", icon: "flask.fill", tint: ResonancePalette.emerald)
+                            }
+                            if !calcs.isEmpty {
+                                drawerPill(.math, "Math (\(calcs.count))", icon: "function", tint: ResonancePalette.purple)
                             }
                             if !ep.sources.isEmpty || !ep.pdbs.isEmpty {
                                 drawerPill(.sources, "Sources (\(ep.sources.count + ep.pdbs.count))", icon: "doc.text.fill", tint: ResonancePalette.cyan)
                             }
                             drawerPill(.transcript, "Transcript", icon: "text.bubble.fill", tint: ResonancePalette.cyan)
+                            if !epMoments.isEmpty {
+                                drawerPill(.moments, "Moments (\(epMoments.count))", icon: "bookmark.circle.fill", tint: ResonancePalette.amber)
+                            }
                             drawerPill(.recap, "Recap & Vocab", icon: "sparkles", tint: ResonancePalette.amber)
                             drawerPill(.quiz, "Quiz", icon: "brain.head.profile", tint: ResonancePalette.purple)
                         }
                     }
 
-                    // Selected Companion Drawer Body (or Up Next Preview)
+                    // 1-Tap Moment Saved Toast (tap to add a note right away)
+                    if let saved = recentlySavedMoment, saved.driveId == ep.driveId {
+                        HStack(spacing: 8) {
+                            Image(systemName: "bookmark.fill")
+                                .foregroundStyle(ResonancePalette.amber)
+                            Text("Moment saved at \(saved.formattedTimestamp)")
+                                .font(.caption.monospacedDigit().weight(.semibold))
+                                .foregroundStyle(.white)
+                            Spacer()
+                            Button("Add Note") {
+                                editingMoment = player.savedMoments.first(where: { $0.id == saved.id }) ?? saved
+                                recentlySavedMoment = nil
+                            }
+                            .font(.caption2.weight(.heavy))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(ResonancePalette.amber.opacity(0.2))
+                            .foregroundStyle(ResonancePalette.amber)
+                            .clipShape(Capsule())
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(ResonancePalette.card)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(ResonancePalette.amber.opacity(0.45), lineWidth: 1))
+                    }
+
+                    // Selected Companion Drawer Body (or Interactive Up Next Queue Preview)
                     switch openDrawer {
                     case .none:
                         if let next = player.upNextEpisode {
                             HStack(spacing: 11) {
-                                EpisodeCoverArtwork(
-                                    urlString: next.coverUrl,
-                                    accent: Color(hex: next.accentHex),
-                                    size: 44,
-                                    cornerRadius: 9
-                                )
-                                VStack(alignment: .leading, spacing: 2) {
-                                    HStack(spacing: 5) {
-                                        Text("UP NEXT")
-                                            .font(.caption2.weight(.heavy))
-                                            .foregroundStyle(ResonancePalette.cyan)
-                                        if player.autoNextEnabled && player.isUpNextPrebuffered {
-                                            Circle()
-                                                .fill(ResonancePalette.emerald)
-                                                .frame(width: 6, height: 6)
-                                            Text("Ready")
-                                                .font(.caption2.weight(.semibold))
-                                                .foregroundStyle(ResonancePalette.emerald)
+                                Button {
+                                    Haptics.selection()
+                                    showQueueSheet = true
+                                } label: {
+                                    HStack(spacing: 11) {
+                                        EpisodeCoverArtwork(
+                                            urlString: next.coverUrl,
+                                            accent: Color(hex: next.accentHex),
+                                            size: 44,
+                                            cornerRadius: 9
+                                        )
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            HStack(spacing: 5) {
+                                                Text(player.manualQueue.isEmpty ? "UP NEXT" : "UP NEXT · \(player.manualQueue.count) QUEUED")
+                                                    .font(.caption2.weight(.heavy))
+                                                    .foregroundStyle(ResonancePalette.cyan)
+                                                if player.autoNextEnabled && player.isUpNextPrebuffered {
+                                                    Circle()
+                                                        .fill(ResonancePalette.emerald)
+                                                        .frame(width: 6, height: 6)
+                                                    Text("Ready")
+                                                        .font(.caption2.weight(.semibold))
+                                                        .foregroundStyle(ResonancePalette.emerald)
+                                                }
+                                            }
+                                            Text(next.splitTitle.headline)
+                                                .font(.caption.weight(.bold))
+                                                .foregroundStyle(.white)
+                                                .lineLimit(1)
+                                            Text("\(next.channelTitle) · \(next.formattedDuration) · Tap for Queue")
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                                .lineLimit(1)
                                         }
+                                        .frame(maxWidth: .infinity, alignment: .leading)
                                     }
-                                    Text(next.splitTitle.headline)
-                                        .font(.caption.weight(.bold))
-                                        .foregroundStyle(.white)
-                                        .lineLimit(1)
-                                    Text("\(next.channelTitle) · \(next.formattedDuration)")
-                                        .font(.caption2)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(1)
                                 }
-                                Spacer()
+                                .buttonStyle(.plain)
+
                                 Button {
                                     Haptics.light()
                                     player.playNextEpisode()
@@ -558,11 +621,17 @@ struct NowPlayingView: View {
                             TrialDossierView(episode: ep, dossier: tr)
                         }
 
+                    case .math:
+                        workedMathDrawer(for: ep, calculations: calcs)
+
                     case .sources:
                         sourcesAndPdbDrawer(for: ep)
 
                     case .transcript:
                         transcriptDrawer(for: ep)
+
+                    case .moments:
+                        episodeMomentsDrawer(for: ep, moments: epMoments)
 
                     case .recap:
                         recapAndVocabDrawer(for: ep)
@@ -579,6 +648,12 @@ struct NowPlayingView: View {
                     quizSelections = [:]
                     transcriptDoc = nil
                     if openDrawer == .dossier && ep.trial == nil {
+                        openDrawer = .none
+                    }
+                    if openDrawer == .math && catalog.workedCalculations(for: newId).isEmpty {
+                        openDrawer = .none
+                    }
+                    if openDrawer == .moments && player.moments(for: newId).isEmpty {
                         openDrawer = .none
                     }
                     if openDrawer == .transcript || openDrawer == .recap || openDrawer == .quiz {
@@ -622,6 +697,26 @@ struct NowPlayingView: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
+                    Haptics.selection()
+                    showQueueSheet = true
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "list.bullet.indent")
+                        if !player.manualQueue.isEmpty {
+                            Text("\(player.manualQueue.count)")
+                                .font(.caption2.monospacedDigit().weight(.heavy))
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
+                                .background(ResonancePalette.cyan)
+                                .foregroundStyle(.black)
+                                .clipShape(Capsule())
+                        }
+                    }
+                    .foregroundStyle(.white.opacity(0.9))
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
                     Haptics.light()
                     onOpenSettings()
                 } label: {
@@ -639,6 +734,17 @@ struct NowPlayingView: View {
             SleepTimerSheet(player: player)
                 .presentationDetents([.height(370)])
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showQueueSheet) {
+            QueueSheetView(player: player)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(item: $editingMoment) { moment in
+            MomentNoteSheet(moment: moment) { newNote in
+                player.updateMomentNote(id: moment.id, note: newNote)
+            }
+            .presentationDetents([.medium])
         }
     }
 
@@ -717,6 +823,182 @@ struct NowPlayingView: View {
                 .overlay(Capsule().stroke(active ? tint : Color.white.opacity(0.10), lineWidth: 1))
         }
         .buttonStyle(.plain)
+    }
+
+    private func captureCurrentMoment(for ep: PodcastEpisode, turn: TranscriptTurn? = nil) {
+        Haptics.success()
+        let sec = turn?.startTime ?? player.clock.currentTime
+        let matchedTurn: TranscriptTurn? = turn ?? transcriptDoc?.transcript?.first(where: {
+            sec >= $0.startTime && sec <= $0.endTime
+        })
+        let saved = player.captureMoment(
+            for: ep,
+            at: sec,
+            speaker: matchedTurn?.speaker,
+            excerpt: matchedTurn?.text
+        )
+        recentlySavedMoment = saved
+        Task {
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            await MainActor.run {
+                if recentlySavedMoment?.id == saved.id {
+                    recentlySavedMoment = nil
+                }
+            }
+        }
+    }
+
+    private func workedMathDrawer(for ep: PodcastEpisode, calculations: [WorkedCalculation]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("WORKED MATH & SPOKEN CALCULATIONS (\(calculations.count))")
+                .font(.caption2.weight(.heavy))
+                .foregroundStyle(ResonancePalette.purple)
+
+            ForEach(calculations) { calc in
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .top, spacing: 8) {
+                        Text(calc.title)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.white)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 4)
+                        if let sec = calc.timestampSec {
+                            Button {
+                                Haptics.light()
+                                player.seek(to: sec)
+                                if !player.isPlaying { player.play() }
+                            } label: {
+                                Label(
+                                    calc.timestampLabel ?? TimeFormatter.clock(sec),
+                                    systemImage: "play.fill"
+                                )
+                                .font(.caption2.monospacedDigit().weight(.heavy))
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 5)
+                                .background(ResonancePalette.purple.opacity(0.2))
+                                .foregroundStyle(ResonancePalette.purple)
+                                .clipShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    ForEach(Array(calc.steps.enumerated()), id: \.offset) { idx, step in
+                        HStack(alignment: .top, spacing: 7) {
+                            Text("\(idx + 1).")
+                                .font(.caption2.monospacedDigit().weight(.heavy))
+                                .foregroundStyle(ResonancePalette.cyan)
+                                .frame(minWidth: 16, alignment: .trailing)
+                            ScientificCitationText(text: step, knownPdbs: ep.pdbs)
+                        }
+                    }
+                }
+                .padding(11)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ResonancePalette.background)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+        }
+        .padding(14)
+        .background(ResonancePalette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.purple.opacity(0.32), lineWidth: 1))
+    }
+
+    private func episodeMomentsDrawer(for ep: PodcastEpisode, moments: [AudioMoment]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("SAVED MOMENTS (\(moments.count))")
+                    .font(.caption2.weight(.heavy))
+                    .foregroundStyle(ResonancePalette.amber)
+                Spacer()
+                Button {
+                    captureCurrentMoment(for: ep)
+                } label: {
+                    Label("Add Current", systemImage: "plus")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(ResonancePalette.amber)
+                }
+                .buttonStyle(.plain)
+            }
+
+            ForEach(moments) { m in
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(spacing: 8) {
+                        Button {
+                            Haptics.light()
+                            player.seek(to: m.timestampSeconds)
+                            if !player.isPlaying { player.play() }
+                        } label: {
+                            Label(m.formattedTimestamp, systemImage: "play.fill")
+                                .font(.caption2.monospacedDigit().weight(.heavy))
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 4)
+                                .background(ResonancePalette.amber.opacity(0.2))
+                                .foregroundStyle(ResonancePalette.amber)
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+
+                        if let spk = m.speaker, !spk.isEmpty {
+                            Text(spk)
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(ResonancePalette.cyan)
+                        }
+
+                        Spacer()
+
+                        Button {
+                            editingMoment = m
+                        } label: {
+                            Image(systemName: "square.and.pencil")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+
+                        ShareLink(item: m.formattedExportText(shareURL: ep.shareURL)) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            Haptics.light()
+                            player.deleteMoment(id: m.id)
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.caption)
+                                .foregroundStyle(.red.opacity(0.8))
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    if let excerpt = m.excerpt, !excerpt.isEmpty {
+                        Text("“\(excerpt)”")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.92))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if let note = m.note, !note.isEmpty {
+                        Text("Note: \(note)")
+                            .font(.caption)
+                            .foregroundStyle(ResonancePalette.amber)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ResonancePalette.background)
+                .clipShape(RoundedRectangle(cornerRadius: 11))
+            }
+        }
+        .padding(14)
+        .background(ResonancePalette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.amber.opacity(0.32), lineWidth: 1))
     }
 
     private func loadTranscriptIfNeeded(driveId: String) async {
@@ -878,6 +1160,9 @@ struct NowPlayingView: View {
                         Haptics.light()
                         player.seek(to: startSec)
                         if !player.isPlaying { player.play() }
+                    },
+                    onBookmarkTurn: { turn in
+                        captureCurrentMoment(for: ep, turn: turn)
                     }
                 )
             }
@@ -1227,6 +1512,7 @@ private struct SynchronizedTranscriptList: View {
     @ObservedObject var clock: PlaybackClock
     let followTranscript: Bool
     let onJumpToTime: (Double) -> Void
+    let onBookmarkTurn: (TranscriptTurn) -> Void
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -1234,34 +1520,44 @@ private struct SynchronizedTranscriptList: View {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     ForEach(turns) { turn in
                         let active = clock.currentTime >= turn.startTime && clock.currentTime < turn.endTime
-                        Button {
-                            onJumpToTime(turn.startTime)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack {
-                                    Text(turn.speaker)
-                                        .font(.caption2.weight(.heavy))
-                                        .foregroundStyle(active ? ResonancePalette.cyan : ResonancePalette.amber)
-                                    Spacer()
-                                    Text(TimeFormatter.clock(turn.startTime))
-                                        .font(.caption2.monospacedDigit())
-                                        .foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 8) {
+                                Text(turn.speaker)
+                                    .font(.caption2.weight(.heavy))
+                                    .foregroundStyle(active ? ResonancePalette.cyan : ResonancePalette.amber)
+                                Spacer()
+                                Text(TimeFormatter.clock(turn.startTime))
+                                    .font(.caption2.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                                Button {
+                                    onBookmarkTurn(turn)
+                                } label: {
+                                    Image(systemName: "bookmark")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(ResonancePalette.amber.opacity(0.85))
                                 }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel("Save Moment")
+                            }
+                            Button {
+                                onJumpToTime(turn.startTime)
+                            } label: {
                                 Text(turn.text)
                                     .font(.footnote)
                                     .foregroundStyle(.white)
                                     .multilineTextAlignment(.leading)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                             }
-                            .padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(active ? ResonancePalette.cyan.opacity(0.16) : ResonancePalette.background)
-                            .clipShape(RoundedRectangle(cornerRadius: 11))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 11)
-                                    .stroke(active ? ResonancePalette.cyan : ResonancePalette.border, lineWidth: 1)
-                            )
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(active ? ResonancePalette.cyan.opacity(0.16) : ResonancePalette.background)
+                        .clipShape(RoundedRectangle(cornerRadius: 11))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 11)
+                                .stroke(active ? ResonancePalette.cyan : ResonancePalette.border, lineWidth: 1)
+                        )
                         .id(turn.id)
                     }
                 }
