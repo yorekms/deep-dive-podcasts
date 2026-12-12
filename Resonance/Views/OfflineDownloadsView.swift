@@ -148,7 +148,7 @@ struct OfflineDownloadsView: View {
 
                         ForEach(activeItems, id: \.0.driveId) { ep, pct in
                             HStack(spacing: 11) {
-                                EpisodeCoverArtwork(urlString: ep.coverUrl, accent: Color(hex: ep.accentHex), size: 42, cornerRadius: 9)
+                                EpisodeCoverArtwork(hubSlug: ep.primaryHub, urlString: ep.coverUrl, accent: Color(hex: ep.accentHex), size: 42, cornerRadius: 9)
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(ep.splitTitle.headline)
                                         .font(.caption.weight(.bold))
@@ -212,7 +212,7 @@ struct OfflineDownloadsView: View {
                                     onSelectEpisodeToPlay(ep, list)
                                 } label: {
                                     HStack(spacing: 11) {
-                                        EpisodeCoverArtwork(urlString: ep.coverUrl, accent: accent, size: 48, cornerRadius: 10)
+                                        EpisodeCoverArtwork(hubSlug: ep.primaryHub, urlString: ep.coverUrl, accent: accent, size: 48, cornerRadius: 10)
                                         VStack(alignment: .leading, spacing: 3) {
                                             HStack(spacing: 5) {
                                                 Text(ep.channelTitle)

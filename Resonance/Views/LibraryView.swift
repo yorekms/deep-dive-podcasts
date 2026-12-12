@@ -335,7 +335,7 @@ struct LibraryView: View {
                     onSelectEpisodeToPlay(ep, list)
                 } label: {
                     HStack(spacing: 11) {
-                        EpisodeCoverArtwork(urlString: ep.coverUrl, accent: accent, size: 50, cornerRadius: 10)
+                        EpisodeCoverArtwork(hubSlug: ep.primaryHub, urlString: ep.coverUrl, accent: accent, size: 50, cornerRadius: 10)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(ep.splitTitle.headline)
                                 .font(.subheadline.weight(.bold))

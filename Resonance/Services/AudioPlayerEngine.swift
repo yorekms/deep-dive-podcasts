@@ -1885,6 +1885,15 @@ final class AudioPlayerEngine: ObservableObject {
     }
 
     private func loadLockScreenArtwork(for episode: PodcastEpisode) {
+        let localKey = "local:\(episode.primaryHub)"
+        if let localImg = UIImage(named: "hub-cover-\(episode.primaryHub)") {
+            if cachedArtworkURLString == localKey, cachedArtworkImage != nil { return }
+            artworkTask?.cancel()
+            cachedArtworkURLString = localKey
+            cachedArtworkImage = MPMediaItemArtwork(boundsSize: localImg.size) { _ in localImg }
+            updateNowPlayingInfo()
+            return
+        }
         guard let urlStr = episode.coverUrl, !urlStr.isEmpty else { return }
         if urlStr == cachedArtworkURLString, cachedArtworkImage != nil { return }
         artworkTask?.cancel()

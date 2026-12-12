@@ -54,6 +54,7 @@ struct NowPlayingView: View {
                             // Hero Artwork + Title Block
                             HStack(alignment: .top, spacing: 14) {
                                 EpisodeCoverArtwork(
+                                    hubSlug: ep.primaryHub,
                                     urlString: ep.coverUrl,
                                     accent: accent,
                                     size: 92,
@@ -561,6 +562,7 @@ struct NowPlayingView: View {
                                 } label: {
                                     HStack(spacing: 11) {
                                         EpisodeCoverArtwork(
+                                            hubSlug: next.primaryHub,
                                             urlString: next.coverUrl,
                                             accent: Color(hex: next.accentHex),
                                             size: 44,

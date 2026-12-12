@@ -131,26 +131,35 @@ struct InAppSafariView: UIViewControllerRepresentable {
 // MARK: - Reusable Artwork Thumbnail & Circular Download Progress Ring
 
 struct EpisodeCoverArtwork: View {
+    var hubSlug: String? = nil
     let urlString: String?
     let accent: Color
     var size: CGFloat = 52
     var cornerRadius: CGFloat = 11
 
     var body: some View {
-        AsyncImage(url: urlString.flatMap(URL.init(string:))) { phase in
-            switch phase {
-            case .success(let image):
-                image.resizable().scaledToFill()
-            default:
-                ZStack {
-                    LinearGradient(
-                        colors: [accent.opacity(0.32), ResonancePalette.cardElevated],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    Image(systemName: "waveform")
-                        .font(.system(size: max(14, size * 0.34), weight: .bold))
-                        .foregroundStyle(accent)
+        Group {
+            if let slug = hubSlug, let localImg = UIImage(named: "hub-cover-\(slug)") {
+                Image(uiImage: localImg)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                AsyncImage(url: urlString.flatMap(URL.init(string:))) { phase in
+                    switch phase {
+                    case .success(let image):
+                        image.resizable().scaledToFill()
+                    default:
+                        ZStack {
+                            LinearGradient(
+                                colors: [accent.opacity(0.32), ResonancePalette.cardElevated],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                            Image(systemName: "waveform")
+                                .font(.system(size: max(14, size * 0.34), weight: .bold))
+                                .foregroundStyle(accent)
+                        }
+                    }
                 }
             }
         }
@@ -583,7 +592,7 @@ struct MiniPlayerBar: View {
                 HStack(spacing: 11) {
                     Button(action: onTapExpand) {
                         HStack(spacing: 10) {
-                            EpisodeCoverArtwork(urlString: ep.coverUrl, accent: accent, size: 40, cornerRadius: 9)
+                            EpisodeCoverArtwork(hubSlug: ep.primaryHub, urlString: ep.coverUrl, accent: accent, size: 40, cornerRadius: 9)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(ep.splitTitle.headline)
                                     .font(.caption.weight(.bold))

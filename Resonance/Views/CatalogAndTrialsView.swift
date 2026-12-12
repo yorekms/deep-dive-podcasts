@@ -459,7 +459,7 @@ struct CatalogAndTrialsView: View {
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
-                    EpisodeCoverArtwork(urlString: ep.coverUrl, accent: accent, size: 46, cornerRadius: 10)
+                    EpisodeCoverArtwork(hubSlug: ep.primaryHub, urlString: ep.coverUrl, accent: accent, size: 46, cornerRadius: 10)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(ep.splitTitle.headline)
                             .font(.caption.weight(.bold))
@@ -533,7 +533,7 @@ struct CatalogAndTrialsView: View {
                 if compact {
                     VStack(alignment: .leading, spacing: 6) {
                         ZStack(alignment: .bottomTrailing) {
-                            EpisodeCoverArtwork(urlString: ch.coverUrl, accent: accent, size: 96, cornerRadius: 13)
+                            EpisodeCoverArtwork(hubSlug: ch.slug, urlString: ch.coverUrl, accent: accent, size: 96, cornerRadius: 13)
                             Text("\(ch.episodeCount)")
                                 .font(.caption2.monospacedDigit().weight(.heavy))
                                 .padding(.horizontal, 6)
@@ -560,7 +560,7 @@ struct CatalogAndTrialsView: View {
                     )
                 } else {
                     HStack(spacing: 10) {
-                        EpisodeCoverArtwork(urlString: ch.coverUrl, accent: accent, size: 46, cornerRadius: 10)
+                        EpisodeCoverArtwork(hubSlug: ch.slug, urlString: ch.coverUrl, accent: accent, size: 46, cornerRadius: 10)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(ch.label)
                                 .font(.caption.weight(.bold))
@@ -689,7 +689,7 @@ struct CatalogAndTrialsView: View {
                 onSelectEpisodeToPlay(ep, list)
             } label: {
                 HStack(alignment: .top, spacing: 11) {
-                    EpisodeCoverArtwork(urlString: ep.coverUrl, accent: accent, size: 50, cornerRadius: 10)
+                    EpisodeCoverArtwork(hubSlug: ep.primaryHub, urlString: ep.coverUrl, accent: accent, size: 50, cornerRadius: 10)
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(spacing: 6) {

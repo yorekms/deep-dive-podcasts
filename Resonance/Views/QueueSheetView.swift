@@ -12,6 +12,7 @@ struct QueueSheetView: View {
                     Section {
                         HStack(spacing: 12) {
                             EpisodeCoverArtwork(
+                                hubSlug: active.primaryHub,
                                 urlString: active.coverUrl,
                                 accent: Color(hex: active.accentHex),
                                 size: 46,
@@ -69,6 +70,7 @@ struct QueueSheetView: View {
                             } label: {
                                 HStack(spacing: 11) {
                                     EpisodeCoverArtwork(
+                                        hubSlug: ep.primaryHub,
                                         urlString: ep.coverUrl,
                                         accent: Color(hex: ep.accentHex),
                                         size: 42,
@@ -138,6 +140,7 @@ struct QueueSheetView: View {
                                     } label: {
                                         HStack(spacing: 11) {
                                             EpisodeCoverArtwork(
+                                                hubSlug: ep.primaryHub,
                                                 urlString: ep.coverUrl,
                                                 accent: Color(hex: ep.accentHex),
                                                 size: 40,
