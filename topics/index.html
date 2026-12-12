@@ -89,6 +89,8 @@
     border: 1px solid rgba(255,255,255,0.2);
   }
   .badge-oag { color: #F9A8D4; background: rgba(244,114,182,0.17); border-color: rgba(244,114,182,0.52); }
+  .badge-dj  { color: #C7D2FE; background: rgba(129,140,248,0.18); border-color: rgba(129,140,248,0.52); }
+  .badge-waa { color: #FECDD3; background: rgba(251,113,133,0.18); border-color: rgba(251,113,133,0.52); }
   .badge-sog { color: #FCD34D; background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.48); }
   .badge-oa  { color: #5EEAD4; background: rgba(20,184,166,0.16); border-color: rgba(20,184,166,0.46); }
   .badge-om  { color: #7DD3FC; background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.46); }
@@ -147,7 +149,7 @@
       Master Topic, Drug &amp; One-Ångström Giants Index
     </h1>
     <p style="margin:0;font-size:13.5px;color:#CBD5E1;line-height:1.5;max-width:1050px;">
-      Explore every long-form audio treatise across all 12 Carrd subject hubs by <strong>Series Lens</strong> (<em>One-Ångström Giants</em>, <em>Shoulders of Giants</em>, <em>1-Ångström PDB</em>, <em>One Medicine</em>, <em>Human Enhancement</em>), <strong>WHO Pharmaceutical Class</strong>, <strong>376+ Scholarly Topics</strong>, <strong>RCSB PDB Crystal/Cryo-EM Structures</strong>, or <strong>Comparative Species</strong>. Click any episode to launch directly in its Carrd hub player.
+      Explore every long-form audio treatise across all 15 subject hubs by <strong>Series Lens</strong> (<em>One-Ångström Giants</em>, <em>Double Jeopardy</em>, <em>Warts &amp; All</em>, <em>Shoulders of Giants</em>, <em>1-Ångström PDB</em>, <em>One Medicine</em>, <em>Human Enhancement</em>), <strong>WHO Pharmaceutical Class</strong>, <strong>376+ Scholarly Topics</strong>, <strong>RCSB PDB Crystal/Cryo-EM Structures</strong>, or <strong>Comparative Species</strong>. Click any episode to launch directly in its Carrd hub player.
     </p>
     <div class="stat-row" id="hero-stats"></div>
   </div>
@@ -191,7 +193,11 @@
   try {
     var sp = new URLSearchParams(location.search);
     if (sp.get('tab')) state.tab = sp.get('tab');
-    if (sp.get('lens')) state.lens = sp.get('lens');
+    if (sp.get('lens')) {
+      var lRaw = sp.get('lens').trim().toLowerCase();
+      var lMap = { 'double-jeopardy': 'dj', 'warts-and-all': 'waa', 'warts': 'waa', 'one-angstrom-giants': 'oag', 'shoulders-of-giants': 'sog', 'one-angstrom': 'oa', 'enhancement': 'enh' };
+      state.lens = lMap[lRaw] || lRaw;
+    }
     if (sp.get('hub')) state.hub = sp.get('hub');
     if (sp.get('q')) state.q = sp.get('q');
   } catch (e) {}
@@ -215,6 +221,8 @@
     var badges = '';
     if (ep.lenses.indexOf('oag') !== -1) badges += '<span class="badge badge-oag">&#9883;&#65039; One-Ångström Giants</span>';
     else if (ep.lenses.indexOf('sog') !== -1) badges += '<span class="badge badge-sog">&#127963;&#65039; Shoulders of Giants</span>';
+    if (ep.lenses.indexOf('dj') !== -1) badges += '<span class="badge badge-dj">&#127919; Double Jeopardy</span>';
+    if (ep.lenses.indexOf('waa') !== -1) badges += '<span class="badge badge-waa">&#129658; Warts &amp; All</span>';
     if (ep.lenses.indexOf('oa') !== -1 && ep.lenses.indexOf('oag') === -1) badges += '<span class="badge badge-oa">&#128300; One Ångström</span>';
     if (ep.lenses.indexOf('om') !== -1) badges += '<span class="badge badge-om">&#129658; One Medicine</span>';
     if (ep.lenses.indexOf('enh') !== -1) badges += '<span class="badge badge-enh">&#9889; No Free Lunch</span>';
@@ -301,22 +309,25 @@
     if (state.tab === 'lenses') {
       var lensDefs = [
         { id: 'oag', lbl: '⚛️ One-Ångström Giants (' + st.oag + ')', desc: 'Flagship synthesis uniting a scientific pioneer’s historical discovery directly with 1-Ångström X-ray/cryo-EM PDB coordinates.' },
+        { id: 'dj',  lbl: '🎯 Double Jeopardy (' + (st.dj || 0) + ')', desc: 'High-novelty, need-to-know scientific, historical, and clinical breakthroughs curated for maximum intellectual surprise.' },
+        { id: 'waa', lbl: '🩺 Warts & All (' + (st.waa || 0) + ')', desc: 'Unfiltered failures, retractions, safety trade-offs, patient sagas, and candid scientific reckonings.' },
         { id: 'sog', lbl: '🏛️ Shoulders of Giants (' + st.sog + ')', desc: 'Historical breakthroughs, primary laboratory notebooks, and the investigators who built physiology and pharmacology.' },
         { id: 'oa',  lbl: '🔬 One Ångström · PDB (' + st.oa + ')',  desc: 'Atomic-resolution receptor pockets, ion-channel selectivity filters, covalent warheads, and cryo-EM machines.' },
         { id: 'om',  lbl: '🩺 One Medicine Comparative (' + st.om + ')', desc: 'Comparative human & veterinary clinical cases, species-specific metabolic traps, and diagnostic statistics.' },
         { id: 'enh', lbl: '⚡ Human Enhancement · No Free Lunch (' + st.enh + ')', desc: 'Objective 1-Ångström & physiological trade-off audits of athletic, cognitive, and peptide ergogenics.' },
-        { id: 'all', lbl: 'All Unique Episodes (' + st.total + ')', desc: 'Complete deduplicated Deep Dive audio treatise catalog across all 12 Carrd hubs.' }
+        { id: 'all', lbl: 'All Unique Episodes (' + st.total + ')', desc: 'Complete deduplicated Deep Dive audio treatise catalog across all 15 subject hubs.' }
       ];
       var hHtml = lensDefs.map(function (ld) {
         return '<button type="button" class="sub-pill' + (state.lens === ld.id ? ' active' : '') + '" data-lens="' + ld.id + '">' + esc(ld.lbl) + '</button>';
       }).join('');
       hHtml += '<select id="hub-sel" style="padding:5px 10px;border-radius:999px;background:#0F172A;color:#E2E8F0;border:1px solid rgba(255,255,255,0.2);font-size:11px;font-weight:700;">' +
-        '<option value="">All 12 Carrd Hubs</option>' +
+        '<option value="">All 15 Subject Hubs</option>' +
         (DATA.hubs || []).map(function (h) {
           return '<option value="' + esc(h.slug) + '"' + (state.hub === h.slug ? ' selected' : '') + '>' + esc(h.label) + '</option>';
         }).join('') + '</select>';
-      if (state.hub && HUB_BY_SLUG[state.hub] && (state.lens === 'oag' || state.lens === 'sog' || state.lens === 'oa')) {
-        var lensParam = state.lens === 'oag' ? 'one-angstrom-giants' : (state.lens === 'sog' ? 'shoulders-of-giants' : 'one-angstrom');
+      if (state.hub && HUB_BY_SLUG[state.hub] && (state.lens === 'oag' || state.lens === 'sog' || state.lens === 'oa' || state.lens === 'dj' || state.lens === 'waa')) {
+        var lensParamMap = { oag: 'one-angstrom-giants', sog: 'shoulders-of-giants', oa: 'one-angstrom', dj: 'double-jeopardy', waa: 'warts-and-all' };
+        var lensParam = lensParamMap[state.lens] || state.lens;
         hHtml += '<a class="sub-pill" style="border-color:#F472B6;color:#F9A8D4;" target="_blank" rel="noopener" href="' + esc(HUB_BY_SLUG[state.hub].url) + '/?lens=' + lensParam + '">Open Filtered Tab on Carrd Hub &#8599;</a>';
       }
       sub.innerHTML = hHtml;

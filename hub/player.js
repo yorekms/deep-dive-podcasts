@@ -4154,6 +4154,8 @@
     var OA_PAREN_PDB_RE = /\([1-9](?=[A-Z0-9]*[A-Z])[A-Z0-9]{3}\)/;
     var ENH_RE = /no[-\s]+free[-\s]+lunch|enhanced\s+games|human\s+enhancement|enhancement\s*\u00b7|every\s+upper\s+bills\s+a\s+downer|healthy\s+brain\s+smarter|lance\s+armstrong.*viscosity|gw501516|bpc-157|ipamorelin|\b(dinitrophenol|roxadustat|xenon\s+doping|ketone\s+monoester|jo\s+cameron|faah-out|ergogenic\s+tax)\b/i;
     var VICE_RE = /biology,\s*humor\s*(?:&|and)\s*vice|pound-a-day\s+smoker|dealers?\s+still\s+live\s+with\s+mom|slot\s+sharks|beer\s+before\s+liquor|hair\s+of\s+the\s+dog|killed\s+happy\s+hour/i;
+    var DJ_RE = /double[-\s]+jeopardy/i;
+    var WAA_RE = /warts[-\s]+and[-\s]+all|warts\s*&\s*all/i;
 
     function epLenses(ep, secText) {
       var lbl = String((ep && ep.label) || '').trim();
@@ -4167,7 +4169,10 @@
       var oa = explicitOag || OA_TEXT_RE.test(blob) || OA_PAREN_PDB_RE.test(lbl + ' ' + notes);
       var enh = (epNum >= 1997 && epNum <= 2002) || ENH_RE.test(blob);
       var vice = (epNum >= 2212 && epNum <= 2215) || epNum === 2186 || VICE_RE.test(blob);
-      return { sog: !!sog, oa: !!oa, oag: !!(explicitOag || (sog && oa)), enh: !!enh, vice: !!vice };
+      var fwLvl = (ep && ep.trial && ep.trial.forensic_warts && ep.trial.forensic_warts.alert_level) || '';
+      var dj = !!(ep && ep.double_jeopardy) || DJ_RE.test(blob);
+      var waa = !!(ep && ep.warts_and_all) || WAA_RE.test(blob) || fwLvl === 'retracted-withdrawn' || fwLvl === 'major-wart';
+      return { sog: !!sog, oa: !!oa, oag: !!(explicitOag || (sog && oa)), enh: !!enh, vice: !!vice, dj: !!dj, waa: !!waa };
     }
 
     function epKindAndTag(ep, secText) {
@@ -4212,11 +4217,32 @@
 
     function splitEpLabel(raw) {
       var s = String(raw || '').trim();
-      var m = s.match(/^(.+?)\s+(?:\u2014|\u2013|--)\s+(.+)$/);
-      if (m) return { head: m[1], sub: m[2] };
-      var c = s.indexOf(': ');
-      if (c >= 8 && c < 76 && (s.length - (c + 2)) >= 12) {
-        return { head: s.slice(0, c), sub: s.slice(c + 2) };
+      var depth = 0;
+      var dashPos = -1;
+      var dashLen = 0;
+      var colonPos = -1;
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charAt(i);
+        if (ch === '(' || ch === '[') { depth++; continue; }
+        if (ch === ')' || ch === ']') { if (depth > 0) depth--; continue; }
+        if (depth !== 0) continue;
+        if (dashPos === -1 && i >= 6) {
+          if (s.slice(i, i + 3) === ' \u2014 ' || s.slice(i, i + 3) === ' \u2013 ') {
+            dashPos = i; dashLen = 3; break;
+          }
+          if (s.slice(i, i + 4) === ' -- ') {
+            dashPos = i; dashLen = 4; break;
+          }
+        }
+        if (colonPos === -1 && i >= 8 && i < 96 && s.slice(i, i + 2) === ': ' && (s.length - (i + 2)) >= 12) {
+          colonPos = i;
+        }
+      }
+      if (dashPos !== -1) {
+        return { head: s.slice(0, dashPos).trim(), sub: s.slice(dashPos + dashLen).trim() };
+      }
+      if (colonPos !== -1) {
+        return { head: s.slice(0, colonPos).trim(), sub: s.slice(colonPos + 2).trim() };
       }
       return { head: s, sub: '' };
     }
@@ -4393,18 +4419,24 @@
           '</a>';
       }
       var kt = epKindAndTag(ep, secText);
-      var ln = kt.lenses || { sog: false, oa: false, oag: false, enh: false, vice: false };
+      var ln = kt.lenses || { sog: false, oa: false, oag: false, enh: false, vice: false, dj: false, waa: false };
       var tagTxt = badgeLabel ? (badgeLabel + (kt.tag ? ' \u00b7 ' + kt.tag : '')) : kt.tag;
       var tag = tagTxt ? '<span class="crp-ep-tag" data-kind="' + esc(kt.kind) + '">' + esc(tagTxt) + '</span>' : '';
       var parts = splitEpLabel(ep && ep.label);
+      var fullSub = parts.sub || '';
       if (!parts.sub && ep && ep.notes) {
         parts.sub = excerptFromNotes(ep.notes, 155);
+      } else if (parts.sub && parts.sub.length > 185) {
+        parts.sub = excerptFromNotes(parts.sub, 185);
       }
       var subHtml = parts.sub ? '<span class="crp-ep-sub">' + esc(parts.sub) + '</span>' : '';
       var pairedHtml = (ep && ep.pairedTitle)
         ? '<span class="crp-paired-line">&#9876;&#65039; Paired Debate &middot; Companion to &ldquo;' + esc(ep.pairedTitle) + '&rdquo;</span>'
         : '';
       var searchParts = [];
+      if (fullSub && fullSub.length > 185) {
+        searchParts.push(fullSub);
+      }
       if (ep && ep.pairedTitle) {
         searchParts.push(ep.pairedTitle);
       }
@@ -4423,7 +4455,7 @@
         (ep.gh ? ' data-gh-url="' + esc(ep.gh) + '"' : '') +
         ' data-ep-label="' + esc(ep.label) + '" data-sec="' + secIdx + '" data-kind="' + esc(kt.kind) + '"' +
         searchExtra +
-        (ln.sog ? ' data-sog="1"' : '') + (ln.oa ? ' data-oa="1"' : '') + (ln.oag ? ' data-oag="1"' : '') + (ln.enh ? ' data-enh="1"' : '') + (ln.vice ? ' data-vice="1"' : '') +
+        (ln.sog ? ' data-sog="1"' : '') + (ln.oa ? ' data-oa="1"' : '') + (ln.oag ? ' data-oag="1"' : '') + (ln.enh ? ' data-enh="1"' : '') + (ln.vice ? ' data-vice="1"' : '') + (ln.dj ? ' data-dj="1"' : '') + (ln.waa ? ' data-waa="1"' : '') +
         ' class="' + cardCls + '" role="button">' +
         '<span class="crp-ep-top"><span class="crp-ep-ico">&#9654;</span><span class="crp-ep-lbl">' + esc(parts.head) + '</span>' + tag +
         '<span class="crp-ep-cnt" style="display:none;"></span>' +
@@ -4435,7 +4467,7 @@
       var secs = cfg.sections || [];
       var total = 0;
       var kindCounts = { 'deep-dive': 0, 'shoulders-of-giants': 0, 'one-angstrom': 0, 'one-angstrom-giants': 0, 'enhancement': 0, 'vice': 0, 'one-medicine': 0, 'clinical-cluster': 0, 'debate': 0 };
-      var lensCounts = { sog: 0, oa: 0, oag: 0, enh: 0, vice: 0 };
+      var lensCounts = { sog: 0, oa: 0, oag: 0, enh: 0, vice: 0, dj: 0, waa: 0 };
       secs.forEach(function (s) {
         var secTxt = (s.pill || '') + ' ' + (s.heading || '');
         (s.episodes || []).forEach(function (ep) {
@@ -4447,6 +4479,8 @@
           if (kt.lenses.oag) lensCounts.oag++;
           if (kt.lenses.enh) lensCounts.enh++;
           if (kt.lenses.vice) lensCounts.vice++;
+          if (kt.lenses.dj) lensCounts.dj++;
+          if (kt.lenses.waa) lensCounts.waa++;
         });
       });
       var synthCount = (kindCounts['deep-dive'] || 0) + (kindCounts['shoulders-of-giants'] || 0) + (kindCounts['one-angstrom'] || 0) + (kindCounts['one-angstrom-giants'] || 0) + (kindCounts['enhancement'] || 0) + (kindCounts['vice'] || 0);
@@ -4575,6 +4609,12 @@
       }
       if (lensCounts.oag > 0) {
         html += '<button type="button" class="crp-fmt-pill" data-fmt-filter="one-angstrom-giants" title="One-\u00c5ngstr\u00f6m Giants: Flagship synthesis uniting a scientific pioneer&#x27;s discovery directly with 1-\u00c5ngstr\u00f6m PDB atomic coordinates"><span class="crp-fmt-dot" style="background:#F472B6;"></span>&#9883;&#65039; One-\u00c5ngstr\u00f6m Giants (' + lensCounts.oag + ')</button>';
+      }
+      if (lensCounts.dj > 0) {
+        html += '<button type="button" class="crp-fmt-pill" data-fmt-filter="double-jeopardy" title="Double Jeopardy: High-novelty, need-to-know scientific, historical &amp; clinical breakthroughs"><span class="crp-fmt-dot" style="background:#818CF8;"></span>&#127919; Double Jeopardy (' + lensCounts.dj + ')</button>';
+      }
+      if (lensCounts.waa > 0) {
+        html += '<button type="button" class="crp-fmt-pill" data-fmt-filter="warts-and-all" title="Warts &amp; All: Unfiltered failures, retractions, safety trade-offs, patient sagas &amp; scientific reckonings"><span class="crp-fmt-dot" style="background:#FB7185;"></span>&#129658; Warts &amp; All (' + lensCounts.waa + ')</button>';
       }
       if (lensCounts.enh > 0) {
         html += '<button type="button" class="crp-fmt-pill" data-fmt-filter="enhancement" title="Human Enhancement \u00b7 No Free Lunch: 1-\u00c5ngstr\u00f6m biophysics &amp; physiological trade-offs of ergogenics, biohacking &amp; enhancement"><span class="crp-fmt-dot" style="background:#EF4444;"></span>&#9889; Enhancement \u00b7 No Free Lunch (' + lensCounts.enh + ')</button>';
@@ -4759,6 +4799,8 @@
                 (activeFmt === 'shoulders-of-giants' && btn.getAttribute('data-sog') === '1') ||
                 (activeFmt === 'one-angstrom' && btn.getAttribute('data-oa') === '1') ||
                 (activeFmt === 'one-angstrom-giants' && btn.getAttribute('data-oag') === '1') ||
+                (activeFmt === 'double-jeopardy' && btn.getAttribute('data-dj') === '1') ||
+                (activeFmt === 'warts-and-all' && btn.getAttribute('data-waa') === '1') ||
                 (activeFmt === 'enhancement' && btn.getAttribute('data-enh') === '1') ||
                 (activeFmt === 'vice' && btn.getAttribute('data-vice') === '1') ||
                 (bKind === activeFmt);
@@ -5125,6 +5167,11 @@
               var urlQ = sp.get('q') || sp.get('s') || sp.get('search') || sp.get('query') || sp.get('keyword') || '';
               var urlLens = (sp.get('lens') || sp.get('fmt') || sp.get('format') || '').trim().toLowerCase();
               if (urlLens === 'enh' || urlLens === 'no-free-lunch') urlLens = 'enhancement';
+              else if (urlLens === 'dj') urlLens = 'double-jeopardy';
+              else if (urlLens === 'waa' || urlLens === 'warts') urlLens = 'warts-and-all';
+              else if (urlLens === 'oag') urlLens = 'one-angstrom-giants';
+              else if (urlLens === 'sog') urlLens = 'shoulders-of-giants';
+              else if (urlLens === 'oa') urlLens = 'one-angstrom';
               if (urlLens) {
                 var targetPill = hubEl.querySelector('.crp-fmt-pill[data-fmt-filter="' + urlLens.replace(/[^a-z0-9-]/g, '') + '"]');
                 if (targetPill) {
