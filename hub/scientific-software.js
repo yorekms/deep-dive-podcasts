@@ -19,15 +19,15 @@
  var aiStudioPhysUrl = "https://aistudio.google.com/apps/fa16bbda-602f-48d3-b388-aba63404b252?showPreview=true&showAssistant=true";
  
  var PHYS_ARCHIVE_LINKS = {
- "master_matlab": "1PrqGQ7LUXobjuf-S6yUsU4p6b6jk29Ci",
- "python_v14": "1q2o-L6aE1iIkDapzT-HWDlH1vXK__UDQ",
- "suite_01": "1qjaMF07F3jJAT-7fP-8FitkfM_K8pYWs",
- "suite_02": "1BM0AefWrVh5KSJVepY9xxY2KeF0wtf-T",
- "suite_03": "1sz2_h4mbH5medzgmsX5AbKIheQwAsGuq",
+ "master_matlab": "https://yorekms.github.io/deep-dive-podcasts/hub/downloads/MATLAB_Physiology_Protocols_Latest_v2026_10.zip",
+ "python_v14": "https://yorekms.github.io/deep-dive-podcasts/hub/downloads/Physiology_Toolbox_Python_Suite_v14_0.zip",
+ "suite_01": "https://yorekms.github.io/deep-dive-podcasts/hub/downloads/01_HEK16_BindingUnbinding_v1_7.zip",
+ "suite_02": "https://yorekms.github.io/deep-dive-podcasts/hub/downloads/02_NaV16_VoltageClamp_Gating_Suite.zip",
+ "suite_03": "https://yorekms.github.io/deep-dive-podcasts/hub/downloads/03_DrugPulse_Workflow_v3_FreelyEditable.zip",
  "suite_04": "1qEB5zfoN8g2L9pMaZjtTdBbMWBpIJs-_",
  "suite_05": "1-QAPCQh10kvPHocb6T8lVSgrxHne4n8X",
  "suite_06": "1botGiw-Qpujje2yzLtYFhHfK2YcggIb5",
- "suite_07": "1VLuYbmml3-wszlRzj8GJcRl6bMIX8uCI",
+ "suite_07": "https://yorekms.github.io/deep-dive-podcasts/hub/downloads/07_Plethysmography_Spike2ROI_v8_2_and_HCVR_v2_2.zip",
  "suite_08": "12LTLGHib7h0u7RqSXgwMyA7owhTO_tj5",
  "suite_09": "1m0PLNsiNJ4xerjk_VRfgOBrFu-T7Wcpl",
  "suite_microscope": "1MBRL0CU2YwawDev0RMG3GtXwgGMXmdtz",
@@ -42,7 +42,7 @@
  "master_matlab": "MATLAB_Physiology_Protocols_Latest_v2026_10.zip",
  "python_v14": "Physiology_Toolbox_Python_Suite_v14_0.zip",
  "suite_01": "01_HEK16_BindingUnbinding_v1_7.zip",
- "suite_02": "02_NaV16_NNI_VoltageClamp_Gating_Suite.zip",
+ "suite_02": "02_NaV16_VoltageClamp_Gating_Suite.zip",
  "suite_03": "03_DrugPulse_Workflow_v3_FreelyEditable.zip",
  "suite_04": "04_iPSC_Persistent_Sodium_TTX_Subtraction.zip",
  "suite_05": "05_CurrentClamp_CCIV_PhasePlot_ISI_Kinetics.zip",
@@ -105,13 +105,13 @@
  cat: "patch",
  badge: "Suite 02 • NaV1.6 Voltage-Clamp",
  badgeColor: "#38BDF8",
- title: "NaV1.6 NNI Voltage-Clamp & Boltzmann Gating Suite",
+ title: "NaV1.6 Voltage-Clamp & Boltzmann Gating Suite",
  size: "201 KB",
  summary: "Complete voltage-clamp activation (G-V), steady-state fast/slow inactivation (h-infinity), and two-pulse recovery from inactivation.",
  files: [
- "NNI_Complete_Analysis.m",
- "NaV_Activation_Boltzmann_Fit.m",
- "NaV_Inactivation_And_Recovery_Suite.m"
+ "NaV16_VoltageClamp_Analysis.m",
+ "NaV16_Paired_IV_Analysis_PeakSelect_V8_1_ConcentrationSeries.m",
+ "nav16_combined_gating.m • nav16_activation.m • nav16_recovery_control_comparison.m"
  ],
  pythonParity: "Mirrored in voltage_clamp_engine.py & tab_voltage_clamp.py with automatic capacitance artifact blanking, reversal potential estimation, and multi-sweep Boltzmann V1/2 & slope factor exports."
  },

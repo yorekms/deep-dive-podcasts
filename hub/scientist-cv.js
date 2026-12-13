@@ -22,7 +22,9 @@
     portraitUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/media/my-headshot-portrait.jpg?v=3',
     portraitAltUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/media/my-headshot-portrait-alt.jpg?v=3',
     nav16VideoUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/media/my-nav16-animation.mp4?v=3',
-    nav16PosterUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/media/my-nav16-poster.jpg?v=3'
+    nav16PosterUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/media/my-nav16-poster.jpg?v=3',
+    cinemaJsonUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/cinema/cinema.json',
+    cinemaPortalUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/cinema/'
   };
 
   var PUBLICATIONS = [
@@ -410,11 +412,26 @@
             ? '<button type="button" id="my-cv-style-toggle" title="Switch portrait attire (Suit & Tie / Open-Collar Blazer)" style="position:absolute;bottom:7px;right:7px;z-index:3;appearance:none;border:1px solid rgba(148,163,184,0.42);background:rgba(6,10,20,0.74);backdrop-filter:blur(8px);color:#E2E8F0;font-size:9.5px;font-weight:800;letter-spacing:0.03em;padding:2.5px 7px;border-radius:999px;cursor:pointer;opacity:0;transition:opacity 0.18s ease;">Blazer Look</button>'
             : '') +
         '</div>' +
-        '<div id="my-cv-video-stage" class="my-nav16-anim-frame" title="Click to pause or resume NaV1.6 (SCN8A, PDB 8FHD) + WT vs N1768D action-potential trace">' +
-          '<video id="my-cv-portrait-video" autoplay loop muted playsinline preload="auto" poster="' + esc(CONFIG.nav16PosterUrl) + '" style="width:100%;height:100%;object-fit:contain;background:#03060E;display:block;border-radius:17px;">' +
+        '<div id="my-cv-video-stage" class="my-nav16-anim-frame" title="Revolving Molecular Hero Cinema — click stage to pause/resume or open the interactive 3D PDB scene">' +
+          '<img id="my-cv-hero-poster" src="' + esc(CONFIG.nav16PosterUrl) + '" alt="Molecular Hero Structure" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#03060E;display:block;border-radius:17px;transition:opacity 0.35s ease;" />' +
+          '<video id="my-cv-portrait-video" autoplay loop muted playsinline preload="metadata" poster="' + esc(CONFIG.nav16PosterUrl) + '" style="position:relative;z-index:1;width:100%;height:100%;object-fit:contain;background:transparent;display:block;border-radius:17px;transition:opacity 0.35s ease;">' +
             '<source src="' + esc(CONFIG.nav16VideoUrl) + '" type="video/mp4" />' +
           '</video>' +
-          '<button type="button" id="my-cv-video-toggle" aria-label="Pause or play NaV1.6 animation" style="position:absolute;bottom:7px;left:8px;z-index:3;appearance:none;border:1px solid rgba(56,189,248,0.45);background:rgba(6,10,20,0.76);backdrop-filter:blur(8px);color:#BAE6FD;font-size:9.5px;font-weight:800;letter-spacing:0.04em;padding:2.5px 8px;border-radius:999px;cursor:pointer;opacity:0.82;transition:opacity 0.18s ease;">&#9646;&#9646; SCN8A &bull; PDB 8FHD</button>' +
+          '<div class="my-hero-reel-top" style="position:absolute;top:7px;left:7px;right:7px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none;">' +
+            '<a id="my-cv-reel-count" href="' + esc(CONFIG.cinemaPortalUrl) + '" target="_blank" rel="noopener" style="pointer-events:auto;text-decoration:none;border:1px solid rgba(56,189,248,0.45);background:rgba(6,10,20,0.78);backdrop-filter:blur(8px);color:#BAE6FD;font-size:9px;font-weight:800;letter-spacing:0.04em;padding:2.5px 8px;border-radius:999px;white-space:nowrap;">&#9883;&#65039; Molecular Heroes</a>' +
+            '<div style="pointer-events:auto;display:inline-flex;align-items:center;gap:3px;">' +
+              '<button type="button" id="my-cv-reel-prev" class="my-reel-btn" title="Previous molecular hero" aria-label="Previous molecular hero">&#8249;</button>' +
+              '<button type="button" id="my-cv-video-toggle" class="my-reel-btn" title="Pause or resume rotation" aria-label="Pause or resume">&#9646;&#9646;</button>' +
+              '<button type="button" id="my-cv-reel-next" class="my-reel-btn" title="Next molecular hero" aria-label="Next molecular hero">&#8250;</button>' +
+              '<button type="button" id="my-cv-reel-rand" class="my-reel-btn" title="Random molecular hero" aria-label="Random molecular hero">&#127922;</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="my-hero-reel-bottom" style="position:absolute;left:0;right:0;bottom:0;z-index:4;padding:22px 9px 7px 9px;background:linear-gradient(180deg,rgba(3,6,14,0) 0%,rgba(3,6,14,0.88) 65%,rgba(3,6,14,0.96) 100%);display:flex;align-items:flex-end;justify-content:space-between;gap:6px;pointer-events:none;">' +
+            '<a id="my-cv-reel-link" href="' + esc(CONFIG.cinemaPortalUrl) + '" target="_blank" rel="noopener" style="pointer-events:auto;text-decoration:none;min-width:0;flex:1;">' +
+              '<div id="my-cv-reel-title" style="font-size:10.5px;font-weight:800;color:#F8FAFC;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Na<sub>V</sub>1.6 Channel (SCN8A)</div>' +
+              '<div id="my-cv-reel-sub" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:9px;font-weight:700;color:#7DD3FC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">PDB 8FHD &bull; Open 3D Cinema &#8599;</div>' +
+            '</a>' +
+          '</div>' +
         '</div>' +
       '</div>'
     );
@@ -452,7 +469,9 @@
       '.my-portrait-static-frame { height: 245px; border-radius: 19px; border: 1.5px solid rgba(148,163,184,0.44); box-shadow: 0 18px 40px rgba(0,0,0,0.72), 0 0 24px rgba(56,189,248,0.12); overflow: hidden; background: #0A1222; position: relative; }',
       '.my-portrait-static-frame:hover #my-cv-style-toggle { opacity: 0.92 !important; border-color: #38BDF8 !important; }',
       '.my-nav16-anim-frame { height: 245px; border-radius: 19px; border: 1.5px solid rgba(56,189,248,0.48); box-shadow: 0 18px 42px rgba(0,0,0,0.72), 0 0 32px rgba(56,189,248,0.18); overflow: hidden; background: #03060E; position: relative; cursor: pointer; }',
-      '#my-cv-video-stage:hover #my-cv-video-toggle { opacity: 1 !important; border-color: #38BDF8 !important; }',
+      '.my-reel-btn { appearance: none; border: 1px solid rgba(148,163,184,0.38); background: rgba(6,10,20,0.78); backdrop-filter: blur(8px); color: #E2E8F0; font-size: 10px; font-weight: 800; line-height: 1; min-width: 22px; height: 20px; padding: 0 5px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease; }',
+      '.my-reel-btn:hover { border-color: #38BDF8; color: #FFFFFF; background: rgba(14,116,144,0.62); }',
+      '#my-cv-video-stage:hover .my-reel-btn { border-color: rgba(56,189,248,0.58); }',
       '.my-action-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 800; text-decoration: none !important; transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease; cursor: pointer; font-family: inherit; }',
       '.my-action-btn:hover { transform: translateY(-1.5px); box-shadow: 0 8px 20px rgba(0,0,0,0.45); }',
       '.my-stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }',
@@ -1232,29 +1251,169 @@
       }
     });
 
+    // Revolving Molecular Hero Cinema Reel beside headshot (auto-expands as cinema.json grows)
     var videoStage = document.getElementById('my-cv-video-stage');
     var portraitVid = document.getElementById('my-cv-portrait-video');
+    var heroPosterImg = document.getElementById('my-cv-hero-poster');
     var videoToggle = document.getElementById('my-cv-video-toggle');
-    if (portraitVid) {
-      portraitVid.muted = true;
-      var playPromise = portraitVid.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(function () {
-          if (videoToggle) videoToggle.innerHTML = '&#9654; Play SCN8A';
-        });
+    var reelPrev = document.getElementById('my-cv-reel-prev');
+    var reelNext = document.getElementById('my-cv-reel-next');
+    var reelRand = document.getElementById('my-cv-reel-rand');
+    var reelCount = document.getElementById('my-cv-reel-count');
+    var reelLink = document.getElementById('my-cv-reel-link');
+    var reelTitle = document.getElementById('my-cv-reel-title');
+    var reelSub = document.getElementById('my-cv-reel-sub');
+
+    var reelSlides = [
+      {
+        label: 'NaV1.6 Channel (SCN8A)',
+        sub: 'PDB 8FHD • Open Molecular Cinema ↗',
+        poster: CONFIG.nav16PosterUrl,
+        video: CONFIG.nav16VideoUrl,
+        url: CONFIG.cinemaPortalUrl,
+        fit: 'contain'
       }
-      if (videoStage) {
-        videoStage.addEventListener('click', function () {
-          if (portraitVid.paused) {
-            portraitVid.play().catch(function () {});
-            if (videoToggle) videoToggle.innerHTML = '&#9646;&#9646; SCN8A &bull; PDB 8FHD';
-          } else {
-            portraitVid.pause();
-            if (videoToggle) videoToggle.innerHTML = '&#9654; Paused';
-          }
-        });
+    ];
+    var reelIdx = 0;
+    var reelPaused = false;
+    var reelHover = false;
+    var reelTimer = null;
+
+    function preloadPoster(idx) {
+      if (!reelSlides.length) return;
+      var s = reelSlides[(idx + reelSlides.length) % reelSlides.length];
+      if (s && s.poster) {
+        var im = new Image();
+        im.src = s.poster;
       }
     }
+
+    function showReelSlide(idx) {
+      if (!reelSlides.length) return;
+      reelIdx = ((idx % reelSlides.length) + reelSlides.length) % reelSlides.length;
+      var s = reelSlides[reelIdx];
+      if (reelCount) {
+        reelCount.innerHTML = '&#9883;&#65039; Hero ' + (reelIdx + 1) + ' / ' + reelSlides.length;
+        reelCount.href = CONFIG.cinemaPortalUrl;
+      }
+      if (reelTitle) reelTitle.textContent = s.label;
+      if (reelSub) reelSub.textContent = s.sub;
+      if (reelLink) reelLink.href = s.url || CONFIG.cinemaPortalUrl;
+
+      if (heroPosterImg && s.poster) {
+        heroPosterImg.style.objectFit = s.fit || 'cover';
+        heroPosterImg.src = s.poster;
+        heroPosterImg.alt = s.label;
+      }
+      if (portraitVid) {
+        portraitVid.style.opacity = '0';
+        portraitVid.style.objectFit = s.fit || 'cover';
+        if (s.poster) portraitVid.poster = s.poster;
+        if (s.video) {
+          portraitVid.muted = true;
+          portraitVid.src = s.video;
+          portraitVid.load();
+          var onReady = function () {
+            portraitVid.style.opacity = '1';
+            portraitVid.removeEventListener('loadeddata', onReady);
+          };
+          portraitVid.addEventListener('loadeddata', onReady);
+          if (!reelPaused) {
+            var p = portraitVid.play();
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+          }
+        }
+      }
+      preloadPoster(reelIdx + 1);
+    }
+
+    function resetReelTimer() {
+      if (reelTimer) clearInterval(reelTimer);
+      reelTimer = setInterval(function () {
+        if (!reelPaused && !reelHover && !document.hidden && reelSlides.length > 1) {
+          showReelSlide(reelIdx + 1);
+        }
+      }, 9000);
+    }
+
+    function toggleReelPause(ev) {
+      if (ev) ev.stopPropagation();
+      reelPaused = !reelPaused;
+      if (videoToggle) videoToggle.innerHTML = reelPaused ? '&#9654;' : '&#9646;&#9646;';
+      if (portraitVid) {
+        if (reelPaused) portraitVid.pause();
+        else portraitVid.play().catch(function () {});
+      }
+    }
+
+    if (portraitVid) {
+      portraitVid.muted = true;
+      portraitVid.play().catch(function () {});
+    }
+    if (videoToggle) videoToggle.addEventListener('click', toggleReelPause);
+    if (videoStage) {
+      videoStage.addEventListener('click', function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('a, button')) return;
+        toggleReelPause();
+      });
+      videoStage.addEventListener('mouseenter', function () { reelHover = true; });
+      videoStage.addEventListener('mouseleave', function () { reelHover = false; });
+    }
+    if (reelPrev) reelPrev.addEventListener('click', function (ev) { ev.stopPropagation(); showReelSlide(reelIdx - 1); resetReelTimer(); });
+    if (reelNext) reelNext.addEventListener('click', function (ev) { ev.stopPropagation(); showReelSlide(reelIdx + 1); resetReelTimer(); });
+    if (reelRand) reelRand.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (reelSlides.length <= 1) return;
+      var pick = reelIdx;
+      while (pick === reelIdx) pick = Math.floor(Math.random() * reelSlides.length);
+      showReelSlide(pick);
+      resetReelTimer();
+    });
+
+    function shuffleArr(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    // Hydrate growing Molecular Hero Cinema catalog dynamically
+    var cinemaBust = 'v=' + Math.floor(Date.now() / 300000);
+    fetch(CONFIG.cinemaJsonUrl + '?' + cinemaBust, { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cin) {
+        if (!cin || !Array.isArray(cin.heroes) || !cin.heroes.length) return;
+        var base = String(cin.releaseBase || '').replace(/\/$/, '');
+        var toSlide = function (h) {
+          var pdbs = Array.isArray(h.pdbs) ? h.pdbs.slice(0, 3).join(' · ') : '';
+          var lbl = h.shortLabel || h.title || h.slug || 'Molecular Hero';
+          var tag = h.isShowcase ? '80 nm Showcase' : (h.hubTitle || '1-Ångström Hero');
+          return {
+            label: lbl,
+            sub: (pdbs ? ('PDB ' + pdbs + ' • ') : '') + tag + ' ↗',
+            poster: h.ambientPoster ? (base + '/' + h.ambientPoster) : '',
+            video: h.ambientVideo ? (base + '/' + h.ambientVideo) : '',
+            url: CONFIG.cinemaPortalUrl + '?slug=' + encodeURIComponent(h.slug || ''),
+            fit: 'cover'
+          };
+        };
+        var showcases = shuffleArr(cin.heroes.filter(function (h) { return h.isShowcase && (h.ambientPoster || h.ambientVideo); })).map(toSlide);
+        var others = shuffleArr(cin.heroes.filter(function (h) { return !h.isShowcase && (h.ambientPoster || h.ambientVideo); })).map(toSlide);
+        // Interleave mesoscale 80 nm showcases with atomic molecular heroes so variety stays high
+        var mixed = [];
+        var si = 0, oi = 0;
+        while (si < showcases.length || oi < others.length) {
+          if (si < showcases.length) mixed.push(showcases[si++]);
+          if (oi < others.length) mixed.push(others[oi++]);
+          if (oi < others.length) mixed.push(others[oi++]);
+        }
+        reelSlides = [reelSlides[0]].concat(mixed);
+        if (reelCount) reelCount.innerHTML = '&#9883;&#65039; Hero 1 / ' + reelSlides.length;
+        preloadPoster(1);
+        resetReelTimer();
+      }).catch(function () {});
 
     var staticImg = document.getElementById('my-cv-static-portrait');
     var styleToggle = document.getElementById('my-cv-style-toggle');

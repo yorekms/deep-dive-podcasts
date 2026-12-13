@@ -44,7 +44,7 @@ persistent_win = [75.0, 115.0]; % Late persistent Na+ current (INaP) window (ms)
 blank_ms = 0.4;                 % Capacitive artifact blanking (ms)
 V_start = -60;
 V_step  = 20;`,"Inward Current Analysis (NaV1.6 PeakSelect I-V)":`% NaV16_Paired_IV_Analysis_PeakSelect_V8_1_ConcentrationSeries.m
-% Inward Current Analysis (formerly NNI-analysis) with interactive PeakSelect & Boltzmann G/Gmax fit
+% Inward Current Analysis with interactive PeakSelect & Boltzmann G/Gmax fit
 base_win = [2.0, 18.0];         % Pre-step baseline leak window (ms)
 roi_win  = [20.4, 40.0];        % Inward Na+ PeakSelect search window (ms)
 persistent_win = [75.0, 115.0]; % Late persistent window (ms)
