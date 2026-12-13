@@ -492,6 +492,69 @@
   body.embed-mode .stage-card-body { padding: 6px 8px; }
   body.embed-mode .stage-card-title { font-size: 0.74rem; }
   body.embed-mode .stage-card-pdbs { font-size: 0.66rem; }
+
+  /* Tier 1 + Tier 3: Full 1,604-PDB Atlas, Nanometer Scale Bar & Subunit Inspector */
+  .library-mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;
+  }
+  .lib-mode-btn {
+    border: 1px solid var(--border); background: rgba(15,23,42,0.75); color: var(--muted);
+    padding: 6px 8px; border-radius: 9px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    transition: all 0.15s ease; text-align: center;
+  }
+  .lib-mode-btn:hover { color: var(--ink); border-color: rgba(56,189,248,0.45); }
+  .lib-mode-btn.active {
+    background: linear-gradient(135deg, rgba(14,165,233,0.28), rgba(168,85,247,0.22));
+    border-color: rgba(56,189,248,0.72); color: #f0f9ff;
+  }
+  .atlas-controls {
+    display: none; flex-direction: column; gap: 6px; margin-top: 7px;
+  }
+  .atlas-controls.show { display: flex; }
+  .atlas-select {
+    width: 100%; background: rgba(15,23,42,0.92); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
+    font-size: 0.75rem; font-family: inherit;
+  }
+  .atlas-subrow {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 0.71rem; color: var(--muted);
+  }
+  .atlas-more-btn {
+    width: 100%; margin-top: 6px; padding: 8px; border-radius: 9px;
+    border: 1px dashed rgba(56,189,248,0.45); background: rgba(14,165,233,0.10);
+    color: #bae6fd; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  }
+  .atlas-more-btn:hover { background: rgba(14,165,233,0.22); }
+  .scale-hud {
+    position: absolute; left: 12px; bottom: 10px; z-index: 6; pointer-events: none;
+    display: flex; flex-direction: column; gap: 3px;
+    background: rgba(6,10,18,0.68); backdrop-filter: blur(6px);
+    border: 1px solid rgba(148,163,184,0.24); border-radius: 8px; padding: 5px 9px;
+    font-size: 0.68rem; color: #cbd5e1; transition: opacity 0.2s ease;
+  }
+  .scale-hud.hidden { opacity: 0; }
+  .scale-bar-row { display: flex; align-items: center; gap: 8px; }
+  .scale-bar-line {
+    height: 4px; width: 72px; background: linear-gradient(90deg, #38bdf8, #a855f7);
+    border-left: 2px solid #f8fafc; border-right: 2px solid #f8fafc; border-radius: 1px;
+    transition: width 0.15s ease;
+  }
+  .scale-bar-label { font-weight: 800; color: #f0f9ff; font-variant-numeric: tabular-nums; }
+  .scale-ref { font-size: 0.62rem; color: #94a3b8; }
+  .subunit-hud {
+    position: absolute; right: 12px; top: 10px; z-index: 7; max-width: 290px;
+    display: none; background: rgba(7,11,20,0.88); backdrop-filter: blur(8px);
+    border: 1px solid rgba(56,189,248,0.52); border-radius: 10px; padding: 8px 10px;
+    font-size: 0.74rem; color: #e2e8f0; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+  }
+  .subunit-hud.show { display: block; }
+  .subunit-hud-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .subunit-hud-title { font-weight: 800; color: #7dd3fc; }
+  .subunit-hud-close {
+    background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 0.8rem; padding: 0 3px;
+  }
+  .subunit-hud-close:hover { color: #f8fafc; }
 </style>
 </head>
 <body>
@@ -522,8 +585,21 @@
       <button class="sidebar-close-btn" id="sidebarCloseBtn" title="Collapse side panel" aria-label="Collapse side panel">✕</button>
     </div>
     <div class="drawer-controls">
+      <div class="library-mode-switch" role="tablist" aria-label="Library View Mode">
+        <button class="lib-mode-btn active" id="libModeCinemaBtn" role="tab" aria-selected="true">🎬 Cinema</button>
+        <button class="lib-mode-btn" id="libModeAtlasBtn" role="tab" aria-selected="false">📖 Full Atlas (1,604)</button>
+      </div>
       <input class="drawer-search" id="modelSearch" type="search" placeholder="Search molecule, drug, or PDB ID..." autocomplete="off" />
       <div class="drawer-filters" id="drawerFilters"></div>
+      <div class="atlas-controls" id="atlasControls">
+        <select class="atlas-select" id="atlasChapterSel" aria-label="Filter by Textbook Chapter">
+          <option value="all">📚 All 10 Textbook Chapters (1,604 PDBs)</option>
+        </select>
+        <div class="atlas-subrow">
+          <button class="filter-pill" id="atlasMemBtn" type="button">🧱 Membrane Bilayer Only</button>
+          <span id="atlasMatchCount">1,604 PDBs</span>
+        </div>
+      </div>
     </div>
     <div class="hero-tabs" id="heroTabs"></div>
   </aside>
@@ -551,6 +627,7 @@
           <button class="tool-btn" id="focusBtn" title="Zoom directly onto the active site / ligand">🎯 Pocket</button>
           <button class="tool-btn" id="fullBtn" title="Zoom out to full protein complex">🌐 Full</button>
           <button class="tool-btn" id="essayToggleBtn" title="Browse stages freely without moving audio">📚 Visual Essay</button>
+          <button class="tool-btn" id="copyTextbookBtn" title="Copy Markdown + LaTeX educational textbook figure block with PDB citations & equations">📋 Textbook</button>
         </div>
       </div>
 
@@ -560,6 +637,11 @@
         <video id="ambientVid" class="video-layer hidden-vid" autoplay loop muted playsinline></video>
         <video id="stageVid" class="video-layer hidden-vid" autoplay loop muted playsinline></video>
         <div class="loading-pill" id="loadingPill">⏳ Loading Live 3D PDB...</div>
+        <div class="scale-hud" id="scaleHud" aria-hidden="true">
+          <div class="scale-bar-row"><div class="scale-bar-line" id="scaleBarLine"></div><span class="scale-bar-label" id="scaleBarLabel">10 nm</span></div>
+          <div class="scale-ref" id="scaleRefText">Bilayer 4 nm · Ribosome 25 nm · Click any subunit</div>
+        </div>
+        <div class="subunit-hud" id="subunitHud"></div>
       </div>
 
       <!-- Dedicated Director's Info Dock BELOW the structure -->
@@ -724,7 +806,13 @@ const TM_MEMBRANE_PDBS = {
   "5U6P": { normal: [0.0005, -0.0004, -1.0], offset: 26 },
   "4RET": { normal: [0.1481, 0.9426, -0.2994], offset: -10 },
   "6A70": { normal: [0.0877, -0.1371, -0.9867], offset: -10 },
-  "6UZ8": { normal: [0, 0, -1], offset: 34 }
+  "6UZ8": { normal: [0, 0, -1], offset: 34 },
+  "8YEZ": { normal: [0, 0, 1], offset: 16 },
+  "7WLT": { normal: [0, 0, -1], offset: 18 },
+  "8E4L": { normal: [0, 0, 1], offset: 45 },
+  "6X18": { normal: [0, 1, 0], offset: 36 },
+  "8TZQ": { normal: [0, 0, 1], offset: 37 },
+  "8F7Q": { normal: [0, 0, 1], offset: 22 }
 };
 
 function buildProceduralBilayerPDB(atoms, tmCfg) {
@@ -745,7 +833,9 @@ function buildProceduralBilayerPDB(atoms, tmCfg) {
   ux /= uLen; uy /= uLen; uz /= uLen;
   const vx = ny * uz - nz * uy, vy = nz * ux - nx * uz, vz = nx * uy - ny * ux;
 
-  const off = tmCfg.offset || 0;
+  const off = (tmCfg.planeD !== undefined)
+    ? (tmCfg.planeD - (cx * nx + cy * ny + cz * nz))
+    : (tmCfg.offset || 0);
   const c0x = cx + nx * off, c0y = cy + ny * off, c0z = cz + nz * off;
 
   // Spatial hash of protein atoms inside the bilayer thickness band (|pn| <= 24 A) for O(1) protein-hugging cutout!
@@ -835,7 +925,14 @@ const loadingPill = document.getElementById("loadingPill");
 const modeBadge = document.getElementById("modeBadge");
 const mathDock = document.getElementById("mathDock");
 
-function buildAdhocPdbHero(pdbId, allPdbs, customTitle, driveId) {
+let PDB_ATLAS = null;
+let PDB_ATLAS_MAP = {};
+let LIBRARY_MODE = "cinema"; // "cinema" | "atlas"
+let ATLAS_CHAPTER = "all";
+let ATLAS_MEM_ONLY = false;
+let ATLAS_SHOW_LIMIT = 120;
+
+function buildAdhocPdbHero(pdbId, allPdbs, customTitle, driveId, preferredEp = 0) {
   const cleanMain = String(pdbId || "").trim().toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 4);
   const list = [];
   if (cleanMain.length === 4) list.push(cleanMain);
@@ -844,24 +941,48 @@ function buildAdhocPdbHero(pdbId, allPdbs, customTitle, driveId) {
     if (c.length === 4 && !list.includes(c)) list.push(c);
   });
   const primary = list[0] || "8FHD";
-  const label = customTitle ? String(customTitle).trim() : `PDB ${primary} Structure`;
-  const hasMem = list.some(p => !!TM_MEMBRANE_PDBS[p]);
+  const atlasRec = PDB_ATLAS_MAP[primary] || null;
+  const linkedEp = atlasRec && atlasRec.eps && atlasRec.eps.length
+    ? (atlasRec.eps.find(e => e.ep === Number(preferredEp)) || atlasRec.eps[0])
+    : null;
+
+  const label = customTitle
+    ? String(customTitle).trim()
+    : (atlasRec ? atlasRec.title : `PDB ${primary} Structure`);
+  const hasMem = list.some(p => !!TM_MEMBRANE_PDBS[p]) || (atlasRec && atlasRec.mem);
+  const resTag = atlasRec && atlasRec.res ? `${atlasRec.res} Å ${atlasRec.method || ""}`.trim() : "Live RCSB mmCIF";
+  const mwTag = atlasRec && atlasRec.mw ? `${atlasRec.mw} kDa` : "";
+  const seekSec = linkedEp && linkedEp.seek ? linkedEp.seek : 0;
+  const trPath = linkedEp && linkedEp.driveId ? `../transcripts/${linkedEp.driveId}.json` : "";
+
+  const contacts = [
+    `PDB ${primary} · ${resTag}`,
+    ...(mwTag ? [`Mass: ${mwTag}`] : []),
+    ...(hasMem ? ["🧱 Auto-Oriented 80 nm Lipid Bilayer"] : ["⚛️ Uniform Space-Fill VDW"]),
+    ...(atlasRec && atlasRec.pmid ? [`PubMed PMID ${atlasRec.pmid} (${atlasRec.year || ""})`] : []),
+    ...(linkedEp && seekSec > 0 ? [`🎙️ Mentioned at ${fmt(seekSec)} in Ep ${linkedEp.ep}`] : [])
+  ];
+
   return {
     _isAdhocPdb: true,
-    ep: 0,
+    _atlasRec: atlasRec,
+    _initialSeek: seekSec,
+    ep: linkedEp ? linkedEp.ep : 0,
     slug: `adhoc_pdb_${primary.toLowerCase()}`,
-    shortLabel: `${label.slice(0, 34)}${label.length > 34 ? "…" : ""}`,
+    shortLabel: `${primary} · ${label.slice(0, 28)}${label.length > 28 ? "…" : ""}`,
     icon: hasMem ? "🧱" : "🧬",
     isShowcase: false,
     defaultStyle: "spacefill",
-    hub: "",
-    hubTitle: "RCSB Protein Data Bank",
-    driveId: driveId || "",
-    title: label,
-    subtitle: `Interactive 1-Ångström RCSB PDB structure (${list.join(" · ")}) — grab & drag to rotate while your episode plays.`,
+    hub: linkedEp ? linkedEp.hub : "",
+    hubTitle: linkedEp ? linkedEp.hubTitle : "RCSB Protein Data Bank",
+    driveId: driveId || (linkedEp ? linkedEp.driveId : ""),
+    title: `${primary} — ${label}`,
+    subtitle: linkedEp
+      ? `Featured in ${linkedEp.hubTitle} (Ep ${linkedEp.ep}): ${linkedEp.label}`
+      : `Interactive 1-Ångström RCSB PDB structure (${list.join(" · ")}) — grab & drag to rotate while your episode plays.`,
     duration: 3600,
-    audio: "",
-    transcript: "",
+    audio: linkedEp ? linkedEp.audio : "",
+    transcript: trPath,
     pse: "",
     ambientVideo: "",
     ambientPoster: "",
@@ -871,15 +992,17 @@ function buildAdhocPdbHero(pdbId, allPdbs, customTitle, driveId) {
     stages: list.map((pid, idx) => ({
       id: `adhoc_${pid}`,
       stageNum: idx + 1,
-      start: 0,
+      start: seekSec,
       end: 3600,
       shortTitle: `PDB ${pid}`,
-      title: `RCSB PDB ${pid} — Live 3D Atomic Structure`,
-      caption: `Interactive 3D coordinates loaded directly from files.rcsb.org/download/${pid}.cif. Drag to rotate, scroll to zoom, toggle Space-Fill / Cartoon, or click ☰ Library to explore all ${CONFIG ? CONFIG.heroes.length : 63} curated Molecular Cinema models.`,
+      title: atlasRec && pid === primary ? `${pid} — ${atlasRec.title}` : `RCSB PDB ${pid} — Live 3D Atomic Structure`,
+      caption: atlasRec && pid === primary
+        ? `${atlasRec.title} (${resTag}${mwTag ? `, ${mwTag}` : ""}). ${hasMem ? "Rendered inside its exact PDBTM/OPM space-filled phospholipid bilayer — toggle 🧱 Membrane anytime." : "Rendered in David Goodsell Space-Fill — drag to orbit or click any subunit to inspect."}`
+        : `Interactive 3D coordinates loaded directly from files.rcsb.org/download/${pid}.cif.`,
       pdbs: [pid],
       livePdb: pid,
       liveFocus: "",
-      contacts: [`PDB ${pid}`, "Space-Fill / Cartoon", "Live RCSB mmCIF"],
+      contacts,
       video: "",
       poster: ""
     }))
@@ -901,7 +1024,7 @@ function resolveHeroForRequest(req) {
     if (bySlug) return bySlug;
   }
   if (reqPdb && /^[0-9A-Z]{4}$/i.test(reqPdb)) {
-    return buildAdhocPdbHero(reqPdb, reqPdbs, reqTitle, reqDriveId);
+    return buildAdhocPdbHero(reqPdb, reqPdbs, reqTitle, reqDriveId, reqEp);
   }
   if (reqDriveId && CONFIG && CONFIG.heroes) {
     const matches = CONFIG.heroes.filter(h => h.driveId === reqDriveId);
@@ -918,14 +1041,47 @@ function resolveHeroForRequest(req) {
 }
 
 async function boot() {
-  const [cfgRes, wcRes] = await Promise.all([
+  const [cfgRes, wcRes, tmRes, atlasRes] = await Promise.all([
     fetch("cinema.json"),
-    fetch("../data/worked-calculations.json").catch(() => null)
+    fetch("../data/worked-calculations.json").catch(() => null),
+    fetch("tm-membranes.json").catch(() => null),
+    fetch("pdb-atlas.json").catch(() => null)
   ]);
   CONFIG = await cfgRes.json();
   if (wcRes && wcRes.ok) {
     const wcJson = await wcRes.json();
     WORKED_CALCS = wcJson.episodes || {};
+  }
+  if (tmRes && tmRes.ok) {
+    try {
+      const tmJson = await tmRes.json();
+      const planes = tmJson.planes || {};
+      Object.keys(planes).forEach(k => {
+        if (!TM_MEMBRANE_PDBS[k]) TM_MEMBRANE_PDBS[k] = planes[k];
+      });
+    } catch (e) {}
+  }
+  if (atlasRes && atlasRes.ok) {
+    try {
+      PDB_ATLAS = await atlasRes.json();
+      PDB_ATLAS_MAP = {};
+      (PDB_ATLAS.entries || []).forEach(ent => { PDB_ATLAS_MAP[ent.id] = ent; });
+      const atlasBtn = document.getElementById("libModeAtlasBtn");
+      if (atlasBtn) atlasBtn.textContent = `📖 Atlas (${PDB_ATLAS.totalPdbs.toLocaleString()})`;
+      const sel = document.getElementById("atlasChapterSel");
+      if (sel && PDB_ATLAS.chapters) {
+        sel.innerHTML = `<option value="all">📚 All 10 Textbook Chapters (${PDB_ATLAS.totalPdbs.toLocaleString()} PDBs)</option>`;
+        PDB_ATLAS.chapters.forEach(c => {
+          const cnt = PDB_ATLAS.entries.filter(e => e.ch === c.id).length;
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = `${c.name} (${cnt})`;
+          sel.appendChild(opt);
+        });
+      }
+      const memBtn = document.getElementById("atlasMemBtn");
+      if (memBtn) memBtn.textContent = `🧱 Membrane (${PDB_ATLAS.totalMembranePdbs})`;
+    } catch (e) {}
   }
   renderDrawerFilters();
   renderHeroTabs();
@@ -1052,16 +1208,100 @@ function renderDrawerFilters() {
   });
 }
 
+function setLibraryMode(mode) {
+  LIBRARY_MODE = mode === "atlas" ? "atlas" : "cinema";
+  ATLAS_SHOW_LIMIT = 120;
+  const cBtn = document.getElementById("libModeCinemaBtn");
+  const aBtn = document.getElementById("libModeAtlasBtn");
+  const df = document.getElementById("drawerFilters");
+  const ac = document.getElementById("atlasControls");
+  if (cBtn) { cBtn.classList.toggle("active", LIBRARY_MODE === "cinema"); cBtn.setAttribute("aria-selected", String(LIBRARY_MODE === "cinema")); }
+  if (aBtn) { aBtn.classList.toggle("active", LIBRARY_MODE === "atlas"); aBtn.setAttribute("aria-selected", String(LIBRARY_MODE === "atlas")); }
+  if (df) df.style.display = LIBRARY_MODE === "cinema" ? "" : "none";
+  if (ac) ac.classList.toggle("show", LIBRARY_MODE === "atlas");
+  renderHeroTabs();
+}
+
+function selectAtlasEntry(ent) {
+  if (ent.cinema && CONFIG && CONFIG.heroes) {
+    const curated = CONFIG.heroes.find(h => h.slug === ent.cinema);
+    if (curated) { selectHeroEntry(curated); return; }
+  }
+  const adhoc = buildAdhocPdbHero(ent.id, [ent.id], "", "", ent.eps && ent.eps[0] ? ent.eps[0].ep : 0);
+  if (!EMBED_MODE) {
+    const url = new URL(location.href);
+    url.searchParams.delete("slug");
+    url.searchParams.delete("ep");
+    url.searchParams.set("pdb", ent.id);
+    history.replaceState({}, "", url);
+  }
+  if (EMBED_MODE || window.innerWidth <= 1240) setSidebarOpen(false);
+  loadHero(adhoc);
+}
+
 function renderHeroTabs() {
   const box = document.getElementById("heroTabs");
   if (!box || !CONFIG) return;
   const total = CONFIG.heroes.length;
+  const atlasTot = PDB_ATLAS ? PDB_ATLAS.totalPdbs : 0;
   const countPill = document.getElementById("modelCountPill");
-  if (countPill) countPill.textContent = `${total} Interactive 3D Models`;
+  if (countPill) countPill.textContent = atlasTot ? `${total} Cinema · ${atlasTot.toLocaleString()} PDB Atlas` : `${total} Interactive 3D Models`;
   const badge = document.getElementById("browseCountBadge");
   if (badge) badge.textContent = `(${total})`;
+  const cBtn = document.getElementById("libModeCinemaBtn");
+  if (cBtn) cBtn.textContent = `🎬 Cinema (${total})`;
 
   const q = SEARCH_QUERY.trim().toLowerCase();
+
+  if (LIBRARY_MODE === "atlas" && PDB_ATLAS) {
+    const filtered = (PDB_ATLAS.entries || []).filter(ent => {
+      if (ATLAS_CHAPTER !== "all" && ent.ch !== ATLAS_CHAPTER) return false;
+      if (ATLAS_MEM_ONLY && !ent.mem) return false;
+      if (!q) return true;
+      const epHay = (ent.eps || []).map(e => `ep ${e.ep} ${e.label}`).join(" ");
+      return `${ent.id} ${ent.title} ${epHay}`.toLowerCase().includes(q);
+    });
+    if (q) {
+      filtered.sort((a, b) => {
+        const ai = a.id.toLowerCase(), bi = b.id.toLowerCase();
+        const ar = ai === q ? 0 : (ai.startsWith(q) ? 1 : (a.title.toLowerCase().includes(q) ? 2 : 3));
+        const br = bi === q ? 0 : (bi.startsWith(q) ? 1 : (b.title.toLowerCase().includes(q) ? 2 : 3));
+        return ar - br;
+      });
+    }
+    const mc = document.getElementById("atlasMatchCount");
+    if (mc) mc.textContent = `${filtered.length.toLocaleString()} PDBs`;
+    box.innerHTML = "";
+    if (!filtered.length) {
+      box.innerHTML = `<div class="drawer-empty">No PDBs match “${SEARCH_QUERY}”. Try another PDB ID, gene, or drug name.</div>`;
+      return;
+    }
+    filtered.slice(0, ATLAS_SHOW_LIMIT).forEach(ent => {
+      const b = document.createElement("button");
+      const isActive = HERO && (HERO.slug === ent.cinema || HERO.slug === `adhoc_pdb_${ent.id.toLowerCase()}`);
+      b.className = "hero-tab atlas-tab" + (ent.isShowcase ? " showcase-tab" : "") + (isActive ? " active" : "");
+      b.dataset.pdb = ent.id;
+      const icon = ent.isShowcase ? "⚛️" : (ent.mem ? "🧱" : "🧬");
+      const shortT = ent.title.length > 36 ? ent.title.slice(0, 35) + "…" : ent.title;
+      const epTag = ent.eps && ent.eps.length > 1 ? `${ent.eps.length} eps` : (ent.eps && ent.eps[0] ? `Ep ${ent.eps[0].ep}` : "");
+      b.innerHTML = `
+        <span class="tab-main"><span>${icon}</span><span class="tab-name">${shortT}</span></span>
+        <span class="tab-meta"><span class="tab-pdb">${ent.id}</span></span>
+      `;
+      b.title = `${ent.id} (${ent.res ? ent.res + " Å " : ""}${ent.method || ""}) — ${ent.title}${epTag ? " · " + epTag : ""}`;
+      b.onclick = () => selectAtlasEntry(ent);
+      box.appendChild(b);
+    });
+    if (filtered.length > ATLAS_SHOW_LIMIT) {
+      const more = document.createElement("button");
+      more.className = "atlas-more-btn";
+      more.textContent = `Show ${Math.min(120, filtered.length - ATLAS_SHOW_LIMIT)} more (${filtered.length - ATLAS_SHOW_LIMIT} remaining)…`;
+      more.onclick = () => { ATLAS_SHOW_LIMIT += 120; renderHeroTabs(); };
+      box.appendChild(more);
+    }
+    return;
+  }
+
   const filtered = CONFIG.heroes.filter(h => {
     if (ACTIVE_FILTER === "showcases" && !h.isShowcase) return false;
     if (ACTIVE_FILTER === "membrane" && !heroHasMembrane(h)) return false;
@@ -1073,7 +1313,7 @@ function renderHeroTabs() {
 
   box.innerHTML = "";
   if (!filtered.length) {
-    box.innerHTML = `<div class="drawer-empty">No models match “${SEARCH_QUERY}”. Try another molecule name or PDB ID.</div>`;
+    box.innerHTML = `<div class="drawer-empty">No models match “${SEARCH_QUERY}”. Try switching to 📖 Atlas (1,604 PDBs) above!</div>`;
     return;
   }
   filtered.forEach(h => {
@@ -1403,6 +1643,35 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
     if (AUTO_SPIN) {
       VIEWER_3D.spin("y", 0.42);
     }
+    // Tier 3: Click-to-Identify Subunit Inspector + Dynamic Physical Nanometer Scale Bar
+    const subHud = document.getElementById("subunitHud");
+    if (subHud) subHud.classList.remove("show");
+    try {
+      VIEWER_3D.setClickable({}, true, atom => {
+        if (!atom || !subHud) return;
+        const stObj = getCurrentStageObject();
+        const roleTxt = atom.resn === "LIP" || atom.resn === "LPT"
+          ? "Phospholipid Bilayer (~4 nm hydrophobic barrier)"
+          : atom.resn === "VES"
+            ? "Synaptic Vesicle Bilayer (~40 nm curvature)"
+            : atom.resn === "ION"
+              ? "Active Ion / Signaling Flux"
+              : atom.resn === "SSB"
+                ? "Bound Ligand / Catalytic Trigger / Nucleic Axis"
+                : `Chain ${atom.chain || "?"} · ${atom.resn || ""} ${atom.resi || ""} (${atom.atom || ""})`;
+        const pdbNote = isCustomPdb ? ((HERO && HERO.pdbs) ? `PDBs: ${HERO.pdbs.join(" · ")}` : "80 nm Composite") : `PDB ${pdbId}`;
+        const firstContact = (stObj && stObj.contacts && stObj.contacts[0]) ? stObj.contacts[0] : "";
+        subHud.innerHTML = `
+          <div class="subunit-hud-top">
+            <span class="subunit-hud-title">🔬 ${roleTxt}</span>
+            <button class="subunit-hud-close" aria-label="Close subunit card" onclick="document.getElementById('subunitHud').classList.remove('show')">✕</button>
+          </div>
+          <div style="color:#94a3b8;font-size:0.69rem;">${pdbNote}${firstContact ? " · " + firstContact.slice(0, 95) : ""}</div>
+        `;
+        subHud.classList.add("show");
+      });
+    } catch (e) {}
+    updateScaleBar();
     updateModeBadge();
   } catch (err) {
     console.error("3Dmol load failed:", err);
@@ -1454,9 +1723,17 @@ async function loadHero(hero) {
 
   document.getElementById("epTitle").textContent = hero.title;
   document.getElementById("epSub").textContent = hero.subtitle;
+  const epChip = hero.ep
+    ? `<a class="chip-link" href="../?hub=${hero.hub}">← ${hero.hubTitle} (Ep ${hero.ep})</a>`
+    : `<span class="chip-link">🧬 ${hero.hubTitle}</span>`;
+  const pseChip = hero.pse
+    ? `<a class="chip-link" href="${CONFIG.releaseBase}/${hero.pse}" download>🧪 Download PyMOL .pse</a>`
+    : (hero._atlasRec && hero._atlasRec.pmid
+        ? `<a class="chip-link" href="https://pubmed.ncbi.nlm.nih.gov/${hero._atlasRec.pmid}/" target="_blank" rel="noopener">📄 PubMed PMID ${hero._atlasRec.pmid}</a>`
+        : "");
   document.getElementById("epLinks").innerHTML = `
-    <a class="chip-link" href="../?hub=${hero.hub}">← ${hero.hubTitle} (Ep ${hero.ep})</a>
-    <a class="chip-link" href="${CONFIG.releaseBase}/${hero.pse}" download>🧪 Download PyMOL .pse</a>
+    ${epChip}
+    ${pseChip}
     <a class="chip-link" href="https://www.rcsb.org/structure/${hero.pdbs[0]}" target="_blank" rel="noopener">🧬 RCSB PDB: ${hero.pdbs.join(", ")}</a>
   `;
 
@@ -1477,6 +1754,11 @@ async function loadHero(hero) {
   if (!EMBED_MODE && hero.audio) {
     audioEl.src = hero.audio;
     audioEl.playbackRate = SPEEDS[SPEED_IDX];
+    if (hero._initialSeek && hero._initialSeek > 0) {
+      audioEl.addEventListener("loadedmetadata", () => {
+        try { audioEl.currentTime = hero._initialSeek; } catch (e) {}
+      }, { once: true });
+    }
   } else {
     audioEl.removeAttribute("src");
   }
@@ -1488,8 +1770,8 @@ async function loadHero(hero) {
 
   // Immediately launch Interactive Spinning 3D of Stage 1 (or the live synced stage in embed mode!)
   setAutoSpin(true);
-  const initTime = (EMBED_MODE && !isAdhoc && PARENT_DRIVE_ID && hero.driveId === PARENT_DRIVE_ID) ? PARENT_TIME : 0;
-  const initMatchedStage = initTime > 0 ? hero.stages.find(s => initTime >= s.start && initTime < s.end) : null;
+  const initTime = (EMBED_MODE && !isAdhoc && PARENT_DRIVE_ID && hero.driveId === PARENT_DRIVE_ID) ? PARENT_TIME : (hero._initialSeek || 0);
+  const initMatchedStage = initTime > 0 && !isAdhoc ? hero.stages.find(s => initTime >= s.start && initTime < s.end) : null;
   if (RENDER_MODE === "3d") {
     if (!initMatchedStage) {
       const firstSt = hero.stages[0];
@@ -1499,9 +1781,9 @@ async function loadHero(hero) {
     syncVideoLayer();
   }
 
-  // Load Whisper transcript only in standalone mode (parent Carrd player already has Transcript drawer)
+  // Load Whisper transcript in standalone mode (including Full PDB Atlas episodes!)
   const scrollBox = document.getElementById("transcriptScroll");
-  if (EMBED_MODE || isAdhoc || !hero.transcript) {
+  if (EMBED_MODE || !hero.transcript) {
     TURNS = [];
     if (scrollBox) scrollBox.innerHTML = "";
   } else {
@@ -1864,6 +2146,97 @@ if (EMBED_MODE) {
     }
   });
 }
+
+// Tier 3: Dynamic Physical Nanometer Scale Bar + Textbook Markdown/LaTeX Figure Exporter + Atlas Controls
+function updateScaleBar() {
+  const hud = document.getElementById("scaleHud");
+  const line = document.getElementById("scaleBarLine");
+  const lbl = document.getElementById("scaleBarLabel");
+  if (!hud || !line || !lbl) return;
+  if (RENDER_MODE !== "3d" || !VIEWER_3D) { hud.classList.add("hidden"); return; }
+  hud.classList.remove("hidden");
+  try {
+    const v = VIEWER_3D.getView(); // [cx, cy, cz, zoomZ, qx, qy, qz, qw]
+    const h = viewer3dEl.clientHeight || 480;
+    // 3Dmol perspective camera distance ~ (150 - zoomZ) at 20 deg FOV -> ~0.35 * dist Angstroms across viewport height
+    const camDist = Math.max(25, 150 - (v[3] || 0));
+    const angstromsPerPx = (camDist * 0.364) / h;
+    const candidatesNm = [1, 2, 5, 10, 20, 40, 80];
+    let bestNm = 10, bestPx = 72;
+    for (const nm of candidatesNm) {
+      const px = (nm * 10) / angstromsPerPx;
+      if (px >= 46 && px <= 135) { bestNm = nm; bestPx = Math.round(px); break; }
+      if (px < 46) { bestNm = nm; bestPx = Math.max(36, Math.round(px)); }
+    }
+    line.style.width = `${bestPx}px`;
+    lbl.textContent = `${bestNm} nm (${bestNm * 10} Å)`;
+  } catch (e) {}
+}
+
+viewer3dEl.addEventListener("wheel", () => { setTimeout(updateScaleBar, 40); }, { passive: true });
+viewer3dEl.addEventListener("pointerup", () => { setTimeout(updateScaleBar, 40); }, { passive: true });
+
+const _origSetRenderMode = setRenderMode;
+setRenderMode = function(mode) {
+  _origSetRenderMode(mode);
+  updateScaleBar();
+};
+
+async function copyTextbookFigure() {
+  if (!HERO) return;
+  const st = getCurrentStageObject();
+  const baseUrl = "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/";
+  const deepLink = HERO._isAdhocPdb
+    ? `${baseUrl}?pdb=${HERO.pdbs[0]}`
+    : (HERO.isShowcase ? `${baseUrl}?slug=${HERO.slug}` : `${baseUrl}?ep=${HERO.ep}`);
+  const pdbLines = (HERO.pdbs || []).map(pid => {
+    const m = PDB_ATLAS_MAP[String(pid).toUpperCase()];
+    if (!m) return `- **PDB \`${pid}\`** — https://www.rcsb.org/structure/${pid}`;
+    const pmidTxt = m.pmid ? ` · [PubMed ${m.pmid}](https://pubmed.ncbi.nlm.nih.gov/${m.pmid}/)` : "";
+    return `- **PDB \`${pid}\`** (${m.res ? m.res + " Å " : ""}${m.method || ""}${m.year ? ", " + m.year : ""}): ${m.title}${pmidTxt}`;
+  });
+  const contactLines = ((st && st.contacts) || []).map(c => `- ${c}`);
+  const mathLines = ((HERO.mathOverlays || HERO.mathWindows) || []).map(m => `- ${m.label}`);
+  const md = [
+    `### Figure: ${HERO.title}`,
+    ``,
+    `> **Interactive 3D Mesoscale Model:** [Open Live 80 nm Space-Fill Viewer](${deepLink})`,
+    `> **Companion Deep-Dive Podcast:** ${HERO.hubTitle}${HERO.ep ? ` · Episode ${HERO.ep}` : ""}`,
+    ``,
+    `${HERO.subtitle}`,
+    ``,
+    `**Structural Highlights & Subunit Legend:**`,
+    ...contactLines,
+    ...(mathLines.length ? [``, `**Quantitative Biophysical Equations:**`, ...mathLines] : []),
+    ``,
+    `**Primary Structural References (RCSB PDB):**`,
+    ...pdbLines,
+    ``
+  ].join("\n");
+
+  const btn = document.getElementById("copyTextbookBtn");
+  try {
+    await navigator.clipboard.writeText(md);
+    if (btn) { btn.textContent = "✅ Copied Figure!"; setTimeout(() => { btn.textContent = "📋 Textbook"; }, 2200); }
+  } catch (e) {
+    window.prompt("Copy Markdown/LaTeX Textbook Figure:", md);
+  }
+}
+
+document.getElementById("copyTextbookBtn").onclick = copyTextbookFigure;
+document.getElementById("libModeCinemaBtn").onclick = () => setLibraryMode("cinema");
+document.getElementById("libModeAtlasBtn").onclick = () => setLibraryMode("atlas");
+document.getElementById("atlasChapterSel").onchange = e => {
+  ATLAS_CHAPTER = e.target.value;
+  ATLAS_SHOW_LIMIT = 120;
+  renderHeroTabs();
+};
+document.getElementById("atlasMemBtn").onclick = () => {
+  ATLAS_MEM_ONLY = !ATLAS_MEM_ONLY;
+  ATLAS_SHOW_LIMIT = 120;
+  document.getElementById("atlasMemBtn").classList.toggle("active", ATLAS_MEM_ONLY);
+  renderHeroTabs();
+};
 
 boot();
 </script>
