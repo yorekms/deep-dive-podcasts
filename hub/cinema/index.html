@@ -33,11 +33,11 @@
 
   .topbar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 12px; padding: 14px 22px;
-    background: rgba(7, 11, 20, 0.9);
-    backdrop-filter: blur(12px);
+    gap: 12px; padding: 11px 22px;
+    background: rgba(7, 11, 20, 0.94);
+    backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; z-index: 40;
+    position: sticky; top: 0; z-index: 60;
   }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.02rem; letter-spacing: -0.01em; }
   .brand-pill {
@@ -46,23 +46,132 @@
     background: linear-gradient(90deg, rgba(74,222,128,0.18), rgba(56,189,248,0.22));
     border: 1px solid rgba(74,222,128,0.45); color: var(--emerald);
   }
+  .model-nav {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .nav-step-btn {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    font-size: 1.15rem; font-weight: 700; line-height: 1; cursor: pointer;
+    display: grid; place-items: center; transition: all 0.16s ease;
+  }
+  .nav-step-btn:hover { border-color: var(--cyan); background: rgba(56,189,248,0.16); color: #fff; }
+  .model-picker-btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    min-width: 240px; max-width: 440px; height: 36px; padding: 0 13px;
+    border-radius: 10px; background: var(--panel2); color: #f8fafc;
+    border: 1px solid rgba(56,189,248,0.42); font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; transition: all 0.16s ease;
+  }
+  .model-picker-btn:hover, .model-picker-btn.open {
+    border-color: var(--cyan); box-shadow: 0 0 18px rgba(56,189,248,0.22);
+    background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(45,212,191,0.12));
+  }
+  .picker-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; text-align: left; }
+  .picker-pdb {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.7rem;
+    padding: 2px 6px; border-radius: 5px;
+    background: rgba(56,189,248,0.14); color: #bae6fd; border: 1px solid rgba(56,189,248,0.28);
+  }
+  .picker-caret { color: var(--cyan); font-size: 0.8rem; transition: transform 0.18s ease; }
+  .model-picker-btn.open .picker-caret { transform: rotate(180deg); }
+  .browse-all-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 36px; padding: 0 12px; border-radius: 10px;
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.16s ease;
+  }
+  .browse-all-btn:hover, .browse-all-btn.open {
+    border-color: var(--teal); color: #fff; background: rgba(45,212,191,0.16);
+  }
+  /* Dedicated Left Side Panel + Main Stage Layout */
+  .cinema-shell {
+    display: grid; grid-template-columns: 318px minmax(0, 1fr);
+    min-height: calc(100vh - 59px); align-items: start;
+  }
+  .cinema-shell.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .cinema-shell.sidebar-collapsed .model-sidebar { display: none; }
+  .drawer-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 50;
+    background: rgba(3, 7, 18, 0.64); backdrop-filter: blur(4px);
+  }
+  .model-sidebar {
+    position: sticky; top: 59px; height: calc(100vh - 59px);
+    display: flex; flex-direction: column;
+    background: rgba(10, 16, 30, 0.96);
+    border-right: 1px solid var(--border);
+    padding: 12px 12px 14px; overflow: hidden; z-index: 55;
+  }
+  .sidebar-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 9px;
+  }
+  .sidebar-head-title { font-size: 0.84rem; font-weight: 800; color: #f8fafc; letter-spacing: -0.01em; }
+  .sidebar-close-btn {
+    background: var(--panel2); border: 1px solid var(--border); color: var(--muted);
+    width: 26px; height: 26px; border-radius: 7px; cursor: pointer; font-size: 0.85rem;
+    display: grid; place-items: center;
+  }
+  .sidebar-close-btn:hover { color: #fff; border-color: var(--cyan); }
+  .drawer-controls {
+    display: flex; flex-direction: column; gap: 8px;
+    padding-bottom: 10px; margin-bottom: 9px; border-bottom: 1px solid var(--border);
+  }
+  .drawer-search {
+    width: 100%; height: 34px; padding: 0 11px; border-radius: 9px;
+    background: #070d1a; color: #f8fafc; border: 1px solid rgba(148,163,184,0.28);
+    font-size: 0.81rem; outline: none;
+  }
+  .drawer-search:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56,189,248,0.16); }
+  .drawer-filters { display: flex; flex-wrap: wrap; gap: 5px; }
+  .filter-pill {
+    padding: 4px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .filter-pill:hover { color: #fff; border-color: rgba(56,189,248,0.45); }
+  .filter-pill.active {
+    background: rgba(56,189,248,0.2); border-color: var(--cyan); color: #fff;
+  }
   .hero-tabs {
-    display: flex; flex-wrap: wrap; gap: 6px;
-    max-height: 78px; overflow-y: auto; padding-right: 4px;
+    flex: 1; display: flex; flex-direction: column; gap: 5px;
+    overflow-y: auto; padding-right: 4px;
     scrollbar-width: thin; scrollbar-color: rgba(56,189,248,0.35) transparent;
   }
   .hero-tab {
-    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
-    padding: 7px 13px; border-radius: 10px; font-size: 0.83rem; font-weight: 600;
-    cursor: pointer; transition: all 0.18s ease;
+    display: flex; align-items: center; justify-content: space-between; gap: 7px;
+    width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 10px; border-radius: 9px; font-size: 0.79rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease; text-align: left; flex-shrink: 0;
   }
-  .hero-tab:hover { border-color: rgba(56,189,248,0.5); color: var(--text); }
+  .hero-tab:hover { border-color: rgba(56,189,248,0.55); background: var(--panel2); color: #fff; }
+  .hero-tab.showcase-tab { border-color: rgba(244,114,182,0.42); }
   .hero-tab.active {
-    background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(45,212,191,0.14));
-    border-color: var(--cyan); color: #fff; box-shadow: 0 0 18px rgba(56,189,248,0.18);
+    background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(45,212,191,0.16));
+    border-color: var(--cyan); color: #fff; box-shadow: 0 0 14px rgba(56,189,248,0.2);
+  }
+  .tab-main { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .tab-name { white-space: normal; line-height: 1.25; }
+  .tab-meta { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .tab-pdb {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.65rem;
+    color: var(--muted); background: rgba(15,23,42,0.75); padding: 2px 5px; border-radius: 5px;
+    border: 1px solid rgba(148,163,184,0.18);
+  }
+  .drawer-empty {
+    text-align: center; padding: 20px 10px; color: var(--muted); font-size: 0.82rem;
+  }
+  @media (max-width: 1240px) {
+    .cinema-shell { grid-template-columns: minmax(0, 1fr); }
+    .model-sidebar {
+      display: none; position: fixed; top: 59px; left: 0; bottom: 0;
+      width: min(320px, 88vw); height: auto; box-shadow: 18px 0 50px rgba(0,0,0,0.75);
+    }
+    .model-sidebar.mobile-open { display: flex; }
+    .drawer-backdrop.open { display: block; }
   }
 
-  .wrap { max-width: 1420px; margin: 0 auto; padding: 18px 20px 44px; }
+  .wrap { max-width: 1460px; width: 100%; margin: 0 auto; padding: 16px 20px 44px; min-width: 0; }
   .ep-header { margin-bottom: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
   .ep-title { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; color: #f8fafc; max-width: 960px; }
   .ep-sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; max-width: 920px; }
@@ -300,11 +409,35 @@
 
 <div class="topbar">
   <div class="brand">
+    <button class="browse-all-btn open" id="browseAllBtn" aria-expanded="true" aria-controls="modelSidebar" title="Show or hide the left Model Library side panel">☰ Library <span id="browseCountBadge"></span></button>
     <span>🎬 Molecular Cinema</span>
-    <span class="brand-pill">Live Spinning 3D · Zero-Overlay</span>
+    <span class="brand-pill" id="modelCountPill">Live Spinning 3D</span>
   </div>
-  <div class="hero-tabs" id="heroTabs"></div>
+  <div class="model-nav">
+    <button class="nav-step-btn" id="prevModelBtn" title="Previous 3D Model" aria-label="Previous model">‹</button>
+    <button class="model-picker-btn" id="modelPickerBtn" aria-controls="modelSidebar" title="Focus Model Library side panel">
+      <span id="pickerIcon">⚛️</span>
+      <span class="picker-label" id="pickerLabel">Loading model...</span>
+      <span class="picker-pdb" id="pickerPdb">3D</span>
+    </button>
+    <button class="nav-step-btn" id="nextModelBtn" title="Next 3D Model" aria-label="Next model">›</button>
+  </div>
 </div>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<div class="cinema-shell" id="cinemaShell">
+  <aside class="model-sidebar" id="modelSidebar" aria-label="Molecular Model Library">
+    <div class="sidebar-head">
+      <span class="sidebar-head-title" id="sidebarTitle">📚 Model Library</span>
+      <button class="sidebar-close-btn" id="sidebarCloseBtn" title="Collapse side panel" aria-label="Collapse side panel">✕</button>
+    </div>
+    <div class="drawer-controls">
+      <input class="drawer-search" id="modelSearch" type="search" placeholder="Search molecule, drug, or PDB ID..." autocomplete="off" />
+      <div class="drawer-filters" id="drawerFilters"></div>
+    </div>
+    <div class="hero-tabs" id="heroTabs"></div>
+  </aside>
 
 <div class="wrap">
   <div class="ep-header">
@@ -396,6 +529,7 @@
   </div>
   <div class="stage-strip" id="stageStrip"></div>
 </div>
+</div> <!-- /.cinema-shell -->
 
 <script>
 const fmt = s => {
@@ -569,6 +703,7 @@ async function boot() {
     const wcJson = await wcRes.json();
     WORKED_CALCS = wcJson.episodes || {};
   }
+  renderDrawerFilters();
   renderHeroTabs();
   const params = new URLSearchParams(location.search);
   const reqSlug = (params.get("slug") || "").trim();
@@ -580,33 +715,142 @@ async function boot() {
   await loadHero(initial);
 }
 
+let SIDEBAR_OPEN = window.innerWidth > 1240;
+let ACTIVE_FILTER = "all";
+let SEARCH_QUERY = "";
+
+function heroHasMembrane(h) {
+  if (h.isShowcase) return true;
+  const pdbs = new Set(h.pdbs || []);
+  for (const st of (h.stages || [])) {
+    if (st.livePdb) pdbs.add(String(st.livePdb).toUpperCase());
+  }
+  for (const p of pdbs) {
+    if (TM_MEMBRANE_PDBS[String(p).toUpperCase()]) return true;
+  }
+  return false;
+}
+
+function setSidebarOpen(open) {
+  SIDEBAR_OPEN = !!open;
+  const isMobile = window.innerWidth <= 1240;
+  const shell = document.getElementById("cinemaShell");
+  const sidebar = document.getElementById("modelSidebar");
+  const backdrop = document.getElementById("drawerBackdrop");
+  const btn = document.getElementById("browseAllBtn");
+  if (isMobile) {
+    sidebar.classList.toggle("mobile-open", SIDEBAR_OPEN);
+    backdrop.classList.toggle("open", SIDEBAR_OPEN);
+    shell.classList.remove("sidebar-collapsed");
+  } else {
+    shell.classList.toggle("sidebar-collapsed", !SIDEBAR_OPEN);
+    sidebar.classList.remove("mobile-open");
+    backdrop.classList.remove("open");
+  }
+  btn.classList.toggle("open", SIDEBAR_OPEN);
+  btn.setAttribute("aria-expanded", String(SIDEBAR_OPEN));
+  if (VIEWER_3D) {
+    setTimeout(() => { try { VIEWER_3D.resize(); VIEWER_3D.render(); } catch (e) {} }, 60);
+  }
+}
+
+function selectHeroEntry(h) {
+  const url = new URL(location.href);
+  if (h.isShowcase) {
+    url.searchParams.delete("ep");
+    url.searchParams.set("slug", h.slug);
+  } else {
+    url.searchParams.delete("slug");
+    url.searchParams.set("ep", h.ep);
+  }
+  history.replaceState({}, "", url);
+  if (window.innerWidth <= 1240) setSidebarOpen(false);
+  loadHero(h);
+}
+
+function renderDrawerFilters() {
+  const fbox = document.getElementById("drawerFilters");
+  if (!fbox || !CONFIG) return;
+  const hs = CONFIG.heroes || [];
+  const counts = {
+    all: hs.length,
+    showcases: hs.filter(h => h.isShowcase).length,
+    membrane: hs.filter(heroHasMembrane).length,
+    "clinical-trials": hs.filter(h => h.hub === "clinical-trials").length,
+    oncology: hs.filter(h => h.hub === "oncology").length,
+    characters: hs.filter(h => h.hub === "characters").length,
+    biophysics: hs.filter(h => h.hub === "biophysics").length
+  };
+  const defs = [
+    ["all", `All (${counts.all})`],
+    ["showcases", `⚛️ Multi-Complex (${counts.showcases})`],
+    ["membrane", `🧱 Lipid Bilayer (${counts.membrane})`],
+    ["clinical-trials", `💊 Clinical Trials (${counts["clinical-trials"]})`],
+    ["oncology", `🧬 Oncology (${counts.oncology})`],
+    ["characters", `🛡️ Discovery (${counts.characters})`],
+    ["biophysics", `🦻 Biophysics (${counts.biophysics})`]
+  ].filter(([k]) => k === "all" || counts[k] > 0);
+  fbox.innerHTML = "";
+  defs.forEach(([key, label]) => {
+    const btn = document.createElement("button");
+    btn.className = "filter-pill" + (ACTIVE_FILTER === key ? " active" : "");
+    btn.textContent = label;
+    btn.onclick = () => {
+      ACTIVE_FILTER = key;
+      renderDrawerFilters();
+      renderHeroTabs();
+    };
+    fbox.appendChild(btn);
+  });
+}
+
 function renderHeroTabs() {
   const box = document.getElementById("heroTabs");
+  if (!box || !CONFIG) return;
+  const total = CONFIG.heroes.length;
+  const countPill = document.getElementById("modelCountPill");
+  if (countPill) countPill.textContent = `${total} Interactive 3D Models`;
+  const badge = document.getElementById("browseCountBadge");
+  if (badge) badge.textContent = `(${total})`;
+
+  const q = SEARCH_QUERY.trim().toLowerCase();
+  const filtered = CONFIG.heroes.filter(h => {
+    if (ACTIVE_FILTER === "showcases" && !h.isShowcase) return false;
+    if (ACTIVE_FILTER === "membrane" && !heroHasMembrane(h)) return false;
+    if (["clinical-trials", "oncology", "characters", "biophysics"].includes(ACTIVE_FILTER) && h.hub !== ACTIVE_FILTER) return false;
+    if (!q) return true;
+    const hay = `${h.shortLabel || ""} ${h.title || ""} ${h.subtitle || ""} ${(h.pdbs || []).join(" ")} ${h.hubTitle || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+
   box.innerHTML = "";
-  CONFIG.heroes.forEach(h => {
+  if (!filtered.length) {
+    box.innerHTML = `<div class="drawer-empty">No models match “${SEARCH_QUERY}”. Try another molecule name or PDB ID.</div>`;
+    return;
+  }
+  filtered.forEach(h => {
     const b = document.createElement("button");
-    b.className = "hero-tab";
+    b.className = "hero-tab" + (h.isShowcase ? " showcase-tab" : "") + (HERO && HERO.slug === h.slug ? " active" : "");
     b.dataset.ep = h.ep;
     b.dataset.slug = h.slug;
-    if (h.isShowcase) {
-      b.style.borderColor = "rgba(244,114,182,0.58)";
-      b.style.color = "#fbcfe8";
-    }
-    b.textContent = `${h.icon} ${h.shortLabel}`;
-    b.onclick = () => {
-      const url = new URL(location.href);
-      if (h.isShowcase) {
-        url.searchParams.delete("ep");
-        url.searchParams.set("slug", h.slug);
-      } else {
-        url.searchParams.delete("slug");
-        url.searchParams.set("ep", h.ep);
-      }
-      history.replaceState({}, "", url);
-      loadHero(h);
-    };
+    const pdbTag = (h.pdbs || [])[0] || "";
+    const memTag = heroHasMembrane(h) ? `<span title="Dense 3D Lipid Bilayer">🧱</span>` : "";
+    b.innerHTML = `
+      <span class="tab-main"><span>${h.icon}</span><span class="tab-name">${h.shortLabel}</span></span>
+      <span class="tab-meta">${memTag}<span class="tab-pdb">${pdbTag}</span></span>
+    `;
+    b.onclick = () => selectHeroEntry(h);
     box.appendChild(b);
   });
+}
+
+function syncHeaderPicker(hero) {
+  const iconEl = document.getElementById("pickerIcon");
+  const labelEl = document.getElementById("pickerLabel");
+  const pdbEl = document.getElementById("pickerPdb");
+  if (iconEl) iconEl.textContent = hero.icon || "⚛️";
+  if (labelEl) labelEl.textContent = hero.shortLabel || hero.title;
+  if (pdbEl) pdbEl.textContent = (hero.pdbs || []).slice(0, 2).join(" · ");
 }
 
 function setStyleMode(style, reload = true) {
@@ -951,6 +1195,7 @@ async function loadHero(hero) {
   document.querySelectorAll(".hero-tab").forEach(t =>
     t.classList.toggle("active", t.dataset.slug === hero.slug)
   );
+  syncHeaderPicker(hero);
   setStyleMode(hero.defaultStyle === "cartoon" ? "cartoon" : "spacefill", false);
   document.getElementById("essayToggleBtn").classList.remove("active-essay");
   document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay";
@@ -958,7 +1203,7 @@ async function loadHero(hero) {
   document.getElementById("epTitle").textContent = hero.title;
   document.getElementById("epSub").textContent = hero.subtitle;
   document.getElementById("epLinks").innerHTML = `
-    <a class="chip-link" href="../?hub=${hero.hub}">← Back to ${hero.hubTitle}</a>
+    <a class="chip-link" href="../?hub=${hero.hub}">← ${hero.hubTitle} (Ep ${hero.ep})</a>
     <a class="chip-link" href="${CONFIG.releaseBase}/${hero.pse}" download>🧪 Download PyMOL .pse</a>
     <a class="chip-link" href="https://www.rcsb.org/structure/${hero.pdbs[0]}" target="_blank" rel="noopener">🧬 RCSB PDB: ${hero.pdbs.join(", ")}</a>
   `;
@@ -1195,6 +1440,35 @@ function updateDirector(t) {
   }
   showNarrativeContext(t);
 }
+
+/* Model Library Side Panel & Prev/Next Wiring */
+document.getElementById("browseAllBtn").onclick = () => setSidebarOpen(!SIDEBAR_OPEN);
+document.getElementById("sidebarCloseBtn").onclick = () => setSidebarOpen(false);
+document.getElementById("drawerBackdrop").onclick = () => setSidebarOpen(false);
+document.getElementById("modelPickerBtn").onclick = () => {
+  setSidebarOpen(true);
+  const inp = document.getElementById("modelSearch");
+  if (inp) setTimeout(() => inp.focus(), 60);
+};
+document.getElementById("modelSearch").oninput = e => {
+  SEARCH_QUERY = e.target.value || "";
+  renderHeroTabs();
+};
+document.getElementById("prevModelBtn").onclick = () => {
+  if (!CONFIG || !CONFIG.heroes.length || !HERO) return;
+  const idx = CONFIG.heroes.findIndex(h => h.slug === HERO.slug);
+  const prev = CONFIG.heroes[(idx - 1 + CONFIG.heroes.length) % CONFIG.heroes.length];
+  selectHeroEntry(prev);
+};
+document.getElementById("nextModelBtn").onclick = () => {
+  if (!CONFIG || !CONFIG.heroes.length || !HERO) return;
+  const idx = CONFIG.heroes.findIndex(h => h.slug === HERO.slug);
+  const next = CONFIG.heroes[(idx + 1) % CONFIG.heroes.length];
+  selectHeroEntry(next);
+};
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape" && window.innerWidth <= 1240 && SIDEBAR_OPEN) setSidebarOpen(false);
+});
 
 /* Controls Wiring */
 document.getElementById("mode3dBtn").onclick = () => setRenderMode("3d");
