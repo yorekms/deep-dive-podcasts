@@ -403,6 +403,95 @@
   .stage-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 700; color: var(--cyan); margin-bottom: 3px; }
   .stage-card-title { font-size: 0.85rem; font-weight: 700; color: #f8fafc; line-height: 1.3; }
   .stage-card-pdbs { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+  /* Embedded Mode (?embed=1) for Carrd.co & Online Podcast Player */
+  body.embed-mode {
+    background: #060a14;
+    min-height: 0;
+  }
+  body.embed-mode .topbar {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  body.embed-mode .brand > span:not(.brand-pill),
+  body.embed-mode .brand-pill,
+  body.embed-mode .ep-header,
+  body.embed-mode .side-panel,
+  body.embed-mode .transport-card,
+  body.embed-mode .dock-quote {
+    display: none !important;
+  }
+  body.embed-mode .browse-all-btn {
+    height: 30px; padding: 0 9px; font-size: 0.74rem;
+  }
+  body.embed-mode .nav-step-btn {
+    width: 28px; height: 28px; font-size: 1rem;
+  }
+  body.embed-mode .model-picker-btn {
+    min-width: 150px; max-width: 340px; height: 30px; padding: 0 9px; font-size: 0.77rem;
+  }
+  body.embed-mode .cinema-shell {
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-height: 0;
+  }
+  body.embed-mode .model-sidebar {
+    display: none;
+    position: fixed; top: 44px; left: 0; bottom: 0;
+    width: min(300px, 86vw); height: auto;
+    box-shadow: 18px 0 46px rgba(0, 0, 0, 0.82);
+  }
+  body.embed-mode .model-sidebar.mobile-open { display: flex !important; }
+  body.embed-mode .drawer-backdrop.open { display: block !important; }
+  body.embed-mode .wrap {
+    padding: 8px 10px 12px;
+    max-width: 100%;
+  }
+  body.embed-mode .stage-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px;
+  }
+  body.embed-mode .stage-col { gap: 7px; }
+  body.embed-mode .stage-toolbar {
+    padding: 6px 9px;
+    border-radius: 10px;
+    gap: 6px;
+  }
+  body.embed-mode .mode-badge {
+    padding: 3px 8px;
+    font-size: 0.67rem;
+  }
+  body.embed-mode .tool-btn {
+    padding: 4px 8px;
+    font-size: 0.7rem;
+  }
+  body.embed-mode .viewport-card {
+    aspect-ratio: auto;
+    height: clamp(220px, 52vh, 420px);
+    border-radius: 11px;
+  }
+  body.embed-mode .stage-dock {
+    padding: 8px 11px;
+    border-radius: 10px;
+  }
+  body.embed-mode .dock-title { font-size: 0.9rem; }
+  body.embed-mode .dock-desc { font-size: 0.77rem; line-height: 1.42; }
+  body.embed-mode .strip-head {
+    margin-top: 10px;
+    margin-bottom: 6px;
+  }
+  body.embed-mode .strip-head h3 { font-size: 0.8rem; }
+  body.embed-mode .strip-head span { display: none; }
+  body.embed-mode .stage-strip {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 7px;
+  }
+  body.embed-mode .stage-thumb {
+    aspect-ratio: auto;
+    height: 48px;
+  }
+  body.embed-mode .stage-card-body { padding: 6px 8px; }
+  body.embed-mode .stage-card-title { font-size: 0.74rem; }
+  body.embed-mode .stage-card-pdbs { font-size: 0.66rem; }
 </style>
 </head>
 <body>
@@ -532,6 +621,15 @@
 </div> <!-- /.cinema-shell -->
 
 <script>
+const URL_PARAMS = new URLSearchParams(location.search);
+const EMBED_MODE = URL_PARAMS.get("embed") === "1";
+if (EMBED_MODE) {
+  document.body.classList.add("embed-mode");
+}
+
+let PARENT_DRIVE_ID = (URL_PARAMS.get("driveId") || "").trim();
+let PARENT_TIME = 0;
+
 const fmt = s => {
   if (!isFinite(s) || s < 0) return "00:00";
   const m = Math.floor(s / 60), sec = Math.floor(s % 60);
@@ -702,6 +800,88 @@ const loadingPill = document.getElementById("loadingPill");
 const modeBadge = document.getElementById("modeBadge");
 const mathDock = document.getElementById("mathDock");
 
+function buildAdhocPdbHero(pdbId, allPdbs, customTitle, driveId) {
+  const cleanMain = String(pdbId || "").trim().toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 4);
+  const list = [];
+  if (cleanMain.length === 4) list.push(cleanMain);
+  (allPdbs || []).forEach(p => {
+    const c = String(p || "").trim().toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 4);
+    if (c.length === 4 && !list.includes(c)) list.push(c);
+  });
+  const primary = list[0] || "8FHD";
+  const label = customTitle ? String(customTitle).trim() : `PDB ${primary} Structure`;
+  const hasMem = list.some(p => !!TM_MEMBRANE_PDBS[p]);
+  return {
+    _isAdhocPdb: true,
+    ep: 0,
+    slug: `adhoc_pdb_${primary.toLowerCase()}`,
+    shortLabel: `${label.slice(0, 34)}${label.length > 34 ? "…" : ""}`,
+    icon: hasMem ? "🧱" : "🧬",
+    isShowcase: false,
+    defaultStyle: "spacefill",
+    hub: "",
+    hubTitle: "RCSB Protein Data Bank",
+    driveId: driveId || "",
+    title: label,
+    subtitle: `Interactive 1-Ångström RCSB PDB structure (${list.join(" · ")}) — grab & drag to rotate while your episode plays.`,
+    duration: 3600,
+    audio: "",
+    transcript: "",
+    pse: "",
+    ambientVideo: "",
+    ambientPoster: "",
+    pdbs: list,
+    contextCards: [],
+    mathWindows: [],
+    stages: list.map((pid, idx) => ({
+      id: `adhoc_${pid}`,
+      stageNum: idx + 1,
+      start: 0,
+      end: 3600,
+      shortTitle: `PDB ${pid}`,
+      title: `RCSB PDB ${pid} — Live 3D Atomic Structure`,
+      caption: `Interactive 3D coordinates loaded directly from files.rcsb.org/download/${pid}.cif. Drag to rotate, scroll to zoom, toggle Space-Fill / Cartoon, or click ☰ Library to explore all ${CONFIG ? CONFIG.heroes.length : 63} curated Molecular Cinema models.`,
+      pdbs: [pid],
+      livePdb: pid,
+      liveFocus: "",
+      contacts: [`PDB ${pid}`, "Space-Fill / Cartoon", "Live RCSB mmCIF"],
+      video: "",
+      poster: ""
+    }))
+  };
+}
+
+function resolveHeroForRequest(req) {
+  const reqSlug = String(req.slug || "").trim();
+  const reqDriveId = String(req.driveId || "").trim();
+  const reqEp = Number(req.ep || 0);
+  const reqPdb = String(req.pdb || "").trim().toUpperCase();
+  const reqPdbs = Array.isArray(req.pdbs)
+    ? req.pdbs
+    : String(req.pdbs || "").split(",").map(s => s.trim()).filter(Boolean);
+  const reqTitle = String(req.title || "").trim();
+
+  if (reqSlug && CONFIG && CONFIG.heroes) {
+    const bySlug = CONFIG.heroes.find(h => h.slug === reqSlug);
+    if (bySlug) return bySlug;
+  }
+  if (reqPdb && /^[0-9A-Z]{4}$/i.test(reqPdb)) {
+    return buildAdhocPdbHero(reqPdb, reqPdbs, reqTitle, reqDriveId);
+  }
+  if (reqDriveId && CONFIG && CONFIG.heroes) {
+    const matches = CONFIG.heroes.filter(h => h.driveId === reqDriveId);
+    if (matches.length) {
+      return matches.find(h => h.isShowcase) || matches[0];
+    }
+  }
+  if (reqEp && CONFIG && CONFIG.heroes) {
+    const byEp = CONFIG.heroes.find(h => h.ep === reqEp && !h.isShowcase)
+      || CONFIG.heroes.find(h => h.ep === reqEp);
+    if (byEp) return byEp;
+  }
+  return (CONFIG && CONFIG.heroes && CONFIG.heroes[0]) || null;
+}
+
 async function boot() {
   const [cfgRes, wcRes] = await Promise.all([
     fetch("cinema.json"),
@@ -714,17 +894,30 @@ async function boot() {
   }
   renderDrawerFilters();
   renderHeroTabs();
-  const params = new URLSearchParams(location.search);
-  const reqSlug = (params.get("slug") || "").trim();
-  const reqEp = Number(params.get("ep"));
-  const initial = (reqSlug && CONFIG.heroes.find(h => h.slug === reqSlug))
-    || CONFIG.heroes.find(h => h.ep === reqEp && !h.isShowcase)
-    || CONFIG.heroes.find(h => h.ep === reqEp)
-    || CONFIG.heroes[0];
-  await loadHero(initial);
+  if (EMBED_MODE) setSidebarOpen(false);
+
+  const initial = resolveHeroForRequest({
+    slug: URL_PARAMS.get("slug"),
+    driveId: URL_PARAMS.get("driveId"),
+    ep: URL_PARAMS.get("ep"),
+    pdb: URL_PARAMS.get("pdb"),
+    pdbs: URL_PARAMS.get("pdbs"),
+    title: URL_PARAMS.get("title")
+  });
+  if (initial) await loadHero(initial);
+
+  if (EMBED_MODE && window.parent !== window) {
+    try {
+      window.parent.postMessage({
+        type: "CRPCinemaReady",
+        slug: HERO ? HERO.slug : "",
+        driveId: HERO ? HERO.driveId : ""
+      }, "*");
+    } catch (e) {}
+  }
 }
 
-let SIDEBAR_OPEN = window.innerWidth > 1240;
+let SIDEBAR_OPEN = !EMBED_MODE && window.innerWidth > 1240;
 let ACTIVE_FILTER = "all";
 let SEARCH_QUERY = "";
 
@@ -742,7 +935,7 @@ function heroHasMembrane(h) {
 
 function setSidebarOpen(open) {
   SIDEBAR_OPEN = !!open;
-  const isMobile = window.innerWidth <= 1240;
+  const isMobile = EMBED_MODE || window.innerWidth <= 1240;
   const shell = document.getElementById("cinemaShell");
   const sidebar = document.getElementById("modelSidebar");
   const backdrop = document.getElementById("drawerBackdrop");
@@ -764,17 +957,28 @@ function setSidebarOpen(open) {
 }
 
 function selectHeroEntry(h) {
-  const url = new URL(location.href);
-  if (h.isShowcase) {
-    url.searchParams.delete("ep");
-    url.searchParams.set("slug", h.slug);
-  } else {
-    url.searchParams.delete("slug");
-    url.searchParams.set("ep", h.ep);
+  if (!EMBED_MODE) {
+    const url = new URL(location.href);
+    if (h.isShowcase) {
+      url.searchParams.delete("ep");
+      url.searchParams.set("slug", h.slug);
+    } else {
+      url.searchParams.delete("slug");
+      url.searchParams.set("ep", h.ep);
+    }
+    history.replaceState({}, "", url);
   }
-  history.replaceState({}, "", url);
-  if (window.innerWidth <= 1240) setSidebarOpen(false);
+  if (EMBED_MODE || window.innerWidth <= 1240) setSidebarOpen(false);
   loadHero(h);
+  if (EMBED_MODE && window.parent !== window) {
+    try {
+      window.parent.postMessage({
+        type: "CRPCinemaSelected",
+        slug: h.slug || "",
+        driveId: h.driveId || ""
+      }, "*");
+    } catch (e) {}
+  }
 }
 
 function renderDrawerFilters() {
@@ -1167,10 +1371,14 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
     updateModeBadge();
   } catch (err) {
     console.error("3Dmol load failed:", err);
-    document.getElementById("dockHint").textContent = `Could not fetch ${pdbId}.cif from RCSB — switched to ray-traced PyMOL MP4.`;
-    setRenderMode("mp4");
+    if (HERO && HERO._isAdhocPdb) {
+      document.getElementById("dockHint").textContent = `Could not fetch ${pdbId}.cif from RCSB — try another PDB or click ☰ Library.`;
+    } else {
+      document.getElementById("dockHint").textContent = `Could not fetch ${pdbId}.cif from RCSB — switched to ray-traced PyMOL MP4.`;
+      setRenderMode("mp4");
+    }
   } finally {
-    loadingPill.classList.remove("show");
+    if (CURRENT_3D_KEY === key) loadingPill.classList.remove("show");
   }
 }
 
@@ -1217,57 +1425,82 @@ async function loadHero(hero) {
     <a class="chip-link" href="https://www.rcsb.org/structure/${hero.pdbs[0]}" target="_blank" rel="noopener">🧬 RCSB PDB: ${hero.pdbs.join(", ")}</a>
   `;
 
-  // Preload ambient Stage 0 video for MP4 toggle
-  ambientVid.poster = `${CONFIG.releaseBase}/${hero.ambientPoster}`;
-  ambientVid.src = `${CONFIG.releaseBase}/${hero.ambientVideo}`;
+  // Hide MP4 / Visual Essay buttons for ad-hoc RCSB PDB views that don't have pre-rendered MP4s
+  const isAdhoc = !!hero._isAdhocPdb;
+  document.getElementById("modeMp4Btn").style.display = isAdhoc ? "none" : "";
+  document.getElementById("essayToggleBtn").style.display = isAdhoc ? "none" : "";
+  if (isAdhoc && RENDER_MODE !== "3d") RENDER_MODE = "3d";
 
-  // Load audio
+  // Preload ambient Stage 0 video for MP4 toggle (only for full Cinema heroes)
+  if (!isAdhoc && hero.ambientVideo) {
+    ambientVid.poster = `${CONFIG.releaseBase}/${hero.ambientPoster}`;
+    ambientVid.src = `${CONFIG.releaseBase}/${hero.ambientVideo}`;
+  }
+
+  // Load audio ONLY when running standalone (in embed mode, parent Carrd player owns audio!)
   audioEl.pause();
-  audioEl.src = hero.audio;
-  audioEl.playbackRate = SPEEDS[SPEED_IDX];
+  if (!EMBED_MODE && hero.audio) {
+    audioEl.src = hero.audio;
+    audioEl.playbackRate = SPEEDS[SPEED_IDX];
+  } else {
+    audioEl.removeAttribute("src");
+  }
   document.getElementById("playBtn").textContent = "▶";
   document.getElementById("timecode").textContent = `00:00 / ${fmt(hero.duration)}`;
 
   renderMarkers();
   renderStageStrip();
 
-  // Immediately launch Interactive Spinning 3D of Stage 1 (zero text blocking!)
+  // Immediately launch Interactive Spinning 3D of Stage 1 (or the live synced stage in embed mode!)
   setAutoSpin(true);
+  const initTime = (EMBED_MODE && !isAdhoc && PARENT_DRIVE_ID && hero.driveId === PARENT_DRIVE_ID) ? PARENT_TIME : 0;
+  const initMatchedStage = initTime > 0 ? hero.stages.find(s => initTime >= s.start && initTime < s.end) : null;
   if (RENDER_MODE === "3d") {
-    const firstSt = hero.stages[0];
-    load3DModel(hero.initialLivePdb || firstSt.livePdb || hero.pdbs[0], hero.initialLivePdb ? "" : (firstSt.liveFocus || ""), true);
+    if (!initMatchedStage) {
+      const firstSt = hero.stages[0];
+      load3DModel(hero.initialLivePdb || firstSt.livePdb || hero.pdbs[0], hero.initialLivePdb ? "" : (firstSt.liveFocus || ""), true);
+    }
   } else {
     syncVideoLayer();
   }
 
-  // Load Whisper transcript
+  // Load Whisper transcript only in standalone mode (parent Carrd player already has Transcript drawer)
   const scrollBox = document.getElementById("transcriptScroll");
-  scrollBox.innerHTML = `<div style="padding:14px;color:var(--muted);font-size:0.84rem;">Loading Whisper transcript...</div>`;
-  try {
-    const tr = await fetch(hero.transcript).then(r => r.json());
-    TURNS = tr.transcript || [];
-    document.getElementById("turnCount").textContent = `${TURNS.length} turns · click to seek`;
-    scrollBox.innerHTML = "";
-    TURNS.forEach((t, idx) => {
-      const el = document.createElement("div");
-      el.className = "turn-item";
-      el.id = `turn-${idx}`;
-      el.innerHTML = `<div class="turn-meta"><span>${t.speaker || "Host"}</span><span>${fmt(t.startTime)}</span></div><div>${t.text}</div>`;
-      el.onclick = () => {
-        ESSAY_MODE = false;
-        document.getElementById("essayToggleBtn").classList.remove("active-essay");
-        document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay";
-        audioEl.currentTime = t.startTime;
-        audioEl.play().catch(() => {});
-      };
-      scrollBox.appendChild(el);
-    });
-  } catch (err) {
+  if (EMBED_MODE || isAdhoc || !hero.transcript) {
     TURNS = [];
-    scrollBox.innerHTML = `<div style="padding:14px;color:var(--muted);">Transcript unavailable offline.</div>`;
+    if (scrollBox) scrollBox.innerHTML = "";
+  } else {
+    scrollBox.innerHTML = `<div style="padding:14px;color:var(--muted);font-size:0.84rem;">Loading Whisper transcript...</div>`;
+    try {
+      const tr = await fetch(hero.transcript).then(r => r.json());
+      TURNS = tr.transcript || [];
+      document.getElementById("turnCount").textContent = `${TURNS.length} turns · click to seek`;
+      scrollBox.innerHTML = "";
+      TURNS.forEach((t, idx) => {
+        const el = document.createElement("div");
+        el.className = "turn-item";
+        el.id = `turn-${idx}`;
+        el.innerHTML = `<div class="turn-meta"><span>${t.speaker || "Host"}</span><span>${fmt(t.startTime)}</span></div><div>${t.text}</div>`;
+        el.onclick = () => {
+          ESSAY_MODE = false;
+          document.getElementById("essayToggleBtn").classList.remove("active-essay");
+          document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay";
+          audioEl.currentTime = t.startTime;
+          audioEl.play().catch(() => {});
+        };
+        scrollBox.appendChild(el);
+      });
+    } catch (err) {
+      TURNS = [];
+      scrollBox.innerHTML = `<div style="padding:14px;color:var(--muted);">Transcript unavailable offline.</div>`;
+    }
   }
 
-  updateDirector(0);
+  if (isAdhoc && hero.stages && hero.stages[0]) {
+    showMolecularStage(hero.stages[0]);
+  } else {
+    updateDirector(EMBED_MODE && PARENT_DRIVE_ID && hero.driveId === PARENT_DRIVE_ID ? PARENT_TIME : 0);
+  }
 }
 
 function renderMarkers() {
@@ -1316,21 +1549,31 @@ function renderMarkers() {
 
 function renderStageStrip() {
   const strip = document.getElementById("stageStrip");
+  const head = document.querySelector(".strip-head");
   strip.innerHTML = "";
+  if (HERO._isAdhocPdb && HERO.stages.length <= 1) {
+    if (head) head.style.display = "none";
+    return;
+  }
+  if (head) head.style.display = "";
   HERO.stages.forEach((st, idx) => {
     const card = document.createElement("div");
     card.className = "stage-card";
     card.dataset.stageId = st.id;
+    const thumbHtml = st.poster
+      ? `<img class="stage-thumb" src="${CONFIG.releaseBase}/${st.poster}" alt="${st.title}" loading="lazy" />`
+      : "";
+    const timeLbl = HERO._isAdhocPdb ? "Live RCSB 3D" : `${fmt(st.start)} – ${fmt(st.end)}`;
     card.innerHTML = `
-      <img class="stage-thumb" src="${CONFIG.releaseBase}/${st.poster}" alt="${st.title}" loading="lazy" />
+      ${thumbHtml}
       <div class="stage-card-body">
-        <div class="stage-card-top"><span>Stage ${st.stageNum}</span><span>${fmt(st.start)} – ${fmt(st.end)}</span></div>
+        <div class="stage-card-top"><span>${HERO._isAdhocPdb ? "Structure " + st.stageNum : "Stage " + st.stageNum}</span><span>${timeLbl}</span></div>
         <div class="stage-card-title">${st.shortTitle}</div>
         <div class="stage-card-pdbs">PDB: ${st.pdbs.join(" · ")}</div>
       </div>
     `;
     card.onclick = () => {
-      if (ESSAY_MODE) {
+      if (ESSAY_MODE || HERO._isAdhocPdb) {
         ESSAY_STAGE_IDX = idx;
         showMolecularStage(st);
       } else {
@@ -1345,6 +1588,16 @@ function jumpToStage(st) {
   ESSAY_MODE = false;
   document.getElementById("essayToggleBtn").classList.remove("active-essay");
   document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay";
+  if (EMBED_MODE) {
+    // Sync seek back to parent Carrd player ONLY if this hero matches the playing episode!
+    if (window.parent !== window && PARENT_DRIVE_ID && HERO && !HERO._isAdhocPdb && HERO.driveId === PARENT_DRIVE_ID) {
+      try {
+        window.parent.postMessage({ type: "CRPCinemaSeek", driveId: HERO.driveId, time: st.start + 0.2 }, "*");
+      } catch (e) {}
+    }
+    showMolecularStage(st);
+    return;
+  }
   audioEl.currentTime = st.start + 0.2;
   audioEl.play().catch(() => {});
   updateDirector(st.start + 0.2);
@@ -1355,7 +1608,9 @@ function showMolecularStage(st) {
   const changed = ACTIVE_STAGE_ID !== st.id;
   ACTIVE_STAGE_ID = st.id;
 
-  document.getElementById("dockKicker").textContent = `Stage ${st.stageNum} of ${HERO.stages.length} · PDB ${st.pdbs.join(" + ")} (${fmt(st.start)} – ${fmt(st.end)})`;
+  document.getElementById("dockKicker").textContent = HERO._isAdhocPdb
+    ? `Live RCSB PDB ${st.pdbs.join(" + ")} · Structure ${st.stageNum} of ${HERO.stages.length}`
+    : `Stage ${st.stageNum} of ${HERO.stages.length} · PDB ${st.pdbs.join(" + ")} (${fmt(st.start)} – ${fmt(st.end)})`;
   document.getElementById("dockTitle").textContent = st.title;
   document.getElementById("dockDesc").textContent = st.caption;
   document.getElementById("dockPills").innerHTML = st.contacts.map(c => `<span class="contact-pill">${c}</span>`).join("");
@@ -1476,7 +1731,7 @@ document.getElementById("nextModelBtn").onclick = () => {
   selectHeroEntry(next);
 };
 window.addEventListener("keydown", e => {
-  if (e.key === "Escape" && window.innerWidth <= 1240 && SIDEBAR_OPEN) setSidebarOpen(false);
+  if (e.key === "Escape" && (EMBED_MODE || window.innerWidth <= 1240) && SIDEBAR_OPEN) setSidebarOpen(false);
 });
 
 /* Controls Wiring */
@@ -1534,12 +1789,12 @@ document.getElementById("essayToggleBtn").onclick = () => {
   const btn = document.getElementById("essayToggleBtn");
   btn.classList.toggle("active-essay", ESSAY_MODE);
   if (ESSAY_MODE) {
-    audioEl.pause();
+    if (!EMBED_MODE) audioEl.pause();
     btn.textContent = "📚 Visual Essay: ON";
     showMolecularStage(HERO.stages[ESSAY_STAGE_IDX] || HERO.stages[0]);
   } else {
     btn.textContent = "📚 Visual Essay";
-    updateDirector(audioEl.currentTime || 0);
+    updateDirector(EMBED_MODE ? PARENT_TIME : (audioEl.currentTime || 0));
   }
 };
 
@@ -1548,6 +1803,32 @@ window.addEventListener("resize", () => {
     try { VIEWER_3D.resize(); VIEWER_3D.render(); } catch (e) {}
   }
 });
+
+// Bidirectional sync with parent Carrd.co online podcast player (?embed=1)
+if (EMBED_MODE) {
+  window.addEventListener("message", ev => {
+    const msg = ev && ev.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "CRPCinemaTime") {
+      if (msg.driveId) PARENT_DRIVE_ID = String(msg.driveId);
+      if (typeof msg.currentTime === "number" && isFinite(msg.currentTime)) {
+        PARENT_TIME = msg.currentTime;
+        if (HERO && !HERO._isAdhocPdb && !ESSAY_MODE && HERO.driveId && HERO.driveId === PARENT_DRIVE_ID) {
+          updateDirector(PARENT_TIME);
+        }
+      }
+    } else if (msg.type === "CRPCinemaLoad") {
+      if (msg.driveId) PARENT_DRIVE_ID = String(msg.driveId);
+      if (typeof msg.currentTime === "number" && isFinite(msg.currentTime)) PARENT_TIME = msg.currentTime;
+      const nextHero = resolveHeroForRequest(msg);
+      if (nextHero) loadHero(nextHero);
+    } else if (msg.type === "CRPCinemaResize") {
+      if (VIEWER_3D) {
+        setTimeout(() => { try { VIEWER_3D.resize(); VIEWER_3D.render(); } catch (e) {} }, 60);
+      }
+    }
+  });
+}
 
 boot();
 </script>
