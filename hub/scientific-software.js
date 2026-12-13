@@ -251,18 +251,18 @@
  badge: "Open Preprint + Portal • v0.7.4.3",
  badgeColor: "#34D399",
  title: "Seizure Transcriptomics Workbench (Preprint, Interactive Portal & Source)",
- size: "887 KB + 43 pp PDF",
+ size: "887 KB + 31 pp Typeset PDF",
  portalUrl: "https://yorekms.github.io/seizure-transcriptomics-workbench/",
  portalLabel: "Open Portal",
- pdfUrl: "https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Preprint_Yorek.pdf",
- pdfLabel: "Preprint PDF (43 pp)",
+ pdfUrl: "https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Typeset_Inline_Figures_Yorek.pdf",
+ pdfLabel: "Typeset PDF (31 pp)",
  githubUrl: "https://github.com/yorekms/seizure-transcriptomics-workbench",
- summary: "Traceable cross-species integration of 44 GEO seizure contrasts, 311-gene Rab/endolysosomal atlas, interactive Rab probability visualizer, retrospective Bayesian forecasting against 16 human Epilepsy19 donors (96.0% PI coverage), and SHA-256 verified MATLAB/Python/R source.",
+ summary: "Traceable cross-species integration of 44 GEO seizure contrasts, 311-gene Rab/endolysosomal atlas, interactive Rab probability visualizer, Inline Figures browser tab, retrospective Bayesian forecasting against 16 human Epilepsy19 donors (96.0% PI coverage), and SHA-256 verified MATLAB/Python/R source.",
  files: [
- "Seizure_Transcriptomics_Workbench_Preprint_Yorek.pdf (43 pp, 5 main figs, 4 tables)",
+ "Seizure_Transcriptomics_Workbench_Typeset_Inline_Figures_Yorek.pdf (31 pp, inline Figs 1–5 & Tables 1–5)",
  "262 validated source files (100% SHA-256 match) + R edgeR/limma-voom adapters",
  "Python companion unit tests (5/5 passed) + bounded MATLAB R2026a tests (8/8 passed)",
- "Interactive GitHub Pages Workbench (Figures 1–5, Supplements S1–S5, CSV tables)"
+ "Interactive GitHub Pages Workbench (Inline Figures tab, Figures 1–5, Supplements S1–S5, CSV tables)"
  ],
  pythonParity: "Complete cryptographic reproducibility package with SHA-256 validation manifest, live browser Rab visualizer, and standalone Python Bayesian forecasting companion. Sole-author bioRxiv-ready preprint & datasets openly accessible."
  },
@@ -300,12 +300,12 @@
  isExternalArchive: true,
  portalUrl: "https://yorekms.github.io/trpm8-osmo-cold/",
  portalLabel: "Open Portal & ODE",
- pdfUrl: "https://yorekms.github.io/trpm8-osmo-cold/assets/TRPM8_Electro_Metabolic_Oscillator_Preprint_Yorek.pdf",
- pdfLabel: "Preprint PDF",
+ pdfUrl: "https://yorekms.github.io/trpm8-osmo-cold/assets/TRPM8_Electro_Metabolic_Oscillator_Typeset_Yorek.pdf",
+ pdfLabel: "Typeset PDF (54 pp)",
  githubUrl: "https://github.com/yorekms/trpm8-osmo-cold",
  summary: "Electro-metabolic relaxation oscillator (TRPM8–NaV1.8–CaV1.2/1.3–MICU1/MCU/TMBIM5–NCLX H+) coupled to VSLD Ca2+–icilin coincidence gating (~2.0x Bay K 8644 frequency doubling, DRG ICaL relief & universal warming arrest), stratum corneum water-activity leverage (-55.8 Osm/kg), 6-paradigm dialectical rebuttals, OpenMM Amber14/OBC2 + PROPKA 3.5 electrostatics across 11 cryo-EM TRPM8 states & human TMBIM5, 7-ODE healthy vs. diseased C-fiber microenvironment, and Appendix A barometric/condensation TRPM8 Neuro-Effective Temperature (Teff,M8) calculator.",
  files: [
- "TRPM8_Electro_Metabolic_Oscillator_Preprint_Yorek.pdf (10 main figures, 10 tables, Appendix A, 258 refs)",
+ "TRPM8_Electro_Metabolic_Oscillator_Typeset_Yorek.pdf (54 pp, inline Figs 1–10, Eqs 1–9/A1–A3, Tables 1–10, 258 refs)",
  "trpm8_oscillator_ode.py • trpm8_rival_rebuttals_ode.py • trpm8_propka_openmm_pka.py • trpm8_cfiber_microenvironment.py • trpm8_appalachian_transect_teff.py",
  "Interactive Browser 20-Preset ODE Cockpit + Live Barometric/Condensation Teff,M8 Calculator",
  "app/index.html — Offline-capable Dew-Point Local VPD, Live Teff,M8 & N-of-1 Psychophysics Web App"
@@ -363,8 +363,11 @@
  '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/" target="_blank" rel="noopener" class="phys-btn-dl" style="color:#ECFDF5 !important;background:linear-gradient(135deg,#059669 0%,#10B981 100%);">' +
  '&#129516; Seizure Bioinformatics Portal &#8599;' +
  '</a>' +
- '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Preprint_Yorek.pdf" target="_blank" rel="noopener" class="phys-btn-info" style="text-decoration:none;border-color:rgba(52,211,153,0.55);color:#A7F3D0;">' +
- '&#128196; Seizure Preprint PDF (43 pp)' +
+ '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Typeset_Inline_Figures_Yorek.pdf" target="_blank" rel="noopener" class="phys-btn-info" style="text-decoration:none;border-color:rgba(52,211,153,0.55);color:#A7F3D0;">' +
+ '&#128214; Seizure Typeset PDF (31 pp)' +
+ '</a>' +
+ '<a href="https://yorekms.github.io/trpm8-osmo-cold/assets/TRPM8_Electro_Metabolic_Oscillator_Typeset_Yorek.pdf" target="_blank" rel="noopener" class="phys-btn-info" style="text-decoration:none;border-color:rgba(56,189,248,0.55);color:#BAE6FD;">' +
+ '&#128214; TRPM8 Typeset PDF (54 pp)' +
  '</a>' +
  '<a href="https://yorekms.github.io/condensate-pharmacology/" target="_blank" rel="noopener" class="phys-btn-info" style="text-decoration:none;border-color:rgba(56,189,248,0.55);color:#BAE6FD;">' +
  '&#129514; Condensate Preprints (Papers #1&ndash;#2) &#8599;' +
@@ -406,7 +409,8 @@
  '</div>' +
  '<div style="display:flex;flex-wrap:wrap;gap:7px;">' +
  '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/" target="_blank" rel="noopener" class="phys-btn-dl" style="color:#052E16 !important;background:linear-gradient(135deg,#34D399,#10B981);padding:7px 11px;font-size:11.5px;">&#127760; Open Portal &#8599;</a>' +
- '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Preprint_Yorek.pdf" target="_blank" rel="noopener" class="phys-btn-info" style="text-decoration:none;padding:7px 10px;font-size:11.5px;border-color:rgba(52,211,153,0.45);color:#A7F3D0;">&#128196; Preprint PDF (43 pp)</a>' +
+ '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Typeset_Inline_Figures_Yorek.pdf" target="_blank" rel="noopener" class="phys-btn-info" style="text-decoration:none;padding:7px 10px;font-size:11.5px;border-color:rgba(52,211,153,0.45);color:#A7F3D0;">&#128214; Typeset PDF (31 pp)</a>' +
+ '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/#inline-figures" target="_blank" rel="noopener" class="phys-btn-info" style="text-decoration:none;padding:7px 10px;font-size:11.5px;">Inline Figures &#8599;</a>' +
  '<a href="https://github.com/yorekms/seizure-transcriptomics-workbench" target="_blank" rel="noopener" class="phys-btn-info" style="text-decoration:none;padding:7px 10px;font-size:11.5px;">GitHub &#8599;</a>' +
  '</div>' +
  '</div>' +

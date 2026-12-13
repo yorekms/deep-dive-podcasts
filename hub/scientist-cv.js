@@ -629,8 +629,11 @@
                 '<a href="https://doi.org/10.5281/zenodo.24509495" target="_blank" rel="noopener" class="my-action-btn" style="background:rgba(88,28,135,0.52);border:1px solid rgba(192,132,252,0.72);color:#F3E8FF;">' +
                   '&#128216; Monograph DOI (Zenodo) &#8599;' +
                 '</a>' +
-                '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Preprint_Yorek.pdf" target="_blank" rel="noopener" class="my-action-btn" style="background:rgba(6,78,59,0.52);border:1px solid rgba(52,211,153,0.68);color:#D1FAE5;">' +
-                  '&#129516; Seizure Preprint PDF (43 pp) &#8599;' +
+                '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Typeset_Inline_Figures_Yorek.pdf" target="_blank" rel="noopener" class="my-action-btn" style="background:rgba(6,78,59,0.52);border:1px solid rgba(52,211,153,0.68);color:#D1FAE5;">' +
+                  '&#128214; Seizure Typeset PDF (31 pp) &#8599;' +
+                '</a>' +
+                '<a href="https://yorekms.github.io/trpm8-osmo-cold/assets/TRPM8_Electro_Metabolic_Oscillator_Typeset_Yorek.pdf" target="_blank" rel="noopener" class="my-action-btn" style="background:rgba(12,74,110,0.55);border:1px solid rgba(56,189,248,0.68);color:#E0F2FE;">' +
+                  '&#128214; TRPM8 Typeset PDF (54 pp) &#8599;' +
                 '</a>' +
                 '<a href="' + esc(CONFIG.stravaUrl) + '" target="_blank" rel="noopener" id="my-strava-hero-btn" class="my-action-btn" style="background:linear-gradient(135deg, rgba(252,76,2,0.92) 0%, rgba(234,88,12,0.92) 100%);border:1px solid #FDBA74;color:#FFFFFF;box-shadow:0 0 18px rgba(252,76,2,0.32);">' +
                   '&#127939;&#8205;&#9794;&#65039; Strava &bull; YOREK &#8599;' +
@@ -720,13 +723,14 @@
             /* Card 1: Seizure Transcriptomics Workbench */
             '<article class="my-preprint-card" style="border-top:3px solid #10B981;">' +
               '<div>' +
-                '<div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:#34D399;margin-bottom:6px;">Seizure Bioinformatics &bull; Open Preprint (43 pp)</div>' +
+                '<div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.07em;color:#34D399;margin-bottom:6px;">Seizure Bioinformatics &bull; Typeset Preprint (31 pp, Inline Figures)</div>' +
                 '<h3 style="margin:0 0 7px 0;font-size:16.5px;font-weight:800;color:#FFFFFF;line-height:1.3;">Seizure Transcriptomics Workbench: Traceable Rab-Pathway &amp; Neuronal Effect Forecasting</h3>' +
                 '<p style="margin:0;font-size:12.6px;line-height:1.55;color:#CBD5E1;">Integrates 44 public GEO seizure contrasts, a 311-gene Rab/endolysosomal atlas, and retrospective Bayesian forecasting validated against 16 human Epilepsy19 neuronal donors (96.0% 95% PI coverage; SHA-256 verified MATLAB/Python/R code).</p>' +
               '</div>' +
               '<div style="display:flex;flex-wrap:wrap;gap:7px;">' +
                 '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/" target="_blank" rel="noopener" class="my-pp-btn" style="background:linear-gradient(135deg,#34D399,#10B981);color:#052E16 !important;border-color:#34D399;font-weight:800;">&#127760; Interactive Portal &#8599;</a>' +
-                '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Preprint_Yorek.pdf" target="_blank" rel="noopener" class="my-pp-btn" style="border-color:rgba(52,211,153,0.55);color:#A7F3D0 !important;">&#128196; Preprint PDF (43 pp)</a>' +
+                '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Typeset_Inline_Figures_Yorek.pdf" target="_blank" rel="noopener" class="my-pp-btn" style="border-color:rgba(52,211,153,0.55);color:#A7F3D0 !important;">&#128214; Typeset PDF (31 pp)</a>' +
+                '<a href="https://yorekms.github.io/seizure-transcriptomics-workbench/#inline-figures" target="_blank" rel="noopener" class="my-pp-btn">Inline Figures &#8599;</a>' +
                 '<a href="https://github.com/yorekms/seizure-transcriptomics-workbench" target="_blank" rel="noopener" class="my-pp-btn">GitHub &#8599;</a>' +
                 '<button type="button" class="my-pp-btn my-copy-action" data-copy-kind="seizure-apa">&#128203; Cite</button>' +
               '</div>' +
@@ -1166,7 +1170,8 @@
     document.body.appendChild(cmdModal);
 
     var cmdItems = [
-      { cat: 'Preprint PDF', label: 'Seizure Transcriptomics Workbench — Full Preprint PDF (43 pp)', url: 'https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Preprint_Yorek.pdf', kw: 'seizure rab7 bioinformatics epilepsy preprint pdf bayesian geo' },
+      { cat: 'Typeset PDF', label: 'Seizure Transcriptomics Workbench — Typeset Edition (Inline Figures, 31 pp PDF)', url: 'https://yorekms.github.io/seizure-transcriptomics-workbench/assets/Seizure_Transcriptomics_Workbench_Typeset_Inline_Figures_Yorek.pdf', kw: 'seizure rab7 bioinformatics epilepsy typeset preprint pdf inline figures bayesian geo' },
+      { cat: 'Typeset PDF', label: 'TRPM8 Electro-Metabolic Oscillator — Typeset Edition (Inline Figures, 54 pp PDF)', url: 'https://yorekms.github.io/trpm8-osmo-cold/assets/TRPM8_Electro_Metabolic_Oscillator_Typeset_Yorek.pdf', kw: 'trpm8 osmo cold oscillator typeset preprint pdf inline figures nav1.8 cav1.3 tmbim5' },
       { cat: 'Portal', label: 'Seizure Transcriptomics Workbench — Interactive Portal & CSVs', url: 'https://yorekms.github.io/seizure-transcriptomics-workbench/', kw: 'seizure rab7 transcriptomics workbench portal figures' },
       { cat: 'Zenodo DOI', label: 'Cross-Species IDR & LLPS Cell Atlas Monograph (DOI: 10.5281/zenodo.24509495)', url: 'https://doi.org/10.5281/zenodo.24509495', kw: 'zenodo doi idr llps monograph book atlas condensate polymer physics' },
       { cat: 'Monograph PDF', label: 'Cross-Species IDR & LLPS Cell Atlas — Complete Book PDF (62 pp)', url: 'https://yorekms.github.io/condensate-pharmacology/assets/atlas_book/pdf/IDR_LLPS_Cell_Atlas_Complete_Book.pdf', kw: 'book pdf monograph idr llps cell atlas chapter 12 falsification' },
