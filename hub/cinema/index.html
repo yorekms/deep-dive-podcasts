@@ -422,27 +422,132 @@ let VIEWER_3D = null;
 let CURRENT_3D_KEY = "";
 let CURRENT_3D_PDB = "";
 let CURRENT_3D_FOCUS = "";
-let STYLE_MODE = "cartoon"; // "cartoon" | "spacefill"
+let STYLE_MODE = "spacefill"; // "spacefill" | "cartoon"
 let SHOW_MEMBRANE = true;
+let CURRENT_MEM_RADII = { lip: 5.7, lpt: 5.3, ves: 6.4 };
+let HAS_MEMBRANE_ATOMS = false;
 const CIF_CACHE = {};
 
-// Single-PDB transmembrane proteins that automatically receive a 3D translucent lipid bilayer slab when Membrane: ON
+// Single-PDB transmembrane structures that automatically receive a dense 3D Space-Filled phospholipid bilayer (LIP/LPT spheres) with automatic protein-hugging cutout!
 const TM_MEMBRANE_PDBS = {
-  "7LGU": { axis: "z", offset: 0 },
-  "7LH2": { axis: "z", offset: 0 },
-  "7USW": { axis: "z", offset: -8 },
-  "7JGC": { axis: "z", offset: -42 },
-  "8SS9": { axis: "z", offset: -28 },
-  "8VGN": { axis: "z", offset: -18 },
-  "7EPZ": { axis: "z", offset: -14 },
-  "5EQI": { axis: "z", offset: 0 },
-  "3JC2": { axis: "y", offset: 0 },
-  "3ODU": { axis: "z", offset: 0 },
-  "4RWS": { axis: "z", offset: 0 },
-  "6TT7": { axis: "z", offset: -36 },
-  "6H03": { axis: "y", offset: -38 },
-  "6H04": { axis: "y", offset: -38 }
+  "7LGU": { normal: [0, 0, 1], offset: -4 },
+  "7LH2": { normal: [0, 0, 1], offset: -4 },
+  "7USW": { normal: [0, 0, 1], offset: -8 },
+  "4V1F": { normal: [0, 0, 1], offset: 0 },
+  "7JGC": { normal: [0, 0, 1], offset: -2 },
+  "6TT7": { normal: [0, 0, 1], offset: -84 },
+  "8SS9": { normal: [0, 0, 1], offset: -28 },
+  "8VGN": { normal: [0, 0, 1], offset: -35 },
+  "2Z73": { normal: [0, 0, 1], offset: 35 },
+  "7JIC": { normal: [0, 0, 1], offset: -50 },
+  "7EPZ": { normal: [0, 0, 1], offset: -24 },
+  "5EQI": { normal: [0, 0, 1], offset: 0 },
+  "3JC2": { normal: [0, 1, 0], offset: 0 },
+  "3ODU": { normal: [0, 0, 1], offset: 0 },
+  "4RWS": { normal: [0, 0, 1], offset: 7 },
+  "6H03": { normal: [-0.4465, 0.7683, 0.4587], offset: -62, rHole: 90 },
+  "6H04": { normal: [-0.4465, 0.7683, 0.4587], offset: -62, rHole: 90 },
+  "7UHF": { normal: [0, 0, 1], offset: -12 },
+  "1PRC": { normal: [-0.37, -0.84, 0.40], offset: 0 }
 };
+
+function buildProceduralBilayerPDB(atoms, tmCfg) {
+  const prot = atoms.filter(a => !a.hetflag);
+  if (prot.length === 0) return null;
+  let cx = 0, cy = 0, cz = 0;
+  for (const a of prot) { cx += a.x; cy += a.y; cz += a.z; }
+  cx /= prot.length; cy /= prot.length; cz /= prot.length;
+
+  const nr = tmCfg.normal || (tmCfg.axis === "y" ? [0, 1, 0] : [0, 0, 1]);
+  const nLen = Math.hypot(nr[0], nr[1], nr[2]) || 1;
+  const nx = nr[0] / nLen, ny = nr[1] / nLen, nz = nr[2] / nLen;
+  // Build orthonormal tangent basis (u, v) perpendicular to normal n
+  let ux = Math.abs(nx) < 0.8 ? 1 : 0, uy = Math.abs(nx) < 0.8 ? 0 : 1, uz = 0;
+  const dotUN = ux * nx + uy * ny + uz * nz;
+  ux -= dotUN * nx; uy -= dotUN * ny; uz -= dotUN * nz;
+  const uLen = Math.hypot(ux, uy, uz) || 1;
+  ux /= uLen; uy /= uLen; uz /= uLen;
+  const vx = ny * uz - nz * uy, vy = nz * ux - nx * uz, vz = nx * uy - ny * ux;
+
+  const off = tmCfg.offset || 0;
+  const c0x = cx + nx * off, c0y = cy + ny * off, c0z = cz + nz * off;
+
+  // Spatial hash of protein atoms inside the bilayer thickness band (|pn| <= 24 A) for O(1) protein-hugging cutout!
+  const cellSize = 8.0;
+  const occupied = new Map();
+  let maxR = 45;
+  for (let i = 0; i < prot.length; i += (prot.length > 20000 ? 2 : 1)) {
+    const a = prot[i];
+    const dx = a.x - c0x, dy = a.y - c0y, dz = a.z - c0z;
+    const pn = dx * nx + dy * ny + dz * nz;
+    if (Math.abs(pn) > 24.0) continue;
+    const pu = dx * ux + dy * uy + dz * uz;
+    const pv = dx * vx + dy * vy + dz * vz;
+    const r = Math.hypot(pu, pv);
+    if (r > maxR && r < 240) maxR = r;
+    const ku = Math.floor(pu / cellSize), kv = Math.floor(pv / cellSize);
+    const key = `${ku},${kv}`;
+    if (!occupied.has(key)) occupied.set(key, []);
+    occupied.get(key).push([pu, pv]);
+  }
+
+  const discR = Math.min(340, Math.max(96, maxR + 50));
+  const step = discR > 220 ? 15.5 : (discR > 140 ? 10.2 : 8.4);
+  const clearSq = (discR > 220 ? 8.2 : 6.4) ** 2;
+  const rHole = tmCfg.rHole || 0;
+  const nGrid = Math.ceil(discR / step);
+  const lines = [];
+  let serial = 1;
+  let resIdx = 1;
+  const fmt8 = v => v.toFixed(3).padStart(8, " ");
+
+  for (let iu = -nGrid; iu <= nGrid; iu++) {
+    const guBase = iu * step;
+    for (let iv = -nGrid; iv <= nGrid; iv++) {
+      const gvBase = iv * step + ((iu & 1) ? step * 0.5 : 0);
+      const r = Math.hypot(guBase, gvBase);
+      if (r > discR || r < rHole) continue;
+
+      // Check local 3x3 spatial-hash cells for protein clearance
+      const ku = Math.floor(guBase / cellSize), kv = Math.floor(gvBase / cellSize);
+      let blocked = false;
+      for (let du = -1; du <= 1 && !blocked; du++) {
+        for (let dv = -1; dv <= 1 && !blocked; dv++) {
+          const pts = occupied.get(`${ku + du},${kv + dv}`);
+          if (!pts) continue;
+          for (let p = 0; p < pts.length; p++) {
+            const ddu = guBase - pts[p][0], ddv = gvBase - pts[p][1];
+            if (ddu * ddu + ddv * ddv < clearSq) { blocked = true; break; }
+          }
+        }
+      }
+      if (blocked) continue;
+
+      const ju = Math.sin(iu * 1.7 + iv * 2.3) * 1.2;
+      const jv = Math.cos(iu * 2.1 - iv * 1.9) * 1.2;
+      const gu = guBase + ju, gv = gvBase + jv;
+      const bx = c0x + gu * ux + gv * vx;
+      const by = c0y + gu * uy + gv * vy;
+      const bz = c0z + gu * uz + gv * vz;
+
+      const halfT = discR > 220 ? 17.5 : 15.2;
+      const layers = [["LIP", halfT], ["LIP", -halfT], ["LPT", 0.0]];
+      for (const [resn, dn] of layers) {
+        const px = bx + dn * nx, py = by + dn * ny, pz = bz + dn * nz;
+        const serStr = String(serial).padStart(5, " ");
+        const resStr = String(resIdx).padStart(4, " ");
+        lines.push(`HETATM${serStr}  P   ${resn} L${resStr}    ${fmt8(px)}${fmt8(py)}${fmt8(pz)}  1.00 20.00           P`);
+        serial = (serial % 99999) + 1;
+        resIdx = (resIdx % 9999) + 1;
+      }
+    }
+  }
+  lines.push("END");
+  return {
+    pdb: lines.join("\n"),
+    radii: discR > 220 ? { lip: 5.7, lpt: 5.3, ves: 6.4 } : (discR > 140 ? { lip: 4.1, lpt: 3.7, ves: 5.4 } : { lip: 3.4, lpt: 3.1, ves: 4.8 })
+  };
+}
 
 const CHAIN_COLORS = ["#38bdf8", "#f43f5e", "#10b981", "#f59e0b", "#a855f7", "#2dd4bf", "#fb7185", "#818cf8"];
 
@@ -516,6 +621,17 @@ function setStyleMode(style, reload = true) {
   }
 }
 
+function applyMembraneStyle() {
+  if (!VIEWER_3D) return;
+  if (SHOW_MEMBRANE) {
+    VIEWER_3D.setStyle({ resn: "LIP" }, { sphere: { radius: CURRENT_MEM_RADII.lip, color: "#c2955a", opacity: 0.96 } });
+    VIEWER_3D.setStyle({ resn: "LPT" }, { sphere: { radius: CURRENT_MEM_RADII.lpt, color: "#475569", opacity: 0.72 } });
+    VIEWER_3D.setStyle({ resn: "VES" }, { sphere: { radius: CURRENT_MEM_RADII.ves, color: "#e5b869", opacity: 0.90 } });
+  } else {
+    VIEWER_3D.setStyle({ resn: ["LIP", "LPT", "VES"] }, {});
+  }
+}
+
 function setMembraneMode(enabled, reload = true) {
   SHOW_MEMBRANE = !!enabled;
   const btn = document.getElementById("memBtn");
@@ -524,15 +640,9 @@ function setMembraneMode(enabled, reload = true) {
     btn.classList.toggle("active-cyan", SHOW_MEMBRANE);
   }
   if (reload && RENDER_MODE === "3d" && CURRENT_3D_PDB) {
-    if (/\.pdb$/i.test(CURRENT_3D_PDB) && VIEWER_3D) {
-      // Zero-latency in-place style toggle without re-parsing the composite PDB!
-      if (SHOW_MEMBRANE) {
-        VIEWER_3D.setStyle({ resn: "LIP" }, { sphere: { radius: 5.7, color: "#c2955a", opacity: 0.96 } });
-        VIEWER_3D.setStyle({ resn: "LPT" }, { sphere: { radius: 5.3, color: "#475569", opacity: 0.72 } });
-        VIEWER_3D.setStyle({ resn: "VES" }, { sphere: { radius: 6.4, color: "#e5b869", opacity: 0.90 } });
-      } else {
-        VIEWER_3D.setStyle({ resn: ["LIP", "LPT", "VES"] }, {});
-      }
+    if (HAS_MEMBRANE_ATOMS && VIEWER_3D) {
+      // Zero-latency in-place style toggle for BOTH baked Showcases & procedural single-PDB bilayers!
+      applyMembraneStyle();
       VIEWER_3D.render();
     } else {
       load3DModel(CURRENT_3D_PDB, CURRENT_3D_FOCUS, true);
@@ -592,7 +702,7 @@ function updateModeBadge() {
     ? ((st && st.livePdb) ? st.livePdb : (HERO.pdbs[0] || ""))
     : (CURRENT_3D_PDB || HERO.initialLivePdb || (st && st.livePdb) || (HERO.pdbs[0] || ""));
   const pdbLabel = /\.pdb$/i.test(rawPdb)
-    ? (ACTIVE_STAGE_ID && st && st.pdbs && st.pdbs.length ? st.pdbs.join(" + ") : "80 nm Space-Filled Composite")
+    ? (ACTIVE_STAGE_ID && st && st.pdbs && st.pdbs.length ? st.pdbs.join(" + ") : "Mesoscale Membrane Assembly")
     : rawPdb;
   const styleTag = STYLE_MODE === "spacefill" ? " · ⚛️ Space-Fill" : "";
   if (mathDock.classList.contains("visible")) {
@@ -634,7 +744,7 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
 
   const isCustomPdb = /\.pdb$/i.test(pdbId);
   loadingPill.textContent = isCustomPdb
-    ? `⏳ Loading 80 nm Space-Filled Assembly...`
+    ? `⏳ Loading Space-Filled Membrane Assembly...`
     : `⏳ Loading Live 3D PDB ${pdbId}...`;
   loadingPill.classList.add("show");
 
@@ -719,77 +829,81 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
       { sphere: { scale: 0.9, color: "#4ade80" } }
     );
 
-    // Baked 80 nm Mesoscale Lipid Bilayer, 40 nm Synaptic Vesicle, Ion Plumes & Gold S-S / Nascent Peptide
+    // Baked OR Procedural Dense 3D Space-Filled Phospholipid Bilayer (LIP/LPT/VES), Ion Plumes & Gold S-S
+    HAS_MEMBRANE_ATOMS = false;
     if (isCustomPdb) {
-      if (SHOW_MEMBRANE) {
-        // Warm Johannes-Hell / Goodsell bronze-gold phospholipid headgroups
-        VIEWER_3D.setStyle({ resn: "LIP" }, { sphere: { radius: 5.7, color: "#c2955a", opacity: 0.96 } });
-        // Deep hydrophobic acyl-chain bilayer core
-        VIEWER_3D.setStyle({ resn: "LPT" }, { sphere: { radius: 5.3, color: "#475569", opacity: 0.72 } });
-        // Curved 40 nm synaptic vesicle lipid shell (isotropic Fibonacci packing)
-        VIEWER_3D.setStyle({ resn: "VES" }, { sphere: { radius: 6.4, color: "#e5b869", opacity: 0.90 } });
-      } else {
-        VIEWER_3D.setStyle({ resn: ["LIP", "LPT", "VES"] }, {});
-      }
-      // Always render active ion plumes (Ca2+/K+) & golden S-S disulfide welds / nascent polypeptide
+      CURRENT_MEM_RADII = { lip: 5.7, lpt: 5.3, ves: 6.4 };
+      HAS_MEMBRANE_ATOMS = true;
+      applyMembraneStyle();
+      // Always render active ion plumes (Ca2+/K+/H+) & golden S-S disulfide welds / nascent polypeptide
       VIEWER_3D.setStyle({ resn: "ION" }, { sphere: { radius: 3.4, color: "#38bdf8", opacity: 0.96 } });
       VIEWER_3D.setStyle({ resn: "SSB" }, { sphere: { radius: 4.5, color: "#facc15", opacity: 1.0 } });
-    } else if (SHOW_MEMBRANE && TM_MEMBRANE_PDBS[pdbId.toUpperCase()]) {
-      // Procedural 3D translucent phospholipid bilayer planes for transmembrane single-PDB heroes!
+    } else if (TM_MEMBRANE_PDBS[pdbId.toUpperCase()]) {
+      // Build real dense 3D bronze-gold LIP headgroup spheres + deep slate LPT hydrophobic core with automatic protein cutout!
       const tmCfg = TM_MEMBRANE_PDBS[pdbId.toUpperCase()];
-      const protAtoms = atoms.filter(a => !a.hetflag);
-      if (protAtoms.length > 0) {
-        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
-        for (const a of protAtoms) {
-          if (a.x < minX) minX = a.x; if (a.x > maxX) maxX = a.x;
-          if (a.y < minY) minY = a.y; if (a.y > maxY) maxY = a.y;
-          if (a.z < minZ) minZ = a.z; if (a.z > maxZ) maxZ = a.z;
-        }
-        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, cz = (minZ + maxZ) / 2;
-        const pad = 34;
-        if (tmCfg.axis === "z") {
-          const w = Math.max(95, (maxX - minX) + pad * 2);
-          const h = Math.max(95, (maxY - minY) + pad * 2);
-          const mz = cz + (tmCfg.offset || 0);
-          VIEWER_3D.addBox({ center: { x: cx, y: cy, z: mz + 16 }, dimensions: { w, h, d: 3.2 }, color: "#d4a054", opacity: 0.34 });
-          VIEWER_3D.addBox({ center: { x: cx, y: cy, z: mz }, dimensions: { w, h, d: 28.0 }, color: "#334155", opacity: 0.14 });
-          VIEWER_3D.addBox({ center: { x: cx, y: cy, z: mz - 16 }, dimensions: { w, h, d: 3.2 }, color: "#d4a054", opacity: 0.34 });
-        } else {
-          const w = Math.max(95, (maxX - minX) + pad * 2);
-          const d = Math.max(95, (maxZ - minZ) + pad * 2);
-          const my = cy + (tmCfg.offset || 0);
-          VIEWER_3D.addBox({ center: { x: cx, y: my + 16, z: cz }, dimensions: { w, h: 3.2, d }, color: "#d4a054", opacity: 0.34 });
-          VIEWER_3D.addBox({ center: { x: cx, y: my, z: cz }, dimensions: { w, h: 28.0, d }, color: "#334155", opacity: 0.14 });
-          VIEWER_3D.addBox({ center: { x: cx, y: my - 16, z: cz }, dimensions: { w, h: 3.2, d }, color: "#d4a054", opacity: 0.34 });
-        }
+      const bil = buildProceduralBilayerPDB(atoms, tmCfg);
+      if (bil && bil.pdb) {
+        VIEWER_3D.addModel(bil.pdb, "pdb");
+        CURRENT_MEM_RADII = bil.radii;
+        HAS_MEMBRANE_ATOMS = true;
+        applyMembraneStyle();
       }
     }
 
+    const tmCfgView = !isCustomPdb && TM_MEMBRANE_PDBS[pdbId.toUpperCase()];
     const focusSel = buildFocusSelection(focus);
     let zoomed = false;
     if (focusSel) {
       const matchAtoms = model.selectedAtoms(focusSel);
       if (matchAtoms && matchAtoms.length > 0) {
         if (focusSel.resn) {
-          // Emphasize ligand + surrounding 4.8-A pocket sidechains in gold!
-          VIEWER_3D.addStyle(
-            { hetflag: false, within: { distance: 4.8, sel: focusSel } },
-            { stick: { radius: 0.14, color: "#facc15" } }
-          );
+          // Emphasize ligand + open a clean translucent pocket cutaway window in Space-Fill mode so the drug shines brightly!
+          if (useSpaceFill) {
+            VIEWER_3D.setStyle(
+              { hetflag: false, within: { distance: 7.2, sel: focusSel } },
+              { sphere: { color: "#94a3b8", scale: 0.62, opacity: 0.24 }, stick: { radius: 0.14, color: "#facc15" } }
+            );
+          } else {
+            VIEWER_3D.addStyle(
+              { hetflag: false, within: { distance: 4.8, sel: focusSel } },
+              { stick: { radius: 0.14, color: "#facc15" } }
+            );
+          }
           VIEWER_3D.setStyle(focusSel, {
             stick: { radius: 0.28, colorscheme: "Jmol" },
-            sphere: { scale: 0.38, color: "#f43f5e" }
+            sphere: { scale: 0.42, color: "#f43f5e" }
           });
-          VIEWER_3D.zoomTo(focusSel, 700);
-          VIEWER_3D.zoom(0.78, 400);
-        } else {
-          VIEWER_3D.zoomTo(focusSel, 700);
+          // Only zoom tight into the ligand pocket when user explicitly entered a Stage or clicked Pocket (not on initial TM Hero overview!)
+          if (!tmCfgView || ACTIVE_STAGE_ID) {
+            VIEWER_3D.zoomTo(focusSel, 0);
+            VIEWER_3D.zoom(0.78, 0);
+            zoomed = true;
+          }
+        } else if (!tmCfgView || ACTIVE_STAGE_ID) {
+          VIEWER_3D.zoomTo(focusSel, 0);
+          zoomed = true;
         }
-        zoomed = true;
       }
     }
     if (!zoomed) {
-      VIEWER_3D.zoomTo({}, 600);
+      // Reset camera orientation cleanly before rotating so stage switches never double-rotate, then zoomTo dead-centers!
+      VIEWER_3D.setView([0, 0, 0, 1, 0, 0, 0, 1]);
+      if (tmCfgView) {
+        const nr = tmCfgView.normal || [0, 0, 1];
+        if (Math.abs(nr[2]) > 0.7) {
+          VIEWER_3D.rotate(-72, "x");
+        }
+        VIEWER_3D.zoomTo({}, 0);
+        VIEWER_3D.zoom(0.88, 0);
+      } else {
+        VIEWER_3D.zoomTo({}, 0);
+      }
+    } else if (tmCfgView) {
+      VIEWER_3D.setView([0, 0, 0, 1, 0, 0, 0, 1]);
+      const nr = tmCfgView.normal || [0, 0, 1];
+      if (Math.abs(nr[2]) > 0.7) VIEWER_3D.rotate(-72, "x");
+      VIEWER_3D.zoomTo({}, 0);
+      VIEWER_3D.zoom(0.92, 0);
     }
 
     VIEWER_3D.resize();
@@ -837,7 +951,7 @@ async function loadHero(hero) {
   document.querySelectorAll(".hero-tab").forEach(t =>
     t.classList.toggle("active", t.dataset.slug === hero.slug)
   );
-  setStyleMode(hero.defaultStyle === "spacefill" ? "spacefill" : "cartoon", false);
+  setStyleMode(hero.defaultStyle === "cartoon" ? "cartoon" : "spacefill", false);
   document.getElementById("essayToggleBtn").classList.remove("active-essay");
   document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay";
 
