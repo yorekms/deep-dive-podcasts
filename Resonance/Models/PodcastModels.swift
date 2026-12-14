@@ -108,6 +108,7 @@ struct PdbStructure: Codable, Hashable, Identifiable, Sendable {
 
     var rcsbEntryURL: URL? { URL(string: "https://www.rcsb.org/structure/\(id)") }
     var molStar3DURL: URL? { URL(string: "https://www.rcsb.org/3d-view/\(id)") }
+    var cinema3DURL: URL? { URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/?pdb=\(id)") }
     var paperURL: URL? {
         if let pmid, !pmid.isEmpty { return URL(string: "https://pubmed.ncbi.nlm.nih.gov/\(pmid)/") }
         if let doi, !doi.isEmpty { return URL(string: doi.hasPrefix("http") ? doi : "https://doi.org/\(doi)") }
@@ -634,6 +635,301 @@ struct AudioMoment: Codable, Hashable, Identifiable, Sendable {
             lines.append(shareURL.absoluteString)
         }
         return lines.joined(separator: "\n\n")
+    }
+}
+
+// MARK: - 3D Molecular Cinema Heroes, 80 nm Showcases & 6-Archetype Mechanism Lab
+
+struct MolecularCinemaHero: Codable, Hashable, Identifiable, Sendable {
+    var id: String { slug }
+    let ep: Int
+    let slug: String
+    let shortLabel: String
+    let icon: String
+    let isShowcase: Bool
+    let hub: String
+    let hubTitle: String
+    let driveId: String
+    let title: String
+    let subtitle: String
+    let pdbs: [String]
+    let stageCount: Int
+
+    enum CodingKeys: String, CodingKey {
+        case ep, slug, shortLabel, icon, isShowcase, hub, hubTitle, driveId, title, subtitle, pdbs, stages, stageCount
+    }
+
+    private struct StageStub: Decodable {
+        let id: String?
+    }
+
+    init(
+        ep: Int,
+        slug: String,
+        shortLabel: String,
+        icon: String,
+        isShowcase: Bool,
+        hub: String,
+        hubTitle: String,
+        driveId: String,
+        title: String,
+        subtitle: String,
+        pdbs: [String],
+        stageCount: Int = 0
+    ) {
+        self.ep = ep
+        self.slug = slug
+        self.shortLabel = shortLabel
+        self.icon = icon
+        self.isShowcase = isShowcase
+        self.hub = hub
+        self.hubTitle = hubTitle
+        self.driveId = driveId
+        self.title = title
+        self.subtitle = subtitle
+        self.pdbs = pdbs
+        self.stageCount = stageCount
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.ep = (try? c.decode(Int.self, forKey: .ep)) ?? 0
+        self.slug = (try? c.decode(String.self, forKey: .slug)) ?? ""
+        self.shortLabel = (try? c.decode(String.self, forKey: .shortLabel)) ?? "3D Molecule"
+        self.icon = (try? c.decode(String.self, forKey: .icon)) ?? "🧬"
+        self.isShowcase = (try? c.decode(Bool.self, forKey: .isShowcase)) ?? false
+        self.hub = (try? c.decode(String.self, forKey: .hub)) ?? ""
+        self.hubTitle = (try? c.decode(String.self, forKey: .hubTitle)) ?? "Molecular Cinema"
+        self.driveId = (try? c.decode(String.self, forKey: .driveId)) ?? ""
+        self.title = (try? c.decode(String.self, forKey: .title)) ?? self.shortLabel
+        self.subtitle = (try? c.decode(String.self, forKey: .subtitle)) ?? ""
+        let rawPdbs = (try? c.decode([String].self, forKey: .pdbs)) ?? []
+        self.pdbs = rawPdbs.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() }.filter { !$0.isEmpty }
+        if let sc = try? c.decode(Int.self, forKey: .stageCount) {
+            self.stageCount = sc
+        } else if let st = try? c.decode([StageStub].self, forKey: .stages) {
+            self.stageCount = st.count
+        } else {
+            self.stageCount = 0
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(ep, forKey: .ep)
+        try c.encode(slug, forKey: .slug)
+        try c.encode(shortLabel, forKey: .shortLabel)
+        try c.encode(icon, forKey: .icon)
+        try c.encode(isShowcase, forKey: .isShowcase)
+        try c.encode(hub, forKey: .hub)
+        try c.encode(hubTitle, forKey: .hubTitle)
+        try c.encode(driveId, forKey: .driveId)
+        try c.encode(title, forKey: .title)
+        try c.encode(subtitle, forKey: .subtitle)
+        try c.encode(pdbs, forKey: .pdbs)
+        try c.encode(stageCount, forKey: .stageCount)
+    }
+}
+
+struct MechanismLabRig: Hashable, Identifiable, Sendable {
+    let id: String
+    let ep: Int
+    let shortName: String
+    let archetype: String
+    let pdbs: [String]
+    let peakSec: Double
+    let peakMmss: String
+    let cinemaSlug: String?
+
+    static let allRigs: [MechanismLabRig] = [
+        MechanismLabRig(
+            id: "pol2_rna_sliding",
+            ep: 2228,
+            shortName: "RNA Pol II Slide (36f)",
+            archetype: "Helical Translocation",
+            pdbs: ["2E2H", "2E2I"],
+            peakSec: 3192,
+            peakMmss: "53:12",
+            cinemaSlug: nil
+        ),
+        MechanismLabRig(
+            id: "atp_synthase_rotary",
+            ep: 3748,
+            shortName: "ATP Synthase Rotor (36f)",
+            archetype: "Rotary Motor",
+            pdbs: ["5ARA", "6TT7"],
+            peakSec: 1537,
+            peakMmss: "25:37",
+            cinemaSlug: "ep3748"
+        ),
+        MechanismLabRig(
+            id: "cftr_atp_gate",
+            ep: 2671,
+            shortName: "CFTR ATP Gate (36f)",
+            archetype: "Alternating-Access Gate",
+            pdbs: ["5UAK", "6MSM", "8EIQ"],
+            peakSec: 2007,
+            peakMmss: "33:27",
+            cinemaSlug: "showcase_cftr_airway_80nm"
+        ),
+        MechanismLabRig(
+            id: "snare_vesicle_fusion",
+            ep: 1584,
+            shortName: "SNARE Zipper (36f)",
+            archetype: "Membrane Zipper",
+            pdbs: ["5CCG", "1SFC"],
+            peakSec: 1708,
+            peakMmss: "28:28",
+            cinemaSlug: "showcase_snare_vesicle_fusion_80nm"
+        ),
+        MechanismLabRig(
+            id: "nav_inactivation_latch",
+            ep: 1593,
+            shortName: "Nav1.6 IFM Latch (36f)",
+            archetype: "Voltage-Sensor Latch",
+            pdbs: ["8FHD", "6KZO", "6KZP"],
+            peakSec: 579,
+            peakMmss: "09:39",
+            cinemaSlug: nil
+        ),
+        MechanismLabRig(
+            id: "groel_anfinsen_cage",
+            ep: 4318,
+            shortName: "GroEL–GroES Cage (36f)",
+            archetype: "Allosteric Folding Cage",
+            pdbs: ["1OEL", "1AON"],
+            peakSec: 1433,
+            peakMmss: "23:53",
+            cinemaSlug: "showcase_groel_hsp70_hsp90_chaperones_80nm"
+        )
+    ]
+
+    static func rig(forEpisode epNumber: Int?) -> MechanismLabRig? {
+        guard let epNumber, epNumber > 0 else { return nil }
+        return allRigs.first { $0.ep == epNumber }
+    }
+
+    static func rig(forId id: String) -> MechanismLabRig? {
+        allRigs.first { $0.id == id }
+    }
+}
+
+struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
+    enum Kind: Hashable, Sendable {
+        case hero(slug: String, label: String, isShowcase: Bool)
+        case mechanism(MechanismLabRig)
+        case pdb(id: String, allPdbs: [String], title: String)
+        case cinemaLibrary
+        case atlasLibrary
+    }
+
+    let kind: Kind
+    let driveId: String?
+    let epNumber: Int?
+
+    var id: String {
+        switch kind {
+        case .hero(let slug, _, _): return "hero:\(slug)|\(driveId ?? "")"
+        case .mechanism(let rig): return "mech:\(rig.id)|\(driveId ?? "")"
+        case .pdb(let pdbId, _, _): return "pdb:\(pdbId)|\(driveId ?? "")"
+        case .cinemaLibrary: return "cinemaLibrary|\(driveId ?? "")"
+        case .atlasLibrary: return "atlasLibrary|\(driveId ?? "")"
+        }
+    }
+
+    var isMechanism: Bool {
+        if case .mechanism = kind { return true }
+        return false
+    }
+
+    var displayTitle: String {
+        switch kind {
+        case .hero(_, let label, let isShowcase):
+            return isShowcase ? "🧱 \(label)" : "⚛️ \(label)"
+        case .mechanism(let rig):
+            return "🧪 \(rig.shortName)"
+        case .pdb(let pdbId, _, _):
+            return "🧬 PDB \(pdbId)"
+        case .cinemaLibrary:
+            return "🎬 Molecular Cinema"
+        case .atlasLibrary:
+            return "📖 1,604-PDB Atlas"
+        }
+    }
+
+    var embedURL: URL {
+        switch kind {
+        case .mechanism(let rig):
+            var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/mechanism-lab/")!
+            comps.queryItems = [
+                URLQueryItem(name: "embed", value: "1"),
+                URLQueryItem(name: "m", value: rig.id)
+            ]
+            return comps.url!
+        case .hero(let slug, _, _):
+            var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/")!
+            var items = [
+                URLQueryItem(name: "embed", value: "1"),
+                URLQueryItem(name: "slug", value: slug)
+            ]
+            if let driveId, !driveId.isEmpty {
+                items.append(URLQueryItem(name: "driveId", value: driveId))
+            }
+            comps.queryItems = items
+            return comps.url!
+        case .pdb(let pdbId, let allPdbs, let title):
+            var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/")!
+            var items = [
+                URLQueryItem(name: "embed", value: "1"),
+                URLQueryItem(name: "pdb", value: pdbId.uppercased())
+            ]
+            if !allPdbs.isEmpty {
+                items.append(URLQueryItem(name: "pdbs", value: allPdbs.prefix(8).joined(separator: ",")))
+            }
+            if !title.isEmpty {
+                items.append(URLQueryItem(name: "title", value: String(title.prefix(90))))
+            }
+            if let driveId, !driveId.isEmpty {
+                items.append(URLQueryItem(name: "driveId", value: driveId))
+            }
+            comps.queryItems = items
+            return comps.url!
+        case .atlasLibrary:
+            var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/")!
+            var items = [
+                URLQueryItem(name: "embed", value: "1"),
+                URLQueryItem(name: "mode", value: "atlas")
+            ]
+            if let driveId, !driveId.isEmpty {
+                items.append(URLQueryItem(name: "driveId", value: driveId))
+            }
+            comps.queryItems = items
+            return comps.url!
+        case .cinemaLibrary:
+            var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/")!
+            var items = [URLQueryItem(name: "embed", value: "1")]
+            if let driveId, !driveId.isEmpty {
+                items.append(URLQueryItem(name: "driveId", value: driveId))
+            }
+            comps.queryItems = items
+            return comps.url!
+        }
+    }
+
+    var standaloneURL: URL {
+        switch kind {
+        case .mechanism(let rig):
+            return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/mechanism-lab/?m=\(rig.id)")!
+        case .hero(let slug, _, _):
+            let enc = slug.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? slug
+            return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/?slug=\(enc)")!
+        case .pdb(let pdbId, _, _):
+            return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/?pdb=\(pdbId.uppercased())")!
+        case .atlasLibrary:
+            return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/?mode=atlas")!
+        case .cinemaLibrary:
+            return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/")!
+        }
     }
 }
 

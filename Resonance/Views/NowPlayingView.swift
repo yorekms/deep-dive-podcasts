@@ -26,6 +26,7 @@ struct NowPlayingView: View {
     @State private var recentlySavedMoment: AudioMoment?
     @State private var editingMoment: AudioMoment?
     @Environment(\.openURL) private var openURL
+    @Environment(\.openMolecularViewer) private var openMolecularViewer
 
     var body: some View {
         ScrollView {
@@ -485,11 +486,113 @@ struct NowPlayingView: View {
                         )
                     }
 
-                    // Companion Research Drawers — wrapped via FlowLayout so Math, Recap & Vocab, Quiz, Moments, etc. are always visible
+                    // 1-Tap 3D Molecular Hero / 80 nm Organelle Showcase / Animated Mechanism Companion Card
+                    let epHeroes = catalog.cinemaHeroes(for: ep)
+                    let epMech = catalog.mechanismRig(for: ep)
+                    if let mech = epMech {
+                        Button {
+                            Haptics.medium()
+                            openMolecularViewer(MolecularViewerTarget(kind: .mechanism(mech), driveId: ep.driveId, epNumber: ep.epNumber))
+                        } label: {
+                            HStack(spacing: 10) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("🧪 LIVE 36-FRAME ANIMATED MECHANISM")
+                                        .font(.caption2.weight(.heavy))
+                                        .foregroundStyle(ResonancePalette.amber)
+                                    Text("\(mech.shortName) · \(mech.pdbs.joined(separator: " / "))")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                }
+                                Spacer()
+                                Text("Spin 3D")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(ResonancePalette.amber)
+                                    .foregroundStyle(.black)
+                                    .clipShape(Capsule())
+                            }
+                            .padding(12)
+                            .background(ResonancePalette.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .stroke(ResonancePalette.amber.opacity(0.45), lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    } else if let topHero = epHeroes.first {
+                        Button {
+                            Haptics.medium()
+                            openMolecularViewer(MolecularViewerTarget(
+                                kind: .hero(slug: topHero.slug, label: topHero.shortLabel, isShowcase: topHero.isShowcase),
+                                driveId: ep.driveId,
+                                epNumber: ep.epNumber
+                            ))
+                        } label: {
+                            HStack(spacing: 10) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(topHero.isShowcase ? "🧱 80 NM ORGANELLE SHOWCASE · AUDIO SYNCED" : "⚛️ MOLECULAR HERO · AUDIO SYNCED")
+                                        .font(.caption2.weight(.heavy))
+                                        .foregroundStyle(ResonancePalette.cyan)
+                                    Text(epHeroes.count > 1 ? "\(topHero.shortLabel) +\(epHeroes.count - 1) more" : topHero.shortLabel)
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                }
+                                Spacer()
+                                Text("Spin 3D")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(ResonancePalette.cyan)
+                                    .foregroundStyle(.black)
+                                    .clipShape(Capsule())
+                            }
+                            .padding(12)
+                            .background(ResonancePalette.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .stroke(ResonancePalette.cyan.opacity(0.42), lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    // Companion Research Drawers — wrapped via FlowLayout so Math, 3D Stage, Recap & Vocab, Quiz, Moments, etc. are always visible
                     let calcs = catalog.workedCalculations(for: ep.driveId)
                     let epMoments = player.moments(for: ep.driveId)
+                    let stagePillLabel: String = {
+                        if epMech != nil { return "3D Mechanism" }
+                        if let firstHero = epHeroes.first {
+                            let prefix = firstHero.isShowcase ? "3D 80nm" : "3D Hero"
+                            return epHeroes.count > 1 ? "\(prefix) (\(epHeroes.count))" : prefix
+                        }
+                        if !ep.pdbs.isEmpty {
+                            return ep.pdbs.count > 1 ? "3D PDB (\(ep.pdbs.count))" : "3D PDB"
+                        }
+                        return "3D Cinema (\(max(131, catalog.cinemaHeroes.count)))"
+                    }()
+                    let stageTint: Color = epMech != nil ? ResonancePalette.amber : ((!epHeroes.isEmpty || !ep.pdbs.isEmpty) ? ResonancePalette.emerald : ResonancePalette.cyan)
 
                     FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
+                        Button {
+                            Haptics.medium()
+                            openMolecularViewer(catalog.defaultMolecularTarget(for: ep))
+                        } label: {
+                            Label(stagePillLabel, systemImage: "cube.transparent.fill")
+                                .font(.caption.weight(.bold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 8)
+                                .background(stageTint.opacity(0.20))
+                                .foregroundStyle(stageTint)
+                                .clipShape(Capsule())
+                                .overlay(Capsule().stroke(stageTint.opacity(0.55), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+
                         Button {
                             captureCurrentMoment(for: ep)
                         } label: {
@@ -976,18 +1079,84 @@ struct NowPlayingView: View {
     }
 
     private func sourcesAndPdbDrawer(for ep: PodcastEpisode) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let epHeroes = catalog.cinemaHeroes(for: ep)
+        let epMech = catalog.mechanismRig(for: ep)
+        let allPdbIds = ep.pdbs.map(\.id)
+
+        return VStack(alignment: .leading, spacing: 12) {
+            if epMech != nil || !epHeroes.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("3D MOLECULAR HEROES & ANIMATED MECHANISMS")
+                        .font(.caption2.weight(.heavy))
+                        .foregroundStyle(ResonancePalette.cyan)
+
+                    FlowLayout(horizontalSpacing: 7, verticalSpacing: 7) {
+                        if let mech = epMech {
+                            Button {
+                                Haptics.medium()
+                                openMolecularViewer(MolecularViewerTarget(kind: .mechanism(mech), driveId: ep.driveId, epNumber: ep.epNumber))
+                            } label: {
+                                Text("🧪 \(mech.shortName)")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(ResonancePalette.amber.opacity(0.22))
+                                    .foregroundStyle(ResonancePalette.amber)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(ResonancePalette.amber.opacity(0.55), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        ForEach(epHeroes) { hero in
+                            Button {
+                                Haptics.medium()
+                                openMolecularViewer(MolecularViewerTarget(
+                                    kind: .hero(slug: hero.slug, label: hero.shortLabel, isShowcase: hero.isShowcase),
+                                    driveId: ep.driveId,
+                                    epNumber: ep.epNumber
+                                ))
+                            } label: {
+                                Text("\(hero.isShowcase ? "🧱 80nm" : "⚛️ Hero"): \(hero.shortLabel)")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(ResonancePalette.cyan.opacity(0.20))
+                                    .foregroundStyle(ResonancePalette.cyan)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(ResonancePalette.cyan.opacity(0.52), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ResonancePalette.cyan.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(ResonancePalette.cyan.opacity(0.28), lineWidth: 1))
+            }
+
             if !ep.pdbs.isEmpty {
                 Text("1-ÅNGSTRÖM RCSB PDB STRUCTURES (\(ep.pdbs.count))")
                     .font(.caption2.weight(.heavy))
                     .foregroundStyle(ResonancePalette.cyan)
 
                 ForEach(ep.pdbs) { p in
+                    let hasMem = catalog.hasBilayer(pdbId: p.id)
                     VStack(alignment: .leading, spacing: 6) {
-                        HStack {
+                        HStack(spacing: 6) {
                             Text("PDB \(p.id)")
                                 .font(.caption.monospaced().weight(.black))
                                 .foregroundStyle(ResonancePalette.cyan)
+                            if hasMem {
+                                Text("🧱 Bilayer")
+                                    .font(.system(size: 10, weight: .heavy))
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(ResonancePalette.amber.opacity(0.18))
+                                    .foregroundStyle(ResonancePalette.amber)
+                                    .clipShape(Capsule())
+                            }
                             Spacer()
                             let meta = [p.method, p.res].compactMap { $0 }.joined(separator: " · ")
                             if !meta.isEmpty {
@@ -999,16 +1168,35 @@ struct NowPlayingView: View {
                         if let t = p.title, !t.isEmpty {
                             Text(t).font(.caption).foregroundStyle(.white)
                         }
-                        HStack(spacing: 12) {
+                        FlowLayout(horizontalSpacing: 10, verticalSpacing: 6) {
+                            Button {
+                                Haptics.medium()
+                                openMolecularViewer(MolecularViewerTarget(
+                                    kind: .pdb(id: p.id, allPdbs: allPdbIds, title: ep.splitTitle.headline),
+                                    driveId: ep.driveId,
+                                    epNumber: ep.epNumber
+                                ))
+                            } label: {
+                                Text(hasMem ? "🧱 Spin + Bilayer" : "🧬 Spin 3D")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 4)
+                                    .background(ResonancePalette.emerald.opacity(0.22))
+                                    .foregroundStyle(ResonancePalette.emerald)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(ResonancePalette.emerald.opacity(0.5), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+
                             if let u = p.rcsbEntryURL {
-                                Link("RCSB Entry ↗", destination: u)
+                                Link("RCSB ↗", destination: u)
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(ResonancePalette.cyan)
                             }
                             if let m = p.molStar3DURL {
-                                Link("3D Mol* Viewer ↗", destination: m)
+                                Link("Mol* ↗", destination: m)
                                     .font(.caption2.weight(.bold))
-                                    .foregroundStyle(ResonancePalette.emerald)
+                                    .foregroundStyle(Color(hex: "#7DD3FC"))
                             }
                             if let paper = p.paperURL {
                                 Link("Paper ↗", destination: paper)

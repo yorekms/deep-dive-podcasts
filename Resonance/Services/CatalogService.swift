@@ -53,6 +53,17 @@ private struct RawWorkedCalculationsJSON: Decodable, Sendable {
     let episodes: [String: [WorkedCalculation]]?
 }
 
+private struct RawCinemaJSON: Decodable, Sendable {
+    let heroes: [MolecularCinemaHero]?
+}
+
+private struct RawTmMembranesJSON: Decodable, Sendable {
+    struct PlaneStub: Decodable, Sendable {
+        let src: String?
+    }
+    let planes: [String: PlaneStub]?
+}
+
 @MainActor
 final class CatalogService: ObservableObject {
     static let shared = CatalogService()
@@ -83,13 +94,20 @@ final class CatalogService: ObservableObject {
     @Published private(set) var episodes: [PodcastEpisode] = []
     @Published private(set) var populatedSeries: [(EpisodeSeries, Int)] = []
     @Published private(set) var workedCalculationsByDriveId: [String: [WorkedCalculation]] = [:]
+    @Published private(set) var cinemaHeroes: [MolecularCinemaHero] = []
+    @Published private(set) var tmMembranePdbs: Set<String> = []
     @Published private(set) var isSyncing: Bool = false
     @Published private(set) var lastSyncError: String?
 
     private var episodeSeriesLookup: [String: Set<EpisodeSeries>] = [:]
+    private var cinemaByDriveId: [String: [MolecularCinemaHero]] = [:]
+    private var cinemaByEp: [Int: [MolecularCinemaHero]] = [:]
+    private var cinemaByPdb: [String: [MolecularCinemaHero]] = [:]
     private var lastSavedAt: Date?
     private let cacheFileURL: URL
     private let workedCalcCacheURL: URL
+    private let cinemaCacheURL: URL
+    private let tmMembranesCacheURL: URL
 
     /// True if cached catalog snapshot is less than 6 hours old (avoids re-downloading 23 MB on every launch; manual ↻ always refreshes!).
     var isCacheFresh: Bool {
@@ -99,6 +117,97 @@ final class CatalogService: ObservableObject {
 
     func workedCalculations(for driveId: String) -> [WorkedCalculation] {
         workedCalculationsByDriveId[driveId] ?? []
+    }
+
+    func cinemaHeroes(for ep: PodcastEpisode) -> [MolecularCinemaHero] {
+        var seen = Set<String>()
+        var result: [MolecularCinemaHero] = []
+        if let list = cinemaByDriveId[ep.driveId] {
+            for h in list where seen.insert(h.slug).inserted {
+                result.append(h)
+            }
+        }
+        if let epNum = ep.epNumber, let list = cinemaByEp[epNum] {
+            for h in list where seen.insert(h.slug).inserted {
+                result.append(h)
+            }
+        }
+        return result.sorted { ($0.isShowcase ? 1 : 0) > ($1.isShowcase ? 1 : 0) }
+    }
+
+    func relatedCinemaHeroes(for ep: PodcastEpisode) -> [MolecularCinemaHero] {
+        guard cinemaHeroes(for: ep).isEmpty, !ep.pdbs.isEmpty else { return [] }
+        var seen = Set<String>()
+        var result: [MolecularCinemaHero] = []
+        for p in ep.pdbs {
+            let pid = p.id.uppercased()
+            if let matches = cinemaByPdb[pid] {
+                for h in matches where seen.insert(h.slug).inserted {
+                    result.append(h)
+                    if result.count >= 2 { return result }
+                }
+            }
+        }
+        return result
+    }
+
+    func mechanismRig(for ep: PodcastEpisode) -> MechanismLabRig? {
+        MechanismLabRig.rig(forEpisode: ep.epNumber)
+    }
+
+    func hasBilayer(pdbId: String) -> Bool {
+        tmMembranePdbs.contains(pdbId.trimmingCharacters(in: .whitespacesAndNewlines).uppercased())
+    }
+
+    func hasCurated3D(for ep: PodcastEpisode) -> Bool {
+        if mechanismRig(for: ep) != nil { return true }
+        if !(cinemaByDriveId[ep.driveId]?.isEmpty ?? true) { return true }
+        if let epNum = ep.epNumber, !(cinemaByEp[epNum]?.isEmpty ?? true) { return true }
+        return false
+    }
+
+    func defaultMolecularTarget(for ep: PodcastEpisode) -> MolecularViewerTarget {
+        if let mech = mechanismRig(for: ep) {
+            return MolecularViewerTarget(kind: .mechanism(mech), driveId: ep.driveId, epNumber: ep.epNumber)
+        }
+        if let topHero = cinemaHeroes(for: ep).first {
+            return MolecularViewerTarget(
+                kind: .hero(slug: topHero.slug, label: topHero.shortLabel, isShowcase: topHero.isShowcase),
+                driveId: ep.driveId,
+                epNumber: ep.epNumber
+            )
+        }
+        if let firstPdb = ep.pdbs.first, !firstPdb.id.isEmpty {
+            return MolecularViewerTarget(
+                kind: .pdb(id: firstPdb.id, allPdbs: ep.pdbs.map(\.id), title: ep.splitTitle.headline),
+                driveId: ep.driveId,
+                epNumber: ep.epNumber
+            )
+        }
+        return MolecularViewerTarget(kind: .cinemaLibrary, driveId: ep.driveId, epNumber: ep.epNumber)
+    }
+
+    private func rebuildCinemaIndex(for heroes: [MolecularCinemaHero]) {
+        var byDrive: [String: [MolecularCinemaHero]] = [:]
+        var byEp: [Int: [MolecularCinemaHero]] = [:]
+        var byPdb: [String: [MolecularCinemaHero]] = [:]
+        for h in heroes where !h.slug.isEmpty {
+            if !h.driveId.isEmpty {
+                byDrive[h.driveId, default: []].append(h)
+            }
+            if h.ep > 0 {
+                byEp[h.ep, default: []].append(h)
+            }
+            for pid in h.pdbs where pid.count == 4 {
+                byPdb[pid, default: []].append(h)
+            }
+        }
+        for k in byDrive.keys { byDrive[k]?.sort { ($0.isShowcase ? 1 : 0) > ($1.isShowcase ? 1 : 0) } }
+        for k in byEp.keys { byEp[k]?.sort { ($0.isShowcase ? 1 : 0) > ($1.isShowcase ? 1 : 0) } }
+        for k in byPdb.keys { byPdb[k]?.sort { ($0.isShowcase ? 1 : 0) > ($1.isShowcase ? 1 : 0) } }
+        self.cinemaByDriveId = byDrive
+        self.cinemaByEp = byEp
+        self.cinemaByPdb = byPdb
     }
 
     func episodeMatchesSeries(_ driveId: String, _ series: EpisodeSeries) -> Bool {
@@ -132,6 +241,8 @@ final class CatalogService: ObservableObject {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         self.cacheFileURL = dir.appendingPathComponent("catalog_snapshot_v2.json")
         self.workedCalcCacheURL = dir.appendingPathComponent("worked_calculations_v1.json")
+        self.cinemaCacheURL = dir.appendingPathComponent("cinema_heroes_v1.json")
+        self.tmMembranesCacheURL = dir.appendingPathComponent("tm_membranes_v1.json")
         // Clean up legacy v1 cache if present so upgraded installs immediately populate forensic_warts
         let legacyV1 = dir.appendingPathComponent("catalog_snapshot_v1.json")
         if !FileManager.default.fileExists(atPath: cacheFileURL.path),
@@ -140,6 +251,7 @@ final class CatalogService: ObservableObject {
         }
         loadCachedSnapshot()
         loadCachedWorkedCalculations()
+        loadCachedCinemaData()
     }
 
     // MARK: - Sync All 15 Subject Hubs
@@ -326,13 +438,70 @@ final class CatalogService: ObservableObject {
         self.lastSavedAt = now
         rebuildSeriesIndex(for: sortedEpisodes)
         saveSnapshot(CatalogSnapshot(savedAt: now, channels: builtChannels, episodes: sortedEpisodes))
-        await refreshWorkedCalculations(bust: bust)
+        async let wcTask: Void = refreshWorkedCalculations(bust: bust)
+        async let cinemaTask: Void = refreshCinemaCatalog(bust: bust)
+        _ = await (wcTask, cinemaTask)
     }
 
     func ensureWorkedCalculationsLoaded() async {
         guard workedCalculationsByDriveId.isEmpty else { return }
         let bust = Int(Date().timeIntervalSince1970 / 300)
         await refreshWorkedCalculations(bust: bust)
+    }
+
+    func ensureCinemaCatalogLoaded() async {
+        guard cinemaHeroes.isEmpty || tmMembranePdbs.isEmpty else { return }
+        let bust = Int(Date().timeIntervalSince1970 / 300)
+        await refreshCinemaCatalog(bust: bust)
+    }
+
+    private func refreshCinemaCatalog(bust: Int) async {
+        if let cinemaURL = URL(string: "\(Self.baseURL)/hub/cinema/cinema.json?v=\(bust)") {
+            do {
+                let (data, resp) = try await URLSession.shared.data(from: cinemaURL)
+                if let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                   let decoded = try? JSONDecoder().decode(RawCinemaJSON.self, from: data),
+                   let list = decoded.heroes, !list.isEmpty {
+                    self.cinemaHeroes = list
+                    rebuildCinemaIndex(for: list)
+                    if let encoded = try? JSONEncoder().encode(list) {
+                        try? encoded.write(to: cinemaCacheURL, options: .atomic)
+                    }
+                }
+            } catch {
+                // Keep cached cinema heroes when offline
+            }
+        }
+        if let tmURL = URL(string: "\(Self.baseURL)/hub/cinema/tm-membranes.json?v=\(bust)") {
+            do {
+                let (data, resp) = try await URLSession.shared.data(from: tmURL)
+                if let http = resp as? HTTPURLResponse, http.statusCode == 200,
+                   let decoded = try? JSONDecoder().decode(RawTmMembranesJSON.self, from: data),
+                   let planes = decoded.planes, !planes.isEmpty {
+                    let ids = Set(planes.keys.map { $0.uppercased() })
+                    self.tmMembranePdbs = ids
+                    if let encoded = try? JSONEncoder().encode(Array(ids)) {
+                        try? encoded.write(to: tmMembranesCacheURL, options: .atomic)
+                    }
+                }
+            } catch {
+                // Keep cached membrane PDBs when offline
+            }
+        }
+    }
+
+    private func loadCachedCinemaData() {
+        if let data = try? Data(contentsOf: cinemaCacheURL),
+           let decoded = try? JSONDecoder().decode([MolecularCinemaHero].self, from: data),
+           !decoded.isEmpty {
+            self.cinemaHeroes = decoded
+            rebuildCinemaIndex(for: decoded)
+        }
+        if let tmData = try? Data(contentsOf: tmMembranesCacheURL),
+           let decoded = try? JSONDecoder().decode([String].self, from: tmData),
+           !decoded.isEmpty {
+            self.tmMembranePdbs = Set(decoded)
+        }
     }
 
     private func refreshWorkedCalculations(bust: Int) async {

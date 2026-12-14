@@ -286,15 +286,15 @@ struct ScientificCitationText: View {
             }
         }
 
-        // 2. Explicit PDB codes (e.g., PDB 8HUO) + episode's known PDBs mentioned in text
+        // 2. Explicit PDB codes (e.g., PDB 8HUO) + episode's known PDBs mentioned in text -> opens live 3D Molecular Stage
         if let re = Self.rePDB {
             for m in re.matches(in: text, range: fullRange) where m.numberOfRanges > 1 {
                 let pdb = ns.substring(with: m.range(at: 1)).uppercased()
-                appendUnique("PDB \(pdb) ↗", "https://www.rcsb.org/structure/\(pdb)", "cyan")
+                appendUnique("🧬 PDB \(pdb)", "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/?pdb=\(pdb)", "cyan")
             }
         }
         for p in knownPdbs where !p.id.isEmpty && text.localizedCaseInsensitiveContains(p.id) {
-            appendUnique("PDB \(p.id) ↗", "https://www.rcsb.org/structure/\(p.id)", "cyan")
+            appendUnique("🧬 PDB \(p.id)", "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/?pdb=\(p.id)", "cyan")
         }
 
         // 3. PMIDs & PMCs

@@ -26,6 +26,47 @@ struct RootContentView: View {
     @State private var selectedTab: MainTab = .player
     @State private var showSettingsSheet: Bool = false
     @State private var inAppSafariURL: IdentifiableURL?
+    @State private var molecularViewerTarget: MolecularViewerTarget?
+
+    private func molecularTarget(fromCinemaURL url: URL) -> MolecularViewerTarget? {
+        let host = url.host?.lowercased() ?? ""
+        let path = url.path.lowercased()
+        guard host == "yorekms.github.io", path.contains("/deep-dive-podcasts/hub/cinema") else {
+            return nil
+        }
+        let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let q = Dictionary(
+            (comps?.queryItems ?? []).compactMap { item -> (String, String)? in
+                guard let v = item.value, !v.isEmpty else { return nil }
+                return (item.name.lowercased(), v)
+            },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let ep = player.activeEpisode
+        if path.contains("/mechanism-lab"), let mId = q["m"], let rig = MechanismLabRig.rig(forId: mId) {
+            return MolecularViewerTarget(kind: .mechanism(rig), driveId: ep?.driveId, epNumber: ep?.epNumber)
+        }
+        if let slug = q["slug"] ?? q["scene"] {
+            let hero = catalog.cinemaHeroes.first { $0.slug == slug }
+            return MolecularViewerTarget(
+                kind: .hero(slug: slug, label: hero?.shortLabel ?? slug, isShowcase: hero?.isShowcase ?? slug.hasPrefix("showcase_")),
+                driveId: ep?.driveId ?? hero?.driveId,
+                epNumber: ep?.epNumber ?? hero?.ep
+            )
+        }
+        if let pdb = q["pdb"]?.uppercased(), pdb.count == 4 {
+            let allPdbs = ep?.pdbs.map(\.id) ?? [pdb]
+            return MolecularViewerTarget(
+                kind: .pdb(id: pdb, allPdbs: allPdbs.isEmpty ? [pdb] : allPdbs, title: ep?.splitTitle.headline ?? "PDB \(pdb)"),
+                driveId: ep?.driveId,
+                epNumber: ep?.epNumber
+            )
+        }
+        if q["mode"]?.lowercased() == "atlas" {
+            return MolecularViewerTarget(kind: .atlasLibrary, driveId: ep?.driveId, epNumber: ep?.epNumber)
+        }
+        return MolecularViewerTarget(kind: .cinemaLibrary, driveId: ep?.driveId, epNumber: ep?.epNumber)
+    }
 
     private func playRandomEpisode() {
         let all = catalog.episodes
@@ -131,7 +172,14 @@ struct RootContentView: View {
             .tag(MainTab.downloads)
         }
         .tint(ResonancePalette.cyan)
+        .environment(\.openMolecularViewer, OpenMolecularViewerAction { target in
+            molecularViewerTarget = target
+        })
         .environment(\.openURL, OpenURLAction { url in
+            if let cinemaTarget = molecularTarget(fromCinemaURL: url) {
+                molecularViewerTarget = cinemaTarget
+                return .handled
+            }
             if let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" {
                 inAppSafariURL = IdentifiableURL(url: url)
                 return .handled
@@ -140,6 +188,22 @@ struct RootContentView: View {
         })
         .sheet(isPresented: $showSettingsSheet) {
             SettingsSheetView(catalog: catalog, player: player, offline: offline)
+        }
+        .sheet(item: $molecularViewerTarget) { target in
+            MolecularViewerSheet(
+                initialTarget: target,
+                catalog: catalog,
+                player: player,
+                onOpenInSafari: { externalURL in
+                    molecularViewerTarget = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        inAppSafariURL = IdentifiableURL(url: externalURL)
+                    }
+                },
+                onDismiss: {
+                    molecularViewerTarget = nil
+                }
+            )
         }
         .sheet(item: $inAppSafariURL) { item in
             InAppSafariView(url: item.url)
@@ -153,6 +217,7 @@ struct RootContentView: View {
                 Task { await catalog.refreshCatalog() }
             } else {
                 Task { await catalog.ensureWorkedCalculationsLoaded() }
+                Task { await catalog.ensureCinemaCatalogLoaded() }
             }
             if !catalog.episodes.isEmpty {
                 player.hydrateManualQueue(from: catalog.episodes)
