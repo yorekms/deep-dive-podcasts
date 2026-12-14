@@ -392,11 +392,13 @@
       });
     }
 
-    /* Load shared hub-nav.js for Author Credentials Box, GA4, and all 17 network pills */
+    /* Load shared hub-nav.js for Author Credentials Box, GA4, and all network pills */
     if (!window.__crpPortalAnalyticsLoaded && !document.getElementById('crp-shared-hub-nav-loader')) {
+      var swScript = document.querySelector('script[src*="statweave-portal.js"]');
+      var swHubBase = (swScript && swScript.src) ? swScript.src.replace(/statweave-portal\.js(\?.*)?$/, '') : 'https://yorekms.github.io/deep-dive-podcasts/hub/';
       var navScript = document.createElement('script');
       navScript.id = 'crp-shared-hub-nav-loader';
-      navScript.src = 'https://yorekms.github.io/deep-dive-podcasts/hub/hub-nav.js';
+      navScript.src = swHubBase + 'hub-nav.js';
       navScript.setAttribute('data-hub', 'statweave');
       (document.head || document.documentElement).appendChild(navScript);
     }

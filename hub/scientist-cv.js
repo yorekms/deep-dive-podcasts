@@ -4,6 +4,9 @@
   if (window.__crpStandaloneScientistCVLoaded) return;
   window.__crpStandaloneScientistCVLoaded = true;
 
+  var CV_SCRIPT_EL = document.currentScript || document.querySelector('script[src*="scientist-cv.js"]');
+  var CV_HUB_BASE = (CV_SCRIPT_EL && CV_SCRIPT_EL.src) ? CV_SCRIPT_EL.src.replace(/scientist-cv\.js(\?.*)?$/, '') : 'https://yorekms.github.io/deep-dive-podcasts/hub/';
+  var CV_SITE_ROOT = CV_HUB_BASE.replace(/hub\/$/, '');
   var CONFIG = {
     name: 'Matthew S. Yorek, M.S.',
     monogram: 'MY',
@@ -15,16 +18,16 @@
     orcidUrl: 'https://orcid.org/0000-0002-4737-9367',
     pubmedUrl: 'https://www.ncbi.nlm.nih.gov/myncbi/1XAQAfuLLOMkz/bibliography/public/',
     githubUrl: 'https://github.com/yorekms',
-    podcastDirectoryUrl: 'https://yorekms.github.io/deep-dive-podcasts/',
+    podcastDirectoryUrl: CV_SITE_ROOT,
     masterRssUrl: 'https://yorekms.github.io/deep-dive-podcasts/feed.xml',
     // Swap with exact numeric https://www.strava.com/athletes/<id> URL anytime:
     stravaUrl: 'https://www.strava.com/athletes/search?text=Yorek',
-    portraitUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/media/my-headshot-portrait.jpg?v=3',
-    portraitAltUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/media/my-headshot-portrait-alt.jpg?v=3',
-    nav16VideoUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/media/my-nav16-animation.mp4?v=3',
-    nav16PosterUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/media/my-nav16-poster.jpg?v=3',
-    cinemaJsonUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/cinema/cinema.json',
-    cinemaPortalUrl: 'https://yorekms.github.io/deep-dive-podcasts/hub/cinema/'
+    portraitUrl: CV_HUB_BASE + 'media/my-headshot-portrait.jpg?v=3',
+    portraitAltUrl: CV_HUB_BASE + 'media/my-headshot-portrait-alt.jpg?v=3',
+    nav16VideoUrl: CV_HUB_BASE + 'media/my-nav16-animation.mp4?v=3',
+    nav16PosterUrl: CV_HUB_BASE + 'media/my-nav16-poster.jpg?v=3',
+    cinemaJsonUrl: CV_HUB_BASE + 'cinema/cinema.json',
+    cinemaPortalUrl: CV_HUB_BASE + 'cinema/'
   };
 
   var PUBLICATIONS = [
@@ -1440,17 +1443,17 @@
       });
     }
 
-    // Load shared 16-site nav + GA4 + #crp_s sync module
+    // Load shared network nav + GA4 + #crp_s sync module
     if (!window.__crpPortalAnalyticsLoaded) {
       var navScript = document.createElement('script');
-      navScript.src = 'https://yorekms.github.io/deep-dive-podcasts/hub/hub-nav.js';
+      navScript.src = CV_HUB_BASE + 'hub-nav.js';
       navScript.setAttribute('data-hub', 'scientist');
       document.body.appendChild(navScript);
     }
 
     // Hydrate live total & per-hub episode counts from same-repo JSON
     var bust = 'v=' + Math.floor(Date.now() / 300000);
-    fetch('https://yorekms.github.io/deep-dive-podcasts/hub/network.json?' + bust, { cache: 'no-cache' })
+    fetch(CV_HUB_BASE + 'network.json?' + bust, { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (net) {
         if (net && net.master_total) {
@@ -1460,7 +1463,7 @@
       }).catch(function () {});
 
     HUB_CARDS.forEach(function (hc) {
-      fetch('https://yorekms.github.io/deep-dive-podcasts/hub/data/' + hc.slug + '.json?' + bust)
+      fetch(CV_HUB_BASE + 'data/' + hc.slug + '.json?' + bust)
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
           if (!d || !Array.isArray(d.sections)) return;

@@ -141,9 +141,83 @@
     }, true);
   });
 
-  var sEl = document.currentScript || document.querySelector('script[data-standalone-bar="1"]');
+  var sEl = document.currentScript || document.querySelector('script[data-standalone-bar="1"]') ||
+    document.querySelector('script[src*="hub-nav.js"],script[src*="portal-analytics.js"],script[src*="study-apps.js"],script[src*="scientific-software.js"],script[src*="clampflow-portal.js"]');
   var STANDALONE_BAR = !!(sEl && sEl.getAttribute('data-standalone-bar') === '1');
-  var HUB = (sEl && sEl.getAttribute('data-hub')) || location.hostname.replace(/^my-|\.carrd\.co$/g, '');
+  var HUB = (sEl && sEl.getAttribute('data-hub')) ||
+    (document.getElementById('crp-hub-root') && document.getElementById('crp-hub-root').getAttribute('data-hub')) ||
+    location.hostname.replace(/^my-|\.carrd\.co$/g, '');
+  var HUB_BASE = (sEl && sEl.src) ? sEl.src.replace(/[^/]+(\?.*)?$/, '') : 'https://yorekms.github.io/deep-dive-podcasts/hub/';
+  var SITE_ROOT = HUB_BASE.replace(/hub\/$/, '');
+  var IS_GH_HOST = (location.hostname === 'yorekms.github.io' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+  var GH_HUB_PATHS = {
+    'scientist': 'scientist/',
+    'consciousness': 'consciousness/',
+    'cell-death': 'cell-death/',
+    'biophysics': 'biophysics/',
+    'nutrition-metabolism': 'nutrition-metabolism/',
+    'pharmacology': 'pharmacology/',
+    'oncology': 'oncology/',
+    'forensic-medicine': 'forensic-medicine/',
+    'medical-testing': 'medical-testing/',
+    'ancient-medicine': 'ancient-medicine/',
+    'philosophy-science': 'philosophy-science/',
+    'human-origins': 'human-origins/',
+    'religion-cooperation': 'religion-cooperation/',
+    'characters': 'characters/',
+    'scientific-theories': 'scientific-theories/',
+    'clinical-trials': 'clinical-trials/',
+    'study-apps': 'study-apps/',
+    'scientific-software': 'scientific-software/',
+    'clampflow': 'clampflow/portal.html',
+    'statweave': 'statweave/portal.html'
+  };
+  var CARRD_HOST_TO_SLUG = {
+    'my-scientist.carrd.co': 'scientist',
+    'my-consciousness.carrd.co': 'consciousness',
+    'my-cell-death.carrd.co': 'cell-death',
+    'my-biophysics.carrd.co': 'biophysics',
+    'my-nutrition-metabolism.carrd.co': 'nutrition-metabolism',
+    'my-pharmacology.carrd.co': 'pharmacology',
+    'my-oncology.carrd.co': 'oncology',
+    'my-forensic-medicine.carrd.co': 'forensic-medicine',
+    'my-medical-testing.carrd.co': 'medical-testing',
+    'my-ancient-medicine.carrd.co': 'ancient-medicine',
+    'my-philosophy-science.carrd.co': 'philosophy-science',
+    'my-human-origins.carrd.co': 'human-origins',
+    'my-religion-cooperation.carrd.co': 'religion-cooperation',
+    'my-notable-characters.carrd.co': 'characters',
+    'my-characters.carrd.co': 'characters',
+    'my-scientific-theories.carrd.co': 'scientific-theories',
+    'my-study-apps.carrd.co': 'study-apps',
+    'my-scientific-software.carrd.co': 'scientific-software',
+    'my-clampflow.carrd.co': 'clampflow',
+    'my-statweave.carrd.co': 'statweave'
+  };
+  function resolveSiteUrl(s) {
+    if (!IS_GH_HOST) return s.url;
+    if (s && s.slug && GH_HUB_PATHS[s.slug]) return SITE_ROOT + GH_HUB_PATHS[s.slug];
+    if (s && s.gh_url) return s.gh_url;
+    return s ? s.url : SITE_ROOT;
+  }
+  function resolvePortalUrlForGH(href) {
+    if (!IS_GH_HOST || !href) return href;
+    if (href.indexOf('https://yorekms.github.io/deep-dive-podcasts/') === 0) {
+      return SITE_ROOT + href.slice('https://yorekms.github.io/deep-dive-podcasts/'.length);
+    }
+    try {
+      var u = new URL(href, location.href);
+      var host = u.hostname.toLowerCase();
+      if (host === 'my-ordinary-tuesday.carrd.co') {
+        return 'https://yorekms.github.io/my-ordinary-tuesday/' + (u.search || '') + (u.hash || '');
+      }
+      var sl = CARRD_HOST_TO_SLUG[host];
+      if (sl && GH_HUB_PATHS[sl]) {
+        return SITE_ROOT + GH_HUB_PATHS[sl] + (u.search || '') + (u.hash || '');
+      }
+    } catch (e) {}
+    return href;
+  }
 
   try {
     if (!STANDALONE_BAR && !document.getElementById('crp-homogeneous-layout')) {
@@ -207,8 +281,8 @@
     var orcid = au.orcid || '0000-0002-4737-9367';
     var orcidUrl = au.orcid_url || ('https://orcid.org/' + orcid);
     var pubmedUrl = au.pubmed_url || 'https://www.ncbi.nlm.nih.gov/myncbi/1XAQAfuLLOMkz/bibliography/public/';
-    var cvUrl = pat.scientist_cv_url || 'https://my-scientist.carrd.co';
-    var totalEps = (netObj && netObj.master_total) || (latestNet && latestNet.master_total) || 1951;
+    var cvUrl = IS_GH_HOST ? (SITE_ROOT + 'scientist/') : (pat.scientist_cv_url || 'https://my-scientist.carrd.co');
+    var totalEps = (netObj && netObj.master_total) || (latestNet && latestNet.master_total) || 2389;
     var wordsLbl = pat.transcribed_words || '15.19M';
     var pillBase = 'display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap;';
     return '<div id="crp-author-cred-box" style="width:100%;max-width:1510px;margin:0 auto 10px auto;padding:8px 14px;background:rgba(9,14,26,0.92);border:1px solid rgba(255,255,255,0.16);border-left:3px solid ' + (accent || defaultAccent()) + ';border-radius:13px;box-shadow:0 8px 24px rgba(0,0,0,0.36);backdrop-filter:blur(14px);box-sizing:border-box;font-family:' + FONT + ';display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;text-align:left;">' +
@@ -218,12 +292,13 @@
         '<span style="font-size:10.5px;font-weight:800;color:#6EE7B7;background:rgba(6,78,59,0.48);border:1px solid rgba(52,211,153,0.45);padding:2px 8px;border-radius:999px;">100% Ad-Free Open Science &middot; ' + esc(totalEps.toLocaleString ? totalEps.toLocaleString() : totalEps) + ' Treatises &middot; ' + esc(wordsLbl) + ' Words</span>' +
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
+        (IS_GH_HOST ? ('<a href="' + esc(SITE_ROOT) + '" class="crp-hub-pill" style="' + pillBase + 'color:#E0F2FE;background:rgba(14,116,144,0.42);border:1px solid rgba(56,189,248,0.58);">&#127968; Network Home</a>') : '') +
         ((HUB !== 'scientist' && location.hostname.toLowerCase() !== 'my-scientist.carrd.co') ? (
           '<button type="button" id="crp-open-lab-btn" class="crp-hub-pill" style="' + pillBase + 'color:#FEF3C7;background:linear-gradient(135deg,rgba(146,64,14,0.72),rgba(120,53,15,0.58));border:1px solid rgba(251,191,36,0.72);cursor:pointer;font-family:inherit;box-shadow:0 3px 10px rgba(245,158,11,0.22);">&#128300; Open-Science Lab &amp; Support</button>' +
           '<a href="' + esc(pat.github_sponsors_url || 'https://github.com/sponsors/yorekms') + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#FBCFE8;background:rgba(131,24,67,0.42);border:1px solid rgba(244,114,182,0.58);">&#9825; Sponsor on GitHub &#8599;</a>' +
           '<a href="' + esc(pat.kofi_url || 'https://ko-fi.com/yorekms') + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#FFEDD5;background:rgba(154,52,18,0.46);border:1px solid rgba(251,146,60,0.62);">&#9749; Support on Ko-fi &#8599;</a>'
         ) : '') +
-        '<a href="' + esc(cvUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#E9D5FF;background:rgba(88,28,135,0.42);border:1px solid rgba(192,132,252,0.52);">&#129516; Scientist CV &#8599;</a>' +
+        '<a href="' + esc(cvUrl) + '"' + (IS_GH_HOST ? '' : ' target="_blank" rel="noopener"') + ' class="crp-hub-pill" style="' + pillBase + 'color:#E9D5FF;background:rgba(88,28,135,0.42);border:1px solid rgba(192,132,252,0.52);">&#129516; Scientist CV' + (IS_GH_HOST ? '' : ' &#8599;') + '</a>' +
         '<a href="' + esc(pubmedUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#BAE6FD;background:rgba(14,116,144,0.36);border:1px solid rgba(56,189,248,0.52);">&#128218; PubMed &#8599;</a>' +
         '<a href="' + esc(orcidUrl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="' + pillBase + 'color:#D9F99D;background:rgba(63,98,18,0.42);border:1px solid rgba(163,230,53,0.55);"><span style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:#A6CE39;color:#090E1A;font-size:9.5px;font-weight:900;line-height:1;">iD</span> ORCID ' + esc(orcid) + ' &#8599;</a>' +
         '<a href="mailto:' + esc(email) + '" class="crp-hub-pill" style="' + pillBase + 'color:#E2E8F0;background:rgba(30,41,59,0.85);border:1px solid rgba(148,163,184,0.42);">&#9993;&#65039; ' + esc(email) + '</a>' +
@@ -394,7 +469,7 @@
     netSynced = true;
     ensureAuthorBox(null, defaultAccent());
     var bust = 'v=' + Math.floor(Date.now() / 300000);
-    fetch('https://yorekms.github.io/deep-dive-podcasts/hub/network.json?' + bust, { cache: 'no-cache' })
+    fetch(HUB_BASE + 'network.json?' + bust, { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (net) {
         if (!net) return;
@@ -438,8 +513,12 @@
         if (rows && rows[0]) {
           var base = 'display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;font-size:11px;text-decoration:none;white-space:nowrap;';
           var html = '';
+          if (IS_GH_HOST) {
+            html += '<a href="' + esc(SITE_ROOT) + '" class="crp-hub-pill" style="' + base + 'font-weight:800;color:#E0F2FE;background:rgba(14,116,144,0.46);border:1px solid rgba(56,189,248,0.62);">&#127968; All Hubs</a>';
+          }
           net.sites.forEach(function (s) {
-            var isAct = (s.slug === HUB) || (location.hostname && location.hostname.indexOf('github.io') === -1 && s.url && s.url.indexOf(location.hostname) !== -1);
+            var isAct = (s.slug === HUB) || (!IS_GH_HOST && location.hostname && location.hostname.indexOf('github.io') === -1 && s.url && s.url.indexOf(location.hostname) !== -1);
+            var href = resolveSiteUrl(s);
             var st = isAct
               ? ('font-weight:800;color:#090E1A;background:' + accent + ';box-shadow:0 0 14px ' + accent + '66;border:1px solid ' + accent + ';')
               : (s.slug === 'clampflow'
@@ -447,14 +526,15 @@
                 : (s.slug === 'statweave'
                   ? 'font-weight:700;color:#A7F3D0;background:rgba(6,78,59,0.52);border:1px solid rgba(16,185,129,0.55);'
                   : 'font-weight:600;color:#E2E8F0;background:rgba(15,23,42,0.72);border:1px solid rgba(255,255,255,0.14);'));
-            html += '<a href="' + esc(s.url) + '" class="crp-hub-pill" style="' + base + st + '">' + esc(s.label) + '</a>';
+            html += '<a href="' + esc(href) + '" class="crp-hub-pill" style="' + base + st + '">' + esc(s.label) + '</a>';
           });
           rows[0].innerHTML = html;
         }
         if (rows && rows[1] && net.portals && net.portals.length) {
           var phtml = '<span style="font-size:10px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;margin-right:2px;">Research Portals &amp; Feeds:</span>';
           net.portals.forEach(function (pt) {
-            phtml += '<a href="' + esc(pt.url) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:10.8px;font-weight:700;text-decoration:none;white-space:nowrap;color:' +
+            var purl = resolvePortalUrlForGH(pt.url);
+            phtml += '<a href="' + esc(purl) + '" target="_blank" rel="noopener" class="crp-hub-pill" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:10.8px;font-weight:700;text-decoration:none;white-space:nowrap;color:' +
               esc(pt.color || '#E2E8F0') + ';background:' + esc(pt.bg || 'rgba(15,23,42,0.72)') + ';border:1px solid ' + esc(pt.border || 'rgba(255,255,255,0.14)') + ';">' + esc(pt.label) + ' \u2197</a>';
           });
           phtml += '<button type="button" id="crp-open-rss-modal-btn" data-series-rss="https://yorekms.github.io/deep-dive-podcasts/feed.xml" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:10.8px;font-weight:800;color:#090E1A;background:' +
@@ -534,6 +614,18 @@
         });
       });
     });
+    if (IS_GH_HOST) {
+      document.querySelectorAll('a[href*=".carrd.co"]').forEach(function (link) {
+        if (link.hasAttribute('data-carrd-mirror')) return;
+        var up = resolvePortalUrlForGH(link.getAttribute('href') || '');
+        if (up && up !== link.getAttribute('href')) {
+          link.setAttribute('href', up);
+          if (up.indexOf(SITE_ROOT) === 0 && link.getAttribute('target') === '_blank') {
+            link.removeAttribute('target');
+          }
+        }
+      });
+    }
     document.querySelectorAll('a[href*=".carrd.co"]').forEach(function (link) {
       if (link.dataset.crpNavHooked) return;
       link.dataset.crpNavHooked = 'true';
