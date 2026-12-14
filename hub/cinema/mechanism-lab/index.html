@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Molecular Mechanism Lab — RNA Polymerase II Live Animated 3D Prototype</title>
+<title>Molecular Mechanism Lab — All 6 Universal Molecular Motion Archetypes</title>
 <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
 <style>
   :root {
@@ -18,6 +18,7 @@
     --rose: #f43f5e;
     --magenta: #e879f9;
     --emerald: #34d399;
+    --violet: #a855f7;
   }
   * { box-sizing: border-box; }
   body {
@@ -33,12 +34,12 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
-    padding: 16px 24px;
+    padding: 14px 24px;
     border-bottom: 1px solid var(--border);
-    background: rgba(5, 9, 20, 0.9);
+    background: rgba(5, 9, 20, 0.92);
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: 30;
     backdrop-filter: blur(10px);
   }
   .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -49,23 +50,82 @@
   }
   .pill.gold { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.45); }
   .pill.em { background: rgba(52,211,153,0.15); color: var(--emerald); border-color: rgba(52,211,153,0.45); }
+  .pill.mag { background: rgba(232,121,249,0.15); color: var(--magenta); border-color: rgba(232,121,249,0.45); }
   h1 { margin: 0; font-size: 18px; font-weight: 800; }
   a.back {
     color: var(--cyan); text-decoration: none; font-size: 13px; font-weight: 700;
     padding: 7px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel);
   }
-  main { max-width: 1420px; margin: 0 auto; padding: 22px 24px 64px; }
-  .hero-intro { margin-bottom: 18px; }
-  .hero-intro h2 { margin: 0 0 6px; font-size: 25px; font-weight: 800; }
-  .hero-intro p { margin: 0; color: var(--muted); max-width: 1020px; font-size: 14px; }
+  a.back:hover { border-color: var(--cyan); background: rgba(56,189,248,0.12); }
+
+  main { max-width: 1460px; margin: 0 auto; padding: 18px 24px 68px; }
+
+  /* 6-Archetype Mechanism Switcher */
+  .mech-switcher {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 1180px) { .mech-switcher { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .mech-switcher { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .mech-tab {
+    text-align: left;
+    cursor: pointer;
+    background: rgba(11, 19, 38, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 13px;
+    padding: 10px 12px;
+    color: var(--text);
+    transition: all 0.16s ease;
+    position: relative;
+  }
+  .mech-tab:hover {
+    border-color: var(--cyan);
+    transform: translateY(-1px);
+    background: rgba(17, 28, 54, 0.96);
+  }
+  .mech-tab.active {
+    border-color: var(--emerald);
+    background: linear-gradient(155deg, rgba(16, 42, 66, 0.95) 0%, rgba(11, 24, 48, 0.98) 100%);
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), 0 10px 26px rgba(0, 0, 0, 0.4);
+  }
+  .mech-tab .arch-num {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 4px;
+  }
+  .mech-tab.active .arch-num { color: var(--emerald); }
+  .mech-tab .arch-title {
+    font-size: 13px; font-weight: 800; line-height: 1.25; margin-bottom: 4px;
+  }
+  .mech-tab .arch-sub {
+    font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .hero-intro {
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(11, 19, 38, 0.78);
+    border: 1px solid var(--border);
+  }
+  .hero-top {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 6px;
+  }
+  .hero-intro h2 { margin: 0; font-size: 22px; font-weight: 800; }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 7px; }
+  .hero-intro p { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 1140px; }
 
   .grid-main {
     display: grid;
-    grid-template-columns: minmax(0, 1.32fr) minmax(340px, 0.98fr);
+    grid-template-columns: minmax(0, 1.32fr) minmax(350px, 0.98fr);
     gap: 18px;
-    margin-bottom: 26px;
+    margin-bottom: 18px;
   }
-  @media (max-width: 1020px) { .grid-main { grid-template-columns: 1fr; } }
+  @media (max-width: 1040px) { .grid-main { grid-template-columns: 1fr; } }
+
   .card {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -90,24 +150,31 @@
   }
   .hud-badge {
     position: absolute; bottom: 12px; left: 12px; z-index: 6;
-    background: rgba(5, 9, 20, 0.84); border: 1px solid rgba(56,189,248,0.35);
+    background: rgba(5, 9, 20, 0.86); border: 1px solid rgba(56,189,248,0.35);
     border-radius: 10px; padding: 7px 12px; font-size: 12px; color: #e2e8f0;
     pointer-events: none;
   }
   .controls {
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px;
   }
-  button.btn {
+  button.btn, a.btn {
     cursor: pointer; font-weight: 700; font-size: 12.5px; color: var(--text);
     background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 7px 12px;
-    transition: all 0.15s ease;
+    transition: all 0.15s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
   }
-  button.btn:hover { border-color: var(--cyan); background: rgba(56,189,248,0.16); }
+  button.btn:hover, a.btn:hover { border-color: var(--cyan); background: rgba(56,189,248,0.16); }
   button.btn.active { background: rgba(52,211,153,0.2); border-color: var(--emerald); color: #ecfdf5; }
-  input[type=range] { flex: 1; min-width: 130px; accent-color: var(--cyan); }
+  button.btn.peak {
+    background: linear-gradient(135deg, rgba(245,158,11,0.26), rgba(232,121,249,0.22));
+    border-color: var(--amber); color: #fef3c7;
+  }
+  button.btn.peak:hover { background: rgba(245,158,11,0.34); }
+  input[type=range] { flex: 1; min-width: 120px; accent-color: var(--cyan); }
+
   .step-strip {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
   }
+  @media (max-width: 640px) { .step-strip { grid-template-columns: repeat(2, 1fr); } }
   .step-btn {
     text-align: left; padding: 9px 10px; border-radius: 10px; cursor: pointer;
     background: rgba(17, 28, 54, 0.85); border: 1px solid rgba(148,163,184,0.2); color: var(--text);
@@ -116,18 +183,19 @@
   .step-btn b { display: block; font-size: 12px; color: var(--amber); }
   .step-btn span { font-size: 11px; color: var(--muted); }
 
-  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 11.5px; }
-  .leg { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; background: rgba(15,23,42,0.8); border: 1px solid rgba(148,163,184,0.18); }
+  .legend { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; font-size: 11.5px; }
+  .leg {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px;
+    background: rgba(15,23,42,0.8); border: 1px solid rgba(148,163,184,0.18);
+  }
   .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 
-  .vid-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .vid-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
   video.mech-vid {
     width: 100%; border-radius: 12px; background: #000; border: 1px solid rgba(56,189,248,0.28);
     aspect-ratio: 16 / 9; display: block;
   }
-  .story-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-  }
+  .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .story-tile {
     cursor: pointer; border-radius: 10px; overflow: hidden;
     border: 1px solid rgba(148,163,184,0.22); background: #040710;
@@ -145,46 +213,72 @@
   .vid-caption strong { color: var(--text); }
   .hidden { display: none !important; }
 
+  /* Podcast Audio Sync Bar */
+  .audio-card {
+    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.15fr);
+    gap: 16px;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(11, 21, 44, 0.96), rgba(18, 26, 52, 0.92));
+  }
+  @media (max-width: 900px) { .audio-card { grid-template-columns: 1fr; } }
+  .audio-quote {
+    font-size: 12.5px; color: #cbd5e1; font-style: italic;
+    padding: 8px 12px; border-left: 3px solid var(--amber);
+    background: rgba(5, 9, 20, 0.55); border-radius: 8px; margin-top: 8px;
+  }
+  .audio-controls-col { display: flex; flex-direction: column; gap: 10px; }
+  audio.pod-audio { width: 100%; height: 40px; border-radius: 10px; }
+  .audio-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
   .roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(410px, 1fr)); gap: 14px; margin-top: 14px; }
   .arch-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
   .arch-card h4 { margin: 0 0 10px; font-size: 14px; color: var(--cyan); }
   .mech-item { padding: 8px 0; border-top: 1px solid rgba(148,163,184,0.12); font-size: 12.5px; }
   .mech-item:first-of-type { border-top: none; }
-  .mech-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--amber); margin: 3px 0; }
+  .mech-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--amber); margin: 3px 0; align-items: center; }
   .mech-quote { font-size: 11.5px; color: var(--muted); font-style: italic; }
+  .live-chip {
+    cursor: pointer; border: 1px solid rgba(52,211,153,0.65); background: rgba(52,211,153,0.18);
+    color: #6ee7b7; border-radius: 999px; padding: 2px 9px; font-size: 10.5px; font-weight: 800;
+  }
+  .live-chip:hover { background: rgba(52,211,153,0.34); color: #ecfdf5; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <span class="pill">PROTOTYPE LAB</span>
-    <h1>Structure-Guided Molecular Mechanism Cinema</h1>
-    <span class="pill gold">2E2H ↔ 2E2I REAL 13-Å MORPH</span>
-    <span class="pill em">LIVE ANIMATED 3D + PYMOL AO RIG</span>
+    <span class="pill em">ALL 6 ARCHETYPES LIVE</span>
+    <h1>Molecular Mechanism Lab — Interactive 6-Archetype Studio</h1>
+    <span class="pill gold" id="hdrMorphBadge">2E2H ↔ 2E2I REAL 13-Å MORPH</span>
   </div>
   <a class="back" href="../">← Back to 131-Model Molecular Cinema</a>
 </header>
 
 <main>
+  <!-- TOP 6-MECHANISM ARCHETYPE SWITCHER -->
+  <nav class="mech-switcher" id="mechSwitcher" aria-label="Molecular Motion Archetypes"></nav>
+
+  <!-- DYNAMIC MECHANISM HEADER -->
   <section class="hero-intro">
-    <h2>RNA Polymerase II Transcription: Real 13-Å Trigger-Loop Swing &amp; Helical mRNA Sliding</h2>
-    <p>
-      Prototype #1 of the next-generation mechanistic learning platform built on Roger Kornberg's Nobel-Prize transcribing complex
-      (<strong>PDB 2E2H</strong> closed trigger loop + GTP ↔ <strong>PDB 2E2I</strong> open trigger loop):
-      <strong>(1) Live Grab-and-Spin Animated 3D WebGL</strong> (36-frame atomic trajectory you can rotate while RNA slides in real time) and
-      <strong>(2) Ray-Traced PyMOL Ambient-Occlusion Mechanism Cinema</strong> (144 frames showing 3 consecutive nucleotides entering, clamping, flashing at Mg²⁺, and sliding cleanly out the exit pore — also ready as ground-truth keyframes for AI organic-cinema enhancement).
-    </p>
+    <div class="hero-top">
+      <h2 id="mechTitle">Loading mechanism…</h2>
+      <div class="hero-badges" id="mechBadges"></div>
+    </div>
+    <p id="mechDesc"></p>
   </section>
 
+  <!-- LAYER 1 + LAYER 2 STUDIO GRID -->
   <section class="grid-main">
     <!-- LEFT: LIVE ANIMATED 3DMOL WEBGL -->
     <div class="card">
       <div class="card-head">
-        <h3>⚛️ Layer 1: Live Grab-and-Spin Animated 3D Mechanism (36-Frame PDB Trajectory)</h3>
-        <span class="pill em" id="frameLabel">Frame 1 / 36 · NTP Funnel Entry</span>
+        <h3>⚛️ Layer 1: Live Grab-and-Spin Animated 3D Mechanism (36-Frame PDB)</h3>
+        <span class="pill em" id="frameLabel">Frame 1 / 36</span>
       </div>
       <div id="viewer3d">
-        <div class="hud-badge" id="hudStatus">Loading 36-frame RNA Pol II trajectory…</div>
+        <div class="hud-badge" id="hudStatus">Loading 36-frame trajectory…</div>
       </div>
       <div class="controls">
         <button class="btn active" id="btnPlay">⏸ Pause</button>
@@ -194,60 +288,56 @@
         <button class="btn" id="btnFast">2×</button>
         <button class="btn" id="btnReset">↺ Reset View</button>
       </div>
-      <div class="step-strip">
-        <button class="step-btn on" data-frame="3"><b>Step 1 · NTP Entry</b><span>Emerald GTP rises up funnel</span></button>
-        <button class="step-btn" data-frame="15"><b>Step 2 · 13-Å Snap</b><span>Trigger Loop swings closed</span></button>
-        <button class="step-btn" data-frame="24"><b>Step 3 · Bridge Push</b><span>Mg²⁺ bond + helix ratchet</span></button>
-        <button class="step-btn" data-frame="32"><b>Step 4 · mRNA Slide</b><span>RNA &amp; DNA step +1 base</span></button>
-      </div>
-      <div class="legend">
-        <span class="leg"><i class="dot" style="background:#2563eb"></i>Rpb1 Cutaway Cradle</span>
-        <span class="leg"><i class="dot" style="background:#0f766e"></i>Rpb2 Back Wall</span>
-        <span class="leg"><i class="dot" style="background:#f43f5e"></i>Bridge Helix Piston</span>
-        <span class="leg"><i class="dot" style="background:#e879f9"></i>13-Å Trigger Loop</span>
-        <span class="leg"><i class="dot" style="background:#38bdf8"></i>Unzipping DNA Duplex</span>
-        <span class="leg"><i class="dot" style="background:#f59e0b"></i>Sliding Nascent mRNA</span>
-        <span class="leg"><i class="dot" style="background:#34d399"></i>Incoming NTP / Mg²⁺</span>
-      </div>
+      <div class="step-strip" id="stepStrip"></div>
+      <div class="legend" id="legendBar"></div>
     </div>
 
     <!-- RIGHT: PYMOL AO MECHANISM FILM + 4-STEP STORYBOARD KEYFRAMES -->
     <div class="card">
       <div class="card-head">
-        <h3>🎬 Layer 2: Ray-Traced PyMOL Atomic Mechanism Film &amp; Keyframes</h3>
+        <h3>🎬 Layer 2: Ray-Traced PyMOL AO Film &amp; Storyboard</h3>
+        <a class="btn" id="btnDownloadPse" href="#" target="_blank" rel="noopener">⬇ PyMOL .pse</a>
       </div>
       <div class="vid-tabs">
-        <button class="btn active" id="tabFilm">PyMOL Atomic Mechanism Film (7.2s · 144f)</button>
-        <button class="btn" id="tabStory">4-Step Storyboard Keyframes (Click to Sync 3D)</button>
+        <button class="btn active" id="tabFilm">PyMOL AO Film (7.2s · 144f)</button>
+        <button class="btn" id="tabStory">4-Step Storyboard (Click to Sync 3D)</button>
       </div>
       <div id="paneFilm">
-        <video class="mech-vid" id="mechVideo" controls autoplay loop muted playsinline
-               poster="proto_pol2_step1_ntp_funnel_entry.png"
-               src="proto_pol2_rna_sliding_pymol_ao.mp4"></video>
-        <div class="vid-caption">
-          <strong>PyMOL Ambient-Occlusion Atomic Rig (100% Real PDB Coordinates — 36.7s Render):</strong>
-          144 ray-traced frames showing 3 consecutive nucleotides entering the secondary pore, clamping under the 13.02-Å magenta Trigger Loop
-          (real Kabsch-aligned <code>2E2H ↔ 2E2I</code> morph), flashing at the Mg²⁺ active site, and sliding the golden mRNA ribbon smoothly out the exit channel.
-          Zero structural hallucination — ideal as both standalone teaching cinema and ground-truth keyframe conditioning for AI organic-lighting passes.
-        </div>
+        <video class="mech-vid" id="mechVideo" controls autoplay loop muted playsinline></video>
+        <div class="vid-caption" id="filmCaption"></div>
       </div>
       <div id="paneStory" class="hidden">
-        <div class="story-grid">
-          <div class="story-tile" data-jump="3"><img src="proto_pol2_step1_ntp_funnel_entry.png" alt="Step 1" /><div><strong>Step 1 · NTP Funnel Entry</strong>Open 2E2I Trigger Loop; GTP ascends secondary pore.</div></div>
-          <div class="story-tile" data-jump="15"><img src="proto_pol2_step2_trigger_loop_13a_snap.png" alt="Step 2" /><div><strong>Step 2 · 13-Å Trigger-Loop Snap</strong>Real 2E2H closure clamps GTP; Mg²⁺ A/B flash.</div></div>
-          <div class="story-tile" data-jump="24"><img src="proto_pol2_step3_bridge_helix_push.png" alt="Step 3" /><div><strong>Step 3 · Bridge-Helix Ratchet</strong>Phosphodiester bond forms; crimson helix flexes.</div></div>
-          <div class="story-tile" data-jump="32"><img src="proto_pol2_step4_mrna_exit_slide.png" alt="Step 4" /><div><strong>Step 4 · Helical mRNA Slide</strong>PPi ejects down pore; mRNA + DNA step +1 base.</div></div>
-        </div>
+        <div class="story-grid" id="storyGrid"></div>
         <div class="vid-caption">
-          Click any storyboard keyframe above to snap the live 3D WebGL viewer on the left directly to that exact catalytic phase.
+          Click any ray-traced keyframe above to pause and snap the live 3D WebGL viewer on the left directly to that exact structural transition.
         </div>
       </div>
     </div>
   </section>
 
+  <!-- LAYER 3: LIVE SYNCED PODCAST AUDIO PLAYER -->
+  <section class="card audio-card">
+    <div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+        <span class="pill gold" id="audioEpBadge">🎧 Ep 2228</span>
+        <span class="pill mag" id="audioPeakBadge">Peak Mechanism @ 53:12</span>
+      </div>
+      <strong id="audioTitle" style="font-size:15px;">Synced Podcast Deep-Dive</strong>
+      <div class="audio-quote" id="audioQuote"></div>
+    </div>
+    <div class="audio-controls-col">
+      <audio class="pod-audio" id="podAudio" controls preload="none"></audio>
+      <div class="audio-actions">
+        <button class="btn peak" id="btnJumpPeak">▶ Jump to Peak Explanation (53:12)</button>
+        <a class="btn hidden" id="btnOpenCinema" href="../">🌌 Open Full 80 nm Cinema Scene →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MASTER 26-MECHANISM AUDITED ROADMAP -->
   <section>
     <div class="card-head">
-      <h3 style="font-size:18px;">📋 Master Mechanistic Animation Audit — Top 26 Ready-to-Build Mechanisms Across 6 Archetypes</h3>
+      <h3 style="font-size:18px;">📋 Master Mechanistic Animation Audit — 26 Mechanisms Across All 6 Universal Archetypes</h3>
       <span class="pill">Audited Across 878 Whisper Transcripts · 16,710 Motion Cues · 1,604 PDBs</span>
     </div>
     <div class="roadmap-grid" id="roadmapGrid"></div>
@@ -255,36 +345,285 @@
 </main>
 
 <script>
-const STEP_NAMES = [
-  [0, 10, "Step 1 · Incoming NTP Rising Up Funnel"],
-  [11, 20, "Step 2 · 13-Å Trigger Loop Swings Closed"],
-  [21, 28, "Step 3 · Mg²⁺ Catalysis & Bridge-Helix Ratchet"],
-  [29, 35, "Step 4 · Helical mRNA Sliding Out Exit Channel"]
+const REL_BASE = "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-pdb-cinema-mechanisms/";
+
+const MECHANISMS = [
+  {
+    id: "pol2_rna_sliding",
+    num: 1,
+    archetype: "Archetype 1 · Helical Translocation",
+    shortName: "RNA Pol II mRNA Slide",
+    pdbs: "2E2H ↔ 2E2I",
+    morphBadge: "2E2H ↔ 2E2I · 13.02-Å TRIGGER LOOP",
+    title: "RNA Polymerase II Transcription: Real 13-Å Trigger-Loop Swing & Helical mRNA Sliding",
+    desc: "Built on Roger Kornberg's transcribing Pol II structures (PDB 2E2H closed trigger loop + GTP ↔ PDB 2E2I open trigger loop): incoming NTP rises up the secondary funnel, the magenta Trigger Loop snaps closed by 13.02 Å, Mg²⁺ catalysis fires, and the crimson Bridge Helix ratchets the golden mRNA ribbon forward out the exit channel.",
+    pdbUrl: "../models/proto_pol2_rna_sliding_36f.pdb",
+    mp4: REL_BASE + "proto_pol2_rna_sliding_pymol_ao.mp4",
+    pse: REL_BASE + "proto_pol2_rna_sliding_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Atomic Rig (100% Real PDB Coordinates):</strong> 144 ray-traced frames showing 3 consecutive nucleotides entering the secondary pore, clamping under the 13.02-Å magenta Trigger Loop (Kabsch-aligned <code>2E2H ↔ 2E2I</code> morph), flashing at Mg²⁺ A/B, and sliding nascent mRNA cleanly out the exit pore.",
+    zoom: 1.12,
+    ep: 2228,
+    epTitle: "Ep 2228 · RNA Polymerase Transcription & Rifampicin Exit-Channel Block (73.0 min)",
+    peakSec: 3192,
+    peakMmss: "53:12",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2228_EXT_HP_240_The_Ammonia_Tube_That_Needed_Ice_the_Gut_Restricted_Rifamycin_and_the_Hy.m4a",
+    quote: "“...newly minted RNA strand is supposed to leave the polymerase machine to go out into the cell. Suspended right across this pathway, wedged into the walls of the tunnel, is the rifamycin molecule...”",
+    cinemaSlug: null,
+    steps: [
+      { range: [0, 10], jump: 3, label: "Step 1 · NTP Entry", sub: "Emerald GTP rises up funnel", img: REL_BASE + "proto_pol2_step1_ntp_funnel_entry.png", cap: "Open 2E2I Trigger Loop; GTP ascends secondary pore." },
+      { range: [11, 20], jump: 15, label: "Step 2 · 13-Å Snap", sub: "Trigger Loop swings closed", img: REL_BASE + "proto_pol2_step2_trigger_loop_13a_snap.png", cap: "Real 2E2H closure clamps GTP; Mg²⁺ A/B flash." },
+      { range: [21, 28], jump: 24, label: "Step 3 · Bridge Push", sub: "Mg²⁺ bond + helix ratchet", img: REL_BASE + "proto_pol2_step3_bridge_helix_push.png", cap: "Phosphodiester bond forms; crimson helix flexes." },
+      { range: [29, 35], jump: 32, label: "Step 4 · mRNA Slide", sub: "RNA & DNA step +1 base", img: REL_BASE + "proto_pol2_step4_mrna_exit_slide.png", cap: "PPi ejects down pore; mRNA + DNA step +1 base." }
+    ],
+    legend: [
+      ["#2563eb", "Rpb1 Cutaway Cradle"], ["#0f766e", "Rpb2 Back Wall"], ["#f43f5e", "Bridge Helix Piston"],
+      ["#e879f9", "13-Å Trigger Loop"], ["#38bdf8", "Unzipping DNA Duplex"], ["#f59e0b", "Sliding Nascent mRNA"], ["#34d399", "Incoming NTP / Mg²⁺"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#0f766e", scale: 1.55}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 2.00}});
+      v.setStyle({chain: "C"}, {sphere: {color: "#38bdf8", scale: 2.10}});
+      v.setStyle({chain: "H"}, {sphere: {color: "#2dd4bf", scale: 1.95}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.45}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.95}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#fef08a", scale: 2.45}});
+    }
+  },
+  {
+    id: "atp_synthase_rotary",
+    num: 2,
+    archetype: "Archetype 2 · Rotary Motor",
+    shortName: "F₁F₀-ATP Synthase",
+    pdbs: "5ARA · 6TT7",
+    morphBadge: "5ARA CUTAWAY · 120°/360° ROTOR",
+    title: "Mitochondrial F₁F₀-ATP Synthase Rotary Turbine: H⁺ Proton Flow, c-Ring Torque & γ-Stalk Crank",
+    desc: "Built directly on bovine mitochondrial F₁F₀-ATP synthase (PDB 5ARA / 5ARE / 5ARI / 6TT7) with one front α/β pair cut away to expose the electric-magenta asymmetric γ-stalk camshaft: H⁺ protons descend the stator half-channel, spin the crimson/amber c-ring rotor 120° per ATP step, pulse the teal β catalytic chambers Open → Loose → Tight, and eject golden ATP.",
+    pdbUrl: "../models/proto_atp_synthase_rotary_36f.pdb",
+    mp4: REL_BASE + "proto_atp_synthase_rotary_pymol_ao.mp4",
+    pse: REL_BASE + "proto_atp_synthase_rotary_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Rotary Turbine Rig (360° Full 3-ATP Turn):</strong> 144 ray-traced frames showing emerald H⁺ ions traversing the a-subunit stator half-channel to drive the crimson/amber c-ring + electric-magenta γ camshaft inside the cutaway α₃β₃ catalytic hexamer.",
+    zoom: 1.05,
+    ep: 3748,
+    epTitle: "Ep 3748 · Bedaquiline (Sirturo) & Mitochondrial/Mycobacterial ATP Synthase Lock (62.1 min)",
+    peakSec: 1537,
+    peakMmss: "25:37",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep3748_TRL_125_Bedaquiline_Sirturo_STREAM_Stage_2_NCT02409290_ATP_Synthase_Lock.m4a",
+    quote: "“...on chain nine of the rotor, the GLU-65 residue is locked at 2.04 angstroms... jamming the rotary turbine of ATP synthase dead in its tracks...”",
+    cinemaSlug: "ep3748",
+    steps: [
+      { range: [0, 8], jump: 2, label: "Step 1 · H⁺ Entry", sub: "Protons enter stator half-channel", img: REL_BASE + "proto_atp_synthase_rotary_step1_h_proton_entry.png", cap: "Emerald H⁺ protons enter from intermembrane space into stator." },
+      { range: [9, 17], jump: 11, label: "Step 2 · c-Ring Spin", sub: "120° rotary torque in bilayer", img: REL_BASE + "proto_atp_synthase_rotary_step2_cring_120_rotation.png", cap: "Protonated c-ring rotates smoothly inside inner mitochondrial membrane." },
+      { range: [18, 26], jump: 22, label: "Step 3 · γ Cam Crank", sub: "β chambers cycle O→L→T", img: REL_BASE + "proto_atp_synthase_rotary_step3_gamma_cam_crank.png", cap: "Asymmetric magenta γ-stalk wedges the cutaway teal β-subunits." },
+      { range: [27, 35], jump: 31, label: "Step 4 · ATP Eject", sub: "Glowing ATP leaves catalytic cleft", img: REL_BASE + "proto_atp_synthase_rotary_step4_atp_release.png", cap: "Conformational Open shift releases synthesized golden ATP into matrix." }
+    ],
+    legend: [
+      ["#f43f5e", "Spinning c-Ring Rotor"], ["#e879f9", "Rotating γ Camshaft"], ["#06b6d4", "Pulsing β Catalytic Chambers"],
+      ["#1e40af", "α Dome Cutaway"], ["#4f46e5", "Peripheral Stator & OSCP"], ["#34d399", "H⁺ Proton Stream"], ["#facc15", "Ejecting ATP"], ["#d97706", "Inner Mito Bilayer"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#06b6d4", scale: 1.65}});
+      v.setStyle({chain: "C"}, {sphere: {color: "#4f46e5", scale: 1.45}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.75}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.90}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.95}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.40}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
+    }
+  },
+  {
+    id: "cftr_atp_gate",
+    num: 3,
+    archetype: "Archetype 3 · Alternating-Access Gate",
+    shortName: "CFTR Cl⁻ Channel",
+    pdbs: "5UAK ↔ 6MSM + 8EIQ",
+    morphBadge: "5UAK ↔ 6MSM · 16.7-Å NBD CLAMP",
+    title: "CFTR Chloride Channel: Real 16.7-Å NBD1/NBD2 ATP Dimerization, Cl⁻ Surge & Ivacaftor Wedge",
+    desc: "Kabsch-aligned real conformational morph across 1,130 shared residues between dephosphorylated closed CFTR (PDB 5UAK) and ATP-bound open CFTR (PDB 6MSM) plus experimental Ivacaftor potentiator (PDB 8EIQ VX7): two golden ATP molecules clamp violet NBD2 and amber NBD1 shut by 16.7 Å, opening the transmembrane Cl⁻ pore while magenta Ivacaftor wedges the front TM8 hinge open.",
+    pdbUrl: "../models/proto_cftr_atp_gate_36f.pdb",
+    mp4: REL_BASE + "proto_cftr_atp_gate_pymol_ao.mp4",
+    pse: REL_BASE + "proto_cftr_atp_gate_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Real Two-State CFTR Morph (5UAK ↔ 6MSM + 8EIQ):</strong> Watch the cytosolic NBD1/NBD2 jaws clamp shut around dual ATPs, unleash emerald Cl⁻ ions straight up the cutaway pore, and lock open under the real 8EIQ front-TM8 Ivacaftor wedge.",
+    zoom: 1.08,
+    ep: 2671,
+    epTitle: "Ep 2671 · When the Folding Clock Breaks: Cystic Fibrosis CFTR Classes I–V & Ivacaftor (91.7 min)",
+    peakSec: 2007,
+    peakMmss: "33:27",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2671_CHAN_11_When_the_Folding_Clock_Breaks_Cystic_Fibrosis_CFTR_Classes_I_V.m4a",
+    quote: "“...about 50% of the normal number of CFTR channels is plenty to keep your lungs and pancreas perfectly healthy... and Ivacaftor wedges right into the TM8 hinge to hold the chloride gate open...”",
+    cinemaSlug: "showcase_cftr_airway_80nm",
+    steps: [
+      { range: [0, 8], jump: 3, label: "Step 1 · Closed 5UAK", sub: "Cytosolic NBDs splayed open", img: REL_BASE + "proto_cftr_atp_gate_step1_closed_5uak_nbds.png", cap: "Inward-facing 5UAK conformation with NBD1/NBD2 separated and pore sealed." },
+      { range: [9, 16], jump: 13, label: "Step 2 · ATP Clamp", sub: "16.7-Å NBD1/NBD2 dimerization", img: REL_BASE + "proto_cftr_atp_gate_step2_atp_nbd_dimerization.png", cap: "Dual golden ATPs sandwich NBD1 and NBD2 tightly together." },
+      { range: [17, 25], jump: 20, label: "Step 3 · Cl⁻ Surge", sub: "Open 6MSM transmembrane pore", img: REL_BASE + "proto_cftr_atp_gate_step3_open_6msm_cl_surge.png", cap: "TMD1/TMD2 swing into 6MSM conducting state; emerald Cl⁻ pours upward." },
+      { range: [26, 35], jump: 27, label: "Step 4 · Ivacaftor Lock", sub: "8EIQ VX7 props TM8 hinge", img: REL_BASE + "proto_cftr_atp_gate_step4_ivacaftor_vx7_lock.png", cap: "Magenta Ivacaftor (VX7) docks into real 8EIQ front TM8 pocket to stabilize open gate." }
+    ],
+    legend: [
+      ["#2563eb", "TMD1 Pore Domain"], ["#0d9488", "TMD2 Pore Domain"], ["#f59e0b", "NBD1 ATP Jaw"],
+      ["#a855f7", "NBD2 ATP Jaw"], ["#f43ff0", "Ivacaftor (8EIQ VX7)"], ["#facc15", "ATP Sandwich Pair"], ["#34d399", "Cl⁻ Ion Surge"], ["#d97706", "Airway Bilayer"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#2563eb", scale: 1.55}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#0d9488", scale: 1.55}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.65}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.65}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43ff0", scale: 3.45}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.85}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.15}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
+    }
+  },
+  {
+    id: "snare_vesicle_fusion",
+    num: 4,
+    archetype: "Archetype 4 · Membrane Zipper",
+    shortName: "SNARE Vesicle Fusion",
+    pdbs: "5CCG + 1SFC",
+    morphBadge: "5CCG + 1SFC · 28-kBT ZIPPER",
+    title: "SNARE 4-Helix Zipper & Dual-Membrane Synaptic Vesicle Fusion: Ca²⁺ Trigger to Quanta Release",
+    desc: "Built on the tripartite Synaptotagmin-1–SNARE complex (PDB 5CCG / 1SFC) mirrored around a central synaptic fusion pore between a curved upper synaptic vesicle bilayer and lower plasma membrane: Ca²⁺ sparks strike violet Synaptotagmin C2 domains, unleashing the 28-kBT coiled-coil zipper that drags both bilayers together and bursts emerald neurotransmitter quanta into the cleft.",
+    pdbUrl: "../models/proto_snare_vesicle_fusion_36f.pdb",
+    mp4: REL_BASE + "proto_snare_vesicle_fusion_pymol_ao.mp4",
+    pse: REL_BASE + "proto_snare_vesicle_fusion_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Dual-Membrane Fusion Rig (5CCG + 1SFC):</strong> Watch golden VAMP2 v-SNAREs zip tightly down onto crimson Syntaxin-1A + blue/teal SNAP-25, pulling the curved vesicle dome onto the plasma membrane to open a wide central fusion pore.",
+    zoom: 1.06,
+    ep: 1584,
+    epTitle: "Ep 1584 · One Angstrom #04: SNARE Four-Helix Zipper & Synaptic Vesicle Fusion (50.9 min)",
+    peakSec: 1708,
+    peakMmss: "28:28",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Shoulders_One_Angstrom_04_SNARE_Four_Helix_Zipper_1SFC_5CCG.m4a",
+    quote: "“...stops short of fusion. In this half-zippered state, it stores about 28 kBT of remaining potential energy. It acts like a coiled spring waiting for the final signal — calcium rushing into the cell...”",
+    cinemaSlug: "showcase_snare_vesicle_fusion_80nm",
+    steps: [
+      { range: [0, 8], jump: 2, label: "Step 1 · Half-Zippered", sub: "28-kBT spring primed & splayed", img: REL_BASE + "proto_snare_vesicle_fusion_step1_half_zippered_primed.png", cap: "Golden VAMP2 helices splay up toward the curved docked synaptic vesicle." },
+      { range: [9, 16], jump: 9, label: "Step 2 · Ca²⁺ Trigger", sub: "Sparks strike Synaptotagmin C2", img: REL_BASE + "proto_snare_vesicle_fusion_step2_ca2_synaptotagmin_trigger.png", cap: "Action-potential Ca²⁺ binds violet Synaptotagmin-1 C2A/C2B domains." },
+      { range: [17, 25], jump: 19, label: "Step 3 · Full Zipper", sub: "4-helix bundle drags bilayers", img: REL_BASE + "proto_snare_vesicle_fusion_step3_28kbt_full_zipper_pull.png", cap: "C-terminal zippering pulls the upper vesicle dome 40 Å onto plasma membrane." },
+      { range: [26, 35], jump: 28, label: "Step 4 · Fusion Pore", sub: "Neurotransmitter quanta erupt", img: REL_BASE + "proto_snare_vesicle_fusion_step4_fusion_pore_quanta.png", cap: "Central lipid pore pops open; emerald neurotransmitter quanta flood the cleft." }
+    ],
+    legend: [
+      ["#f59e0b", "VAMP2 (v-SNARE)"], ["#f43f5e", "Syntaxin-1A (t-SNARE)"], ["#38bdf8", "SNAP-25 N-Helix"],
+      ["#14b8a6", "SNAP-25 C-Helix"], ["#a855f7", "Synaptotagmin-1 C2A/B"], ["#facc15", "Ca²⁺ Trigger Sparks"], ["#34d399", "Neurotransmitter Quanta"], ["#d97706", "Vesicle + PM Bilayers"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.95}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
+      v.setStyle({chain: "A"}, {sphere: {color: "#38bdf8", scale: 1.85}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.85}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.65}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.10}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.95}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.45}});
+    }
+  },
+  {
+    id: "nav_inactivation_latch",
+    num: 5,
+    archetype: "Archetype 5 · Voltage-Sensor Latch",
+    shortName: "Nav1.6 IFM Latch",
+    pdbs: "8FHD · 6KZO · 6KZP",
+    morphBadge: "8FHD · S4 +10.5-Å & IFM LATCH",
+    title: "Armstrong–Bezanilla Nav1.6 Voltage-Sensor S4 Ratchet & Fast-Inactivation IFM Hinged Lid",
+    desc: "Built on human Nav1.6 (PDB 8FHD, with exact III–IV linker IFM motif at residues 1479–1481) inside a cutaway axonal membrane: depolarization ratchets the glowing yellow Arg/Lys gating charges along the magenta S4 helices upward by +10.5 Å, dilating the teal S6 gate for a blazing cyan Na⁺ action-potential spike before the golden IFM hinged lid swings shut to terminate conduction.",
+    pdbUrl: "../models/proto_nav_inactivation_latch_36f.pdb",
+    mp4: REL_BASE + "proto_nav_inactivation_latch_pymol_ao.mp4",
+    pse: REL_BASE + "proto_nav_inactivation_latch_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Action-Potential Gating Rig (8FHD):</strong> Watch all 23 real S4 Arg/Lys positive gating charges (bright yellow) ratchet upward across the bilayer, triggering the Na⁺ inward spike until the amber IFM latch slams into its 8FHD pocket.",
+    zoom: 1.10,
+    ep: 1593,
+    epTitle: "Ep 1593 · One Angstrom #12: Resurgent Spikes, Window Currents & Nav1.6 IFM Latch (44.1 min)",
+    peakSec: 579,
+    peakMmss: "09:39",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Shoulders_One_Angstrom_12_Resurgent_Spikes_Window_Currents_NaV1_6_8FHD_CaV3_1_6KZP.m4a",
+    quote: "“...because this little loop of protein was tethered at both ends to the main channel body, rather than just dangling freely, Catterall refined the ball-and-chain idea into the hinged-lid metaphor — the IFM latch...”",
+    cinemaSlug: null,
+    steps: [
+      { range: [0, 7], jump: 3, label: "Step 1 · Resting (-70 mV)", sub: "S4 Arg down · pore closed", img: REL_BASE + "proto_nav_inactivation_latch_step1_resting_s4_down.png", cap: "At resting potential, S4 Arg charges sit inward and Na⁺ waits outside." },
+      { range: [8, 15], jump: 12, label: "Step 2 · S4 Ratchet", sub: "+10.5-Å Arg/Lys upward thrust", img: REL_BASE + "proto_nav_inactivation_latch_step2_s4_upward_ratchet.png", cap: "Membrane depolarization pulls yellow S4 Arg/Lys charges upward." },
+      { range: [16, 23], jump: 19, label: "Step 3 · Na⁺ Spike", sub: "S6 dilates · action potential", img: REL_BASE + "proto_nav_inactivation_latch_step3_open_na_spike.png", cap: "Teal S6 inner gate opens; cyan Na⁺ ions plunge straight into the axon." },
+      { range: [24, 35], jump: 29, label: "Step 4 · IFM Latch", sub: "Res 1479–1481 plugs inner gate", img: REL_BASE + "proto_nav_inactivation_latch_step4_ifm_latch_inactivation.png", cap: "Golden III–IV IFM hinged lid snaps upward, halting Na⁺ influx cleanly." }
+    ],
+    legend: [
+      ["#1e40af", "Nav1.6 Pore Scaffold"], ["#e879f9", "S4 Voltage Sensors"], ["#fde047", "S4 Arg/Lys (+) Charges"],
+      ["#14b8a6", "S6 Activation Gate"], ["#f59e0b", "IFM Latch (1479–1481)"], ["#38bdf8", "Na⁺ Action-Potential Surge"], ["#d97706", "Axon Membrane"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.75}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.85}});
+      v.setStyle({chain: "E", resn: ["ARG", "LYS"]}, {sphere: {color: "#fde047", scale: 2.35}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.25}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#38bdf8", scale: 2.95}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
+    }
+  },
+  {
+    id: "groel_anfinsen_cage",
+    num: 6,
+    archetype: "Archetype 6 · Allosteric Folding Cage",
+    shortName: "GroEL–GroES Cage",
+    pdbs: "1OEL ↔ 1AON",
+    morphBadge: "1OEL ↔ 1AON · 45.5-Å EXPANSION",
+    title: "GroEL–GroES Two-Stroke Anfinsen Folding Cage: Real 45.5-Å Apical Expansion & Hydrophilic Flip",
+    desc: "Kabsch-aligned real 45.5-Å apical-domain morph between apo GroEL (PDB 1OEL) and the ATP/GroES-capped bullet complex (PDB 1AON) with 2 front subunits sliced open like a cathedral cutaway: crimson hydrophobic walls capture a tangled unfolded client polypeptide, equatorial ATP binding expands the cis-ring and flips the inner lining hydrophilic sky-blue under the amber GroES dome, letting the native emerald protein fold and eject cleanly.",
+    pdbUrl: "../models/proto_groel_anfinsen_cage_36f.pdb",
+    mp4: REL_BASE + "proto_groel_anfinsen_cage_pymol_ao.mp4",
+    pse: REL_BASE + "proto_groel_anfinsen_cage_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Cathedral-Cutaway Chaperonin Rig (1OEL ↔ 1AON):</strong> Watch real 45.5-Å apical elevation + hydrophobic-rose to hydrophilic-cyan wall reversal inside the sealed amber GroES Anfinsen sanctuary.",
+    zoom: 1.06,
+    ep: 4318,
+    epTitle: "Ep 4318 · Protein Folding Funnel Debate (Wolynes vs Foldons) & GroEL–GroES Cage (43.5 min)",
+    peakSec: 1433,
+    peakMmss: "23:53",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep4318_THYD_134_Paired_Debate_Protein_Folding_Funnel_Wolynes_vs_Discrete_Foldo.m4a",
+    quote: "“...all this machine does is mechanically stretch the tangled protein, throw it into this safe, watery isolation chamber, cap the lid and say, okay, try falling down your funnel again without any other molecules bumping into you...”",
+    cinemaSlug: "showcase_groel_hsp70_hsp90_chaperones_80nm",
+    steps: [
+      { range: [0, 7], jump: 4, label: "Step 1 · Apo Capture", sub: "Sticky hydrophobic 1OEL rim", img: REL_BASE + "proto_groel_anfinsen_cage_step1_apo_1oel_unfolded_capture.png", cap: "Crimson hydrophobic apo 1OEL apical ring traps tangled orange polypeptide." },
+      { range: [8, 16], jump: 13, label: "Step 2 · 45.5-Å Expand", sub: "ATP drives 1OEL → 1AON lift", img: REL_BASE + "proto_groel_anfinsen_cage_step2_atp_45a_expansion.png", cap: "Equatorial ATP binding elevates apical walls 45.5 Å; amber GroES descends." },
+      { range: [17, 26], jump: 24, label: "Step 3 · Anfinsen Fold", sub: "GroES caps hydrophilic sanctuary", img: REL_BASE + "proto_groel_anfinsen_cage_step3_groes_cap_hydrophilic_fold.png", cap: "Sky-blue hydrophilic chamber seals shut; client collapses to native emerald fold." },
+      { range: [27, 35], jump: 32, label: "Step 4 · Native Release", sub: "GroES lifts · folded protein exits", img: REL_BASE + "proto_groel_anfinsen_cage_step4_groes_lift_native_release.png", cap: "Trans-ring ATP allostery pops off GroES, ejecting the compact folded protein." }
+    ],
+    legend: [
+      ["#f43f5e", "Apo Hydrophobic Apical Rim"], ["#38bdf8", "Expanded Hydrophilic Wall"], ["#0f766e", "Trans-Ring Chamber"],
+      ["#f59e0b", "7-Subunit GroES Cap"], ["#fb923c", "Unfolded Polypeptide"], ["#34d399", "Folded Native Protein"], ["#facc15", "Equatorial ATPs"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#38bdf8", scale: 1.75}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.75}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#0f766e", scale: 1.70}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.70}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#fb923c", scale: 2.35}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.55}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.10}});
+    }
+  }
 ];
 
+const EP_TO_MECH = Object.fromEntries(MECHANISMS.map(m => [m.ep, m.id]));
+const pdbCache = new Map();
+
 let viewer = null;
+let activeMech = MECHANISMS[0];
 let playing = true;
 let curFrame = 0;
 let totalFrames = 36;
 let stepMs = 85;
 let timer = null;
+let loadSeq = 0;
 
 function phaseLabel(f) {
-  for (const [a, b, lbl] of STEP_NAMES) if (f >= a && f <= b) return lbl;
-  return STEP_NAMES[0][2];
-}
-
-function applyPol2Style(v) {
-  v.setStyle({}, {});
-  v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
-  v.setStyle({chain: "F"}, {sphere: {color: "#0f766e", scale: 1.55}});
-  v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
-  v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 2.00}});
-  v.setStyle({chain: "C"}, {sphere: {color: "#38bdf8", scale: 2.10}});
-  v.setStyle({chain: "H"}, {sphere: {color: "#2dd4bf", scale: 1.95}});
-  v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.45}});
-  v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.95}});
-  v.setStyle({resn: "SSB"}, {sphere: {color: "#fef08a", scale: 2.45}});
+  for (const s of activeMech.steps) {
+    if (f >= s.range[0] && f <= s.range[1]) return `${s.label} · ${s.sub}`;
+  }
+  return activeMech.steps[0].label;
 }
 
 function showFrame(f) {
@@ -295,9 +634,9 @@ function showFrame(f) {
   }
   document.getElementById("frameSlider").value = curFrame;
   document.getElementById("frameLabel").textContent = `Frame ${curFrame + 1} / ${totalFrames} · ${phaseLabel(curFrame)}`;
-  document.querySelectorAll(".step-btn").forEach((b, idx) => {
-    const [a, e] = STEP_NAMES[idx];
-    b.classList.toggle("on", curFrame >= a && curFrame <= e);
+  document.querySelectorAll("#stepStrip .step-btn").forEach((b, idx) => {
+    const s = activeMech.steps[idx];
+    b.classList.toggle("on", s && curFrame >= s.range[0] && curFrame <= s.range[1]);
   });
 }
 
@@ -307,20 +646,143 @@ function startLoop() {
   timer = setInterval(() => showFrame(curFrame + 1), stepMs);
 }
 
-async function init3D() {
-  viewer = $3Dmol.createViewer("viewer3d", {backgroundColor: "#040710", antialias: true});
-  const resp = await fetch("../models/proto_pol2_rna_sliding_36f.pdb");
-  const text = await resp.text();
-  viewer.addModelsAsFrames(text, "pdb");
+function pauseLoop() {
+  playing = false;
+  const b = document.getElementById("btnPlay");
+  b.textContent = "▶ Play";
+  b.classList.remove("active");
+  if (timer) clearInterval(timer);
+}
+
+function renderSwitcher() {
+  const nav = document.getElementById("mechSwitcher");
+  nav.innerHTML = MECHANISMS.map(m => `
+    <button class="mech-tab ${m.id === activeMech.id ? "active" : ""}" data-id="${m.id}">
+      <div class="arch-num"><span>#${m.num} · Ep ${m.ep}</span><span>${m.pdbs}</span></div>
+      <div class="arch-title">${m.shortName}</div>
+      <div class="arch-sub">${m.archetype.replace(/^Archetype \d+ · /, "")}</div>
+    </button>
+  `).join("");
+  nav.querySelectorAll(".mech-tab").forEach(btn => {
+    btn.onclick = () => selectMechanism(btn.dataset.id, true);
+  });
+}
+
+async function selectMechanism(id, pushUrl = false) {
+  const m = MECHANISMS.find(x => x.id === id) || MECHANISMS[0];
+  activeMech = m;
+  const mySeq = ++loadSeq;
+
+  if (pushUrl) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("m", m.id);
+    window.history.replaceState({}, "", url.toString());
+  }
+
+  renderSwitcher();
+
+  document.getElementById("hdrMorphBadge").textContent = m.morphBadge;
+  document.getElementById("mechTitle").textContent = m.title;
+  document.getElementById("mechDesc").textContent = m.desc;
+  document.getElementById("mechBadges").innerHTML = `
+    <span class="pill">${m.archetype}</span>
+    <span class="pill gold">PDB ${m.pdbs}</span>
+    <span class="pill em">36f Live WebGL + 144f PyMOL AO</span>
+  `;
+
+  // Step buttons
+  const strip = document.getElementById("stepStrip");
+  strip.innerHTML = m.steps.map(s => `
+    <button class="step-btn" data-frame="${s.jump}"><b>${s.label}</b><span>${s.sub}</span></button>
+  `).join("");
+  strip.querySelectorAll(".step-btn").forEach(b => {
+    b.onclick = () => showFrame(parseInt(b.dataset.frame, 10));
+  });
+
+  // Structural legend
+  document.getElementById("legendBar").innerHTML = m.legend.map(([col, txt]) =>
+    `<span class="leg"><i class="dot" style="background:${col}"></i>${txt}</span>`
+  ).join("");
+
+  // Layer 2: Film + 4-Step Storyboard + .pse link
+  document.getElementById("btnDownloadPse").href = m.pse;
+  const vid = document.getElementById("mechVideo");
+  vid.poster = m.steps[0].img;
+  vid.src = m.mp4;
+  vid.load();
+  vid.play().catch(() => {});
+  document.getElementById("filmCaption").innerHTML = m.filmCaption;
+
+  const sgrid = document.getElementById("storyGrid");
+  sgrid.innerHTML = m.steps.map(s => `
+    <div class="story-tile" data-jump="${s.jump}">
+      <img src="${s.img}" alt="${s.label}" loading="lazy" />
+      <div><strong>${s.label}</strong>${s.cap}</div>
+    </div>
+  `).join("");
+  sgrid.querySelectorAll(".story-tile").forEach(t => {
+    t.onclick = () => {
+      pauseLoop();
+      showFrame(parseInt(t.dataset.jump, 10));
+    };
+  });
+
+  // Layer 3: Synced Podcast Audio Player
+  document.getElementById("audioEpBadge").textContent = `🎧 Ep ${m.ep}`;
+  document.getElementById("audioPeakBadge").textContent = `Peak Mechanism @ ${m.peakMmss}`;
+  document.getElementById("audioTitle").textContent = m.epTitle;
+  document.getElementById("audioQuote").textContent = m.quote;
+  const audio = document.getElementById("podAudio");
+  audio.pause();
+  audio.src = m.audioUrl;
+  audio.load();
+  const jumpBtn = document.getElementById("btnJumpPeak");
+  jumpBtn.textContent = `▶ Jump to Peak Explanation (${m.peakMmss})`;
+  jumpBtn.onclick = () => {
+    const seekAndPlay = () => {
+      try { audio.currentTime = m.peakSec; } catch (_) {}
+      audio.play().catch(() => {});
+    };
+    if (audio.readyState >= 1) {
+      seekAndPlay();
+    } else {
+      audio.addEventListener("loadedmetadata", seekAndPlay, { once: true });
+      audio.load();
+    }
+  };
+  const cinemaBtn = document.getElementById("btnOpenCinema");
+  if (m.cinemaSlug) {
+    cinemaBtn.href = `../?scene=${encodeURIComponent(m.cinemaSlug)}`;
+    cinemaBtn.classList.remove("hidden");
+  } else {
+    cinemaBtn.classList.add("hidden");
+  }
+
+  // Layer 1: Load 36-frame live animated PDB into 3Dmol WebGL
+  document.getElementById("hudStatus").textContent = `Loading 36-frame ${m.shortName} trajectory…`;
+  if (!viewer) {
+    viewer = $3Dmol.createViewer("viewer3d", { backgroundColor: "#040710", antialias: true });
+  }
+  let pdbText = pdbCache.get(m.id);
+  if (!pdbText) {
+    const resp = await fetch(m.pdbUrl);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${m.pdbUrl}`);
+    pdbText = await resp.text();
+    pdbCache.set(m.id, pdbText);
+  }
+  if (mySeq !== loadSeq) return; // Superseded by faster switch
+
+  viewer.removeAllModels();
+  viewer.addModelsAsFrames(pdbText, "pdb");
   totalFrames = viewer.getNumFrames() || 36;
   document.getElementById("frameSlider").max = totalFrames - 1;
-  applyPol2Style(viewer);
+  m.applyStyle(viewer);
   viewer.zoomTo();
-  viewer.zoom(1.12);
-  viewer.setFrame(0);
-  viewer.render();
-  document.getElementById("hudStatus").textContent = "Grab & drag to rotate live in 3D while RNA slides · Scroll to zoom";
-  startLoop();
+  viewer.zoom(m.zoom || 1.08);
+  curFrame = 0;
+  showFrame(0);
+  document.getElementById("hudStatus").textContent = `Grab & drag to spin ${m.shortName} live in 3D · Scroll to zoom`;
+  if (playing) startLoop();
 }
 
 document.getElementById("btnPlay").onclick = () => {
@@ -331,24 +793,9 @@ document.getElementById("btnPlay").onclick = () => {
   startLoop();
 };
 document.getElementById("frameSlider").oninput = (e) => {
-  playing = false;
-  document.getElementById("btnPlay").textContent = "▶ Play";
-  document.getElementById("btnPlay").classList.remove("active");
-  if (timer) clearInterval(timer);
+  pauseLoop();
   showFrame(parseInt(e.target.value, 10));
 };
-document.querySelectorAll(".step-btn").forEach(b => {
-  b.onclick = () => showFrame(parseInt(b.dataset.frame, 10));
-});
-document.querySelectorAll(".story-tile").forEach(t => {
-  t.onclick = () => {
-    playing = false;
-    document.getElementById("btnPlay").textContent = "▶ Play";
-    document.getElementById("btnPlay").classList.remove("active");
-    if (timer) clearInterval(timer);
-    showFrame(parseInt(t.dataset.jump, 10));
-  };
-});
 [["btnSlow", 160], ["btnNorm", 85], ["btnFast", 45]].forEach(([id, ms]) => {
   document.getElementById(id).onclick = () => {
     stepMs = ms;
@@ -359,7 +806,7 @@ document.querySelectorAll(".story-tile").forEach(t => {
 document.getElementById("btnReset").onclick = () => {
   if (!viewer) return;
   viewer.zoomTo();
-  viewer.zoom(1.12);
+  viewer.zoom(activeMech.zoom || 1.08);
   viewer.render();
 };
 
@@ -384,26 +831,37 @@ async function loadAudit() {
     grid.innerHTML = data.archetypes.map(a => `
       <div class="arch-card">
         <h4>${a.archetype}</h4>
-        ${a.candidates.map(c => `
-          <div class="mech-item">
-            <strong>${c.title}</strong>
-            <div class="mech-meta">
-              <span>Ep ${c.ep} (${c.duration_min}m)</span>
-              <span>Peak cue @ ${c.peak_timestamp_mmss}</span>
-              <span>PDB: ${c.pdbs.join(" + ")}</span>
-              <span>${c.in_cinema ? "In Cinema ✓" : "New Showcase"}</span>
+        ${a.candidates.map(c => {
+          const liveId = EP_TO_MECH[c.ep];
+          return `
+            <div class="mech-item">
+              <strong>${c.title}</strong>
+              <div class="mech-meta">
+                <span>Ep ${c.ep} (${c.duration_min}m)</span>
+                <span>Peak @ ${c.peak_timestamp_mmss}</span>
+                <span>PDB: ${c.pdbs.join(" + ")}</span>
+                ${liveId ? `<button class="live-chip" data-live="${liveId}">LIVE IN LAB ✓</button>` : `<span>${c.in_cinema ? "In Cinema ✓" : "Roadmap Candidate"}</span>`}
+              </div>
+              <div class="mech-quote">"${c.quote_excerpt.slice(0, 150)}…"</div>
             </div>
-            <div class="mech-quote">"${c.quote_excerpt.slice(0, 150)}…"</div>
-          </div>
-        `).join("")}
+          `;
+        }).join("")}
       </div>
     `).join("");
+    grid.querySelectorAll(".live-chip").forEach(btn => {
+      btn.onclick = () => {
+        selectMechanism(btn.dataset.live, true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    });
   } catch (err) {
     console.warn("Audit JSON load failed:", err);
   }
 }
 
-init3D();
+const initParams = new URLSearchParams(window.location.search);
+const initSlug = initParams.get("m") || window.location.hash.replace(/^#/, "") || "pol2_rna_sliding";
+selectMechanism(initSlug, false);
 loadAudit();
 </script>
 </body>
