@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Molecular Mechanism Lab — 18 Live Interactive Mechanisms (All 6 Archetypes)</title>
+<title>Molecular Mechanism Lab — 26 / 26 Live Interactive Mechanisms (All 6 Archetypes)</title>
 <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
 <style>
   :root {
@@ -61,12 +61,12 @@
 
   main { max-width: 1460px; margin: 0 auto; padding: 18px 24px 68px; }
 
-  /* 18-Mechanism 6x3 Archetype Switcher (Row 1 = Wave 1, Row 2 = Wave 2, Row 3 = Wave 3; Columns 1–6 = Archetypes 1–6) */
+  /* 26-Mechanism Complete Roadmap Switcher (Waves 1–4 across all 6 Universal Motion Archetypes) */
   .mech-switcher {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 7px;
-    margin-bottom: 12px;
+    gap: 5px;
+    margin-bottom: 10px;
   }
   @media (max-width: 1180px) { .mech-switcher { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 680px) { .mech-switcher { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -75,8 +75,8 @@
     cursor: pointer;
     background: rgba(11, 19, 38, 0.92);
     border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 10px;
-    padding: 6px 9px;
+    border-radius: 9px;
+    padding: 4px 8px;
     color: var(--text);
     transition: all 0.16s ease;
     position: relative;
@@ -88,6 +88,10 @@
   .mech-tab.wave3 {
     border-color: rgba(245, 158, 11, 0.30);
     background: rgba(20, 21, 40, 0.92);
+  }
+  .mech-tab.wave4 {
+    border-color: rgba(45, 212, 191, 0.34);
+    background: rgba(9, 27, 40, 0.92);
   }
   .mech-tab:hover {
     border-color: var(--cyan);
@@ -101,18 +105,19 @@
   }
   .mech-tab .arch-num {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
-    color: var(--cyan); margin-bottom: 2px;
+    font-size: 9px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 1px;
   }
   .mech-tab.wave2 .arch-num { color: var(--magenta); }
   .mech-tab.wave3 .arch-num { color: var(--amber); }
+  .mech-tab.wave4 .arch-num { color: #2dd4bf; }
   .mech-tab.active .arch-num { color: var(--emerald); }
   .mech-tab .arch-title {
-    font-size: 12px; font-weight: 800; line-height: 1.2; margin-bottom: 1px;
+    font-size: 11.5px; font-weight: 800; line-height: 1.18; margin-bottom: 1px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .mech-tab .arch-sub {
-    font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
   .hero-intro {
@@ -277,7 +282,7 @@
 <body>
 <header>
   <div class="brand">
-    <span class="pill em">18 LIVE · 3 PER ARCHETYPE</span>
+    <span class="pill em">26 / 26 LIVE · ALL 6 ARCHETYPES</span>
     <h1>Molecular Mechanism Lab</h1>
     <span class="pill gold" id="hdrMorphBadge">2E2H ↔ 2E2I REAL 13-Å MORPH</span>
   </div>
@@ -365,7 +370,7 @@
   <!-- MASTER 26-MECHANISM AUDITED ROADMAP -->
   <section class="roadmap-section">
     <div class="card-head">
-      <h3 style="font-size:18px;">📋 Master Mechanistic Animation Audit — 18 / 26 Live Across All 6 Universal Archetypes</h3>
+      <h3 style="font-size:18px;">📋 Master Mechanistic Animation Audit — 26 / 26 Live (100% Complete Across All 6 Universal Archetypes)</h3>
       <span class="pill">Audited Across 878 Whisper Transcripts · 16,710 Motion Cues · 1,604 PDBs</span>
     </div>
     <div class="roadmap-grid" id="roadmapGrid"></div>
@@ -1158,6 +1163,346 @@ const MECHANISMS = [
       v.setStyle({chain: "B"}, {sphere: {color: "#f43ff0", scale: 2.75}});
       v.setStyle({chain: "C"}, {sphere: {color: "#34d399", scale: 1.75}});
     }
+  },
+  {
+    id: "replisome_pcna_clamp",
+    num: 19,
+    archetype: "Archetype 1 · Clamp Loader",
+    shortName: "RFC–PCNA Clamp",
+    pdbs: "7TI8 ↔ 7TIC",
+    morphBadge: "7TI8 ↔ 7TIC · 20.9-Å PCNA CRACK",
+    title: "Eukaryotic DNA Replication Fork: Real 20.9-Å RFC–PCNA Sliding Clamp Opening, DNA Entry & Processive Glide",
+    desc: "Kabsch-aligned real 2,512-residue cryo-EM morph between RFC-cracked OPEN PCNA (PDB 7TI8) and CLOSED DNA-encircling PCNA (PDB 7TIC, Subunit-F hinge anchor RMSD 1.36 Å, real PCNA ring crack-open displacement 20.9 Å): fueled by 4 golden ATP molecules, the blue/violet RFC pentameric spiral wrench cracks the crimson PCNA Subunit-H gate 20.9 Å open so the cyan/sky primer–template DNA duplex slips cleanly inside, snaps PCNA shut around DNA, detaches upward, and lets the locked trimer glide processively down the replication fork.",
+    pdbUrl: "../models/proto_replisome_pcna_clamp_36f.pdb",
+    mp4: REL_BASE + "proto_replisome_pcna_clamp_pymol_ao.mp4",
+    pse: REL_BASE + "proto_replisome_pcna_clamp_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Real RFC–PCNA Clamp-Loader Morph (7TI8 ↔ 7TIC):</strong> Watch the blue/violet RFC ATPase wrench pry the crimson PCNA gate 20.9 Å open, slide double-stranded DNA cleanly into the ring, snap the clamp shut, and glide processively along DNA.",
+    zoom: 0.78,
+    ep: 2335,
+    epTitle: "Ep 2335 · One Angstrom on Okazaki's Back-Stitched Lagging Strand: Replisome, RFC–PCNA & Pol δ (60.9 min)",
+    peakSec: 758,
+    peakMmss: "12:38",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2335_SGOA_02_One_ngstr_m_on_Okazaki_s_Back_Stitched_Lagging_Strand.m4a",
+    quote: "“...the cell waits for the replication fork to unwind a short stretch of the lagging strand template — then RFC cracks the PCNA sliding clamp open around DNA so Pol δ can back-stitch each Okazaki fragment...”",
+    cinemaSlug: "showcase_replisome_okazaki_80nm",
+    steps: [
+      { range: [0, 8], jump: 4, label: "Step 1 · 20.9-Å Crack", sub: "RFC ATPase pries 7TI8 open", img: REL_BASE + "proto_replisome_pcna_clamp_step1_rfc_cracks_pcna_21a.png", cap: "ATP-bound RFC pentamer cracks crimson PCNA Subunit H open by 20.9 Å (PDB 7TI8)." },
+      { range: [9, 17], jump: 15, label: "Step 2 · DNA Entry", sub: "Duplex slips through open ring", img: REL_BASE + "proto_replisome_pcna_clamp_step2_dna_slips_through_gap.png", cap: "Cyan/sky primer–template DNA slides horizontally through the wide 20.9-Å PCNA gap." },
+      { range: [18, 26], jump: 24, label: "Step 3 · Snap Shut", sub: "7TIC toroidal clamp locks DNA", img: REL_BASE + "proto_replisome_pcna_clamp_step3_pcna_snaps_shut_7tic.png", cap: "ATP hydrolysis ejects RFC upward as PCNA snaps tightly shut into closed 7TIC around DNA." },
+      { range: [27, 35], jump: 31, label: "Step 4 · Fork Glide", sub: "Locked clamp slides on DNA", img: REL_BASE + "proto_replisome_pcna_clamp_step4_processive_fork_glide.png", cap: "Closed toroidal PCNA ring glides processively down DNA to tether Okazaki synthesis." }
+    ],
+    legend: [
+      ["#1e40af", "RFC Subunits A–C"], ["#a855f7", "RFC Subunits D–E"], ["#f59e0b", "PCNA Subunit F (Hinge)"],
+      ["#14b8a6", "PCNA Subunit G (Arc)"], ["#f43f5e", "PCNA Subunit H (20.9-Å Gate)"], ["#22d3ee", "Template DNA"], ["#38bdf8", "Okazaki DNA"], ["#facc15", "4× RFC ATP Fuel"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.65}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.85}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.85}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
+      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 2.35}});
+      v.setStyle({chain: "H"}, {sphere: {color: "#38bdf8", scale: 2.35}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.30}});
+    }
+  },
+  {
+    id: "sec61_ribosome_er",
+    num: 20,
+    archetype: "Archetype 1 · ER Translocon",
+    shortName: "Sec61 ER Gate",
+    pdbs: "3J7Q ↔ 3J7R",
+    morphBadge: "3J7Q ↔ 3J7R · 7.5-Å LATERAL GATE",
+    title: "Mammalian Sec61 Rough-ER Translocon: Real 7.5-Å Lateral-Gate Opening, Hydrophobic Plug Displacement & Protein Threading",
+    desc: "Kabsch-aligned real 374-residue mammalian cryo-EM morph between idle CLOSED Sec61α (PDB 3J7Q) and translating OPEN Sec61α (PDB 3J7R, C-half anchor RMSD 0.56 Å, real lateral-gate TM2b/TM7 swing 7.5 Å): the crimson hydrophobic plug seals the resting ER pore until a translating ribosome docks above, swinging the amber lateral gate open so the electric-magenta signal peptide partitions sideways into the lipid bilayer while the emerald nascent polypeptide threads cleanly into the rough-ER lumen.",
+    pdbUrl: "../models/proto_sec61_ribosome_er_36f.pdb",
+    mp4: REL_BASE + "proto_sec61_ribosome_er_pymol_ao.mp4",
+    pse: REL_BASE + "proto_sec61_ribosome_er_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Mammalian Sec61 Translocon Morph (3J7Q ↔ 3J7R):</strong> Watch the crimson luminal plug swing aside and the amber TM2b/TM7 lateral gate pry open 7.5 Å to partition the magenta signal helix sideways while threading emerald protein into the ER lumen.",
+    zoom: 1.00,
+    ep: 2342,
+    epTitle: "Ep 2342 · One Angstrom Through Blobel's Sec61 Membrane Doorway: SRP & ER Translocation (61.8 min)",
+    peakSec: 2408,
+    peakMmss: "40:08",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2342_SGOA_09_One_ngstr_m_Through_Blobel_s_Sec61_Membrane_Doorway.m4a",
+    quote: "“...the SRP delivers the translating ribosome straight to Günter Blobel's Sec61 protein-conducting doorway — swinging open both the luminal plug and the lateral membrane seam without leaking calcium...”",
+    cinemaSlug: null,
+    steps: [
+      { range: [0, 8], jump: 2, label: "Step 1 · Sealed Plug", sub: "Idle 3J7Q blocks ER Ca²⁺ leak", img: REL_BASE + "proto_sec61_ribosome_er_step1_idle_closed_plug_3j7q.png", cap: "Closed Sec61α (3J7Q) packs its crimson luminal plug tightly inside the hourglass." },
+      { range: [9, 17], jump: 14, label: "Step 2 · 7.5-Å Seam", sub: "TM2b/TM7 lateral gate cracks open", img: REL_BASE + "proto_sec61_ribosome_er_step2_lateral_gate_open_3j7r.png", cap: "Ribosome docking pries the amber TM2b/TM7 lateral gate open 7.5 Å (PDB 3J7R)." },
+      { range: [18, 25], jump: 23, label: "Step 3 · Signal Exit", sub: "Magenta helix slips into bilayer", img: REL_BASE + "proto_sec61_ribosome_er_step3_signal_helix_partition.png", cap: "Electric-magenta hydrophobic signal peptide partitions sideways through the open seam." },
+      { range: [26, 35], jump: 29, label: "Step 4 · ER Thread", sub: "Nascent chain enters ER lumen", img: REL_BASE + "proto_sec61_ribosome_er_step4_er_lumen_threading.png", cap: "Emerald nascent polypeptide glides straight through the central pore into the ER lumen." }
+    ],
+    legend: [
+      ["#1e40af", "Sec61α C-Half Scaffold"], ["#f59e0b", "7.5-Å Lateral Gate (TM2b/TM7)"], ["#f43f5e", "Hydrophobic Plug"],
+      ["#14b8a6", "Sec61β / Sec61γ"], ["#e879f9", "Signal Peptide Helix"], ["#34d399", "Nascent ER Polypeptide"], ["#d97706", "Rough ER Bilayer"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.85}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#f43f5e", scale: 2.15}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.65}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#e879f9", scale: 2.35}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.65}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.55}});
+    }
+  },
+  {
+    id: "tom40_mito_import",
+    num: 21,
+    archetype: "Archetype 2 · Mito Portal",
+    shortName: "TOM40 β-Barrel",
+    pdbs: "7CK6",
+    morphBadge: "7CK6 · TWIN 19-STRAND β-BARRELS",
+    title: "Human Mitochondrial TOM40 Core Complex: Twin 19-Strand β-Barrel Portals, TOM22 Bridge & Electrophoretic Presequence Import",
+    desc: "Built directly from the 3.1-Å human outer-mitochondrial-membrane TOM core complex cryo-EM structure (PDB 7CK6) with clean front cutaway windows on both level 19-strand β-barrels: positively charged golden amphipathic MTS presequences dock onto the central electric-violet TOM22 acidic receptor bridge, thread straight through both twin azure TOM40 β-barrel pores flanked by teal TOM5/6/7 helices, and emerge into the intermembrane space driven by the −180 mV inner-membrane electrophoretic pull.",
+    pdbUrl: "../models/proto_tom40_mito_import_36f.pdb",
+    mp4: REL_BASE + "proto_tom40_mito_import_pymol_ao.mp4",
+    pse: REL_BASE + "proto_tom40_mito_import_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Twin-Barrel Human TOM40 Rig (7CK6):</strong> Watch golden positively-charged mitochondrial targeting sequences and trailing emerald unfolded cargo thread simultaneously through BOTH cutaway 19-strand β-barrel portals flanking violet TOM22.",
+    zoom: 1.00,
+    ep: 4078,
+    epTitle: "Ep 4078 · Schatz & Neupert: Cracking the Mitochondrial TOM40 Import Portal & Endosymbiont Logistics (59.1 min)",
+    peakSec: 1703,
+    peakMmss: "28:23",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep4078_SOG_150_Schatz_Neupert_TOM40_7CK6_6UCU_Mitochondrial_Import.m4a",
+    quote: "“...let's pull out the molecular calculator to compute the electrophoretic pull of the inner membrane battery — yanking positively charged amphipathic presequences straight through twin 19-strand TOM40 β-barrels...”",
+    cinemaSlug: "ep4078",
+    steps: [
+      { range: [0, 8], jump: 2, label: "Step 1 · TOM22 Dock", sub: "MTS presequence meets violet bridge", img: REL_BASE + "proto_tom40_mito_import_step1_tom22_presequence_dock.png", cap: "Golden positively-charged MTS presequence approaches the central TOM22 receptor." },
+      { range: [9, 17], jump: 11, label: "Step 2 · Twin Entry", sub: "Both 19-strand β-barrels open", img: REL_BASE + "proto_tom40_mito_import_step2_twin_barrel_entry.png", cap: "Amphipathic presequences dive simultaneously into both cutaway TOM40 β-barrels." },
+      { range: [18, 26], jump: 21, label: "Step 3 · −180 mV Pull", sub: "Electrophoretic translocation", img: REL_BASE + "proto_tom40_mito_import_step3_electrophoretic_pull.png", cap: "Inner-membrane potential pulls unfolded emerald nuclear-encoded cargo straight down." },
+      { range: [27, 35], jump: 30, label: "Step 4 · IMS Emerge", sub: "Cargo exits toward TIM23 motor", img: REL_BASE + "proto_tom40_mito_import_step4_ims_cargo_emergence.png", cap: "Polypeptide emerges cleanly into the intermembrane space for TIM23/mtHsp70 import." }
+    ],
+    legend: [
+      ["#1e40af", "Twin 19-Strand TOM40 β-Barrels"], ["#a855f7", "Central TOM22 Receptor Bridge"], ["#14b8a6", "TOM5 / TOM6 / TOM7 Helices"],
+      ["#facc15", "Amphipathic MTS Presequence"], ["#34d399", "Unfolded Cargo Polypeptide"], ["#d97706", "Outer Mito Membrane"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.85}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.60}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 2.95}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.65}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.55}});
+    }
+  },
+  {
+    id: "myosin_power_stroke",
+    num: 22,
+    archetype: "Archetype 2 · Linear Motor",
+    shortName: "Cardiac β-Myosin",
+    pdbs: "8QYR ↔ 8EFI",
+    morphBadge: "8QYR ↔ 8EFI · 44.6-Å POWER-STROKE",
+    title: "Human Cardiac β-Myosin (MYH7): Real 44.6-Å Lever-Arm Power-Stroke on F-Actin & Allosteric Mavacamten Hinge Lock",
+    desc: "Kabsch-aligned real 695-residue structural morph between cocked Pre-Powerstroke Human Cardiac β-Myosin bound to Mavacamten (PDB 8QYR) and Post-Powerstroke Rigor Myosin bound to a 5-monomer F-Actin + Tropomyosin thin filament (PDB 8EFI, core motor RMSD 3.8 Å, real converter/lever-arm swing 44.6 Å across residues 34–781): Pi release fires the massive amber lever-arm power-stroke pulling the blue F-actin track leftward, ATP re-cocks the head, and electric-magenta Mavacamten (XB2) wedges straight into the converter hinge to quiet hypertrophic cardiomyopathy.",
+    pdbUrl: "../models/proto_myosin_power_stroke_36f.pdb",
+    mp4: REL_BASE + "proto_myosin_power_stroke_pymol_ao.mp4",
+    pse: REL_BASE + "proto_myosin_power_stroke_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Human Cardiac β-Myosin Rig (8QYR ↔ 8EFI):</strong> Watch emerald Pi ejection unleash the real 8QYR → 8EFI amber lever-arm power-stroke across blue F-Actin + teal Tropomyosin, then see electric-magenta Mavacamten (XB2) wedge right into the converter hinge.",
+    zoom: 0.90,
+    ep: 2123,
+    epTitle: "Ep 2123 · One Angstrom at the Folded Myosin Head & Pacemaker Pore: MYH7 & Mavacamten (56.8 min)",
+    peakSec: 1025,
+    peakMmss: "17:05",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2123_HP_215_One_ngstr_m_at_the_Folded_Myosin_Head_Pacemaker_Pore.m4a",
+    quote: "“...we see the mavacamten molecule bound perfectly within a deep, allosteric pocket nestled right at the mechanical crossroads — sitting between the N-terminal subdomain, relay helix, converter domain, and lever arm of myosin...”",
+    cinemaSlug: "showcase_myh7_srx_sarcomere_80nm",
+    steps: [
+      { range: [0, 8], jump: 3, label: "Step 1 · Cocked 8QYR", sub: "Pre-powerstroke ADP·Pi head", img: REL_BASE + "proto_myosin_power_stroke_step1_cocked_pre_powerstroke_8qyr.png", cap: "Cocked 8QYR cardiac myosin head docks atop blue F-actin + teal tropomyosin." },
+      { range: [9, 19], jump: 17, label: "Step 2 · Power-Stroke", sub: "Pi release swings lever arm 44.6 Å", img: REL_BASE + "proto_myosin_power_stroke_step2_45a_lever_arm_stroke_8efi.png", cap: "Emerald Pi release fires the 8QYR → 8EFI amber lever-arm swing, pulling F-actin." },
+      { range: [20, 26], jump: 24, label: "Step 3 · ATP Re-Cock", sub: "Head lifts & resets lever angle", img: REL_BASE + "proto_myosin_power_stroke_step3_atp_recock_cycle.png", cap: "Fresh ATP detaches the motor domain and re-cocks the amber lever arm." },
+      { range: [27, 35], jump: 31, label: "Step 4 · Mavacamten", sub: "XB2 locks converter crossroads", img: REL_BASE + "proto_myosin_power_stroke_step4_mavacamten_xb2_lock.png", cap: "Electric-magenta Mavacamten (8QYR XB2) wedges into the converter, arresting Pi release." }
+    ],
+    legend: [
+      ["#1e40af", "5-Monomer F-Actin Track"], ["#14b8a6", "Tropomyosin Regulatory Cable"], ["#a855f7", "β-Cardiac Myosin Motor"],
+      ["#f59e0b", "44.6-Å Converter & Lever Arm"], ["#f43ff0", "Mavacamten (8QYR XB2)"], ["#facc15", "Bound ADP"], ["#34d399", "Releasing Pi"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.70}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.70}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.75}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.15}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43ff0", scale: 2.70}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.60}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.30}});
+    }
+  },
+  {
+    id: "clc7_lysosome_exchanger",
+    num: 23,
+    archetype: "Archetype 3 · 2Cl⁻/1H⁺ Exchanger",
+    shortName: "ClC-7 / Ostm1",
+    pdbs: "7JM7",
+    morphBadge: "7JM7 · DOUBLE-BARRELED 2Cl⁻/1H⁺",
+    title: "Human Lysosomal ClC-7 / Ostm1 Complex: Double-Barreled Glu247 Gate Swing & Antiparallel 2 Cl⁻ / 1 H⁺ Exchange",
+    desc: "Built from the 2.8-Å cryo-EM structure of human lysosomal ClC-7 bound to its obligate acid-proof β-subunit Ostm1 (PDB 7JM7) with front cutaway windows on both double-barreled transmembrane pores: as cytosolic teal CBS domains bind golden ATP above and the violet glycosylated Ostm1 canopy shields the lumen below against pH 4.5 proteases, the blazing amber Glu247 side-chain gates swing up and down to couple 2 descending emerald Cl⁻ counter-ions strictly to 1 ascending cyan H⁺ proton.",
+    pdbUrl: "../models/proto_clc7_lysosome_exchanger_36f.pdb",
+    mp4: REL_BASE + "proto_clc7_lysosome_exchanger_pymol_ao.mp4",
+    pse: REL_BASE + "proto_clc7_lysosome_exchanger_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Human ClC-7 / Ostm1 Exchanger Rig (7JM7):</strong> Watch BOTH blazing amber Glu247 gates oscillate inside the cutaway ClC-7 dimer, driving strictly coupled antiparallel 2 emerald Cl⁻ downward vs. 1 cyan H⁺ upward beneath the violet Ostm1 acid shield.",
+    zoom: 0.96,
+    ep: 2674,
+    epTitle: "Ep 2674 · Beyond the Outer Membrane: Organellar TRPML1 & Lysosomal ClC-7 2Cl⁻/1H⁺ Exchanger (52.8 min)",
+    peakSec: 1452,
+    peakMmss: "24:12",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2674_CHAN_14_Beyond_the_Outer_Membrane_and_Beyond_the_Genome_Organellar_TRP.m4a",
+    quote: "“...and twist number two: ClC-7 is not a passive chloride channel — Alessio Accardi and Christopher Miller proved this family is an active coupled 2-chloride-for-1-proton exchanger...”",
+    cinemaSlug: null,
+    steps: [
+      { range: [0, 8], jump: 2, label: "Step 1 · Cl⁻ Capture", sub: "Cytosolic Cl⁻ enters twin pores", img: REL_BASE + "proto_clc7_lysosome_exchanger_step1_cytosolic_cl_capture.png", cap: "Twin azure ClC-7 barrels capture cytosolic emerald Cl⁻ beneath ATP-bound CBS domains." },
+      { range: [9, 17], jump: 11, label: "Step 2 · Glu247 Swing", sub: "Carboxylate gate flips protonation", img: REL_BASE + "proto_clc7_lysosome_exchanger_step2_glu247_gate_swing.png", cap: "Blazing amber Glu247 side-chain gates swing upward to pick up luminal H⁺." },
+      { range: [18, 26], jump: 21, label: "Step 3 · 2Cl⁻ : 1H⁺", sub: "Strict antiparallel counter-exchange", img: REL_BASE + "proto_clc7_lysosome_exchanger_step3_2cl_in_1h_out_exchange.png", cap: "2 emerald Cl⁻ descend into the lysosome while 1 cyan H⁺ climbs back to the cytosol." },
+      { range: [27, 35], jump: 30, label: "Step 4 · Ostm1 Shield", sub: "Violet canopy resists pH 4.5 acid", img: REL_BASE + "proto_clc7_lysosome_exchanger_step4_ostm1_acid_shield.png", cap: "Glycosylated violet Ostm1 canopy protects ClC-7 inside the destructive acidic lumen." }
+    ],
+    legend: [
+      ["#1e40af", "ClC-7 Double-Barreled TM"], ["#a855f7", "Ostm1 Acid-Proof Canopy"], ["#14b8a6", "Cytosolic CBS Domains"],
+      ["#f59e0b", "Swinging Glu247 Gates"], ["#34d399", "2× Cl⁻ Into Lysosome"], ["#22d3ee", "1× H⁺ Out to Cytosol"], ["#d97706", "Lysosomal Membrane"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.75}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.70}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.55}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.10}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#22d3ee", scale: 2.95}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.55}});
+    }
+  },
+  {
+    id: "tmc1_prestin_hearing",
+    num: 24,
+    archetype: "Archetype 4 · Hair-Cell Tip-Link",
+    shortName: "TMC1–TMIE Hearing",
+    pdbs: "7USW",
+    morphBadge: "7USW · TIP-LINK TENSION GATE",
+    title: "Auditory Hair-Cell TMC1–TMIE–CIB2 Mechanotransduction Complex: PCDH15 Tip-Link Yank & Sub-Millisecond Cochlear Cation Surge",
+    desc: "Built directly from the native cryo-EM mechanotransduction complex structure (PDB 7USW) showing the dimeric azure TMC1 pore, cytosolic teal CIB2 anchor feet, and flanking electric-magenta peripheral TMIE helices: sound deflection of stereocilia pulls the golden PCDH15 tip-link wires upward onto flanking TMIE, yanking open the amber TM4/TM6 mechanosensitive pore walls within microseconds to unleash a blazing cyan K⁺/Ca²⁺ receptor current into the inner-ear hair cell.",
+    pdbUrl: "../models/proto_tmc1_prestin_hearing_36f.pdb",
+    mp4: REL_BASE + "proto_tmc1_prestin_hearing_pymol_ao.mp4",
+    pse: REL_BASE + "proto_tmc1_prestin_hearing_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Cochlear TMC1–TMIE Mechanotransduction Rig (7USW):</strong> Watch golden PCDH15 tip-link wires yank the flanking magenta TMIE helices upward, flexing open the amber TM4/TM6 pore grooves to fire twin cyan cation streams into the hair cell.",
+    zoom: 0.94,
+    ep: 2348,
+    epTitle: "Ep 2348 · Auditory Biophysics: TMC1–TMIE Tip-Link Mechanotransduction & Why Your Own Voice Sounds Different (57.4 min)",
+    peakSec: 2664,
+    peakMmss: "44:24",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2348_VICE_34_Why_Your_Own_Voice_Sounds_Horrible_on_Recordings_Why_Yanny_vs_.m4a",
+    quote: "“...how does it physically open when the wire pulls on it? The central pore is formed by two TMC1 subunits — and the genius lies in these flanking peripheral helices called TMIE...”",
+    cinemaSlug: "ep2348",
+    steps: [
+      { range: [0, 8], jump: 2, label: "Step 1 · Slack Wire", sub: "Silent resting TMC1–TMIE complex", img: REL_BASE + "proto_tmc1_prestin_hearing_step1_resting_slack_tiplink.png", cap: "In silence, golden PCDH15 tip-links are slack and both TMC1 cation grooves stay shut." },
+      { range: [9, 18], jump: 14, label: "Step 2 · TMIE Yank", sub: "Sound wave pulls tip-link upward", img: REL_BASE + "proto_tmc1_prestin_hearing_step2_pcdh15_yanks_tmie.png", cap: "Acoustic deflection yanks golden PCDH15 wires upward, tilting flanking magenta TMIE." },
+      { range: [19, 25], jump: 23, label: "Step 3 · TM4/6 Open", sub: "Mechanosensitive pore dilates", img: REL_BASE + "proto_tmc1_prestin_hearing_step3_tm4_tm6_pore_dilate.png", cap: "Amber TM4/TM6 pore walls flex laterally outward to open the hydrophilic ion groove." },
+      { range: [26, 35], jump: 29, label: "Step 4 · Ion Surge", sub: "Microsecond hair-cell depolarization", img: REL_BASE + "proto_tmc1_prestin_hearing_step4_cochlear_cation_surge.png", cap: "Blazing cyan K⁺/Ca²⁺ receptor current blasts downward into the auditory hair cell." }
+    ],
+    legend: [
+      ["#1e40af", "TMC1 Mechanosensitive Dimer"], ["#14b8a6", "Cytosolic CIB2 / CALM Foot"], ["#f59e0b", "TM4/TM6 Pore Wall Gate"],
+      ["#f43ff0", "Flanking Peripheral TMIE"], ["#facc15", "PCDH15 Tip-Link Wires"], ["#22d3ee", "K⁺/Ca²⁺ Receptor Current"], ["#d97706", "Stereocilium Bilayer"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.65}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.85}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#f43ff0", scale: 2.05}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 2.75}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#22d3ee", scale: 3.00}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.55}});
+    }
+  },
+  {
+    id: "kcnq2_pip2_retigabine",
+    num: 25,
+    archetype: "Archetype 5 · M-Current Brake",
+    shortName: "KCNQ2 Retigabine",
+    pdbs: "7CR0 ↔ 7CR2",
+    morphBadge: "7CR0 ↔ 7CR2 · Trp236 RETIGABINE WEDGE",
+    title: "Human Neuronal KCNQ2 (Kv7.2) M-Current Brake: PIP₂ S4–S5 Coupling, Real Retigabine Trp236 Wedge & Anti-Seizure K⁺ Efflux",
+    desc: "Kabsch-aligned real 4-subunit cryo-EM morph between apo CLOSED human KCNQ2 (PDB 7CR0) and Retigabine-bound human KCNQ2 (PDB 7CR2, 4-chain pore RMSD 0.46 Å) rotated 45° to display all 4 flanking violet S4 voltage sensors (28 real golden Arg/Lys charges) and front Trp236 pockets: 4 emerald PIP₂ headgroups dock at the cytosolic S4–S5 linker to couple voltage sensing, then 4 real electric-magenta Retigabine (FBX) anticonvulsant wedges slide straight beside blazing amber Trp236 to lock the teal S6 gate open and launch a stabilizing cyan M-current K⁺ brake.",
+    pdbUrl: "../models/proto_kcnq2_pip2_retigabine_36f.pdb",
+    mp4: REL_BASE + "proto_kcnq2_pip2_retigabine_pymol_ao.mp4",
+    pse: REL_BASE + "proto_kcnq2_pip2_retigabine_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Human KCNQ2 M-Current Rig (7CR0 ↔ 7CR2):</strong> Watch emerald PIP₂ couple the cytosolic S4–S5 linker and 4 real magenta Retigabine (FBX) wedges lock beside golden Trp236, opening the teal S6 gate for a hyperpolarizing cyan K⁺ M-current brake.",
+    zoom: 1.00,
+    ep: 2667,
+    epTitle: "Ep 2667 · The Subthreshold Brake & the Migrating Storm: KCNQ2/KCNQ3 M-Current, PIP₂ & Retigabine (77.2 min)",
+    peakSec: 3271,
+    peakMmss: "54:31",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2667_CHAN_07_The_Subthreshold_Brake_and_the_Migrating_Storm_KCNQ2_KCNQ3_M_C.m4a",
+    quote: "“...PIP₂ couples the S4–S5 linker to open the subthreshold M-current brake — and retigabine wedges right into the conserved Trp236 pocket between S5 and S6 to hold KCNQ2 open and silence epileptic storms...”",
+    cinemaSlug: null,
+    steps: [
+      { range: [0, 8], jump: 2, label: "Step 1 · Apo Closed", sub: "7CR0 S6 inner gate shut", img: REL_BASE + "proto_kcnq2_pip2_retigabine_step1_apo_closed_7cr0.png", cap: "Without PIP₂ or Retigabine, closed 7CR0 leaves neuronal hyperexcitability unbraked." },
+      { range: [9, 17], jump: 13, label: "Step 2 · PIP₂ Dock", sub: "Inner leaflet couples S4–S5", img: REL_BASE + "proto_kcnq2_pip2_retigabine_step2_pip2_s4_s5_coupling.png", cap: "4 emerald PIP₂ headgroups dock at the cytosolic S4–S5 linker to prime S6 opening." },
+      { range: [18, 27], jump: 23, label: "Step 3 · Trp236 Wedge", sub: "Retigabine locks S5–S6 seam", img: REL_BASE + "proto_kcnq2_pip2_retigabine_step3_retigabine_trp236_wedge.png", cap: "4 real magenta Retigabine (7CR2 FBX) drugs slide right beside blazing amber Trp236." },
+      { range: [28, 35], jump: 29, label: "Step 4 · M-Current", sub: "Subthreshold K⁺ brake fires", img: REL_BASE + "proto_kcnq2_pip2_retigabine_step4_m_current_k_brake.png", cap: "Cyan K⁺ ions stream steadily upward through the dilated pore, calming seizure firing." }
+    ],
+    legend: [
+      ["#1e40af", "KCNQ2 VSD Scaffold"], ["#a855f7", "S4 Voltage Sensors"], ["#facc15", "28× S4 Arg/Lys Charges"],
+      ["#f59e0b", "Trp236 Drug Pocket"], ["#f43ff0", "4× Retigabine (7CR2 FBX)"], ["#34d399", "4× Activating PIP₂"], ["#14b8a6", "S6 Activation Gate"], ["#22d3ee", "M-Current K⁺ Brake"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.75}});
+      v.setStyle({chain: "E", resn: ["ARG", "LYS"]}, {sphere: {color: "#facc15", scale: 2.25}});
+      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 1.80}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.75}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.35}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43ff0", scale: 2.45}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#34d399", scale: 3.25}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#22d3ee", scale: 2.95}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
+    }
+  },
+  {
+    id: "circadian_clock_pendulum",
+    num: 26,
+    archetype: "Archetype 6 · 24-Hr Clock",
+    shortName: "Circadian Clock",
+    pdbs: "4F3L + 4H10 + 4CT0",
+    morphBadge: "4F3L + 4H10 + 4CT0 · REDOX ZN CLASP",
+    title: "Mammalian 24-Hour Circadian TTFL Pendulum: CLOCK:BMAL1 E-Box Activation → CRY1–Zn²⁺–PER2 Repressive Displacement",
+    desc: "Built by Kabsch-superposing the full mammalian CLOCK:BMAL1 bHLH–PAS heterodimer (PDB 4F3L) onto E-box promoter DNA-bound CLOCK:BMAL1 (PDB 4H10, 110-residue bHLH RMSD 2.04 Å) alongside the CRY1–PER2 repressive complex locked by its exact single intermolecular redox Zn²⁺ atom (PDB 4CT0): during Circadian Day, azure CLOCK + teal BMAL1 grip the cyan E-box DNA to stream emerald Per/Cry mRNA; at Dusk, the crimson PER2 belt zips around violet CRY1 via the blazing golden Zn²⁺ clasp; during Circadian Night, CRY1–Zn–PER2 docks onto PAS-B, silences mRNA, and lifts CLOCK:BMAL1 cleanly 38 Å off E-box DNA.",
+    pdbUrl: "../models/proto_circadian_clock_pendulum_36f.pdb",
+    mp4: REL_BASE + "proto_circadian_clock_pendulum_pymol_ao.mp4",
+    pse: REL_BASE + "proto_circadian_clock_pendulum_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO 24-Hour Circadian Clock Rig (4F3L + 4H10 + 4CT0):</strong> Watch daytime emerald Per/Cry mRNA stream off E-box DNA until crimson PER2 zips onto violet CRY1 via the single golden redox Zn²⁺ clasp, docking onto CLOCK:BMAL1 to lift it 38 Å off DNA at night.",
+    zoom: 0.90,
+    ep: 2365,
+    epTitle: "Ep 2365 · One Angstrom Inside the 24-Hour Molecular Pendulum: CLOCK:BMAL1, CRY1–PER2 & Zinc Clasp (61.2 min)",
+    peakSec: 2131,
+    peakMmss: "35:31",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2365_SGOA_18_One_ngstr_m_Inside_the_24_Hour_Molecular_Pendulum.m4a",
+    quote: "“...joining this PER2 belt shut is a highly conserved redox-sensitive intermolecular zinc clasp — a single solitary atom of zinc coordinated by four amino acids locking CRY1 and PER2 to shut down CLOCK:BMAL1...”",
+    cinemaSlug: "showcase_circadian_clock_ttfl_80nm",
+    steps: [
+      { range: [0, 8], jump: 3, label: "Step 1 · Circadian Day", sub: "CLOCK:BMAL1 drives E-box mRNA", img: REL_BASE + "proto_circadian_clock_pendulum_step1_day_clock_bmal1_ebox.png", cap: "Azure CLOCK + teal BMAL1 clamp cyan E-box DNA, driving emerald Per/Cry mRNA." },
+      { range: [9, 17], jump: 14, label: "Step 2 · Dusk Zn Clasp", sub: "PER2 belt locks CRY1 via Zn²⁺", img: REL_BASE + "proto_circadian_clock_pendulum_step2_dusk_per2_zn_clasp.png", cap: "Crimson PER2 zips around violet CRY1 onto the single blazing golden redox Zn²⁺ clasp." },
+      { range: [18, 25], jump: 23, label: "Step 3 · Night Dock", sub: "CRY1–PER2 shuts off transcription", img: REL_BASE + "proto_circadian_clock_pendulum_step3_night_cry1_per2_dock.png", cap: "Assembled CRY1–Zn–PER2 repressor locks onto CLOCK:BMAL1 PAS-B, silencing mRNA." },
+      { range: [26, 35], jump: 28, label: "Step 4 · E-Box Lift", sub: "Complex clears DNA for 24-hr reset", img: REL_BASE + "proto_circadian_clock_pendulum_step4_ebox_displacement_reset.png", cap: "Repressive supercomplex lifts 38 Å off bare E-box DNA until dawn degradation resets." }
+    ],
+    legend: [
+      ["#1e40af", "CLOCK (4F3L + 4H10)"], ["#14b8a6", "BMAL1 bHLH–PAS"], ["#22d3ee", "E-Box Promoter DNA"],
+      ["#a855f7", "CRY1 Repressor (4CT0)"], ["#f43f5e", "PER2 Belt (4CT0)"], ["#facc15", "Single Redox Zn²⁺ Clasp"], ["#34d399", "Daytime Per/Cry mRNA"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.75}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.75}});
+      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 2.35}});
+      v.setStyle({chain: "H"}, {sphere: {color: "#38bdf8", scale: 2.35}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.85}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 4.10}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.75}});
+    }
   }
 ];
 
@@ -1211,7 +1556,7 @@ function pauseLoop() {
 function renderSwitcher() {
   const nav = document.getElementById("mechSwitcher");
   nav.innerHTML = MECHANISMS.map(m => `
-    <button class="mech-tab ${m.num > 12 ? "wave3" : m.num > 6 ? "wave2" : ""} ${m.id === activeMech.id ? "active" : ""}" data-id="${m.id}">
+    <button class="mech-tab ${m.num > 18 ? "wave4" : m.num > 12 ? "wave3" : m.num > 6 ? "wave2" : ""} ${m.id === activeMech.id ? "active" : ""}" data-id="${m.id}">
       <div class="arch-num"><span>#${m.num} · Ep ${m.ep}</span><span>${m.pdbs}</span></div>
       <div class="arch-title">${m.shortName}</div>
       <div class="arch-sub">${m.archetype.replace(/^Archetype \d+ · /, "")}</div>
