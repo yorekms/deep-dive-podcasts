@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Molecular Mechanism Lab — All 6 Universal Molecular Motion Archetypes</title>
+<title>Molecular Mechanism Lab — 12 Live Interactive Mechanisms (All 6 Archetypes)</title>
 <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
 <style>
   :root {
@@ -33,8 +33,8 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px 24px;
+    gap: 10px;
+    padding: 10px 22px;
     border-bottom: 1px solid var(--border);
     background: rgba(5, 9, 20, 0.92);
     position: sticky;
@@ -42,7 +42,7 @@
     z-index: 30;
     backdrop-filter: blur(10px);
   }
-  .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
   .pill {
     font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
     padding: 4px 10px; border-radius: 999px;
@@ -51,21 +51,22 @@
   .pill.gold { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.45); }
   .pill.em { background: rgba(52,211,153,0.15); color: var(--emerald); border-color: rgba(52,211,153,0.45); }
   .pill.mag { background: rgba(232,121,249,0.15); color: var(--magenta); border-color: rgba(232,121,249,0.45); }
-  h1 { margin: 0; font-size: 18px; font-weight: 800; }
+  h1 { margin: 0; font-size: 16.5px; font-weight: 800; }
   a.back {
-    color: var(--cyan); text-decoration: none; font-size: 13px; font-weight: 700;
-    padding: 7px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel);
+    color: var(--cyan); text-decoration: none; font-size: 12.5px; font-weight: 700;
+    padding: 6px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel);
+    white-space: nowrap;
   }
   a.back:hover { border-color: var(--cyan); background: rgba(56,189,248,0.12); }
 
   main { max-width: 1460px; margin: 0 auto; padding: 18px 24px 68px; }
 
-  /* 6-Archetype Mechanism Switcher */
+  /* 12-Mechanism 6x2 Archetype Switcher (Row 1 = Wave 1, Row 2 = Wave 2; Columns 1–6 = Archetypes 1–6) */
   .mech-switcher {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 18px;
+    gap: 8px;
+    margin-bottom: 14px;
   }
   @media (max-width: 1180px) { .mech-switcher { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 680px) { .mech-switcher { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -74,11 +75,15 @@
     cursor: pointer;
     background: rgba(11, 19, 38, 0.92);
     border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 13px;
-    padding: 10px 12px;
+    border-radius: 11px;
+    padding: 8px 10px;
     color: var(--text);
     transition: all 0.16s ease;
     position: relative;
+  }
+  .mech-tab.wave2 {
+    border-color: rgba(232, 121, 249, 0.28);
+    background: rgba(15, 20, 44, 0.92);
   }
   .mech-tab:hover {
     border-color: var(--cyan);
@@ -92,15 +97,17 @@
   }
   .mech-tab .arch-num {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
-    color: var(--cyan); margin-bottom: 4px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 3px;
   }
+  .mech-tab.wave2 .arch-num { color: var(--magenta); }
   .mech-tab.active .arch-num { color: var(--emerald); }
   .mech-tab .arch-title {
-    font-size: 13px; font-weight: 800; line-height: 1.25; margin-bottom: 4px;
+    font-size: 12.5px; font-weight: 800; line-height: 1.22; margin-bottom: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .mech-tab .arch-sub {
-    font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
   .hero-intro {
@@ -265,11 +272,11 @@
 <body>
 <header>
   <div class="brand">
-    <span class="pill em">ALL 6 ARCHETYPES LIVE</span>
-    <h1>Molecular Mechanism Lab — Interactive 6-Archetype Studio</h1>
+    <span class="pill em">12 LIVE · 2 PER ARCHETYPE</span>
+    <h1>Molecular Mechanism Lab</h1>
     <span class="pill gold" id="hdrMorphBadge">2E2H ↔ 2E2I REAL 13-Å MORPH</span>
   </div>
-  <a class="back" href="../">← Back to 131-Model Molecular Cinema</a>
+  <a class="back" href="../">← 131-Model Molecular Cinema</a>
 </header>
 
 <main>
@@ -353,7 +360,7 @@
   <!-- MASTER 26-MECHANISM AUDITED ROADMAP -->
   <section class="roadmap-section">
     <div class="card-head">
-      <h3 style="font-size:18px;">📋 Master Mechanistic Animation Audit — 26 Mechanisms Across All 6 Universal Archetypes</h3>
+      <h3 style="font-size:18px;">📋 Master Mechanistic Animation Audit — 12 / 26 Live Across All 6 Universal Archetypes</h3>
       <span class="pill">Audited Across 878 Whisper Transcripts · 16,710 Motion Cues · 1,604 PDBs</span>
     </div>
     <div class="roadmap-grid" id="roadmapGrid"></div>
@@ -639,6 +646,260 @@ const MECHANISMS = [
       v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.55}});
       v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.10}});
     }
+  },
+  {
+    id: "crispr_base_editor",
+    num: 7,
+    archetype: "Archetype 1 · Helical Editing",
+    shortName: "CRISPR ABE8e Editor",
+    pdbs: "6VPC · 8WUT",
+    morphBadge: "6VPC ABE8e · R-LOOP FLIP & Zn²⁺ A→G",
+    title: "CRISPR-Cas9 ABE8e Base Editor: R-Loop ssDNA Unzip, TadA-8e Capture & Zn²⁺ A→G Deamination",
+    desc: "Built directly on the cryo-EM structure of the Cas9–TadA-8e adenine base editor (PDB 6VPC) with a cutaway front catalytic pocket: cyan sgRNA hybridizes the target DNA strand, unzipping the amber non-target ssDNA R-loop so the electric-magenta/violet TadA-8e homodimer swings in, flips the crimson target Adenine (8AZ) directly over its golden catalytic Zn²⁺ ion, and converts it cleanly into emerald Inosine (G-edit) without a double-strand break.",
+    pdbUrl: "../models/proto_crispr_base_editor_36f.pdb",
+    mp4: REL_BASE + "proto_crispr_base_editor_pymol_ao.mp4",
+    pse: REL_BASE + "proto_crispr_base_editor_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Catalytic Base-Editing Rig (PDB 6VPC):</strong> 144 ray-traced frames showing R-loop DNA unwinding, TadA-8e homodimer docking onto the exposed ssDNA loop, and catalytic Zn²⁺-mediated hydrolytic deamination flipping crimson Adenine into emerald Inosine (A→G).",
+    zoom: 0.94,
+    ep: 2687,
+    epTitle: "Ep 2687 · One Angstrom Inside the Base Editor: ABE8e, CBE, DddA & Split Inteins (61.5 min)",
+    peakSec: 1093,
+    peakMmss: "18:13",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2687_CHAN_21_One_ngstr_m_Inside_the_Base_Editor_ABE8e_CBE_DddA_Split_Intein.m4a",
+    quote: "“...that conceptual leap was the stroke of genius from David Liu's lab at Harvard, spearheaded by Alexis Komor and Nicole Gaudelli — hydrolytic deamination instead of molecular scissors...”",
+    cinemaSlug: "showcase_base_prime_editing_arena_80nm",
+    steps: [
+      { range: [0, 8], jump: 2, label: "Step 1 · R-Loop Unzip", sub: "sgRNA hybridizes · ssDNA opens", img: REL_BASE + "proto_crispr_base_editor_step1_rloop_dna_unzip.png", cap: "Cas9 REC/NUC lobes pry open the amber non-target ssDNA R-loop." },
+      { range: [9, 18], jump: 12, label: "Step 2 · TadA-8e Dock", sub: "Deaminase dimer grabs ssDNA", img: REL_BASE + "proto_crispr_base_editor_step2_tada8e_ssdna_capture.png", cap: "Electric-magenta/violet TadA-8e swings down onto the exposed ssDNA bulge." },
+      { range: [19, 27], jump: 23, label: "Step 3 · Zn²⁺ A→G", sub: "Adenine flips & deaminates", img: REL_BASE + "proto_crispr_base_editor_step3_zn2_a_to_g_deamination.png", cap: "Catalytic golden Zn²⁺ converts crimson Adenine (8AZ) to emerald Inosine." },
+      { range: [28, 35], jump: 32, label: "Step 4 · Duplex Reset", sub: "Edited base re-anneals intact", img: REL_BASE + "proto_crispr_base_editor_step4_edited_duplex_release.png", cap: "TadA-8e releases; DNA re-zips cleanly carrying the emerald A→G base edit." }
+    ],
+    legend: [
+      ["#1e40af", "Cas9 NUC Cutaway"], ["#0f766e", "Cas9 REC Lobe"], ["#e879f9", "TadA-8e Monomer 1"],
+      ["#a855f7", "TadA-8e Monomer 2"], ["#22d3ee", "sgRNA Guide"], ["#38bdf8", "Target DNA"], ["#f59e0b", "Non-Target ssDNA"], ["#f43f5e", "Target Adenine (8AZ)"], ["#34d399", "Edited Inosine (G)"], ["#facc15", "Catalytic Zn²⁺"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#0f766e", scale: 1.55}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.75}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#a855f7", scale: 1.75}});
+      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 2.15}});
+      v.setStyle({chain: "H"}, {sphere: {color: "#38bdf8", scale: 2.10}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.25}});
+      v.setStyle({resn: "ADE"}, {sphere: {color: "#f43f5e", scale: 3.40}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.50}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.10}});
+    }
+  },
+  {
+    id: "serca_ca_pump",
+    num: 8,
+    archetype: "Archetype 2 · Clamshell Motor",
+    shortName: "SERCA1a Ca²⁺ Pump",
+    pdbs: "1SU4 ↔ 2C8K",
+    morphBadge: "1SU4 ↔ 2C8K · REAL 79.0-Å CLAMSHELL",
+    title: "Toyoshima SERCA1a Ca²⁺-ATPase: Real 79.0-Å E1→E2 Clamshell Stroke & Active SR Ca²⁺ Pumping",
+    desc: "Kabsch-aligned real 994-residue two-state conformational morph between Toyoshima's open E1·2Ca²⁺ structure (PDB 1SU4) and compact phosphorylated E2 structure (PDB 2C8K, M7–M10 anchor RMSD 1.84 Å, max domain sweep 79.0 Å): golden ATP snaps the amber N-domain jaw onto the cyan P-domain while the magenta A-domain rotates 110°, pumping two emerald Ca²⁺ ions through the cutaway TM pore against a 10,000-fold SR gradient.",
+    pdbUrl: "../models/proto_serca_ca_pump_36f.pdb",
+    mp4: REL_BASE + "proto_serca_ca_pump_pymol_ao.mp4",
+    pse: REL_BASE + "proto_serca_ca_pump_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Real 79-Å Clamshell Pump (1SU4 ↔ 2C8K):</strong> Watch all 3 cytosolic actuator/nucleotide/phosphorylation domains collapse in real atomic coordinates to drive two emerald Ca²⁺ ions down into the sarcoplasmic reticulum lumen.",
+    zoom: 1.06,
+    ep: 4087,
+    epTitle: "Ep 4087 · Ebashi & Toyoshima: Troponin, SERCA (1SU4/2C8K) & RyR1 Calcium Cycle (63.8 min)",
+    peakSec: 769,
+    peakMmss: "12:49",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep4087_SOG_151_Ebashi_Toyoshima_Troponin_SERCA_1SU4_2C8K_RyR1_5T15.m4a",
+    quote: "“...sealed microscopic membrane vesicles from the sarcoplasmic reticulum — the moment you added ATP to the fluid, SERCA pumped calcium right across the membrane...”",
+    cinemaSlug: "ep4087",
+    steps: [
+      { range: [0, 8], jump: 3, label: "Step 1 · Open E1", sub: "2× Ca²⁺ enter high-affinity sites", img: REL_BASE + "proto_serca_ca_pump_step1_e1_open_ca2_bind.png", cap: "Open 1SU4 cytosolic jaws welcome 2 emerald Ca²⁺ ions from cytoplasm." },
+      { range: [9, 19], jump: 12, label: "Step 2 · ATP Clamp", sub: "N-domain swings onto P-domain", img: REL_BASE + "proto_serca_ca_pump_step2_atp_n_p_clamp.png", cap: "Golden ATP bridges the amber N-domain jaw onto cyan Asp351 P-domain." },
+      { range: [20, 29], jump: 21, label: "Step 3 · 79-Å Stroke", sub: "A-domain 110° rotation to E2", img: REL_BASE + "proto_serca_ca_pump_step3_79a_e2_power_stroke.png", cap: "Real 79.0-Å 1SU4→2C8K clamshell collapse crushes TM Ca²⁺ affinity." },
+      { range: [30, 35], jump: 29, label: "Step 4 · SR Release", sub: "Ca²⁺ ejects into SR lumen", img: REL_BASE + "proto_serca_ca_pump_step4_sr_lumenal_ca2_release.png", cap: "Lumenal TM gate opens, ejecting both emerald Ca²⁺ ions into the SR." }
+    ],
+    legend: [
+      ["#1d4ed8", "TM1–10 Bilayer Pore"], ["#06b6d4", "P-Domain (Asp351)"], ["#f59e0b", "N-Domain ATP Jaw"],
+      ["#e879f9", "A-Domain 110° Actuator"], ["#34d399", "2× Pumped Ca²⁺"], ["#facc15", "Bridging ATP"], ["#d97706", "SR Membrane Bilayer"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.55}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#06b6d4", scale: 1.65}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.75}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.75}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.10}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.30}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
+    }
+  },
+  {
+    id: "sert_ssri_rocking",
+    num: 9,
+    archetype: "Archetype 3 · Rocking Bundle",
+    shortName: "SERT & SSRI Wedge",
+    pdbs: "5I6X ↔ 6DZZ",
+    morphBadge: "5I6X ↔ 6DZZ · 25.6-Å ROCKING BUNDLE",
+    title: "Human Serotonin Transporter (SERT): Real 25.6-Å Rocking Bundle & Paroxetine (8PR) SSRI Wedge",
+    desc: "Kabsch-aligned real 540-residue conformational morph between outward-open human SERT bound to Paroxetine (PDB 5I6X) and inward-open SERT (PDB 6DZZ, scaffold RMSD 2.23 Å, TM1a swing 25.6 Å): emerald Serotonin (5-HT) + sky-cyan Na⁺ drop into the central cutaway S1 vestibule, rock the golden TM1/2/6/7 bundle inward to release 5-HT into the presynapse, and then electric-magenta Paroxetine wedges straight into the real 5I6X pocket to arrest reuptake.",
+    pdbUrl: "../models/proto_sert_ssri_rocking_36f.pdb",
+    mp4: REL_BASE + "proto_sert_ssri_rocking_pymol_ao.mp4",
+    pse: REL_BASE + "proto_sert_ssri_rocking_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Alternating-Access SERT Morph (5I6X ↔ 6DZZ):</strong> Watch the golden TM1/2/6/7 rocking bundle swing 25.6 Å against the blue cutaway scaffold to transport emerald 5-HT inward, before magenta Paroxetine (8PR) locks SERT outward-open.",
+    zoom: 1.12,
+    ep: 2421,
+    epTitle: "Ep 2421 · From a Failed Asylum Antipsychotic to Prozac Nation: SERT & SSRIs (76.6 min)",
+    peakSec: 1026,
+    peakMmss: "17:06",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2421_FMP_18_From_a_Failed_Asylum_Antipsychotic_to_Prozac_Nation.m4a",
+    quote: "“...what it actually blocked fiercely was the reuptake of a completely different neurotransmitter — Serotonin, also known as 5-HT...”",
+    cinemaSlug: null,
+    steps: [
+      { range: [0, 7], jump: 3, label: "Step 1 · Outward 5-HT", sub: "Serotonin + Na⁺ enter S1 pocket", img: REL_BASE + "proto_sert_ssri_rocking_step1_outward_open_5ht.png", cap: "Outward-open 5I6X vestibule captures synaptic emerald 5-HT + Na⁺." },
+      { range: [8, 15], jump: 12, label: "Step 2 · 25.6-Å Rock", sub: "TM1/2/6/7 tilts to 6DZZ inward", img: REL_BASE + "proto_sert_ssri_rocking_step2_25a_rocking_bundle.png", cap: "Golden rocking bundle pivots 25.6 Å, sealing the extracellular gate." },
+      { range: [16, 23], jump: 20, label: "Step 3 · 5-HT Release", sub: "Inward gate opens to cytosol", img: REL_BASE + "proto_sert_ssri_rocking_step3_cytosolic_5ht_release.png", cap: "6DZZ cytosolic pathway opens, releasing emerald 5-HT into the neuron." },
+      { range: [24, 35], jump: 29, label: "Step 4 · SSRI Wedge", sub: "Paroxetine 8PR jams outward", img: REL_BASE + "proto_sert_ssri_rocking_step4_paroxetine_ssri_wedge.png", cap: "Magenta Paroxetine locks S1 outward-open, elevating synaptic 5-HT." }
+    ],
+    legend: [
+      ["#1d4ed8", "SERT Scaffold Cutaway"], ["#f59e0b", "25.6-Å Rocking Bundle (TM1/2/6/7)"], ["#f43ff0", "Paroxetine SSRI (8PR)"],
+      ["#34d399", "Serotonin (5-HT)"], ["#38bdf8", "Na⁺ Co-Ion"], ["#d97706", "Presynaptic Bilayer"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.55}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.85}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#f43ff0", scale: 3.60}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.20}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#38bdf8", scale: 2.70}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
+    }
+  },
+  {
+    id: "serpin_antithrombin_trap",
+    num: 10,
+    archetype: "Archetype 4 · Serpin Catapult",
+    shortName: "Antithrombin Trap",
+    pdbs: "1TB6 ↔ 1E03",
+    morphBadge: "1TB6 ↔ 1E03 · 62.7-Å RCL CATAPULT",
+    title: "Antithrombin–Heparin 70-Å Serpin Mousetrap: Five-Sugar Lock, RCL Snap & Thrombin Crush",
+    desc: "Kabsch-aligned real 411-residue serpin spring morph between heparin-activated Antithrombin–Thrombin Michaelis complex (PDB 1TB6) and latent RCL-inserted Antithrombin (PDB 1E03, core RMSD 1.92 Å, real RCL displacement 62.7 Å): emerald heparin pentasaccharide docks into violet Helix-D to expel the golden Reactive Center Loop bait, crimson Thrombin bites the loop, and the RCL snaps straight down into cyan β-Sheet A — catapulting and crushing Thrombin 70 Å onto the opposite pole.",
+    pdbUrl: "../models/proto_serpin_antithrombin_trap_36f.pdb",
+    mp4: REL_BASE + "proto_serpin_antithrombin_trap_pymol_ao.mp4",
+    pse: REL_BASE + "proto_serpin_antithrombin_trap_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Serpin Mousetrap Rig (1TB6 ↔ 1E03):</strong> Watch emerald five-sugar heparin arm the golden RCL spring, lure crimson Thrombin onto the top bait loop, and violently catapult the protease 70 Å down to the opposite pole.",
+    zoom: 0.96,
+    ep: 2117,
+    epTitle: "Ep 2117 · One Angstrom at Jean Choay's Five-Sugar Lock: Heparin & Antithrombin (61.8 min)",
+    peakSec: 872,
+    peakMmss: "14:32",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2117_HP_209_One_ngstr_m_at_Jean_Choays_Five_Sugar_Lock.m4a",
+    quote: "“...antithrombin III has this critical region on its surface called the Reactive Center Loop, or RCL — this loop is the bait that snaps shut and flings thrombin 70 angstroms...”",
+    cinemaSlug: "showcase_coagulation_heparin_cascade_80nm",
+    steps: [
+      { range: [0, 7], jump: 3, label: "Step 1 · 5-Sugar Lock", sub: "Heparin primes Helix-D & RCL", img: REL_BASE + "proto_serpin_antithrombin_trap_step1_heparin_5sugar_lock.png", cap: "Emerald heparin pentasaccharide locks into violet Helix-D, arming the RCL." },
+      { range: [8, 15], jump: 11, label: "Step 2 · RCL Bite", sub: "Thrombin cleaves golden bait", img: REL_BASE + "proto_serpin_antithrombin_trap_step2_thrombin_rcl_bite.png", cap: "Crimson Thrombin forms a covalent acyl-enzyme bond on the top RCL loop." },
+      { range: [16, 24], jump: 20, label: "Step 3 · 70-Å Fling", sub: "RCL snaps into β-Sheet A", img: REL_BASE + "proto_serpin_antithrombin_trap_step3_70a_serpin_catapult.png", cap: "62.7-Å RCL insertion into cyan β-Sheet A swings Thrombin across the body." },
+      { range: [25, 35], jump: 27, label: "Step 4 · Crushed Pole", sub: "Protease jammed at bottom pole", img: REL_BASE + "proto_serpin_antithrombin_trap_step4_thrombin_crushed_pole.png", cap: "Thrombin slams into the bottom serpin pole, permanently distorting its active site." }
+    ],
+    legend: [
+      ["#1e40af", "Antithrombin Core"], ["#06b6d4", "β-Sheet A Zipper Track"], ["#a855f7", "Helix-D Heparin Pocket"],
+      ["#f59e0b", "62.7-Å RCL Spring"], ["#f43f5e", "Thrombin Protease"], ["#34d399", "Heparin 5-Sugar Lock"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#06b6d4", scale: 1.75}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.80}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.15}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.65}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.15}});
+    }
+  },
+  {
+    id: "bk_channel_iris",
+    num: 11,
+    archetype: "Archetype 5 · Ca²⁺-Gating Iris",
+    shortName: "BK Channel Iris",
+    pdbs: "6V3G ↔ 6V38",
+    morphBadge: "6V3G ↔ 6V38 · 15.0-Å SCALLOPED IRIS",
+    title: "MacKinnon Human BK (Slo1) Channel: Real 15.0-Å 4-Fold Ca²⁺-Gating Ring Scalloped Iris Bloom",
+    desc: "Kabsch-aligned real 3,424-residue tetrameric morph between Roderick MacKinnon's Ca²⁺-free closed human BK channel (PDB 6V3G) and Ca²⁺-bound open BK channel (PDB 6V38, pore RMSD 2.86 Å, max gating-ring radial swing 15.0 Å): 8 golden Ca²⁺ ions lock into the amber RCK1 and violet RCK2 Ca²⁺ bowls, blooming the 4-fold cytosolic gating ring outward like a scalloped camera iris to yank open the teal S6 gate for an explosive Big-K⁺ efflux surge.",
+    pdbUrl: "../models/proto_bk_channel_iris_36f.pdb",
+    mp4: REL_BASE + "proto_bk_channel_iris_pymol_ao.mp4",
+    pse: REL_BASE + "proto_bk_channel_iris_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Real Tetrameric BK Iris Morph (6V3G ↔ 6V38):</strong> Watch 8 real golden Ca²⁺ ions expand the amber/violet RCK1–RCK2 gating ring outward by 15.0 Å, tugging the teal C-linker/S6 gate wide open for a continuous cyan Big-K⁺ efflux column.",
+    zoom: 1.06,
+    ep: 2685,
+    epTitle: "Ep 2685 · Fast-Spiking Fire & Big Potassium: The Scalloped Iris of BK & KCNC1 (59.4 min)",
+    peakSec: 2008,
+    peakMmss: "33:28",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2685_CHAN_19_Fast_Spiking_Fire_Big_Potassium_The_Scalloped_Iris_KCNC1_MEAK_.m4a",
+    quote: "“...PDB 6V3G — the 4.0-angstrom structure of the human Big Potassium or BK channel in its calcium-free state, solved by Zhao Tao and Nobel laureate Roderick MacKinnon...”",
+    cinemaSlug: null,
+    steps: [
+      { range: [0, 7], jump: 3, label: "Step 1 · Closed 6V3G", sub: "Ca²⁺-free compact gating ring", img: REL_BASE + "proto_bk_channel_iris_step1_ca_free_closed_6v3g.png", cap: "Compact 6V3G RCK1/RCK2 ring leaves the teal S6 hydrophobic gate shut." },
+      { range: [8, 15], jump: 10, label: "Step 2 · 8× Ca²⁺ Bind", sub: "Ions dock into RCK1/RCK2 bowls", img: REL_BASE + "proto_bk_channel_iris_step2_8x_ca2_bowl_binding.png", cap: "8 golden Ca²⁺ ions snap into the real 6V38 high-affinity RCK pockets." },
+      { range: [16, 24], jump: 19, label: "Step 3 · 15-Å Iris", sub: "Scalloped ring blooms outward", img: REL_BASE + "proto_bk_channel_iris_step3_scalloped_iris_bloom.png", cap: "4-fold RCK1/RCK2 gating ring flares 15.0 Å outward, pulling S6 open." },
+      { range: [25, 35], jump: 27, label: "Step 4 · Big-K⁺ Surge", sub: "250-pS conductance efflux column", img: REL_BASE + "proto_bk_channel_iris_step4_big_k_efflux_surge.png", cap: "Unobstructed cyan K⁺ stream blasts upward through the open cutaway pore." }
+    ],
+    legend: [
+      ["#1e40af", "VSD / TM Domain"], ["#14b8a6", "S6 Gate & C-Linker"], ["#f59e0b", "RCK1 Upper Iris Ring"],
+      ["#a855f7", "RCK2 Ca²⁺ Bowl Ring"], ["#facc15", "8× Activating Ca²⁺"], ["#22d3ee", "Big-K⁺ Efflux Column"], ["#d97706", "Plasma Membrane"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.75}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.70}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.65}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.10}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#22d3ee", scale: 2.90}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
+    }
+  },
+  {
+    id: "proteasome_26s_shredder",
+    num: 12,
+    archetype: "Archetype 6 · AAA+ Shredder",
+    shortName: "26S Proteasome",
+    pdbs: "6MSB ↔ 6MSE",
+    morphBadge: "6MSB ↔ 6MSE · 22.6-Å AAA+ UNFOLDING",
+    title: "Human 26S Proteasome: Real 22.6-Å AAA+ Hand-Over-Hand Unfolding, Rpn11 DUB Clip & 20S Shredder",
+    desc: "Kabsch-aligned real 13,390-residue cryo-EM morph between substrate-engaged human 26S proteasome states EA1 (PDB 6MSB) and ED1 (PDB 6MSE, 20S core RMSD 0.70 Å, AAA+ Rpt1–6 spiral staircase shift 22.6 Å) with a clean front cutaway exposing the catalytic 20S chamber: cyan Rpn11 clips and recycles the golden K48 Ubiquitin tag while the magenta AAA+ ATPase staircase ratchets the orange polypeptide down into the crimson 20S β1/β2/β5 chamber to burst out as emerald oligopeptides.",
+    pdbUrl: "../models/proto_proteasome_26s_shredder_36f.pdb",
+    mp4: REL_BASE + "proto_proteasome_26s_shredder_pymol_ao.mp4",
+    pse: REL_BASE + "proto_proteasome_26s_shredder_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Cutaway 26S Shredder Rig (6MSB ↔ 6MSE):</strong> Watch cyan Rpn11 cleave and recycle golden Ubiquitin sideways while the 22.6-Å magenta AAA+ Rpt1–6 motor threads the orange substrate straight into the crimson 20S β-ring shredder.",
+    zoom: 0.88,
+    ep: 2362,
+    epTitle: "Ep 2362 · One Angstrom Inside the Cellular Garbage Disposal: Ubiquitin & 26S Proteasome (64.6 min)",
+    peakSec: 1271,
+    peakMmss: "21:11",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2362_SGOA_15_One_ngstr_m_Inside_the_Cellular_Garbage_Disposal.m4a",
+    quote: "“...onto a specific lysine side chain on the target protein — an irreversible isopeptide bond. The ubiquitin tag is welded on, sending the substrate into the 26S shredder...”",
+    cinemaSlug: "showcase_crowded_cytoplasm_goodsell_80nm",
+    steps: [
+      { range: [0, 8], jump: 3, label: "Step 1 · PolyUb Dock", sub: "Substrate engaged above Rpn11", img: REL_BASE + "proto_proteasome_26s_shredder_step1_k48_polyub_capture.png", cap: "Golden Ubiquitin-tagged orange substrate docks atop the 19S regulatory cap." },
+      { range: [9, 17], jump: 11, label: "Step 2 · Rpn11 Clip", sub: "DUB cleaves & recycles Ubiquitin", img: REL_BASE + "proto_proteasome_26s_shredder_step2_rpn11_dub_clip.png", cap: "Cyan Rpn11 metalloprotease clips the isopeptide bond, sparing golden Ubiquitin." },
+      { range: [18, 26], jump: 21, label: "Step 3 · AAA+ Pull", sub: "22.6-Å Rpt1–6 hand-over-hand", img: REL_BASE + "proto_proteasome_26s_shredder_step3_aaa_hand_over_hand_pull.png", cap: "ATP-fueled magenta Rpt1–6 staircase unfolds and threads substrate downward." },
+      { range: [27, 35], jump: 30, label: "Step 4 · 20S Shred", sub: "β1/β2/β5 rings eject peptides", img: REL_BASE + "proto_proteasome_26s_shredder_step4_20s_beta_shredding.png", cap: "Crimson 20S catalytic chamber dices protein into emerald oligopeptides." }
+    ],
+    legend: [
+      ["#1e40af", "20S α-Rings Cutaway"], ["#f43f5e", "20S β1/β2/β5 Shredder"], ["#e879f9", "AAA+ Rpt1–6 Unfoldase"],
+      ["#22d3ee", "Rpn11 DUB Gate"], ["#f59e0b", "Recycled Ubiquitin"], ["#fb923c", "Unfolding Substrate"], ["#34d399", "Shredded Peptides"], ["#facc15", "AAA+ ATP Fuel"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.75}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.80}});
+      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 1.95}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.05}});
+      v.setStyle({chain: "H"}, {sphere: {color: "#fb923c", scale: 2.55}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.15}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.30}});
+    }
   }
 ];
 
@@ -692,7 +953,7 @@ function pauseLoop() {
 function renderSwitcher() {
   const nav = document.getElementById("mechSwitcher");
   nav.innerHTML = MECHANISMS.map(m => `
-    <button class="mech-tab ${m.id === activeMech.id ? "active" : ""}" data-id="${m.id}">
+    <button class="mech-tab ${m.num > 6 ? "wave2" : ""} ${m.id === activeMech.id ? "active" : ""}" data-id="${m.id}">
       <div class="arch-num"><span>#${m.num} · Ep ${m.ep}</span><span>${m.pdbs}</span></div>
       <div class="arch-title">${m.shortName}</div>
       <div class="arch-sub">${m.archetype.replace(/^Archetype \d+ · /, "")}</div>
