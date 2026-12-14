@@ -244,6 +244,22 @@
     color: #6ee7b7; border-radius: 999px; padding: 2px 9px; font-size: 10.5px; font-weight: 800;
   }
   .live-chip:hover { background: rgba(52,211,153,0.34); color: #ecfdf5; }
+
+  /* Embedded Mode (?embed=1) for Carrd.co, Resonance Web PWA & Native iOS */
+  body.embed-mode header { display: none !important; }
+  body.embed-mode main { padding: 10px 12px 18px; max-width: 100%; }
+  body.embed-mode .mech-switcher { gap: 6px; margin-bottom: 10px; }
+  body.embed-mode .mech-tab { padding: 7px 9px; border-radius: 10px; }
+  body.embed-mode .mech-tab .arch-title { font-size: 11.8px; }
+  body.embed-mode .hero-intro { padding: 10px 12px; margin-bottom: 10px; }
+  body.embed-mode .hero-intro h2 { font-size: 15.5px; }
+  body.embed-mode .hero-intro p { font-size: 12px; }
+  body.embed-mode .grid-main { gap: 10px; margin-bottom: 10px; }
+  body.embed-mode .card { padding: 11px; border-radius: 12px; }
+  body.embed-mode #viewer3d { height: clamp(230px, 46vh, 380px); }
+  body.embed-mode .pod-audio { display: none !important; }
+  body.embed-mode .audio-card { margin-bottom: 6px; padding: 10px 12px; }
+  body.embed-mode .roadmap-section { display: none !important; }
 </style>
 </head>
 <body>
@@ -335,7 +351,7 @@
   </section>
 
   <!-- MASTER 26-MECHANISM AUDITED ROADMAP -->
-  <section>
+  <section class="roadmap-section">
     <div class="card-head">
       <h3 style="font-size:18px;">📋 Master Mechanistic Animation Audit — 26 Mechanisms Across All 6 Universal Archetypes</h3>
       <span class="pill">Audited Across 878 Whisper Transcripts · 16,710 Motion Cues · 1,604 PDBs</span>
@@ -346,6 +362,25 @@
 
 <script>
 const REL_BASE = "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-pdb-cinema-mechanisms/";
+const MECH_URL_PARAMS = new URLSearchParams(window.location.search);
+const MECH_EMBED_MODE = MECH_URL_PARAMS.get("embed") === "1";
+if (MECH_EMBED_MODE) {
+  document.body.classList.add("embed-mode");
+}
+
+function notifyMechHost(payload) {
+  if (!MECH_EMBED_MODE || !payload) return;
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(payload, "*");
+    }
+  } catch (e) {}
+  try {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) {
+      window.webkit.messageHandlers.resonanceBridge.postMessage(payload);
+    }
+  } catch (e) {}
+}
 
 const MECHANISMS = [
   {
@@ -673,7 +708,7 @@ async function selectMechanism(id, pushUrl = false) {
   activeMech = m;
   const mySeq = ++loadSeq;
 
-  if (pushUrl) {
+  if (pushUrl && !MECH_EMBED_MODE) {
     const url = new URL(window.location.href);
     url.searchParams.set("m", m.id);
     window.history.replaceState({}, "", url.toString());
@@ -733,12 +768,18 @@ async function selectMechanism(id, pushUrl = false) {
   document.getElementById("audioTitle").textContent = m.epTitle;
   document.getElementById("audioQuote").textContent = m.quote;
   const audio = document.getElementById("podAudio");
-  audio.pause();
-  audio.src = m.audioUrl;
-  audio.load();
+  if (!MECH_EMBED_MODE) {
+    audio.pause();
+    audio.src = m.audioUrl;
+    audio.load();
+  }
   const jumpBtn = document.getElementById("btnJumpPeak");
   jumpBtn.textContent = `▶ Jump to Peak Explanation (${m.peakMmss})`;
   jumpBtn.onclick = () => {
+    if (MECH_EMBED_MODE) {
+      notifyMechHost({ type: "CRPCinemaSeek", ep: m.ep, time: m.peakSec, mechanism: m.id });
+      return;
+    }
     const seekAndPlay = () => {
       try { audio.currentTime = m.peakSec; } catch (_) {}
       audio.play().catch(() => {});
@@ -752,11 +793,12 @@ async function selectMechanism(id, pushUrl = false) {
   };
   const cinemaBtn = document.getElementById("btnOpenCinema");
   if (m.cinemaSlug) {
-    cinemaBtn.href = `../?scene=${encodeURIComponent(m.cinemaSlug)}`;
+    cinemaBtn.href = `../?slug=${encodeURIComponent(m.cinemaSlug)}${MECH_EMBED_MODE ? "&embed=1" : ""}`;
     cinemaBtn.classList.remove("hidden");
   } else {
     cinemaBtn.classList.add("hidden");
   }
+  notifyMechHost({ type: "CRPCinemaSelected", mechanism: m.id, ep: m.ep, title: m.shortName });
 
   // Layer 1: Load 36-frame live animated PDB into 3Dmol WebGL
   document.getElementById("hudStatus").textContent = `Loading 36-frame ${m.shortName} trajectory…`;
@@ -859,10 +901,25 @@ async function loadAudit() {
   }
 }
 
-const initParams = new URLSearchParams(window.location.search);
+function handleMechEmbedMessage(msg) {
+  if (!msg || typeof msg !== "object") return;
+  if (msg.type === "CRPCinemaLoad" && (msg.mechanism || msg.m)) {
+    selectMechanism(String(msg.mechanism || msg.m), false);
+  } else if (msg.type === "CRPCinemaResize" && viewer) {
+    setTimeout(() => { try { viewer.resize(); viewer.render(); } catch (e) {} }, 60);
+  }
+}
+window.__resonanceReceiveMessage = handleMechEmbedMessage;
+if (MECH_EMBED_MODE) {
+  window.addEventListener("message", ev => handleMechEmbedMessage(ev && ev.data));
+}
+
+const initParams = MECH_URL_PARAMS;
 const initSlug = initParams.get("m") || window.location.hash.replace(/^#/, "") || "pol2_rna_sliding";
-selectMechanism(initSlug, false);
-loadAudit();
+selectMechanism(initSlug, false).then(() => {
+  notifyMechHost({ type: "CRPCinemaReady", mechanism: activeMech ? activeMech.id : initSlug, ep: activeMech ? activeMech.ep : 0 });
+});
+if (!MECH_EMBED_MODE) loadAudit();
 </script>
 </body>
 </html>

@@ -710,6 +710,20 @@ if (EMBED_MODE) {
   document.body.classList.add("embed-mode");
 }
 
+function notifyEmbedHost(payload) {
+  if (!EMBED_MODE || !payload) return;
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(payload, "*");
+    }
+  } catch (e) {}
+  try {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) {
+      window.webkit.messageHandlers.resonanceBridge.postMessage(payload);
+    }
+  } catch (e) {}
+}
+
 let PARENT_DRIVE_ID = (URL_PARAMS.get("driveId") || "").trim();
 let PARENT_TIME = 0;
 
@@ -1011,7 +1025,7 @@ function buildAdhocPdbHero(pdbId, allPdbs, customTitle, driveId, preferredEp = 0
 }
 
 function resolveHeroForRequest(req) {
-  const reqSlug = String(req.slug || "").trim();
+  const reqSlug = String(req.slug || req.scene || "").trim();
   const reqDriveId = String(req.driveId || "").trim();
   const reqEp = Number(req.ep || 0);
   const reqPdb = String(req.pdb || "").trim().toUpperCase();
@@ -1086,27 +1100,33 @@ async function boot() {
   }
   renderDrawerFilters();
   renderHeroTabs();
-  if (EMBED_MODE) setSidebarOpen(false);
+  const reqMode = (URL_PARAMS.get("mode") || "").trim().toLowerCase();
+  const reqSlugParam = URL_PARAMS.get("slug") || URL_PARAMS.get("scene");
+  const reqPdbParam = URL_PARAMS.get("pdb");
+  if (reqMode === "atlas" && PDB_ATLAS) {
+    setLibraryMode("atlas");
+    if (!reqSlugParam && !reqPdbParam) setSidebarOpen(true);
+    else if (EMBED_MODE) setSidebarOpen(false);
+  } else if (EMBED_MODE) {
+    setSidebarOpen(false);
+  }
 
   const initial = resolveHeroForRequest({
-    slug: URL_PARAMS.get("slug"),
+    slug: reqSlugParam,
     driveId: URL_PARAMS.get("driveId"),
     ep: URL_PARAMS.get("ep"),
-    pdb: URL_PARAMS.get("pdb"),
+    pdb: reqPdbParam,
     pdbs: URL_PARAMS.get("pdbs"),
     title: URL_PARAMS.get("title")
   });
   if (initial) await loadHero(initial);
 
-  if (EMBED_MODE && window.parent !== window) {
-    try {
-      window.parent.postMessage({
-        type: "CRPCinemaReady",
-        slug: HERO ? HERO.slug : "",
-        driveId: HERO ? HERO.driveId : ""
-      }, "*");
-    } catch (e) {}
-  }
+  notifyEmbedHost({
+    type: "CRPCinemaReady",
+    slug: (HERO && !HERO._isAdhocPdb) ? HERO.slug : "",
+    pdb: (HERO && HERO._isAdhocPdb && HERO.pdbs && HERO.pdbs[0]) ? HERO.pdbs[0] : "",
+    driveId: HERO ? HERO.driveId : ""
+  });
 }
 
 let SIDEBAR_OPEN = !EMBED_MODE && window.innerWidth > 1240;
@@ -1162,15 +1182,13 @@ function selectHeroEntry(h) {
   }
   if (EMBED_MODE || window.innerWidth <= 1240) setSidebarOpen(false);
   loadHero(h);
-  if (EMBED_MODE && window.parent !== window) {
-    try {
-      window.parent.postMessage({
-        type: "CRPCinemaSelected",
-        slug: h.slug || "",
-        driveId: h.driveId || ""
-      }, "*");
-    } catch (e) {}
-  }
+  notifyEmbedHost({
+    type: "CRPCinemaSelected",
+    slug: h.slug || "",
+    pdb: "",
+    title: h.shortLabel || h.title || "",
+    driveId: h.driveId || ""
+  });
 }
 
 function renderDrawerFilters() {
@@ -1238,6 +1256,13 @@ function selectAtlasEntry(ent) {
   }
   if (EMBED_MODE || window.innerWidth <= 1240) setSidebarOpen(false);
   loadHero(adhoc);
+  notifyEmbedHost({
+    type: "CRPCinemaSelected",
+    slug: "",
+    pdb: ent.id || "",
+    title: ent.title || "",
+    driveId: (ent.eps && ent.eps[0] && ent.eps[0].driveId) ? ent.eps[0].driveId : ""
+  });
 }
 
 function renderHeroTabs() {
@@ -1907,11 +1932,9 @@ function jumpToStage(st) {
   document.getElementById("essayToggleBtn").classList.remove("active-essay");
   document.getElementById("essayToggleBtn").textContent = "📚 Visual Essay";
   if (EMBED_MODE) {
-    // Sync seek back to parent Carrd player ONLY if this hero matches the playing episode!
-    if (window.parent !== window && PARENT_DRIVE_ID && HERO && !HERO._isAdhocPdb && HERO.driveId === PARENT_DRIVE_ID) {
-      try {
-        window.parent.postMessage({ type: "CRPCinemaSeek", driveId: HERO.driveId, time: st.start + 0.2 }, "*");
-      } catch (e) {}
+    // Sync seek back to parent Carrd / Resonance player ONLY if this hero matches the playing episode!
+    if (PARENT_DRIVE_ID && HERO && !HERO._isAdhocPdb && HERO.driveId === PARENT_DRIVE_ID) {
+      notifyEmbedHost({ type: "CRPCinemaSeek", driveId: HERO.driveId, time: st.start + 0.2 });
     }
     showMolecularStage(st);
     return;
@@ -2122,30 +2145,40 @@ window.addEventListener("resize", () => {
   }
 });
 
-// Bidirectional sync with parent Carrd.co online podcast player (?embed=1)
-if (EMBED_MODE) {
-  window.addEventListener("message", ev => {
-    const msg = ev && ev.data;
-    if (!msg || typeof msg !== "object") return;
-    if (msg.type === "CRPCinemaTime") {
-      if (msg.driveId) PARENT_DRIVE_ID = String(msg.driveId);
-      if (typeof msg.currentTime === "number" && isFinite(msg.currentTime)) {
-        PARENT_TIME = msg.currentTime;
-        if (HERO && !HERO._isAdhocPdb && !ESSAY_MODE && HERO.driveId && HERO.driveId === PARENT_DRIVE_ID) {
-          updateDirector(PARENT_TIME);
-        }
-      }
-    } else if (msg.type === "CRPCinemaLoad") {
-      if (msg.driveId) PARENT_DRIVE_ID = String(msg.driveId);
-      if (typeof msg.currentTime === "number" && isFinite(msg.currentTime)) PARENT_TIME = msg.currentTime;
-      const nextHero = resolveHeroForRequest(msg);
-      if (nextHero) loadHero(nextHero);
-    } else if (msg.type === "CRPCinemaResize") {
-      if (VIEWER_3D) {
-        setTimeout(() => { try { VIEWER_3D.resize(); VIEWER_3D.render(); } catch (e) {} }, 60);
+// Bidirectional sync with parent Carrd.co, Resonance Web PWA, and Resonance Native iOS WKWebView (?embed=1)
+function handleEmbedMessage(msg) {
+  if (!msg || typeof msg !== "object") return;
+  if (msg.type === "CRPCinemaTime") {
+    if (msg.driveId) PARENT_DRIVE_ID = String(msg.driveId);
+    if (typeof msg.currentTime === "number" && isFinite(msg.currentTime)) {
+      PARENT_TIME = msg.currentTime;
+      if (HERO && !HERO._isAdhocPdb && !ESSAY_MODE && HERO.driveId && HERO.driveId === PARENT_DRIVE_ID) {
+        updateDirector(PARENT_TIME);
       }
     }
-  });
+  } else if (msg.type === "CRPCinemaLoad") {
+    if (msg.driveId) PARENT_DRIVE_ID = String(msg.driveId);
+    if (typeof msg.currentTime === "number" && isFinite(msg.currentTime)) PARENT_TIME = msg.currentTime;
+    if (msg.mode === "atlas" && PDB_ATLAS) {
+      setLibraryMode("atlas");
+      if (msg.openLibrary) setSidebarOpen(true);
+    } else if (msg.mode === "cinema") {
+      setLibraryMode("cinema");
+      if (msg.openLibrary) setSidebarOpen(true);
+    }
+    if (msg.slug || msg.scene || msg.pdb || msg.driveId || msg.ep) {
+      const nextHero = resolveHeroForRequest(msg);
+      if (nextHero) loadHero(nextHero);
+    }
+  } else if (msg.type === "CRPCinemaResize") {
+    if (VIEWER_3D) {
+      setTimeout(() => { try { VIEWER_3D.resize(); VIEWER_3D.render(); } catch (e) {} }, 60);
+    }
+  }
+}
+window.__resonanceReceiveMessage = handleEmbedMessage;
+if (EMBED_MODE) {
+  window.addEventListener("message", ev => handleEmbedMessage(ev && ev.data));
 }
 
 // Tier 3: Dynamic Physical Nanometer Scale Bar + Textbook Markdown/LaTeX Figure Exporter + Atlas Controls
