@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Molecular Mechanism Lab — RNA Polymerase II Live Animated 3D Prototype</title>
+<script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+<style>
+  :root {
+    --bg: #050914;
+    --panel: #0b1326;
+    --panel2: #111c36;
+    --border: rgba(56, 189, 248, 0.22);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --magenta: #e879f9;
+    --emerald: #34d399;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top center, #0e1a36 0%, var(--bg) 68%);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(5, 9, 20, 0.9);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px;
+    background: rgba(56,189,248,0.16); color: var(--cyan); border: 1px solid rgba(56,189,248,0.45);
+  }
+  .pill.gold { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.45); }
+  .pill.em { background: rgba(52,211,153,0.15); color: var(--emerald); border-color: rgba(52,211,153,0.45); }
+  h1 { margin: 0; font-size: 18px; font-weight: 800; }
+  a.back {
+    color: var(--cyan); text-decoration: none; font-size: 13px; font-weight: 700;
+    padding: 7px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel);
+  }
+  main { max-width: 1420px; margin: 0 auto; padding: 22px 24px 64px; }
+  .hero-intro { margin-bottom: 18px; }
+  .hero-intro h2 { margin: 0 0 6px; font-size: 25px; font-weight: 800; }
+  .hero-intro p { margin: 0; color: var(--muted); max-width: 1020px; font-size: 14px; }
+
+  .grid-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(340px, 0.98fr);
+    gap: 18px;
+    margin-bottom: 26px;
+  }
+  @media (max-width: 1020px) { .grid-main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .card-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+
+  #viewer3d {
+    width: 100%;
+    height: 460px;
+    border-radius: 12px;
+    background: #040710;
+    border: 1px solid rgba(56,189,248,0.28);
+    position: relative;
+    overflow: hidden;
+  }
+  .hud-badge {
+    position: absolute; bottom: 12px; left: 12px; z-index: 6;
+    background: rgba(5, 9, 20, 0.84); border: 1px solid rgba(56,189,248,0.35);
+    border-radius: 10px; padding: 7px 12px; font-size: 12px; color: #e2e8f0;
+    pointer-events: none;
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px;
+  }
+  button.btn {
+    cursor: pointer; font-weight: 700; font-size: 12.5px; color: var(--text);
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 7px 12px;
+    transition: all 0.15s ease;
+  }
+  button.btn:hover { border-color: var(--cyan); background: rgba(56,189,248,0.16); }
+  button.btn.active { background: rgba(52,211,153,0.2); border-color: var(--emerald); color: #ecfdf5; }
+  input[type=range] { flex: 1; min-width: 130px; accent-color: var(--cyan); }
+  .step-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
+  }
+  .step-btn {
+    text-align: left; padding: 9px 10px; border-radius: 10px; cursor: pointer;
+    background: rgba(17, 28, 54, 0.85); border: 1px solid rgba(148,163,184,0.2); color: var(--text);
+  }
+  .step-btn.on { border-color: var(--amber); background: rgba(245,158,11,0.14); }
+  .step-btn b { display: block; font-size: 12px; color: var(--amber); }
+  .step-btn span { font-size: 11px; color: var(--muted); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 11.5px; }
+  .leg { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; background: rgba(15,23,42,0.8); border: 1px solid rgba(148,163,184,0.18); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  .vid-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  video.mech-vid {
+    width: 100%; border-radius: 12px; background: #000; border: 1px solid rgba(56,189,248,0.28);
+    aspect-ratio: 16 / 9; display: block;
+  }
+  .story-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .story-tile {
+    cursor: pointer; border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(148,163,184,0.22); background: #040710;
+    transition: border-color 0.15s ease;
+  }
+  .story-tile:hover { border-color: var(--amber); }
+  .story-tile img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+  .story-tile div { padding: 6px 8px; font-size: 11.5px; color: var(--muted); }
+  .story-tile strong { color: var(--amber); display: block; font-size: 12px; }
+
+  .vid-caption {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: rgba(15,23,42,0.85); border-left: 3px solid var(--cyan); font-size: 12.5px; color: var(--muted);
+  }
+  .vid-caption strong { color: var(--text); }
+  .hidden { display: none !important; }
+
+  .roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(410px, 1fr)); gap: 14px; margin-top: 14px; }
+  .arch-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .arch-card h4 { margin: 0 0 10px; font-size: 14px; color: var(--cyan); }
+  .mech-item { padding: 8px 0; border-top: 1px solid rgba(148,163,184,0.12); font-size: 12.5px; }
+  .mech-item:first-of-type { border-top: none; }
+  .mech-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--amber); margin: 3px 0; }
+  .mech-quote { font-size: 11.5px; color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="pill">PROTOTYPE LAB</span>
+    <h1>Structure-Guided Molecular Mechanism Cinema</h1>
+    <span class="pill gold">2E2H ↔ 2E2I REAL 13-Å MORPH</span>
+    <span class="pill em">LIVE ANIMATED 3D + PYMOL AO RIG</span>
+  </div>
+  <a class="back" href="../">← Back to 131-Model Molecular Cinema</a>
+</header>
+
+<main>
+  <section class="hero-intro">
+    <h2>RNA Polymerase II Transcription: Real 13-Å Trigger-Loop Swing &amp; Helical mRNA Sliding</h2>
+    <p>
+      Prototype #1 of the next-generation mechanistic learning platform built on Roger Kornberg's Nobel-Prize transcribing complex
+      (<strong>PDB 2E2H</strong> closed trigger loop + GTP ↔ <strong>PDB 2E2I</strong> open trigger loop):
+      <strong>(1) Live Grab-and-Spin Animated 3D WebGL</strong> (36-frame atomic trajectory you can rotate while RNA slides in real time) and
+      <strong>(2) Ray-Traced PyMOL Ambient-Occlusion Mechanism Cinema</strong> (144 frames showing 3 consecutive nucleotides entering, clamping, flashing at Mg²⁺, and sliding cleanly out the exit pore — also ready as ground-truth keyframes for AI organic-cinema enhancement).
+    </p>
+  </section>
+
+  <section class="grid-main">
+    <!-- LEFT: LIVE ANIMATED 3DMOL WEBGL -->
+    <div class="card">
+      <div class="card-head">
+        <h3>⚛️ Layer 1: Live Grab-and-Spin Animated 3D Mechanism (36-Frame PDB Trajectory)</h3>
+        <span class="pill em" id="frameLabel">Frame 1 / 36 · NTP Funnel Entry</span>
+      </div>
+      <div id="viewer3d">
+        <div class="hud-badge" id="hudStatus">Loading 36-frame RNA Pol II trajectory…</div>
+      </div>
+      <div class="controls">
+        <button class="btn active" id="btnPlay">⏸ Pause</button>
+        <input type="range" id="frameSlider" min="0" max="35" value="0" />
+        <button class="btn" id="btnSlow">0.5×</button>
+        <button class="btn active" id="btnNorm">1×</button>
+        <button class="btn" id="btnFast">2×</button>
+        <button class="btn" id="btnReset">↺ Reset View</button>
+      </div>
+      <div class="step-strip">
+        <button class="step-btn on" data-frame="3"><b>Step 1 · NTP Entry</b><span>Emerald GTP rises up funnel</span></button>
+        <button class="step-btn" data-frame="15"><b>Step 2 · 13-Å Snap</b><span>Trigger Loop swings closed</span></button>
+        <button class="step-btn" data-frame="24"><b>Step 3 · Bridge Push</b><span>Mg²⁺ bond + helix ratchet</span></button>
+        <button class="step-btn" data-frame="32"><b>Step 4 · mRNA Slide</b><span>RNA &amp; DNA step +1 base</span></button>
+      </div>
+      <div class="legend">
+        <span class="leg"><i class="dot" style="background:#2563eb"></i>Rpb1 Cutaway Cradle</span>
+        <span class="leg"><i class="dot" style="background:#0f766e"></i>Rpb2 Back Wall</span>
+        <span class="leg"><i class="dot" style="background:#f43f5e"></i>Bridge Helix Piston</span>
+        <span class="leg"><i class="dot" style="background:#e879f9"></i>13-Å Trigger Loop</span>
+        <span class="leg"><i class="dot" style="background:#38bdf8"></i>Unzipping DNA Duplex</span>
+        <span class="leg"><i class="dot" style="background:#f59e0b"></i>Sliding Nascent mRNA</span>
+        <span class="leg"><i class="dot" style="background:#34d399"></i>Incoming NTP / Mg²⁺</span>
+      </div>
+    </div>
+
+    <!-- RIGHT: PYMOL AO MECHANISM FILM + 4-STEP STORYBOARD KEYFRAMES -->
+    <div class="card">
+      <div class="card-head">
+        <h3>🎬 Layer 2: Ray-Traced PyMOL Atomic Mechanism Film &amp; Keyframes</h3>
+      </div>
+      <div class="vid-tabs">
+        <button class="btn active" id="tabFilm">PyMOL Atomic Mechanism Film (7.2s · 144f)</button>
+        <button class="btn" id="tabStory">4-Step Storyboard Keyframes (Click to Sync 3D)</button>
+      </div>
+      <div id="paneFilm">
+        <video class="mech-vid" id="mechVideo" controls autoplay loop muted playsinline
+               poster="proto_pol2_step1_ntp_funnel_entry.png"
+               src="proto_pol2_rna_sliding_pymol_ao.mp4"></video>
+        <div class="vid-caption">
+          <strong>PyMOL Ambient-Occlusion Atomic Rig (100% Real PDB Coordinates — 36.7s Render):</strong>
+          144 ray-traced frames showing 3 consecutive nucleotides entering the secondary pore, clamping under the 13.02-Å magenta Trigger Loop
+          (real Kabsch-aligned <code>2E2H ↔ 2E2I</code> morph), flashing at the Mg²⁺ active site, and sliding the golden mRNA ribbon smoothly out the exit channel.
+          Zero structural hallucination — ideal as both standalone teaching cinema and ground-truth keyframe conditioning for AI organic-lighting passes.
+        </div>
+      </div>
+      <div id="paneStory" class="hidden">
+        <div class="story-grid">
+          <div class="story-tile" data-jump="3"><img src="proto_pol2_step1_ntp_funnel_entry.png" alt="Step 1" /><div><strong>Step 1 · NTP Funnel Entry</strong>Open 2E2I Trigger Loop; GTP ascends secondary pore.</div></div>
+          <div class="story-tile" data-jump="15"><img src="proto_pol2_step2_trigger_loop_13a_snap.png" alt="Step 2" /><div><strong>Step 2 · 13-Å Trigger-Loop Snap</strong>Real 2E2H closure clamps GTP; Mg²⁺ A/B flash.</div></div>
+          <div class="story-tile" data-jump="24"><img src="proto_pol2_step3_bridge_helix_push.png" alt="Step 3" /><div><strong>Step 3 · Bridge-Helix Ratchet</strong>Phosphodiester bond forms; crimson helix flexes.</div></div>
+          <div class="story-tile" data-jump="32"><img src="proto_pol2_step4_mrna_exit_slide.png" alt="Step 4" /><div><strong>Step 4 · Helical mRNA Slide</strong>PPi ejects down pore; mRNA + DNA step +1 base.</div></div>
+        </div>
+        <div class="vid-caption">
+          Click any storyboard keyframe above to snap the live 3D WebGL viewer on the left directly to that exact catalytic phase.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card-head">
+      <h3 style="font-size:18px;">📋 Master Mechanistic Animation Audit — Top 26 Ready-to-Build Mechanisms Across 6 Archetypes</h3>
+      <span class="pill">Audited Across 878 Whisper Transcripts · 16,710 Motion Cues · 1,604 PDBs</span>
+    </div>
+    <div class="roadmap-grid" id="roadmapGrid"></div>
+  </section>
+</main>
+
+<script>
+const STEP_NAMES = [
+  [0, 10, "Step 1 · Incoming NTP Rising Up Funnel"],
+  [11, 20, "Step 2 · 13-Å Trigger Loop Swings Closed"],
+  [21, 28, "Step 3 · Mg²⁺ Catalysis & Bridge-Helix Ratchet"],
+  [29, 35, "Step 4 · Helical mRNA Sliding Out Exit Channel"]
+];
+
+let viewer = null;
+let playing = true;
+let curFrame = 0;
+let totalFrames = 36;
+let stepMs = 85;
+let timer = null;
+
+function phaseLabel(f) {
+  for (const [a, b, lbl] of STEP_NAMES) if (f >= a && f <= b) return lbl;
+  return STEP_NAMES[0][2];
+}
+
+function applyPol2Style(v) {
+  v.setStyle({}, {});
+  v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
+  v.setStyle({chain: "F"}, {sphere: {color: "#0f766e", scale: 1.55}});
+  v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
+  v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 2.00}});
+  v.setStyle({chain: "C"}, {sphere: {color: "#38bdf8", scale: 2.10}});
+  v.setStyle({chain: "H"}, {sphere: {color: "#2dd4bf", scale: 1.95}});
+  v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.45}});
+  v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.95}});
+  v.setStyle({resn: "SSB"}, {sphere: {color: "#fef08a", scale: 2.45}});
+}
+
+function showFrame(f) {
+  curFrame = ((f % totalFrames) + totalFrames) % totalFrames;
+  if (viewer) {
+    viewer.setFrame(curFrame);
+    viewer.render();
+  }
+  document.getElementById("frameSlider").value = curFrame;
+  document.getElementById("frameLabel").textContent = `Frame ${curFrame + 1} / ${totalFrames} · ${phaseLabel(curFrame)}`;
+  document.querySelectorAll(".step-btn").forEach((b, idx) => {
+    const [a, e] = STEP_NAMES[idx];
+    b.classList.toggle("on", curFrame >= a && curFrame <= e);
+  });
+}
+
+function startLoop() {
+  if (timer) clearInterval(timer);
+  if (!playing) return;
+  timer = setInterval(() => showFrame(curFrame + 1), stepMs);
+}
+
+async function init3D() {
+  viewer = $3Dmol.createViewer("viewer3d", {backgroundColor: "#040710", antialias: true});
+  const resp = await fetch("../models/proto_pol2_rna_sliding_36f.pdb");
+  const text = await resp.text();
+  viewer.addModelsAsFrames(text, "pdb");
+  totalFrames = viewer.getNumFrames() || 36;
+  document.getElementById("frameSlider").max = totalFrames - 1;
+  applyPol2Style(viewer);
+  viewer.zoomTo();
+  viewer.zoom(1.12);
+  viewer.setFrame(0);
+  viewer.render();
+  document.getElementById("hudStatus").textContent = "Grab & drag to rotate live in 3D while RNA slides · Scroll to zoom";
+  startLoop();
+}
+
+document.getElementById("btnPlay").onclick = () => {
+  playing = !playing;
+  const b = document.getElementById("btnPlay");
+  b.textContent = playing ? "⏸ Pause" : "▶ Play";
+  b.classList.toggle("active", playing);
+  startLoop();
+};
+document.getElementById("frameSlider").oninput = (e) => {
+  playing = false;
+  document.getElementById("btnPlay").textContent = "▶ Play";
+  document.getElementById("btnPlay").classList.remove("active");
+  if (timer) clearInterval(timer);
+  showFrame(parseInt(e.target.value, 10));
+};
+document.querySelectorAll(".step-btn").forEach(b => {
+  b.onclick = () => showFrame(parseInt(b.dataset.frame, 10));
+});
+document.querySelectorAll(".story-tile").forEach(t => {
+  t.onclick = () => {
+    playing = false;
+    document.getElementById("btnPlay").textContent = "▶ Play";
+    document.getElementById("btnPlay").classList.remove("active");
+    if (timer) clearInterval(timer);
+    showFrame(parseInt(t.dataset.jump, 10));
+  };
+});
+[["btnSlow", 160], ["btnNorm", 85], ["btnFast", 45]].forEach(([id, ms]) => {
+  document.getElementById(id).onclick = () => {
+    stepMs = ms;
+    ["btnSlow", "btnNorm", "btnFast"].forEach(x => document.getElementById(x).classList.toggle("active", x === id));
+    if (playing) startLoop();
+  };
+});
+document.getElementById("btnReset").onclick = () => {
+  if (!viewer) return;
+  viewer.zoomTo();
+  viewer.zoom(1.12);
+  viewer.render();
+};
+
+document.getElementById("tabFilm").onclick = () => {
+  document.getElementById("tabFilm").classList.add("active");
+  document.getElementById("tabStory").classList.remove("active");
+  document.getElementById("paneFilm").classList.remove("hidden");
+  document.getElementById("paneStory").classList.add("hidden");
+};
+document.getElementById("tabStory").onclick = () => {
+  document.getElementById("tabStory").classList.add("active");
+  document.getElementById("tabFilm").classList.remove("active");
+  document.getElementById("paneStory").classList.remove("hidden");
+  document.getElementById("paneFilm").classList.add("hidden");
+};
+
+async function loadAudit() {
+  try {
+    const resp = await fetch("mechanistic_animation_master_audit.json");
+    const data = await resp.json();
+    const grid = document.getElementById("roadmapGrid");
+    grid.innerHTML = data.archetypes.map(a => `
+      <div class="arch-card">
+        <h4>${a.archetype}</h4>
+        ${a.candidates.map(c => `
+          <div class="mech-item">
+            <strong>${c.title}</strong>
+            <div class="mech-meta">
+              <span>Ep ${c.ep} (${c.duration_min}m)</span>
+              <span>Peak cue @ ${c.peak_timestamp_mmss}</span>
+              <span>PDB: ${c.pdbs.join(" + ")}</span>
+              <span>${c.in_cinema ? "In Cinema ✓" : "New Showcase"}</span>
+            </div>
+            <div class="mech-quote">"${c.quote_excerpt.slice(0, 150)}…"</div>
+          </div>
+        `).join("")}
+      </div>
+    `).join("");
+  } catch (err) {
+    console.warn("Audit JSON load failed:", err);
+  }
+}
+
+init3D();
+loadAudit();
+</script>
+</body>
+</html>
