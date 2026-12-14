@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Molecular Mechanism Lab — 12 Live Interactive Mechanisms (All 6 Archetypes)</title>
+<title>Molecular Mechanism Lab — 18 Live Interactive Mechanisms (All 6 Archetypes)</title>
 <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
 <style>
   :root {
@@ -61,12 +61,12 @@
 
   main { max-width: 1460px; margin: 0 auto; padding: 18px 24px 68px; }
 
-  /* 12-Mechanism 6x2 Archetype Switcher (Row 1 = Wave 1, Row 2 = Wave 2; Columns 1–6 = Archetypes 1–6) */
+  /* 18-Mechanism 6x3 Archetype Switcher (Row 1 = Wave 1, Row 2 = Wave 2, Row 3 = Wave 3; Columns 1–6 = Archetypes 1–6) */
   .mech-switcher {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 14px;
+    gap: 7px;
+    margin-bottom: 12px;
   }
   @media (max-width: 1180px) { .mech-switcher { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 680px) { .mech-switcher { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -75,8 +75,8 @@
     cursor: pointer;
     background: rgba(11, 19, 38, 0.92);
     border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 11px;
-    padding: 8px 10px;
+    border-radius: 10px;
+    padding: 6px 9px;
     color: var(--text);
     transition: all 0.16s ease;
     position: relative;
@@ -84,6 +84,10 @@
   .mech-tab.wave2 {
     border-color: rgba(232, 121, 249, 0.28);
     background: rgba(15, 20, 44, 0.92);
+  }
+  .mech-tab.wave3 {
+    border-color: rgba(245, 158, 11, 0.30);
+    background: rgba(20, 21, 40, 0.92);
   }
   .mech-tab:hover {
     border-color: var(--cyan);
@@ -97,17 +101,18 @@
   }
   .mech-tab .arch-num {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
-    color: var(--cyan); margin-bottom: 3px;
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 2px;
   }
   .mech-tab.wave2 .arch-num { color: var(--magenta); }
+  .mech-tab.wave3 .arch-num { color: var(--amber); }
   .mech-tab.active .arch-num { color: var(--emerald); }
   .mech-tab .arch-title {
-    font-size: 12.5px; font-weight: 800; line-height: 1.22; margin-bottom: 2px;
+    font-size: 12px; font-weight: 800; line-height: 1.2; margin-bottom: 1px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .mech-tab .arch-sub {
-    font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
   .hero-intro {
@@ -272,7 +277,7 @@
 <body>
 <header>
   <div class="brand">
-    <span class="pill em">12 LIVE · 2 PER ARCHETYPE</span>
+    <span class="pill em">18 LIVE · 3 PER ARCHETYPE</span>
     <h1>Molecular Mechanism Lab</h1>
     <span class="pill gold" id="hdrMorphBadge">2E2H ↔ 2E2I REAL 13-Å MORPH</span>
   </div>
@@ -360,7 +365,7 @@
   <!-- MASTER 26-MECHANISM AUDITED ROADMAP -->
   <section class="roadmap-section">
     <div class="card-head">
-      <h3 style="font-size:18px;">📋 Master Mechanistic Animation Audit — 12 / 26 Live Across All 6 Universal Archetypes</h3>
+      <h3 style="font-size:18px;">📋 Master Mechanistic Animation Audit — 18 / 26 Live Across All 6 Universal Archetypes</h3>
       <span class="pill">Audited Across 878 Whisper Transcripts · 16,710 Motion Cues · 1,604 PDBs</span>
     </div>
     <div class="roadmap-grid" id="roadmapGrid"></div>
@@ -900,6 +905,259 @@ const MECHANISMS = [
       v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.15}});
       v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.30}});
     }
+  },
+  {
+    id: "dicer_ago2_rnai",
+    num: 13,
+    archetype: "Archetype 1 · RNAi mRNA Slicer",
+    shortName: "Argonaute2 Slicer",
+    pdbs: "4W5O ↔ 9CMP",
+    morphBadge: "4W5O ↔ 9CMP · 27.4-Å PAZ/N SLICE",
+    title: "Human Argonaute2 RNAi Catalytic Slicing: Real 27.4-Å PAZ/N Opening & Mg²⁺ Target mRNA Cleavage",
+    desc: "Kabsch-aligned real 750-residue cryo-EM/crystal morph between seed-paired Human Argonaute2 (PDB 4W5O) and fully paired slicing-competent Ago2 (PDB 9CMP, PIWI/MID anchor RMSD 1.21 Å, max PAZ/N opening 27.4 Å): cyan siRNA guide pairs across the central cleft with orange target mRNA, prying open the amber PAZ clamp and violet N-domain wedge so the crimson PIWI DEDH catalytic triad + golden Mg²⁺ cleaves target mRNA right between nucleotides 13–14.",
+    pdbUrl: "../models/proto_dicer_ago2_rnai_36f.pdb",
+    mp4: REL_BASE + "proto_dicer_ago2_rnai_pymol_ao.mp4",
+    pse: REL_BASE + "proto_dicer_ago2_rnai_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO RNAi Catalytic Slicing Rig (4W5O ↔ 9CMP):</strong> Watch amber PAZ + violet N-domain swing open 27.4 Å to accommodate the full 21-nt siRNA–mRNA duplex, flash golden Mg²⁺ right at the scissile bond, and eject both cleaved mRNA halves cleanly.",
+    zoom: 0.96,
+    ep: 2364,
+    epTitle: "Ep 2364 · One Angstrom in the Quiet Worm: Dicer 65-Å Ruler & Argonaute2 RNAi Slicing (83.2 min)",
+    peakSec: 1498,
+    peakMmss: "24:58",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2364_SGOA_17_One_ngstr_m_in_the_Quiet_Worm.m4a",
+    quote: "“...Dicer acts as a 65-angstrom molecular ruler chopping dsRNA into 22-nucleotide guides — then Argonaute2 opens its PAZ cleft and slices target mRNA cleanly in half...”",
+    cinemaSlug: "showcase_rnai_dicer_argonaute2_80nm",
+    steps: [
+      { range: [0, 8], jump: 3, label: "Step 1 · Seed Pair", sub: "Compact 4W5O guide-seed capture", img: REL_BASE + "proto_dicer_ago2_rnai_step1_seed_paired_4w5o.png", cap: "Cyan siRNA guide anchored in teal MID captures incoming orange target mRNA." },
+      { range: [9, 19], jump: 14, label: "Step 2 · 27.4-Å Open", sub: "PAZ & N-domain pry open cleft", img: REL_BASE + "proto_dicer_ago2_rnai_step2_27a_paz_cleft_open.png", cap: "Full 21-nt duplex propagation swings amber PAZ + violet N-domain open 27.4 Å." },
+      { range: [20, 27], jump: 24, label: "Step 3 · Mg²⁺ Slice", sub: "9CMP PIWI cleaves scissile bond", img: REL_BASE + "proto_dicer_ago2_rnai_step3_mg2_mrna_slice_9cmp.png", cap: "Golden catalytic Mg²⁺ on crimson PIWI snips target mRNA cleanly at nt 13–14." },
+      { range: [28, 35], jump: 32, label: "Step 4 · Eject Halves", sub: "Sliced mRNA fragments exit cleft", img: REL_BASE + "proto_dicer_ago2_rnai_step4_cleaved_mrna_release.png", cap: "Emerald 3' and orange 5' mRNA products fly apart; Ago2 resets for turnover." }
+    ],
+    legend: [
+      ["#0e7490", "MID 5'-Guide Anchor"], ["#f43f5e", "PIWI Catalytic Slicer"], ["#f59e0b", "27.4-Å PAZ Clamp"],
+      ["#a855f7", "N-Domain Wedge"], ["#22d3ee", "21-nt siRNA Guide"], ["#fb923c", "Target mRNA (5' Half)"], ["#34d399", "Cleaved 3' mRNA"], ["#facc15", "Catalytic Mg²⁺"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#0e7490", scale: 1.65}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.65}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.75}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.65}});
+      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 2.25}});
+      v.setStyle({chain: "H"}, {sphere: {color: "#fb923c", scale: 2.35}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#34d399", scale: 2.35}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.40}});
+    }
+  },
+  {
+    id: "vatpase_proton_motor",
+    num: 14,
+    archetype: "Archetype 2 · Rotary H⁺ Pump",
+    shortName: "V-ATPase H⁺ Pump",
+    pdbs: "6WM2 ↔ 6WM3 ↔ 6WM4",
+    morphBadge: "6WM2/3/4 · 10 H⁺ / 3 ATP ROTOR",
+    title: "Mammalian Lysosomal V-ATPase: Real 3-State 10-Subunit c-Ring Rotary Proton Pump & Arg740 Gate",
+    desc: "Built across all three experimental human V-ATPase cryo-EM rotational states (PDB 6WM2 State 1 ↔ 6WM3 State 2 ↔ 6WM4 State 3, V0 a-subunit anchor RMSD 0.98–1.23 Å) with a front V1 cutaway: ATP hydrolysis in the teal/blue A₃B₃ head cranks the electric-magenta D/F/d central axle and crimson 10-subunit c-ring 360°, pumping 10 emerald H⁺ protons past the blazing golden Arg740 salt-bridge gate into the acidic lysosome (3.33 H⁺/ATP).",
+    pdbUrl: "../models/proto_vatpase_proton_motor_36f.pdb",
+    mp4: REL_BASE + "proto_vatpase_proton_motor_pymol_ao.mp4",
+    pse: REL_BASE + "proto_vatpase_proton_motor_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO 3-State Human V-ATPase Rig (6WM2 ↔ 6WM3 ↔ 6WM4):</strong> Watch all 3 real cryo-EM V1 catalytic conformations drive 360° rotation of the crimson 10-c-ring, pumping emerald H⁺ ions down past golden Arg740 into the acidic lysosome.",
+    zoom: 0.90,
+    ep: 2375,
+    epTitle: "Ep 2375 · One Angstrom Inside the Acid Organelle: Mammalian V-ATPase Proton Motor (63.5 min)",
+    peakSec: 2908,
+    peakMmss: "48:28",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2375_SGOA_28_One_ngstr_m_Inside_the_Cori_Cycle_the_Acid_Organelle.m4a",
+    quote: "“...and the c-ring rotates exactly 10 protons past that violent ARG740 salt bridge — 10 protons divided by 3 ATP equals an exact ratio of 3.33 protons pumped per ATP burned...”",
+    cinemaSlug: "showcase_vatpase_lysosome_80nm",
+    steps: [
+      { range: [0, 8], jump: 2, label: "Step 1 · State 1 (6WM2)", sub: "ATP fires V1 catalytic head", img: REL_BASE + "proto_vatpase_proton_motor_step1_state1_6wm2_atp_drive.png", cap: "Golden ATP binds the cutaway teal/blue V1 A₃B₃ head to initiate torque." },
+      { range: [9, 17], jump: 12, label: "Step 2 · State 2 (6WM3)", sub: "120° D/F/d axle & c-ring turn", img: REL_BASE + "proto_vatpase_proton_motor_step2_state2_6wm3_120_turn.png", cap: "Magenta D/F/d central rotor cranks the crimson 10-c-ring 120° inside bilayer." },
+      { range: [18, 26], jump: 24, label: "Step 3 · Arg740 Gate", sub: "State 3 (6WM4) electrostatic strip", img: REL_BASE + "proto_vatpase_proton_motor_step3_state3_6wm4_arg740_gate.png", cap: "Golden Arg740 on V0 subunit-a strips protons off the rotating c-ring." },
+      { range: [27, 35], jump: 32, label: "Step 4 · Acid Lumen", sub: "10 H⁺ / 3 ATP acidify lysosome", img: REL_BASE + "proto_vatpase_proton_motor_step4_10_protons_acid_lumen.png", cap: "Emerald H⁺ stream floods downward into the pH 4.5 lysosomal lumen." }
+    ],
+    legend: [
+      ["#06b6d4", "V1 Catalytic A-Subunits"], ["#1d4ed8", "V1 B-Subunits & V0-a"], ["#6366f1", "3 Peripheral Stator Stalks"],
+      ["#e879f9", "Rotating D/F/d Camshaft"], ["#f43f5e", "10-Subunit c-Ring Rotor"], ["#facc15", "Arg740 Gate / ATP"], ["#34d399", "Pumped H⁺ Protons"], ["#d97706", "Lysosomal Bilayer"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.70}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#06b6d4", scale: 1.75}});
+      v.setStyle({chain: "C"}, {sphere: {color: "#6366f1", scale: 1.55}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.85}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.85}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#facc15", scale: 2.85}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.25}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.55}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.55}});
+    }
+  },
+  {
+    id: "ntcp_bile_elevator",
+    num: 15,
+    archetype: "Archetype 3 · Bile Elevator",
+    shortName: "NTCP & HBV preS1",
+    pdbs: "7PQG ↔ 8HRX + 7ZYI",
+    morphBadge: "7PQG ↔ 8HRX · 12.5-Å ELEVATOR & preS1",
+    title: "Hepatocyte Bile-Acid Transporter NTCP: Real 12.5-Å Core Elevator & HBV myr-preS1 Pore Blockade",
+    desc: "Kabsch-aligned real 299-residue alternating-access morph between inward human NTCP (PDB 7PQG) and open-pore NTCP bound to the Hepatitis B Virus myr-preS1 lipopeptide (PDB 8HRX, panel TM1/5/6 RMSD 1.71 Å, core elevator shift 12.5 Å) plus real Cholate bile acid & 2× Na⁺ (PDB 7ZYI): emerald bile acid rides the golden Core Elevator down into the hepatocyte before electric-magenta HBV preS1 (and Bulevirtide) plugs straight down into the open tunnel.",
+    pdbUrl: "../models/proto_ntcp_bile_elevator_36f.pdb",
+    mp4: REL_BASE + "proto_ntcp_bile_elevator_pymol_ao.mp4",
+    pse: REL_BASE + "proto_ntcp_bile_elevator_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Hepatocyte NTCP Elevator Rig (7PQG ↔ 8HRX + 7ZYI):</strong> Watch the amber TM2–4/7–9 core elevator slide 12.5 Å against the blue panel domain to deliver emerald Cholate + 2× Na⁺, then watch magenta HBV myr-preS1 jam straight into the open pore.",
+    zoom: 1.06,
+    ep: 2373,
+    epTitle: "Ep 2373 · One Angstrom on the Australia Antigen: HBV Entry, NTCP Elevator & Bulevirtide (48.7 min)",
+    peakSec: 2393,
+    peakMmss: "39:53",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2373_SGOA_26_One_ngstr_m_on_the_Australia_Antigen.m4a",
+    quote: "“...standing right outside the liver cell at NTCP — the bile-acid elevator that Hepatitis B hijacks by plunging its myr-preS1 lipopeptide straight into the open transporter pore...”",
+    cinemaSlug: "showcase_hbv_ntcp_entry_80nm",
+    steps: [
+      { range: [0, 8], jump: 3, label: "Step 1 · Bile Capture", sub: "Cholate + 2× Na⁺ enter 8HRX", img: REL_BASE + "proto_ntcp_bile_elevator_step1_open_bile_na_bind.png", cap: "Open hepatocyte NTCP welcomes emerald Cholate + 2 sky-cyan Na⁺ from blood." },
+      { range: [9, 16], jump: 12, label: "Step 2 · 12.5-Å Slide", sub: "Core elevator shifts to 7PQG", img: REL_BASE + "proto_ntcp_bile_elevator_step2_12a_core_elevator_stroke.png", cap: "Golden TM2–4/7–9 Core Elevator translates 12.5 Å downward past blue panel." },
+      { range: [17, 24], jump: 20, label: "Step 3 · Liver Exit", sub: "Bile acid & Na⁺ enter cytosol", img: REL_BASE + "proto_ntcp_bile_elevator_step3_cytosolic_bile_release.png", cap: "Emerald Cholate + Na⁺ exit cleanly into hepatocyte; elevator resets open." },
+      { range: [25, 35], jump: 29, label: "Step 4 · preS1 Plug", sub: "HBV myr-preS1 jams NTCP pore", img: REL_BASE + "proto_ntcp_bile_elevator_step4_hbv_pres1_pore_block.png", cap: "Magenta 47-aa HBV preS1 lipopeptide plugs the open tunnel, blocking bile acids." }
+    ],
+    legend: [
+      ["#1d4ed8", "NTCP Panel (TM1/5/6)"], ["#f59e0b", "12.5-Å Core Elevator"], ["#f43ff0", "HBV myr-preS1 (8HRX)"],
+      ["#34d399", "Cholate Bile Acid (7ZYI)"], ["#38bdf8", "2× Na⁺ Co-Ions"], ["#d97706", "Hepatocyte Bilayer"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.60}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.80}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#f43ff0", scale: 2.25}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.15}});
+      v.setStyle({resn: "SSB"}, {sphere: {color: "#38bdf8", scale: 2.80}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
+    }
+  },
+  {
+    id: "gsdmd_pyroptosis_pore",
+    num: 16,
+    archetype: "Archetype 4 · Megapore Punch",
+    shortName: "Gasdermin-D Pore",
+    pdbs: "6N9O ↔ 6VFE",
+    morphBadge: "6N9O ↔ 6VFE · 33-SUBUNIT MEGAPORE",
+    title: "Gasdermin-D 33-Subunit Pyroptosis Megapore: Real 40.9-Å β-Hairpin Punch & IL-1β Eruption",
+    desc: "Kabsch-aligned real 33-subunit prepore-to-pore morph built by superimposing auto-inhibited human GSDMD (PDB 6N9O, globular anchor RMSD 1.27 Å) onto all 33 subunits of the human Gasdermin-D transmembrane β-barrel megapore (PDB 6VFE, 215-Å inner lumen) with a 105° cathedral cutaway: golden Caspase-1/4 cleaved C-terminal caps detach, 66 crimson β-hairpin blades plunge 40.9 Å upward through the plasma membrane, blowing open a giant hole for emerald IL-1β pyroptotic eruption.",
+    pdbUrl: "../models/proto_gsdmd_pyroptosis_pore_36f.pdb",
+    mp4: REL_BASE + "proto_gsdmd_pyroptosis_pore_pymol_ao.mp4",
+    pse: REL_BASE + "proto_gsdmd_pyroptosis_pore_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO 33-Subunit Pyroptosis Cathedral (6N9O ↔ 6VFE):</strong> Watch golden auto-inhibitory caps drop away, 66 crimson β-hairpins punch straight upward through the plasma membrane to open a 215-Å lumen, and emerald IL-1β cytokines blast outward.",
+    zoom: 0.94,
+    ep: 1582,
+    epTitle: "Ep 1582 · One Angstrom #02: Gasdermin-D 33-Subunit Pyroptotic β-Barrel Megapore (47.3 min)",
+    peakSec: 1109,
+    peakMmss: "18:29",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Shoulders_One_Angstrom_02_Gasdermin_D_Pyroptotic_Barrel_6N9O_6VFE.m4a",
+    quote: "“...zero IL-1β escapes into the surrounding fluid until Caspase cleaves Gasdermin-D — the 33-subunit β-barrel megapore is the indispensable physical gate of pyroptosis...”",
+    cinemaSlug: "ep1582",
+    steps: [
+      { range: [0, 8], jump: 3, label: "Step 1 · Cap Cleave", sub: "Caspase frees 6N9O prepore ring", img: REL_BASE + "proto_gsdmd_pyroptosis_pore_step1_caspase_cap_release.png", cap: "Golden auto-inhibitory C-terminal caps detach beneath intact plasma membrane." },
+      { range: [9, 19], jump: 14, label: "Step 2 · 66-Blade Punch", sub: "40.9-Å β-hairpins pierce lipid", img: REL_BASE + "proto_gsdmd_pyroptosis_pore_step2_66_hairpin_membrane_punch.png", cap: "33 GSDMD-N subunits unfurl 66 crimson β-hairpins upward into the bilayer." },
+      { range: [20, 27], jump: 24, label: "Step 3 · 215-Å Pore", sub: "6VFE β-barrel blows open hole", img: REL_BASE + "proto_gsdmd_pyroptosis_pore_step3_215a_megapore_open.png", cap: "Lipid center ruptures cleanly, exposing the giant 215-Å 6VFE β-barrel lumen." },
+      { range: [28, 35], jump: 30, label: "Step 4 · IL-1β Burst", sub: "Inflammatory cytokines erupt out", img: REL_BASE + "proto_gsdmd_pyroptosis_pore_step4_il1beta_pyroptosis_burst.png", cap: "Blazing emerald IL-1β cytokines blast straight upward into extracellular space." }
+    ],
+    legend: [
+      ["#1d4ed8", "33-Subunit GSDMD-N Crown"], ["#f43f5e", "66 Transmembrane β-Hairpins"], ["#f59e0b", "Cleaved C-Term Cap (6N9O)"],
+      ["#34d399", "Erupting IL-1β Cytokines"], ["#d97706", "Rupturing Plasma Membrane"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.90}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.75}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.40}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.70}});
+    }
+  },
+  {
+    id: "herg_longqt_block",
+    num: 17,
+    archetype: "Archetype 5 · Cardiac K⁺ Gate",
+    shortName: "hERG Long-QT Block",
+    pdbs: "7CN1 ↔ 8ZYO",
+    morphBadge: "7CN1 ↔ 8ZYO · ASTEMIZOLE LONG-QT PLUG",
+    title: "Cardiac hERG (Kv11.1) Channel: S4 Ratchet, Repolarizing I_Kr Surge & Astemizole Long-QT Block",
+    desc: "Kabsch-aligned real 4-chain tetrameric cryo-EM morph between K⁺-conducting human hERG (PDB 7CN1) and Astemizole-blocked human hERG (PDB 8ZYO, 4-chain pore RMSD 0.92 Å) rotated 45° with a clean front pore window: 27 yellow S4 Arg/Lys positive charges ratchet +8.5 Å upward on cardiac depolarization to open the teal S6 gate and unleash cyan K⁺ repolarization through the TVGFG filter — until electric-magenta Astemizole (XB7) wedges dead-center into the golden Tyr652/Phe656 cavity, choking off I_Kr and causing Long-QT arrhythmia.",
+    pdbUrl: "../models/proto_herg_longqt_block_36f.pdb",
+    mp4: REL_BASE + "proto_herg_longqt_block_pymol_ao.mp4",
+    pse: REL_BASE + "proto_herg_longqt_block_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Cardiac hERG Long-QT Rig (7CN1 ↔ 8ZYO):</strong> Watch yellow S4 gating charges trigger repolarizing cyan K⁺ efflux through the cutaway pore, then watch real 34-atom magenta Astemizole (XB7) slam into the golden Tyr652/Phe656 ring to halt conduction.",
+    zoom: 1.04,
+    ep: 2661,
+    epTitle: "Ep 2661 · When the Heart Forgets How to Reset: hERG, KCNQ1 & Long QT Syndrome (77.1 min)",
+    peakSec: 2316,
+    peakMmss: "38:36",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2661_CHAN_01_When_the_Heart_Forgets_How_to_Reset_Congenital_Long_QT_Syndrom.m4a",
+    quote: "“...now look over at the S4 voltage sensor — it senses the electrical voltage spike of the heartbeat and opens the potassium gate to reset the ventricle, unless a drug plugs the central aromatic cavity...”",
+    cinemaSlug: "ep2661",
+    steps: [
+      { range: [0, 7], jump: 3, label: "Step 1 · Resting (-85 mV)", sub: "S4 Arg down · S6 gate closed", img: REL_BASE + "proto_herg_longqt_block_step1_resting_s4_down.png", cap: "Ventricular resting state: yellow S4 charges sit inward and S6 gate is sealed." },
+      { range: [8, 15], jump: 12, label: "Step 2 · S4 Ratchet", sub: "+8.5-Å depolarization opens S6", img: REL_BASE + "proto_herg_longqt_block_step2_s4_ratchet_s6_open.png", cap: "Cardiac action potential pulls 27 yellow S4 Arg/Lys charges upward, opening S6." },
+      { range: [16, 24], jump: 20, label: "Step 3 · I_Kr Reset", sub: "Cyan K⁺ surges through TVGFG", img: REL_BASE + "proto_herg_longqt_block_step3_cardiac_ikr_repolarization.png", cap: "Continuous cyan K⁺ stream blasts upward to repolarize the heartbeat cleanly." },
+      { range: [25, 35], jump: 29, label: "Step 4 · Long-QT Plug", sub: "Astemizole XB7 jams Tyr652/Phe656", img: REL_BASE + "proto_herg_longqt_block_step4_astemizole_longqt_plug.png", cap: "Magenta Astemizole wedges into the golden aromatic ring, halting K⁺ efflux." }
+    ],
+    legend: [
+      ["#1d4ed8", "hERG VSD/Pore Scaffold"], ["#a855f7", "S4 Voltage Sensors"], ["#fde047", "27× S4 Arg/Lys (+)"],
+      ["#14b8a6", "S6 Activation Gate"], ["#f59e0b", "Tyr652/Phe656 Ring"], ["#22d3ee", "TVGFG Filter & K⁺ Surge"], ["#f43ff0", "Astemizole (8ZYO XB7)"], ["#d97706", "Cardiac Sarcolemma"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.55}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.75}});
+      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 1.95}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.30}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.85}});
+      v.setStyle({chain: "E", resn: ["ARG", "LYS"]}, {sphere: {color: "#fde047", scale: 2.35}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43ff0", scale: 2.65}});
+      v.setStyle({resn: "ION"}, {sphere: {color: "#22d3ee", scale: 3.05}});
+      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
+    }
+  },
+  {
+    id: "cereblon_molecular_glue",
+    num: 18,
+    archetype: "Archetype 6 · Molecular Glue",
+    shortName: "Cereblon Glue",
+    pdbs: "8CVP ↔ 5FQD",
+    morphBadge: "8CVP ↔ 5FQD · 41.5-Å SENSOR SNAP",
+    title: "Cereblon–DDB1 Molecular Glue: Real 41.5-Å Allosteric Sensor Snap, Lenalidomide Tri-Trp Cage & CK1α Capture",
+    desc: "Kabsch-aligned real 340-residue allosteric morph between apo OPEN human Cereblon–DDB1 (PDB 8CVP) and CLOSED Lenalidomide–CK1α complex (PDB 5FQD, CRBN LON-domain RMSD 1.24 Å, max TBD sensor-loop snap 41.5 Å): electric-magenta Lenalidomide (LVY) glides into the golden Tri-Trp cage (Trp380/386/400), snapping the violet Thalidomide-Binding Domain 41.5 Å shut onto cyan LON to sculpt the neo-interface that captures emerald CK1α for E3 ubiquitin degradation.",
+    pdbUrl: "../models/proto_cereblon_molecular_glue_36f.pdb",
+    mp4: REL_BASE + "proto_cereblon_molecular_glue_pymol_ao.mp4",
+    pse: REL_BASE + "proto_cereblon_molecular_glue_mechanism.pse",
+    filmCaption: "<strong>PyMOL AO Cereblon Molecular-Glue Rig (8CVP ↔ 5FQD):</strong> Watch magenta Lenalidomide dock into the golden Tri-Trp pocket, trigger the real 41.5-Å open→closed CRBN clamshell snap, and glue emerald CK1α onto the CRL4^CRBN E3 ligase.",
+    zoom: 0.90,
+    ep: 2134,
+    epTitle: "Ep 2134 · One Angstrom at Frances Kelsey's 1960 Stand: Thalidomide, Cereblon & Molecular Glues (65.2 min)",
+    peakSec: 1583,
+    peakMmss: "26:23",
+    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2134_HP_226_One_ngstr_m_at_Frances_Kelseys_1960_Stand_Cereblon_Molecular_Glues.m4a",
+    quote: "“...Cereblon's tri-tryptophan cage grips the glutarimide ring of thalidomide and lenalidomide, snapping the sensor loop shut to create a composite molecular-glue surface that recruits CK1α and IKZF1...”",
+    cinemaSlug: "showcase_cereblon_molecular_glue_80nm",
+    steps: [
+      { range: [0, 8], jump: 3, label: "Step 1 · Apo Open", sub: "8CVP TBD splayed 41.5 Å open", img: REL_BASE + "proto_cereblon_molecular_glue_step1_apo_open_8cvp_crbn.png", cap: "Apo open Cereblon cannot bind CK1α; magenta Lenalidomide approaches pocket." },
+      { range: [9, 17], jump: 13, label: "Step 2 · Tri-Trp Dock", sub: "Lenalidomide enters Trp380/386/400", img: REL_BASE + "proto_cereblon_molecular_glue_step2_lenalidomide_tritrp_dock.png", cap: "Electric-magenta Lenalidomide (LVY) seats tightly inside the golden Tri-Trp cage." },
+      { range: [18, 25], jump: 22, label: "Step 3 · 41.5-Å Snap", sub: "8CVP → 5FQD clamshell closes", img: REL_BASE + "proto_cereblon_molecular_glue_step3_41a_allosteric_snap.png", cap: "Violet TBD + sensor loop snap 41.5 Å closed onto cyan LON, creating glue face." },
+      { range: [26, 35], jump: 30, label: "Step 4 · CK1α Glue", sub: "Neo-substrate locked for Ub tag", img: REL_BASE + "proto_cereblon_molecular_glue_step4_ck1a_neosubstrate_capture.png", cap: "Emerald CK1α locks cleanly onto the composite CRBN + Lenalidomide interface." }
+    ],
+    legend: [
+      ["#1e40af", "DDB1 E3 Ligase Scaffold"], ["#06b6d4", "CRBN LON Domain"], ["#a855f7", "41.5-Å CRBN TBD Sensor"],
+      ["#facc15", "Tri-Trp Cage (380/386/400)"], ["#f43ff0", "Lenalidomide Glue (LVY)"], ["#34d399", "CK1α Neo-Substrate (5FQD)"]
+    ],
+    applyStyle(v) {
+      v.setStyle({}, {});
+      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.75}});
+      v.setStyle({chain: "F"}, {sphere: {color: "#06b6d4", scale: 1.75}});
+      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.85}});
+      v.setStyle({chain: "D"}, {sphere: {color: "#facc15", scale: 2.35}});
+      v.setStyle({chain: "B"}, {sphere: {color: "#f43ff0", scale: 2.75}});
+      v.setStyle({chain: "C"}, {sphere: {color: "#34d399", scale: 1.75}});
+    }
   }
 ];
 
@@ -953,7 +1211,7 @@ function pauseLoop() {
 function renderSwitcher() {
   const nav = document.getElementById("mechSwitcher");
   nav.innerHTML = MECHANISMS.map(m => `
-    <button class="mech-tab ${m.num > 6 ? "wave2" : ""} ${m.id === activeMech.id ? "active" : ""}" data-id="${m.id}">
+    <button class="mech-tab ${m.num > 12 ? "wave3" : m.num > 6 ? "wave2" : ""} ${m.id === activeMech.id ? "active" : ""}" data-id="${m.id}">
       <div class="arch-num"><span>#${m.num} · Ep ${m.ep}</span><span>${m.pdbs}</span></div>
       <div class="arch-title">${m.shortName}</div>
       <div class="arch-sub">${m.archetype.replace(/^Archetype \d+ · /, "")}</div>
