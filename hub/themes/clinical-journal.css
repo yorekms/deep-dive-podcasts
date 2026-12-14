@@ -1,0 +1,713 @@
+/*!
+ * Deep Dive Podcast Network — Crisp Clinical Journal / NEJM Paper Theme
+ * Opt-in editorial theme (activated via `theme: "clinical-journal"` in hub JSON).
+ * Matches the calm, book-typeset aesthetic of Behind the Order Sheet (Vols. 0–9)
+ * with pure white paper, soft alabaster canvas, deep editorial navy ink,
+ * muted slate-blue rules, and Source Serif 4 + Source Sans 3 typography.
+ */
+
+html.crp-theme-journal {
+  --cj-canvas: #F6F8FA;
+  --cj-paper: #FFFFFF;
+  --cj-subtle: #F8FAFC;
+  --cj-navy: #132642;
+  --cj-blue: #1D4E89;
+  --cj-teal: #1A6B72;
+  --cj-ochre: #8C5A22;
+  --cj-ink: #1F2937;
+  --cj-muted: #526277;
+  --cj-rule: #D8E0EA;
+  --cj-rule-soft: #E7EDF4;
+  --cj-serif: 'Source Serif 4', Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  --cj-sans: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--cj-canvas) !important;
+  color: var(--cj-ink) !important;
+}
+
+html.crp-theme-journal body {
+  background-color: var(--cj-canvas) !important;
+  background-image: none !important;
+  color: var(--cj-ink) !important;
+  font-family: var(--cj-sans) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Remove Carrd dark emerald gradient & textured bg.gif overlay */
+html.crp-theme-journal body::before {
+  background-image: none !important;
+  background-color: var(--cj-canvas) !important;
+}
+
+html.crp-theme-journal .site-wrapper {
+  background: transparent !important;
+}
+
+html.crp-theme-journal .site-main > .inner,
+html.crp-theme-journal #main > .inner {
+  width: min(96vw, 1280px) !important;
+  max-width: 1280px !important;
+  padding: 26px 26px 148px 26px !important;
+}
+
+/* ---------- Academic Colophon Bar (Author Credentials) ---------- */
+html.crp-theme-journal #crp-author-cred-box {
+  background: var(--cj-paper) !important;
+  border: 1px solid var(--cj-rule) !important;
+  border-left: 3px solid var(--cj-navy) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 1px 2px rgba(19, 38, 66, 0.04) !important;
+  backdrop-filter: none !important;
+  max-width: 100% !important;
+  padding: 9px 16px !important;
+  margin-bottom: 10px !important;
+  font-family: var(--cj-sans) !important;
+}
+html.crp-theme-journal #crp-author-cred-box span {
+  color: var(--cj-muted) !important;
+}
+html.crp-theme-journal #crp-author-cred-box > div:first-child > span:first-child {
+  font-family: var(--cj-serif) !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: var(--cj-navy) !important;
+}
+html.crp-theme-journal #crp-author-cred-box a.crp-hub-pill {
+  background: var(--cj-subtle) !important;
+  color: var(--cj-navy) !important;
+  border: 1px solid var(--cj-rule) !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+html.crp-theme-journal #crp-author-cred-box a.crp-hub-pill:hover {
+  background: #EDF2F8 !important;
+  border-color: var(--cj-blue) !important;
+  color: var(--cj-blue) !important;
+  box-shadow: none !important;
+}
+
+/* ---------- Network Directory Bar (#crp-top-hub-nav) ---------- */
+html.crp-theme-journal #crp-top-hub-nav {
+  background: var(--cj-paper) !important;
+  border: 1px solid var(--cj-rule) !important;
+  border-radius: 6px !important;
+  box-shadow: 0 1px 2px rgba(19, 38, 66, 0.04) !important;
+  backdrop-filter: none !important;
+  max-width: 100% !important;
+  padding: 10px 14px !important;
+  margin-bottom: 24px !important;
+  font-family: var(--cj-sans) !important;
+}
+html.crp-theme-journal #crp-top-hub-nav > div:nth-child(2) {
+  border-top: 1px solid var(--cj-rule-soft) !important;
+  margin-top: 9px !important;
+  padding-top: 8px !important;
+}
+html.crp-theme-journal #crp-top-hub-nav span {
+  color: var(--cj-muted) !important;
+}
+html.crp-theme-journal #crp-top-hub-nav a.crp-hub-pill {
+  background: var(--cj-subtle) !important;
+  color: #2B3F59 !important;
+  border: 1px solid var(--cj-rule) !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+}
+html.crp-theme-journal #crp-top-hub-nav a.crp-hub-pill:hover {
+  background: #EDF2F8 !important;
+  border-color: var(--cj-blue) !important;
+  color: var(--cj-navy) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+html.crp-theme-journal #crp-top-hub-nav a.crp-hub-pill[data-nav-target="medical-testing"] {
+  background: var(--cj-navy) !important;
+  color: #FFFFFF !important;
+  border-color: var(--cj-navy) !important;
+  font-weight: 700 !important;
+}
+html.crp-theme-journal #crp-top-hub-nav a[href*="resonance"] {
+  background: #EAF2FA !important;
+  color: var(--cj-blue) !important;
+  border: 1px solid #BCD2EA !important;
+  font-weight: 700 !important;
+}
+html.crp-theme-journal #crp-top-hub-nav a[href*="resonance"]:hover {
+  background: var(--cj-blue) !important;
+  color: #FFFFFF !important;
+  border-color: var(--cj-blue) !important;
+}
+html.crp-theme-journal #crp-open-rss-modal-btn {
+  background: var(--cj-navy) !important;
+  color: #FFFFFF !important;
+  border: 1px solid var(--cj-navy) !important;
+  font-weight: 700 !important;
+}
+html.crp-theme-journal #crp-open-rss-modal-btn:hover {
+  background: var(--cj-blue) !important;
+  border-color: var(--cj-blue) !important;
+}
+
+/* ---------- NEJM / Clinical Journal Masthead (#text02 & #text08) ---------- */
+html.crp-theme-journal #text02 {
+  font-family: var(--cj-serif) !important;
+  font-size: clamp(2rem, 3.6vw, 2.75rem) !important;
+  font-weight: 700 !important;
+  color: var(--cj-navy) !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.12 !important;
+  text-align: center !important;
+  padding-top: 18px !important;
+  margin: 0 auto 8px auto !important;
+  border-top: 3px double var(--cj-navy) !important;
+  text-shadow: none !important;
+}
+html.crp-theme-journal #text02::before {
+  content: "CLINICAL DIAGNOSTICS & ONE MEDICINE ARCHIVE";
+  display: block;
+  font-family: var(--cj-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cj-blue);
+  margin-bottom: 8px;
+}
+html.crp-theme-journal #text08 {
+  font-family: var(--cj-serif) !important;
+  font-style: italic !important;
+  font-size: 16.5px !important;
+  font-weight: 400 !important;
+  color: var(--cj-muted) !important;
+  opacity: 1 !important;
+  text-align: center !important;
+  max-width: 780px !important;
+  margin: 0 auto 22px auto !important;
+  padding-bottom: 18px !important;
+  border-bottom: 1px solid var(--cj-rule) !important;
+  line-height: 1.5 !important;
+}
+
+/* ---------- Companion 10-Book Monograph Shelf (banner_html) ---------- */
+html.crp-theme-journal .cj-monograph {
+  background: var(--cj-paper);
+  border: 1px solid var(--cj-rule);
+  border-top: 3px solid var(--cj-navy);
+  border-radius: 8px;
+  padding: 20px 22px 18px 22px;
+  margin: 0 auto 20px auto;
+  box-shadow: 0 2px 10px rgba(19, 38, 66, 0.04);
+  font-family: var(--cj-sans);
+  color: var(--cj-ink);
+  text-align: left;
+}
+html.crp-theme-journal .cj-mono-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 18px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--cj-rule-soft);
+}
+html.crp-theme-journal .cj-mono-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--cj-blue);
+  margin-bottom: 4px;
+}
+html.crp-theme-journal .cj-mono-title {
+  font-family: var(--cj-serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--cj-navy);
+  line-height: 1.2;
+  margin: 0 0 5px 0;
+}
+html.crp-theme-journal .cj-mono-sub {
+  font-size: 13.5px;
+  color: var(--cj-muted);
+  line-height: 1.48;
+  max-width: 680px;
+  margin: 0;
+}
+html.crp-theme-journal .cj-mono-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+html.crp-theme-journal .cj-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+  border: 1px solid var(--cj-rule);
+  background: var(--cj-subtle);
+  color: var(--cj-navy) !important;
+  transition: background 0.14s ease, border-color 0.14s ease;
+  white-space: nowrap;
+}
+html.crp-theme-journal .cj-btn:hover {
+  background: #EDF2F8;
+  border-color: var(--cj-blue);
+}
+html.crp-theme-journal .cj-btn.primary {
+  background: var(--cj-navy);
+  border-color: var(--cj-navy);
+  color: #FFFFFF !important;
+}
+html.crp-theme-journal .cj-btn.primary:hover {
+  background: var(--cj-blue);
+  border-color: var(--cj-blue);
+}
+html.crp-theme-journal .cj-btn.animal {
+  background: #FAF6EE;
+  border-color: #D8C4A0;
+  color: #6B4416 !important;
+}
+html.crp-theme-journal .cj-btn.animal:hover {
+  background: #F4EBDC;
+  border-color: var(--cj-ochre);
+}
+html.crp-theme-journal .cj-vol-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+@media (max-width: 1080px) {
+  html.crp-theme-journal .cj-vol-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  html.crp-theme-journal .cj-vol-grid {
+    grid-template-columns: 1fr;
+  }
+}
+html.crp-theme-journal .cj-vol-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 9px 11px;
+  border-radius: 5px;
+  border: 1px solid var(--cj-rule-soft);
+  border-left: 3px solid var(--cj-blue);
+  background: #FAFBFD;
+  text-decoration: none !important;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+html.crp-theme-journal .cj-vol-card:hover {
+  background: #F0F5FA;
+  border-color: var(--cj-blue);
+}
+html.crp-theme-journal .cj-vol-card.vol-flagship {
+  border-left-color: var(--cj-navy);
+  background: #F4F7FB;
+}
+html.crp-theme-journal .cj-vol-card.vol-animal {
+  border-left-color: var(--cj-ochre);
+  background: #FCF9F2;
+}
+html.crp-theme-journal .cj-vol-card.vol-animal:hover {
+  background: #F6EFE0;
+  border-color: var(--cj-ochre);
+}
+html.crp-theme-journal .cj-vol-num {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cj-muted);
+}
+html.crp-theme-journal .cj-vol-name {
+  font-family: var(--cj-serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cj-navy);
+  line-height: 1.25;
+}
+html.crp-theme-journal .cj-vol-meta {
+  font-size: 11px;
+  color: var(--cj-muted);
+  margin-top: 2px;
+}
+html.crp-theme-journal .cj-mono-foot {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid var(--cj-rule-soft);
+  font-size: 12px;
+  color: var(--cj-muted);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+
+/* ---------- Filter Bar & Search Input ---------- */
+html.crp-theme-journal #crp-curated-audio-hub {
+  font-family: var(--cj-sans) !important;
+}
+html.crp-theme-journal #crp-episode-filter-bar {
+  background: var(--cj-paper) !important;
+  border: 1px solid var(--cj-rule) !important;
+  border-radius: 8px !important;
+  backdrop-filter: none !important;
+  box-shadow: 0 1px 3px rgba(19, 38, 66, 0.04) !important;
+  padding: 12px 14px !important;
+  margin-bottom: 18px !important;
+}
+html.crp-theme-journal .crp-sec-pill {
+  background: var(--cj-subtle) !important;
+  color: #2B3F59 !important;
+  border: 1px solid var(--cj-rule) !important;
+  font-family: var(--cj-sans) !important;
+  font-weight: 600 !important;
+  font-size: 11.8px !important;
+  padding: 5px 11px !important;
+  box-shadow: none !important;
+}
+html.crp-theme-journal .crp-sec-pill:hover {
+  border-color: var(--cj-blue) !important;
+  color: var(--cj-navy) !important;
+  background: #EDF2F8 !important;
+}
+html.crp-theme-journal .crp-sec-pill.active {
+  background: var(--cj-navy) !important;
+  color: #FFFFFF !important;
+  border-color: var(--cj-navy) !important;
+  box-shadow: none !important;
+}
+html.crp-theme-journal .crp-done-pill {
+  background: #F0F9F4 !important;
+  border: 1px solid #B7DEC8 !important;
+  color: #166534 !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+html.crp-theme-journal .crp-done-pill:hover {
+  background: #DCFCE7 !important;
+  border-color: #15803D !important;
+  color: #14532D !important;
+}
+html.crp-theme-journal .crp-done-pill.active {
+  background: #166534 !important;
+  border-color: #166534 !important;
+  color: #FFFFFF !important;
+}
+html.crp-theme-journal #crp-episode-filter-bar a.crp-sec-pill {
+  background: #F5F8FC !important;
+  color: var(--cj-blue) !important;
+  border: 1px solid #C6D8EC !important;
+}
+html.crp-theme-journal #crp-episode-filter-bar a.crp-sec-pill:hover {
+  background: var(--cj-blue) !important;
+  color: #FFFFFF !important;
+  border-color: var(--cj-blue) !important;
+}
+html.crp-theme-journal #crp-ep-search {
+  background: #FFFFFF !important;
+  color: var(--cj-navy) !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 6px !important;
+  font-family: var(--cj-sans) !important;
+  font-size: 13px !important;
+  padding: 6px 11px !important;
+}
+html.crp-theme-journal #crp-ep-search::placeholder {
+  color: #7B8A9E !important;
+}
+html.crp-theme-journal #crp-ep-search:focus {
+  border-color: var(--cj-blue) !important;
+  box-shadow: 0 0 0 2px rgba(29, 78, 137, 0.14) !important;
+}
+
+/* Format Legend Bar */
+html.crp-theme-journal .crp-fmt-bar {
+  border-top: 1px solid var(--cj-rule-soft) !important;
+  color: var(--cj-muted) !important;
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+}
+html.crp-theme-journal .crp-fmt-bar > span {
+  color: var(--cj-muted) !important;
+}
+html.crp-theme-journal .crp-fmt-pill {
+  background: var(--cj-subtle) !important;
+  border: 1px solid var(--cj-rule) !important;
+  color: #334155 !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+html.crp-theme-journal .crp-fmt-pill:hover {
+  border-color: var(--cj-blue) !important;
+  color: var(--cj-navy) !important;
+  background: #EDF2F8 !important;
+}
+html.crp-theme-journal .crp-fmt-pill.active {
+  background: var(--cj-navy) !important;
+  color: #FFFFFF !important;
+  border-color: var(--cj-navy) !important;
+  box-shadow: none !important;
+}
+
+/* Cross-Hub Network Search Results */
+html.crp-theme-journal #crp-net-search-wrap > div {
+  background: var(--cj-paper) !important;
+  border: 1px solid var(--cj-rule) !important;
+  border-left: 3px solid var(--cj-blue) !important;
+  color: var(--cj-ink) !important;
+}
+html.crp-theme-journal #crp-net-search-wrap span {
+  color: var(--cj-navy) !important;
+}
+
+/* ---------- Journal Section Headings & Episode Grid ---------- */
+html.crp-theme-journal .crp-curated-sec {
+  margin-top: 22px !important;
+}
+html.crp-theme-journal .crp-curated-sec > div:first-child {
+  border-bottom: 1.5px solid var(--cj-navy) !important;
+  padding-bottom: 7px !important;
+  margin: 0 0 12px 0 !important;
+}
+html.crp-theme-journal .crp-curated-sec > div:first-child h2 {
+  font-family: var(--cj-serif) !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  color: var(--cj-navy) !important;
+  letter-spacing: -0.01em !important;
+}
+html.crp-theme-journal .crp-curated-sec > div:first-child span {
+  color: var(--cj-muted) !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+}
+
+html.crp-theme-journal .crp-ep-grid {
+  gap: 11px 14px !important;
+  margin: 0 0 24px 0 !important;
+}
+html.crp-theme-journal .crp-ep-btn {
+  background: var(--cj-paper) !important;
+  border: 1px solid var(--cj-rule) !important;
+  border-radius: 7px !important;
+  box-shadow: 0 1px 2px rgba(19, 38, 66, 0.04) !important;
+  backdrop-filter: none !important;
+  color: var(--cj-ink) !important;
+  padding: 12px 14px !important;
+  gap: 5px !important;
+}
+html.crp-theme-journal .crp-ep-btn:hover {
+  background: #FAFBFD !important;
+  border-color: var(--cj-blue) !important;
+  box-shadow: 0 4px 12px rgba(19, 38, 66, 0.08) !important;
+  transform: translateY(-1px) !important;
+}
+html.crp-theme-journal .crp-ep-ico {
+  background: #EDF3FA !important;
+  color: var(--cj-blue) !important;
+  border: 1px solid #C5D8ED !important;
+  width: 20px !important;
+  height: 20px !important;
+  font-size: 8.5px !important;
+}
+html.crp-theme-journal .crp-ep-lbl {
+  font-family: var(--cj-serif) !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: var(--cj-navy) !important;
+  line-height: 1.32 !important;
+}
+html.crp-theme-journal .crp-ep-sub {
+  font-family: var(--cj-sans) !important;
+  font-size: 12.6px !important;
+  font-weight: 400 !important;
+  color: var(--cj-muted) !important;
+  line-height: 1.45 !important;
+  padding-left: 29px !important;
+}
+
+/* Refined Light-Paper Episode Badges (High Contrast on White) */
+html.crp-theme-journal .crp-ep-tag {
+  background: #F1F5F9 !important;
+  color: #334155 !important;
+  border: 1px solid #CBD5E1 !important;
+  font-weight: 700 !important;
+  font-size: 10px !important;
+}
+html.crp-theme-journal .crp-ep-tag[data-kind="one-medicine"] {
+  background: #EDF4FB !important;
+  color: #1B4F72 !important;
+  border-color: #BDD5EC !important;
+}
+html.crp-theme-journal .crp-ep-tag[data-kind="clinical-cluster"] {
+  background: #FDF7EB !important;
+  color: #8A5A19 !important;
+  border-color: #E7D2A8 !important;
+}
+html.crp-theme-journal .crp-ep-tag[data-kind="shoulders-of-giants"] {
+  background: #FAF5EB !important;
+  color: #7C4D16 !important;
+  border-color: #E0CCA5 !important;
+}
+html.crp-theme-journal .crp-ep-tag[data-kind="one-angstrom"] {
+  background: #ECF6F6 !important;
+  color: #165B63 !important;
+  border-color: #B4D7DA !important;
+}
+html.crp-theme-journal .crp-ep-tag[data-kind="one-angstrom-giants"] {
+  background: #F8F0F4 !important;
+  color: #7D2E54 !important;
+  border-color: #DFC0D0 !important;
+}
+html.crp-theme-journal .crp-ep-tag[data-kind="debate"] {
+  background: #F3EFFA !important;
+  color: #54338A !important;
+  border-color: #D2C3EB !important;
+}
+html.crp-theme-journal .crp-ep-tag[data-kind="enhancement"] {
+  background: #FDF2F2 !important;
+  color: #8C2626 !important;
+  border-color: #E6C3C3 !important;
+}
+html.crp-theme-journal .crp-ep-tag[data-kind="vice"] {
+  background: #F3F7EC !important;
+  color: #46611C !important;
+  border-color: #C7D8AA !important;
+}
+html.crp-theme-journal .crp-paired-debate-card {
+  background: #FBF9FF !important;
+  border-left: 3px solid #6D48A8 !important;
+}
+html.crp-theme-journal .crp-paired-line {
+  color: #54338A !important;
+  padding-left: 29px !important;
+}
+html.crp-theme-journal .crp-ep-chk {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+}
+html.crp-theme-journal .crp-ep-chk:hover {
+  border-color: #166534 !important;
+  color: #166534 !important;
+  background: #F0FDF4 !important;
+}
+html.crp-theme-journal .crp-inprog-card {
+  background: #FFFDF7 !important;
+  border-left: 3px solid #B7791F !important;
+}
+html.crp-theme-journal .crp-done-card {
+  background: #F4FAF6 !important;
+  border-color: #B7DEC8 !important;
+  border-left: 3px solid #166534 !important;
+}
+html.crp-theme-journal .crp-done-card .crp-ep-lbl {
+  color: #334155 !important;
+}
+html.crp-theme-journal .crp-done-card .crp-ep-sub {
+  color: #64748B !important;
+}
+html.crp-theme-journal .crp-done-card .crp-ep-chk {
+  background: #166534 !important;
+  border-color: #166534 !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+html.crp-theme-journal .crp-playing-card {
+  background: #F0F6FC !important;
+  border-color: var(--cj-blue) !important;
+  box-shadow: 0 0 0 2px rgba(29, 78, 137, 0.22), 0 4px 12px rgba(19, 38, 66, 0.08) !important;
+}
+
+/* ---------- Editorial Navy Floating Audio Console ---------- */
+html.crp-theme-journal #carrd-resonance-player {
+  background: #132642 !important;
+  border: 1px solid #2A4365 !important;
+  border-top: 3px solid #5A8AC2 !important;
+  box-shadow: 0 18px 44px rgba(19, 38, 66, 0.34) !important;
+  border-radius: 12px !important;
+  font-family: var(--cj-sans) !important;
+}
+html.crp-theme-journal #crp-title {
+  font-family: var(--cj-serif) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+html.crp-theme-journal #crp-play-btn {
+  background: #FFFFFF !important;
+  color: #132642 !important;
+  box-shadow: none !important;
+}
+html.crp-theme-journal #crp-transcript-btn {
+  background: #FFFFFF !important;
+  color: #132642 !important;
+  box-shadow: none !important;
+}
+html.crp-theme-journal #crp-native-wrap {
+  background: #0D1B30 !important;
+  border-color: #243B5A !important;
+}
+
+/* ---------- Clean Light-Paper RSS Modal ---------- */
+html.crp-theme-journal #crp-rss-modal {
+  background: rgba(19, 38, 66, 0.56) !important;
+}
+html.crp-theme-journal #crp-rss-modal > div {
+  background: var(--cj-paper) !important;
+  border: 1px solid var(--cj-rule) !important;
+  border-top: 4px solid var(--cj-navy) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 22px 54px rgba(19, 38, 66, 0.24) !important;
+  color: var(--cj-ink) !important;
+  font-family: var(--cj-sans) !important;
+}
+html.crp-theme-journal #crp-rss-modal h3 {
+  font-family: var(--cj-serif) !important;
+  color: var(--cj-navy) !important;
+}
+html.crp-theme-journal #crp-rss-modal p {
+  color: var(--cj-muted) !important;
+}
+html.crp-theme-journal #crp-rss-modal > div > div:nth-child(3),
+html.crp-theme-journal #crp-rss-modal > div > div:nth-child(4) {
+  background: var(--cj-subtle) !important;
+  border: 1px solid var(--cj-rule) !important;
+}
+html.crp-theme-journal #crp-rss-modal input[readonly] {
+  background: #FFFFFF !important;
+  border-color: var(--cj-rule) !important;
+  color: var(--cj-muted) !important;
+}
+html.crp-theme-journal #crp-rss-modal-close {
+  background: var(--cj-subtle) !important;
+  border-color: var(--cj-rule) !important;
+  color: var(--cj-navy) !important;
+}
+html.crp-theme-journal #crp-rss-modal .crp-ctrl-btn {
+  background: #FFFFFF !important;
+  border-color: var(--cj-rule) !important;
+  color: var(--cj-navy) !important;
+}
+html.crp-theme-journal #crp-rss-modal .crp-ctrl-btn:hover {
+  border-color: var(--cj-blue) !important;
+  background: #EDF2F8 !important;
+}
+
+@media (max-width: 780px) {
+  html.crp-theme-journal .site-main > .inner,
+  html.crp-theme-journal #main > .inner {
+    padding: 18px 14px 145px 14px !important;
+  }
+  html.crp-theme-journal .cj-monograph {
+    padding: 15px 14px;
+  }
+}
