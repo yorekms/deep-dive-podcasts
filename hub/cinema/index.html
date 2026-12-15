@@ -1712,15 +1712,22 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
   }
 }
 
+function resolveCinemaAsset(u, hero) {
+  if (!u) return "";
+  if (/^https?:\/\//i.test(u)) return u;
+  const base = (hero && hero.releaseBase) || CONFIG.releaseBase;
+  return `${base}/${u}`;
+}
+
 function syncVideoLayer() {
   if (RENDER_MODE !== "mp4") return;
   const st = HERO.stages.find(s => s.id === ACTIVE_STAGE_ID);
   if (st) {
     ambientVid.classList.add("hidden-vid");
     stageVid.classList.remove("hidden-vid");
-    const targetSrc = `${CONFIG.releaseBase}/${st.video}`;
+    const targetSrc = resolveCinemaAsset(st.video, HERO);
     if (stageVid.src !== targetSrc) {
-      stageVid.poster = `${CONFIG.releaseBase}/${st.poster}`;
+      stageVid.poster = resolveCinemaAsset(st.poster, HERO);
       stageVid.src = targetSrc;
       stageVid.play().catch(() => {});
     }
@@ -1753,7 +1760,7 @@ async function loadHero(hero) {
     ? `<a class="chip-link" href="../?hub=${hero.hub}">← ${hero.hubTitle} (Ep ${hero.ep})</a>`
     : `<span class="chip-link">🧬 ${hero.hubTitle}</span>`;
   const pseChip = hero.pse
-    ? `<a class="chip-link" href="${CONFIG.releaseBase}/${hero.pse}" download>🧪 Download PyMOL .pse</a>`
+    ? `<a class="chip-link" href="${resolveCinemaAsset(hero.pse, hero)}" download>🧪 Download PyMOL .pse</a>`
     : (hero._atlasRec && hero._atlasRec.pmid
         ? `<a class="chip-link" href="https://pubmed.ncbi.nlm.nih.gov/${hero._atlasRec.pmid}/" target="_blank" rel="noopener">📄 PubMed PMID ${hero._atlasRec.pmid}</a>`
         : "");
@@ -1771,8 +1778,8 @@ async function loadHero(hero) {
 
   // Preload ambient Stage 0 video for MP4 toggle (only for full Cinema heroes)
   if (!isAdhoc && hero.ambientVideo) {
-    ambientVid.poster = `${CONFIG.releaseBase}/${hero.ambientPoster}`;
-    ambientVid.src = `${CONFIG.releaseBase}/${hero.ambientVideo}`;
+    ambientVid.poster = resolveCinemaAsset(hero.ambientPoster, hero);
+    ambientVid.src = resolveCinemaAsset(hero.ambientVideo, hero);
   }
 
   // Load audio ONLY when running standalone (in embed mode, parent Carrd player owns audio!)
@@ -1904,7 +1911,7 @@ function renderStageStrip() {
     card.className = "stage-card";
     card.dataset.stageId = st.id;
     const thumbHtml = st.poster
-      ? `<img class="stage-thumb" src="${CONFIG.releaseBase}/${st.poster}" alt="${st.title}" loading="lazy" />`
+      ? `<img class="stage-thumb" src="${resolveCinemaAsset(st.poster, HERO)}" alt="${st.title}" loading="lazy" />`
       : "";
     const timeLbl = HERO._isAdhocPdb ? "Live RCSB 3D" : `${fmt(st.start)} – ${fmt(st.end)}`;
     card.innerHTML = `
