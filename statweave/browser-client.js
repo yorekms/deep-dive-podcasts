@@ -10,7 +10,7 @@
   var memVerifiedModel = '';
   var origFetch = window.fetch.bind(window);
 
-  var worker = new Worker('./pyodide-worker.js?v=106');
+  var worker = new Worker('./pyodide-worker.js?v=107');
   var seq = 1;
   var pending = new Map();
   var engineReady = false;
@@ -169,6 +169,15 @@
     return btoa(chunks.join(''));
   }
 
+  // Folder studies use the local Python worker even when an API model is selected.
+  window.statweaveClampRequest = async function (action, body, bytes) {
+    var payload = {method: 'POST', path: '/api/clampflow/' + action, body: body || {}};
+    if (bytes) payload.file = {base64: arrayBufferToBase64(bytes)};
+    var result = await callWorker(payload);
+    if (result.kind === 'error') throw new Error(result.detail);
+    return result.data;
+  };
+
   function base64ToUint8Array(b64) {
     var bin = atob(b64);
     var out = new Uint8Array(bin.length);
@@ -233,7 +242,7 @@
     }
     if (method === 'GET' && cleanPath === '/api/r_datasets' && !engineReady) {
       try {
-        var idxResp = await origFetch('./r_datasets_index.json?v=106');
+        var idxResp = await origFetch('./r_datasets_index.json?v=107');
         if (idxResp.ok) return idxResp;
       } catch (e) {}
     }

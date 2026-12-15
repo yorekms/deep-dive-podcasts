@@ -1,0 +1,89 @@
+#cf {
+  width: min(1280px, 97vw); max-width: none; height: min(920px, 95dvh); max-height: none;
+  margin: auto; padding: 0; color: #18332f; background: #f5f8f5; border: 1px solid #ceded5;
+  border-radius: 18px; box-shadow: 0 20px 72px #092c2855; font-size: 14px; line-height: 1.48;
+}
+#cf[open] { display: flex; flex-direction: column; }
+#cf::backdrop { background: #0c272a99; }
+#cf [hidden] { display: none !important; }
+#cf h2, #cf p { margin: 0; }
+#cf h2 { font-size: 22px; font-weight: 650; letter-spacing: -.5px; }
+#cf small, #cf footer { color: #496862; font-size: 12px; }
+#cf header, #cf .cf-heading, #cf .cf-actions {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+}
+#cf header { padding: 14px 22px; background: white; border-bottom: 1px solid #dce7df; }
+#cf header small { color: var(--teal); font-weight: 700; letter-spacing: 1.6px; font-size: 10px; }
+#cf footer { padding: 10px 18px 12px; }
+#cf button, #cf input, #cf select, #cf textarea {
+  border: 1px solid #c6d7ce; border-radius: 7px; color: inherit; font: inherit;
+  background: white; padding: 7px 10px; margin: 0; min-height: 34px;
+}
+#cf button { font-size: 13px; cursor: pointer; font-weight: 600; }
+#cf button:disabled { opacity: .48; cursor: default; }
+#cf button:hover:enabled, #cf button[aria-pressed=true] { background: #e1efe8; color: #0d5a49; border-color: #8bb6a5; }
+#cf button.cf-primary, #cf #cf-save, #cf #cf-prompts button:first-child:not(:only-child) { background: #12624f; color: white; border-color: #12624f; }
+#cf button.cf-primary:hover:enabled, #cf #cf-save:hover:enabled { background: #104b40; }
+#cf :focus-visible { outline: 2px solid #187c68; outline-offset: 1px; }
+#cf-start {
+  flex: 1; display: grid; place-items: center; text-align: center; background: white;
+  border: 2px dashed #a2c5b6; border-radius: 12px; margin: 16px 16px 0; padding: 24px; color: #136251;
+}
+#cf-start div { max-width: 520px; }
+#cf-start h2 { color: #142d2a; margin-top: 12px; font-size: 26px; }
+#cf #cf-start p { margin: 14px auto; color: #4f675f; font-size: 15px; }
+#cf #cf-start p:last-child { font-size: 13px; }
+#cf #cf-browse { padding: 10px 16px; }
+#cf-status { background: #e1eee7; color: #104e41; padding: 8px 18px; overflow-wrap: anywhere; }
+#cf-status.cf-error { background: #fff1d2; color: #80370a; }
+#cf-study { display: grid; grid-template-columns: minmax(315px, 36%) 1fr; min-height: 0; flex: 1; gap: 12px; padding: 12px 14px 0; }
+#cf-study section {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 12px;
+  background: white; border: 1px solid #d8e5da; overflow: hidden;
+}
+#cf-study section > .cf-heading { padding: 12px 15px; border-bottom: 1px solid #e1eae5; min-height: 60px; }
+#cf-log { overflow: auto; flex: 1; padding: 16px; scrollbar-gutter: stable; }
+#cf-log div + div { margin-top: 17px; }
+#cf-log small { font-weight: 700; color: #11614f; }
+#cf-log p { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 3px; }
+#cf-log .cf-student { background: #eaf4ee; border-radius: 10px; padding: 9px 13px; margin-left: 12%; }
+#cf-form { margin: 10px; padding: 8px; border: 1px solid #b6cfc3; border-radius: 10px; }
+#cf #cf-input { width: 100%; resize: vertical; border: none; padding: 5px; max-height: 160px; }
+#cf #cf-input:focus { outline: none; }
+#cf-form:focus-within { box-shadow: 0 0 0 2px #478873; }
+#cf-prompts { padding: 6px 10px 0; display: flex; gap: 5px; flex-wrap: wrap; }
+#cf #cf-prompts > * { max-width: 100%; font-size: 12px; min-height: 30px; padding: 4px 7px; }
+#cf-map, #cf-result { padding: 14px; min-height: 0; flex: 1; }
+#cf-map { display: flex; flex-direction: column; gap: 8px; }
+#cf-instructions, #cf-map-state, #cf-caption { font-size: 13px; color: #4c6059; }
+#cf-notes { padding: 6px 10px; background: #fff6de; color: #7e3c0e; border-radius: 6px; font-size: 13px; max-height: 25%; overflow: auto; flex-shrink: 0; }
+#cf-notes summary { font-weight: bold; cursor: pointer; }
+#cf-notes ul { padding-left: 18px; overflow-wrap: anywhere; }
+#cf .cf-scroll { overflow: auto; border: 1px solid #dfebe4; border-radius: 8px; }
+#cf table { border-spacing: 0; border-collapse: separate; width: 100%; font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+#cf td, #cf th { padding: 8px 6px; text-align: left; border: 0; border-bottom: 1px solid #e3ebe6; white-space: normal; }
+#cf th { background: #eef4f0; position: sticky; top: 0; z-index: 1; font-weight: 650; color: #384e46; }
+#cf td:first-child, #cf th:first-child { padding-left: 10px; }
+#cf-roster td:nth-child(2) { min-width: 165px; overflow-wrap: anywhere; width: 100%; }
+#cf-roster small { display: block; margin-top: 3px; font-size: 11px; }
+#cf #cf-roster input { width: clamp(70px, 6.8vw, 96px); padding: 6px; }
+#cf #cf-roster select { padding: 6px; }
+#cf #cf-roster :invalid { border-color: #d8b676; background: #fffcf4; }
+#cf-map-state { flex: 1; max-height: 62px; overflow: auto; }
+#cf .cf-controls { padding-top: 4px; margin-top: auto; }
+#cf-result { overflow-y: auto; }
+#cf-figure { display: block; margin: 10px auto; width: 100%; max-height: 46vh; object-fit: contain; }
+#cf #cf-caption { margin: 10px 0; }
+#cf #cf-table td { white-space: nowrap; }
+#cf #cf-table th { min-width: 70px; }
+@media (max-width: 840px) {
+  #cf { height: 97dvh; }
+  #cf header { padding: 8px 12px; }
+  #cf-study { display: flex; flex-direction: column; flex: none; padding: 8px; }
+  #cf-conversation { height: max(420px, 64dvh); }
+  #cf-review { height: max(520px, 76dvh); }
+  #cf button { padding: 6px; font-size: 12px; }
+  #cf .cf-actions { gap: 5px; }
+  #cf-map, #cf-result { padding: 10px; }
+  #cf #cf-input { font-size: 16px; }
+}
