@@ -90,7 +90,7 @@
 
   <div class="theater">
     <div class="player-card">
-      <video id="mainVideo" controls playsinline preload="metadata" crossorigin="anonymous"></video>
+      <video id="mainVideo" controls playsinline preload="metadata"></video>
       <div class="controls-bar">
         <div class="toggle-group">
           <button id="btnHud" class="btn active">HUD + Log Scale Bar (1080p)</button>
@@ -113,7 +113,7 @@
   </div>
 
   <div class="section-hdr">
-    <h2>Season 1 Multiscale Premiere Lineup</h2>
+    <h2>Seasons 1 &amp; 2 Multiscale Premiere Lineup (15 Flagship Episodes)</h2>
     <span id="updatedStamp"></span>
   </div>
   <div id="epGrid" class="ep-grid"></div>
@@ -133,11 +133,8 @@ function loadEpisode(ep, autoplay=false) {
   CURRENT_EP = ep;
   const url = MODE === "hud" ? ep.videos.hud : ep.videos.clean;
   vid.poster = ep.poster || "";
-  vid.innerHTML = "";
-  const src = document.createElement("source");
-  src.src = url;
-  src.type = "video/mp4";
-  vid.appendChild(src);
+  vid.querySelectorAll("track").forEach(t => t.remove());
+  vid.src = url;
   if (ep.captions_vtt) {
     const tr = document.createElement("track");
     tr.kind = "subtitles";
