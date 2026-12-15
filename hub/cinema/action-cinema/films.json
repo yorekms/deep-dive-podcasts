@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "season": 1,
   "release_tag": "v2026.12-molecular-action-cinema",
-  "updated_at": "2026-12-15T16:35:03.178857+00:00",
+  "updated_at": "2026-12-15T16:40:11.659597+00:00",
   "films": [
     {
       "id": "film01_cftr",
@@ -1152,17 +1152,35 @@
     {
       "id": "film07_nav16",
       "season_num": 7,
-      "status": "upcoming",
+      "status": "live",
       "icon": "\u26a1",
       "short_title": "Nav1.6 (SCN8A): S4 Ratchet, IFM Latch & N1768D",
-      "title": "Nav1.6 (SCN8A) Action-Potential Cycle: S4 Ratchet, IFM Hinged Lid & N1768D Failure",
-      "subtitle": "Armstrong\u2013Bezanilla fast inactivation cycle (8FHD + 6KZO + 6KZP) contrasted against persistent leak current in epileptic encephalopathy.",
-      "archetype": "Archetype 5 \u00b7 Voltage-Sensor Latch",
-      "duration_sec": 70,
+      "title": "Nav1.6 Action-Potential Ratchet, IFM Hinged Lid, and N1768D Failure",
+      "subtitle": "S4 activation, fast inactivation, and persistent sodium leak in SCN8A",
+      "archetype": "Archetype 5 \u00b7 Voltage-Sensor Ratchet & Fast-Inactivation Latch",
+      "duration_sec": 60,
       "pdbs": [
-        "8FHD",
-        "6KZO",
-        "6KZP"
+        {
+          "id": "8FHD",
+          "role": "Human Nav1.6 pore scaffold with fast-inactivation latch context",
+          "state_label": "activated / inactivated reference",
+          "resolution_angstrom": null,
+          "key_ligands": []
+        },
+        {
+          "id": "6KZO",
+          "role": "Voltage-sensor resting reference",
+          "state_label": "resting-like reference",
+          "resolution_angstrom": null,
+          "key_ligands": []
+        },
+        {
+          "id": "6KZP",
+          "role": "Voltage-sensor activated reference",
+          "state_label": "activated-like reference",
+          "resolution_angstrom": null,
+          "key_ligands": []
+        }
       ],
       "mech_id": "nav_inactivation_latch",
       "cinema_slug": "",
@@ -1177,7 +1195,130 @@
       },
       "poster": "posters/film07_nav16_poster_16x9.jpg",
       "poster_clean": "posters/film07_nav16_poster_16x9.jpg",
-      "og_image": "posters/film07_nav16_og_1200x630.jpg"
+      "og_image": "posters/film07_nav16_og_1200x630.jpg",
+      "tier_badge": "Tier 0 Bioluminescent PDB \u00b7 720p (0% Hallucination)",
+      "captions_vtt": "captions/film07_nav16.vtt",
+      "videos": {
+        "hud_nlm": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film07_nav16_hud_nlm_720p.mp4",
+        "clean_nlm": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film07_nav16_clean_nlm_720p.mp4",
+        "hud_openai": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film07_nav16_hud_openai_vo_720p.mp4",
+        "clean_openai": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film07_nav16_clean_openai_vo_720p.mp4"
+      },
+      "pse_url": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film07_nav16_master.pse",
+      "shots": [
+        {
+          "shot_num": 1,
+          "start_sec": 0.0,
+          "duration_sec": 10.0,
+          "act": "Act I \u00b7 Resting preload",
+          "scale": "15 nm -> 8 nm",
+          "badge": "PDB + biophysical rig",
+          "caption": "At rest, inward-biased sensors keep the lower activation gate sealed against sodium entry.",
+          "curious_note": "At rest, inward-biased sensors keep the lower activation gate sealed against sodium entry.",
+          "expert_note": "Baseline preload before depolarization | Membrane potential: -70 mV \u00b7 S4 charges biased inward | Highlights: S4 gating charges, DEKA filter, III-IV linker, site 1768",
+          "nlm_quote": "they visualized this tethered protein ball swinging up to plug the channel from the inside like a sink stopper on a chain",
+          "vo_line": "Before any spike begins, the channel waits closed, its internal latch poised like a tethered stopper beneath the membrane."
+        },
+        {
+          "shot_num": 2,
+          "start_sec": 10.0,
+          "duration_sec": 10.0,
+          "act": "Act I \u00b7 Depolarization trigger",
+          "scale": "10 nm",
+          "badge": "Experimental morph",
+          "caption": "Depolarization lifts basic sensor charges and transmits force to the inner helices that open the pore.",
+          "curious_note": "Depolarization lifts basic sensor charges and transmits force to the inner helices that open the pore.",
+          "expert_note": "Voltage sensors convert depolarization into gate motion | Upward sensor travel: +10.5 \u00c5 \u00b7 Lower gate: opening | Highlights: S4 gating charges, S4-S5 linkers, S6 gate",
+          "nlm_quote": "off switch down to just three consecutive amino acids yes okay in human NAV 1.6 for instance",
+          "vo_line": "Activation comes first: sensor paddles ratchet upward, wrenching the inner helices apart and clearing a path for sodium."
+        },
+        {
+          "shot_num": 3,
+          "start_sec": 20.0,
+          "duration_sec": 10.0,
+          "act": "Act II \u00b7 Selectivity entry",
+          "scale": "3 nm -> 1 \u00c5 active site",
+          "badge": "Measured MD",
+          "caption": "At the filter, acidic geometry guides sodium while partially reshaping its hydration shell.",
+          "curious_note": "At the filter, acidic geometry guides sodium while partially reshaping its hydration shell.",
+          "expert_note": "Outer acidic vestibule reshapes hydration | WT Na+ occupancy: 14.6% \u00b7 Mutant Na+ occupancy: 21.7% | Highlights: DEKA filter, outer vestibule, hydration shell",
+          "nlm_quote": "they are three highly hydrophobic amino acids that means they repel water so they act together like a tiny greasy latch",
+          "vo_line": "At the pore mouth, sodium is captured and reshaped, shedding waters just enough to thread the selectivity funnel."
+        },
+        {
+          "shot_num": 4,
+          "start_sec": 30.0,
+          "duration_sec": 10.0,
+          "act": "Act II \u00b7 Conducting cavity",
+          "scale": "1 \u00c5 ion-rider POV",
+          "badge": "PDB + MD cavity",
+          "caption": "Inside the cavity, sodium regains a stabilized hydration geometry while moving toward the cytoplasmic gate.",
+          "curious_note": "Inside the cavity, sodium regains a stabilized hydration geometry while moving toward the cytoplasmic gate.",
+          "expert_note": "Water-filled chamber supports rapid ion flow | Cavity waters: ~11-13 \u00b7 Min radius: 1.50 \u00c5 WT | Highlights: central cavity waters, S6 lining, inner gate",
+          "nlm_quote": "idea into the hinged lid metaphor right so the IFM latch swings on a tiny protein hinge to shut",
+          "vo_line": "Sodium now races through the water-filled cavity, but the shutdown mechanism is already preparing to swing into place."
+        },
+        {
+          "shot_num": 5,
+          "start_sec": 40.0,
+          "duration_sec": 10.0,
+          "act": "Act II \u00b7 Healthy fast inactivation",
+          "scale": "5 nm cytoplasmic view",
+          "badge": "Wild-type reference",
+          "caption": "A tethered hydrophobic lid docks against the inner gate machinery and stops sodium conduction abruptly.",
+          "curious_note": "A tethered hydrophobic lid docks against the inner gate machinery and stops sodium conduction abruptly.",
+          "expert_note": "Hydrophobic latch terminates the spike in under a millisecond | Latch chemistry: hydrophobic triad \u00b7 Current: rapidly silenced | Highlights: III-IV linker IFM motif, DIV-S6 pocket, lower gate",
+          "nlm_quote": "the textbook model was codified the IFM hinged lid snapped shut the channel is inactivated",
+          "vo_line": "In the healthy channel, the hinged lid lands decisively, converting an open conducting pore into a silent inactivated state."
+        },
+        {
+          "shot_num": 6,
+          "start_sec": 50.0,
+          "duration_sec": 10.0,
+          "act": "Act III \u00b7 N1768D hydration bloom and leak",
+          "scale": "1 \u00c5 -> 12 nm pullback",
+          "badge": "Measured mutant MD",
+          "caption": "A new negative charge recruits excess water, destabilizing the lower gate and allowing persistent sodium current.",
+          "curious_note": "A new negative charge recruits excess water, destabilizing the lower gate and allowing persistent sodium current.",
+          "expert_note": "Mutant lower hinge resists full closure | Site waters: 1.2 \u00b1 0.7 -> 5.5 \u00b1 0.2 \u00b7 Exit waters: 2.6 -> 3.3 | Highlights: site 1768, DIV-S6 lower hinge, exit hydration, persistent sodium pathway",
+          "nlm_quote": "a massive delayed wave of inward sodium current surged out of nowhere just a huge wave",
+          "vo_line": "Here the mutant hinge stays waterlogged, so the latch cannot fully silence the pore and sodium keeps surging inward."
+        }
+      ],
+      "legend": [
+        [
+          "#14b8a6",
+          "Nav1.6 Pore Scaffold"
+        ],
+        [
+          "#e879f9",
+          "S4 Voltage Sensors"
+        ],
+        [
+          "#fde047",
+          "S4 Gating Charges (+)"
+        ],
+        [
+          "#ff784c",
+          "DEKA Selectivity Filter"
+        ],
+        [
+          "#f59e0b",
+          "IFM Inactivation Latch"
+        ],
+        [
+          "#f55cc8",
+          "N1768D Mutant Hinge"
+        ],
+        [
+          "#48e6ff",
+          "Hydrated Na\u207a Flux"
+        ],
+        [
+          "#d97706",
+          "Axonal Membrane"
+        ]
+      ]
     },
     {
       "id": "film08_auditory",
