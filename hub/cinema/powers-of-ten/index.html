@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Powers-of-Ten Biomedical Cinema · 100 μm → 1 Å (1080p Narrated)</title>
+<meta name="description" content="Continuous 6-order-of-magnitude biomedical documentaries bridging 100-μm volumetric tissue, real cryo-ET tomograms, 80-nm mesoscale PyMOL assemblies, and 1-Å experimental PDB structures." />
+<meta property="og:title" content="Powers-of-Ten Biomedical Cinema · 100 μm → 1 Å" />
+<meta property="og:description" content="1080p narrated multiscale molecular cinema spanning six orders of magnitude across retina, blood vessels, inner ear, brain synapses, heart muscle, cancer immunotherapy, and mitochondria." />
+<meta property="og:image" content="https://yorekms.github.io/deep-dive-podcasts/hub/cinema/powers-of-ten/posters/ep01_eye_retina_og_1200x630.jpg" />
+<style>
+  :root {
+    --bg: #050a11;
+    --panel: #0b1423;
+    --panel2: #0f1d33;
+    --border: #1d3557;
+    --cyan: #38bdf8;
+    --gold: #facc15;
+    --mag: #e879f9;
+    --em: #34d399;
+    --txt: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt); font-family: Inter, system-ui, -apple-system, sans-serif; line-height: 1.5; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1380px; margin: 0 auto; padding: 24px 22px 64px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .nav-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pill { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--txt); }
+  .pill.active { border-color: var(--cyan); color: var(--cyan); background: rgba(56,189,248,0.12); }
+  .hero-header { background: linear-gradient(135deg, #071222 0%, #0e2038 55%, #16122c 100%); border: 1px solid var(--border); border-left: 5px solid var(--mag); border-radius: 16px; padding: 22px 26px; margin-bottom: 22px; }
+  .hero-header h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 32px); letter-spacing: -0.02em; }
+  .hero-header p { margin: 0; color: var(--muted); font-size: 14px; max-width: 960px; }
+  .theater { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.85fr); gap: 20px; align-items: start; margin-bottom: 30px; }
+  @media (max-width: 980px) { .theater { grid-template-columns: 1fr; } }
+  .player-card, .side-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  video { width: 100%; border-radius: 10px; background: #02050a; aspect-ratio: 16/9; display: block; }
+  .controls-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .toggle-group { display: inline-flex; background: #07101d; border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 4px; }
+  .btn { cursor: pointer; border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 8px; transition: all .15s; }
+  .btn.active { background: rgba(56,189,248,0.2); color: var(--cyan); }
+  .btn:hover:not(.active) { color: var(--txt); }
+  .now-title { margin: 12px 0 4px; font-size: 20px; }
+  .now-sub { margin: 0 0 12px; color: var(--muted); font-size: 13.5px; }
+  .sources { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; padding: 4px 9px; border-radius: 999px; background: rgba(250,204,21,0.10); border: 1px solid rgba(250,204,21,0.35); color: var(--gold); }
+  .side-card h3 { margin: 0 0 10px; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cyan); }
+  .rung-list { display: flex; flex-direction: column; gap: 8px; }
+  .rung-btn { text-align: left; cursor: pointer; width: 100%; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; color: var(--txt); display: flex; justify-content: space-between; align-items: center; gap: 10px; transition: border-color .15s, background .15s; }
+  .rung-btn:hover, .rung-btn.playing { border-color: var(--mag); background: rgba(232,121,249,0.12); }
+  .rung-scale { font-family: ui-monospace, monospace; font-size: 11px; color: var(--gold); white-space: nowrap; }
+  .rung-name { font-size: 13px; font-weight: 600; }
+  .section-hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin: 28px 0 16px; }
+  .section-hdr h2 { margin: 0; font-size: 19px; color: var(--cyan); }
+  .section-hdr span { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
+  .ep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+  .ep-card { cursor: pointer; background: var(--panel); border: 1px solid var(--border); border-radius: 13px; overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; }
+  .ep-card:hover { transform: translateY(-2px); border-color: var(--cyan); }
+  .ep-card.selected { border-color: var(--mag); box-shadow: 0 0 0 1px var(--mag); }
+  .ep-card.upcoming { opacity: 0.62; cursor: default; }
+  .ep-thumb { position: relative; aspect-ratio: 16/9; background: #03070e; overflow: hidden; }
+  .ep-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .status-pill { position: absolute; top: 10px; left: 10px; font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .status-pill.live { background: rgba(52,211,153,0.92); color: #04130d; }
+  .status-pill.soon { background: rgba(15,23,42,0.88); color: var(--gold); border: 1px solid rgba(250,204,21,0.5); }
+  .span-pill { position: absolute; bottom: 10px; right: 10px; font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: rgba(5,10,17,0.84); color: var(--cyan); border: 1px solid rgba(56,189,248,0.45); }
+  .ep-body { padding: 13px 14px 15px; display: flex; flex-direction: column; gap: 5px; }
+  .ep-kicker { font-size: 11px; font-weight: 700; color: var(--mag); letter-spacing: 0.04em; text-transform: uppercase; }
+  .ep-title { font-size: 15.5px; font-weight: 700; margin: 0; }
+  .ep-desc { font-size: 12.5px; color: var(--muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="nav-pills">
+      <a class="pill" href="../index.html">← Molecular Cinema Hub</a>
+      <a class="pill" href="../action-cinema/">🎥 Action Cinema (Season 1)</a>
+      <span class="pill active">🔭 Powers-of-Ten Cinema (100 μm → 1 Å)</span>
+    </div>
+    <div id="liveCount" class="chip">Loading catalog...</div>
+  </div>
+
+  <div class="hero-header">
+    <h1>Powers-of-Ten Biomedical Cinema · 100 μm → 1 Å</h1>
+    <p>Narrated 1080p/24fps multiscale biomedical documentaries plunging continuously across six orders of magnitude—from volumetric tissue and real cryo-electron tomography straight into 80-nm PyMOL assemblies and experimental RCSB atomic crystal structures.</p>
+  </div>
+
+  <div class="theater">
+    <div class="player-card">
+      <video id="mainVideo" controls playsinline preload="metadata" crossorigin="anonymous"></video>
+      <div class="controls-bar">
+        <div class="toggle-group">
+          <button id="btnHud" class="btn active">HUD + Log Scale Bar (1080p)</button>
+          <button id="btnClean" class="btn">Clean Borderless Master</button>
+        </div>
+        <div style="display:flex;gap:12px;font-size:12px;">
+          <a id="dlLink" href="#" target="_blank" rel="noopener">Download 1080p MP4</a>
+          <a id="qaLink" href="#" target="_blank" rel="noopener">Visual QA Sheet</a>
+        </div>
+      </div>
+      <h2 id="nowTitle" class="now-title">Select a Live Episode</h2>
+      <p id="nowSub" class="now-sub"></p>
+      <div id="nowSources" class="sources"></div>
+    </div>
+
+    <div class="side-card">
+      <h3>Interactive Scale Ladder Jump</h3>
+      <div id="rungList" class="rung-list"></div>
+    </div>
+  </div>
+
+  <div class="section-hdr">
+    <h2>Season 1 Multiscale Premiere Lineup</h2>
+    <span id="updatedStamp"></span>
+  </div>
+  <div id="epGrid" class="ep-grid"></div>
+</div>
+
+<script>
+let CATALOG = null;
+let CURRENT_EP = null;
+let MODE = "hud";
+
+const vid = document.getElementById("mainVideo");
+const btnHud = document.getElementById("btnHud");
+const btnClean = document.getElementById("btnClean");
+
+function loadEpisode(ep, autoplay=false) {
+  if (ep.status !== "live") return;
+  CURRENT_EP = ep;
+  const url = MODE === "hud" ? ep.videos.hud : ep.videos.clean;
+  vid.poster = ep.poster || "";
+  vid.innerHTML = "";
+  const src = document.createElement("source");
+  src.src = url;
+  src.type = "video/mp4";
+  vid.appendChild(src);
+  if (ep.captions_vtt) {
+    const tr = document.createElement("track");
+    tr.kind = "subtitles";
+    tr.label = "English Narration";
+    tr.srclang = "en";
+    tr.src = ep.captions_vtt;
+    tr.default = true;
+    vid.appendChild(tr);
+  }
+  vid.load();
+  if (autoplay) vid.play().catch(() => {});
+
+  document.getElementById("nowTitle").textContent = `${ep.icon} Ep ${String(ep.num).padStart(2,"0")} · ${ep.organ}: ${ep.title}`;
+  document.getElementById("nowSub").textContent = ep.subtitle;
+  document.getElementById("dlLink").href = url;
+  const qaA = document.getElementById("qaLink");
+  if (ep.qa_image) { qaA.href = ep.qa_image; qaA.style.display = "inline"; } else { qaA.style.display = "none"; }
+
+  const srcBox = document.getElementById("nowSources");
+  srcBox.innerHTML = ep.data_sources.map(s => `<span class="chip">${s}</span>`).join("");
+
+  const rList = document.getElementById("rungList");
+  rList.innerHTML = "";
+  ep.shots.forEach((sh, i) => {
+    const b = document.createElement("button");
+    b.className = "rung-btn";
+    b.dataset.t = sh.t;
+    b.innerHTML = `<span class="rung-name">${i+1}. ${sh.title}</span><span class="rung-scale">${sh.rung}</span>`;
+    b.onclick = () => { vid.currentTime = sh.t + 0.05; vid.play().catch(() => {}); };
+    rList.appendChild(b);
+  });
+
+  document.querySelectorAll(".ep-card").forEach(c => c.classList.toggle("selected", c.dataset.id === ep.id));
+  history.replaceState(null, "", `#${ep.id}`);
+}
+
+function setMode(m) {
+  if (!CURRENT_EP || MODE === m) return;
+  const t = vid.currentTime;
+  const wasPlaying = !vid.paused;
+  MODE = m;
+  btnHud.classList.toggle("active", MODE === "hud");
+  btnClean.classList.toggle("active", MODE === "clean");
+  loadEpisode(CURRENT_EP, false);
+  vid.addEventListener("loadedmetadata", () => {
+    vid.currentTime = Math.min(t, vid.duration || t);
+    if (wasPlaying) vid.play().catch(() => {});
+  }, { once: true });
+}
+
+btnHud.onclick = () => setMode("hud");
+btnClean.onclick = () => setMode("clean");
+
+vid.addEventListener("timeupdate", () => {
+  if (!CURRENT_EP) return;
+  const t = vid.currentTime;
+  const btns = Array.from(document.querySelectorAll(".rung-btn"));
+  let activeIdx = 0;
+  CURRENT_EP.shots.forEach((sh, idx) => { if (t >= sh.t - 0.15) activeIdx = idx; });
+  btns.forEach((b, idx) => b.classList.toggle("playing", idx === activeIdx));
+});
+
+fetch("episodes.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(data => {
+    CATALOG = data;
+    const liveEps = data.episodes.filter(e => e.status === "live");
+    document.getElementById("liveCount").textContent = `${liveEps.length} / ${data.episodes.length} Episodes Live · 1080p Narrated`;
+    document.getElementById("updatedStamp").textContent = `Release ${data.release_tag} · Updated ${data.updated_at.slice(0,16).replace("T"," ")} UTC`;
+
+    const grid = document.getElementById("epGrid");
+    grid.innerHTML = "";
+    data.episodes.forEach(ep => {
+      const card = document.createElement("div");
+      card.className = "ep-card" + (ep.status !== "live" ? " upcoming" : "");
+      card.dataset.id = ep.id;
+      card.innerHTML = `
+        <div class="ep-thumb">
+          ${ep.poster ? `<img src="${ep.poster}" alt="${ep.title}" loading="lazy" />` : ""}
+          <span class="status-pill ${ep.status === "live" ? "live" : "soon"}">${ep.status === "live" ? "LIVE · 1080p NARRATED" : "RENDERING NEXT"}</span>
+          <span class="span-pill">${ep.span}</span>
+        </div>
+        <div class="ep-body">
+          <div class="ep-kicker">${ep.icon} Ep ${String(ep.num).padStart(2,"0")} · ${ep.organ}</div>
+          <h3 class="ep-title">${ep.title}</h3>
+          <p class="ep-desc">${ep.subtitle}</p>
+        </div>`;
+      if (ep.status === "live") card.onclick = () => loadEpisode(ep, true);
+      grid.appendChild(card);
+    });
+
+    const hashId = location.hash.replace("#", "");
+    const initial = liveEps.find(e => e.id === hashId) || liveEps[0];
+    if (initial) loadEpisode(initial, false);
+  });
+</script>
+</body>
+</html>
