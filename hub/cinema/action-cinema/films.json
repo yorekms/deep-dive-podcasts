@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "season": 1,
   "release_tag": "v2026.12-molecular-action-cinema",
-  "updated_at": "2026-12-15T15:38:15.362509+00:00",
+  "updated_at": "2026-12-15T16:11:23.693946+00:00",
   "films": [
     {
       "id": "film01_cftr",
@@ -503,16 +503,30 @@
     {
       "id": "film02_snare",
       "season_num": 4,
-      "status": "upcoming",
+      "status": "live",
       "icon": "\ud83e\udde0",
       "short_title": "SNARE 4-Helix Zipper & Vesicle Fusion",
-      "title": "SNARE 4-Helix Zipper & Ca\u00b2\u207a-Triggered Synaptic Vesicle Fusion",
-      "subtitle": "Explosive <200 \u03bcs 28-kBT coiled-coil spring (5CCG + 1SFC) collapsing a 40-nm synaptic vesicle onto the plasma membrane.",
-      "archetype": "Archetype 4 \u00b7 Membrane Zipper",
-      "duration_sec": 70,
+      "title": "SNARE 4-Helix Zipper & Ca2+-Triggered Synaptic Vesicle Fusion",
+      "subtitle": "Half-zippered spring, calcium trigger, and pore opening at the synapse",
+      "archetype": "Archetype 4 \u00b7 Membrane Zipper & Dual-Bilayer Fusion",
+      "duration_sec": 60,
       "pdbs": [
-        "5CCG",
-        "1SFC"
+        {
+          "id": "5CCG",
+          "role": "Tripartite synaptotagmin-SNARE prefusion complex",
+          "state_label": "half-zippered cocked state",
+          "resolution_angstrom": 3.5,
+          "key_ligands": [
+            "CA"
+          ]
+        },
+        {
+          "id": "1SFC",
+          "role": "Post-fusion neuronal SNARE bundle",
+          "state_label": "fully zippered cis-SNARE bundle",
+          "resolution_angstrom": 2.4,
+          "key_ligands": []
+        }
       ],
       "mech_id": "snare_vesicle_fusion",
       "cinema_slug": "showcase_snare_vesicle_fusion_80nm",
@@ -527,7 +541,130 @@
       },
       "poster": "posters/film02_snare_poster_16x9.jpg",
       "poster_clean": "posters/film02_snare_poster_16x9.jpg",
-      "og_image": "posters/film02_snare_og_1200x630.jpg"
+      "og_image": "posters/film02_snare_og_1200x630.jpg",
+      "tier_badge": "Tier 0 Bioluminescent PDB \u00b7 720p (0% Hallucination)",
+      "captions_vtt": "captions/film02_snare.vtt",
+      "videos": {
+        "hud_nlm": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film02_snare_hud_nlm_720p.mp4",
+        "clean_nlm": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film02_snare_clean_nlm_720p.mp4",
+        "hud_openai": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film02_snare_hud_openai_vo_720p.mp4",
+        "clean_openai": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film02_snare_clean_openai_vo_720p.mp4"
+      },
+      "pse_url": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film02_snare_master.pse",
+      "shots": [
+        {
+          "shot_num": 1,
+          "start_sec": 0.0,
+          "duration_sec": 10.0,
+          "act": "Act I \u00b7 The Cocked Synapse",
+          "scale": "80 nm -> 20 nm",
+          "badge": "MODEL + 5CCG",
+          "caption": "A poised vesicle hovers nanometers above the membrane, held in place by partially assembled fusion machinery.",
+          "curious_note": "A poised vesicle hovers nanometers above the membrane, held in place by partially assembled fusion machinery.",
+          "expert_note": "Multiple half-zippered bundles hold the vesicle in a spring-loaded standby state | Gap: ~3 nm \u00b7 Vesicle: ~40 nm \u00b7 Four radial tethering complexes shown as a symmetric staging model | Highlights: SNARE bundle interface, synaptotagmin C2 domains, vesicle-facing transmembrane anchors, plasma-membrane-facing transmembrane anchors",
+          "nlm_quote": "the thermodynamic drive to reach that bundled state is so overwhelmingly powerful",
+          "vo_line": "A primed vesicle hangs just nanometers above the membrane, restrained by half-zipped molecular springs storing enormous fusion-ready tension."
+        },
+        {
+          "shot_num": 2,
+          "start_sec": 10.0,
+          "duration_sec": 10.0,
+          "act": "Act I \u00b7 The 28-kBT Spring",
+          "scale": "12 nm -> 3 nm",
+          "badge": "BIOPHYSICAL MODEL",
+          "caption": "The final segment of zippering is paused, preserving enough energy to overcome the membrane hydration barrier.",
+          "curious_note": "The final segment of zippering is paused, preserving enough energy to overcome the membrane hydration barrier.",
+          "expert_note": "Partial assembly leaves a powerful final segment still unloaded | Stored: ~28 kBT \u00b7 Barrier: ~28\u201330 kBT \u00b7 Hydration repulsion and remaining zipper energy are matched at the arrested state | Highlights: N-terminal zipper region, C-terminal arrested region, bundle waist, membrane-proximal linker segments",
+          "nlm_quote": "the zipper doesn't just zip all the way down in one go. It zips halfway, and then it stops",
+          "vo_line": "This molecular zipper halts midway, leaving a loaded final stroke that behaves like a compressed spring between membranes."
+        },
+        {
+          "shot_num": 3,
+          "start_sec": 20.0,
+          "duration_sec": 10.0,
+          "act": "Act II \u00b7 Calcium Flash",
+          "scale": "4 nm -> 1 \u00c5 active-site view",
+          "badge": "5CCG",
+          "caption": "Incoming calcium binds the violet sensor and prepares the final release of the arrested zipper.",
+          "curious_note": "Incoming calcium binds the violet sensor and prepares the final release of the arrested zipper.",
+          "expert_note": "Ion occupancy flips the local electrostatic logic of the clamp | Calcium pockets fill \u00b7 <200 \u03bcs trigger window \u00b7 Visualized from the experimentally determined prefusion architecture | Highlights: C2A calcium-binding loops, C2B calcium-binding loops, adjacent acidic pockets, SNARE-contact surface",
+          "nlm_quote": "It pauses. It zippers down far enough to pull the vesicle very close to the membrane",
+          "vo_line": "The pause ends when calcium floods nearby, docking onto the sensor and converting stored tension into an imminent trigger."
+        },
+        {
+          "shot_num": 4,
+          "start_sec": 30.0,
+          "duration_sec": 10.0,
+          "act": "Act II \u00b7 Clamp Release",
+          "scale": "6 nm",
+          "badge": "TRANSITION MODEL",
+          "caption": "Once the violet loops engage the membrane, the remaining stored energy is free to complete zippering.",
+          "curious_note": "Once the violet loops engage the membrane, the remaining stored energy is free to complete zippering.",
+          "expert_note": "Membrane insertion unlocks the final descent of the helical bundle | Loop insertion: ~10 \u00c5 \u00b7 Final spring released \u00b7 Combines prefusion structure with a constrained transition model | Highlights: membrane-inserting C2 loops, bundle C-terminal zipper region, membrane-proximal helical interfaces",
+          "nlm_quote": "28 kBT of remaining potential energy. It acts like a coiled spring, waiting for the final signal",
+          "vo_line": "Calcium removes the arrest, and the last stored energy is unleashed as the helical rope races downward."
+        },
+        {
+          "shot_num": 5,
+          "start_sec": 40.0,
+          "duration_sec": 10.0,
+          "act": "Act III \u00b7 Bilayer Pull",
+          "scale": "15 nm dual-bilayer view",
+          "badge": "1SFC MORPH",
+          "caption": "As the rope closes fully, the vesicle membrane is dragged down far enough to initiate lipid merger.",
+          "curious_note": "As the rope closes fully, the vesicle membrane is dragged down far enough to initiate lipid merger.",
+          "expert_note": "Mechanical work from bundle completion compresses the hydration layer and seeds hemifusion | Membrane pull: ~40 \u00c5 \u00b7 Barrier crossed \u00b7 Ending conformation anchored to the experimentally solved post-fusion bundle | Highlights: fully zippered four-helix core, membrane-proximal regions, radial bundle array",
+          "nlm_quote": "the nerve fires. The calcium channels open up. The tiny local nanodomain around the vesicle instantly floods",
+          "vo_line": "The final zipper stroke drags the vesicle downward, expels trapped water, and forces both bilayers into fusion geometry."
+        },
+        {
+          "shot_num": 6,
+          "start_sec": 50.0,
+          "duration_sec": 10.0,
+          "act": "Act III \u00b7 Fusion Pore Eruption",
+          "scale": "6 nm -> 2 nm pore view",
+          "badge": "RELEASE EVENT",
+          "caption": "With the pore open, transmitter rapidly exits into the synaptic cleft to signal the next cell.",
+          "curious_note": "With the pore open, transmitter rapidly exits into the synaptic cleft to signal the next cell.",
+          "expert_note": "Cargo escapes the vesicle through the newly formed central throat | Central pore: open \u00b7 Neurotransmitter burst \u00b7 Release visualized as a stylized cargo plume through the fused neck | Highlights: cis-SNARE bundle core, pore-adjacent membrane neck, merged membrane surface",
+          "nlm_quote": "The synaptotagmin-1 protein plunges 10 Angstroms straight down, embedding itself into the negatively charged membrane",
+          "vo_line": "The membranes yield, a central pore snaps open, and the vesicle's stored chemical message spills into the cleft."
+        }
+      ],
+      "legend": [
+        [
+          "#f59e0b",
+          "Warm Gold-Amber"
+        ],
+        [
+          "#f43f5e",
+          "Vivid Crimson-Coral"
+        ],
+        [
+          "#38bdf8",
+          "Sky Cyan"
+        ],
+        [
+          "#14b8a6",
+          "Teal"
+        ],
+        [
+          "#a855f7",
+          "Electric Violet"
+        ],
+        [
+          "#facc15",
+          "Blazing Yellow-Gold"
+        ],
+        [
+          "#34d399",
+          "Bioluminescent Emerald"
+        ],
+        [
+          "#d97706",
+          "Translucent Amber-Ochre"
+        ]
+      ]
     },
     {
       "id": "film05_groel",

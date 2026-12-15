@@ -726,7 +726,7 @@ function selectFilm(filmId, pushHash) {
   document.getElementById("heroKicker").innerHTML = `
     <span class="pill">Film ${String(f.season_num).padStart(2, "0")}</span>
     <span class="pill mag">${f.archetype || "Season 1"}</span>
-    <span class="pill ${f.status === "live" ? "em" : "muted"}">${f.status === "live" ? "720p Master · 48 kHz Spatial Audio" : "In Production"}</span>
+    <span class="pill ${f.status === "live" ? "em" : "muted"}">${f.status === "live" ? (f.tier_badge || "720p Master · 48 kHz Spatial Audio") : "In Production"}</span>
   `;
   document.getElementById("heroTitle").textContent = f.title;
   document.getElementById("heroSub").textContent = f.subtitle || "";
