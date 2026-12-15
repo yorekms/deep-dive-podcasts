@@ -316,7 +316,7 @@
 <header class="topbar">
   <div class="brand">
     <h1>🎬 Molecular Action Cinema</h1>
-    <span class="pill mag">Season 1 · 1-Ångström Short Films</span>
+    <span class="pill mag" id="anthologyPill">Seasons 1–3 · 1-Ångström Short Films</span>
     <span class="pill em" id="liveCountPill">Loading Slate…</span>
   </div>
   <nav class="nav-links" aria-label="Hub Navigation">
@@ -327,10 +327,13 @@
 </header>
 
 <main>
-  <!-- Season 1 Slate Selector -->
-  <section class="season-strip-wrap" aria-label="Season 1 Film Slate">
+  <!-- Multi-Season Anthology Selector -->
+  <section class="season-strip-wrap" aria-label="Molecular Action Cinema Film Slate">
     <div class="season-head">
-      <h2>Season 1 Anthology — 8 Experimental PDB Molecular Action Short Films</h2>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h2 id="seasonHeading">Anthology — Experimental PDB Molecular Action Short Films</h2>
+        <div class="switch-group" id="seasonTabs" role="tablist" aria-label="Filter by Season"></div>
+      </div>
       <span class="pill">Abyssal Cryo-EM Grammar · Real RCSB Coordinates · Dual-Audience Audio</span>
     </div>
     <div class="film-strip" id="filmStrip"></div>
@@ -441,6 +444,7 @@
 const STATE = {
   catalog: null,
   film: null,
+  seasonFilter: "all", // "all" | 1 | 2 | 3
   cut: "hud",        // "hud" | "clean"
   audio: "nlm",      // "nlm" | "openai"
   audience: "curious", // "curious" | "expert"
@@ -470,11 +474,66 @@ function activeVideoUrl() {
   return f.videos[key] || f.videos.hud_nlm || f.videos.clean_nlm || "";
 }
 
+function filmSeason(f) {
+  if (f.season) return Number(f.season);
+  const n = Number(f.season_num || 1);
+  if (n <= 8) return 1;
+  if (n <= 17) return 2;
+  return 3;
+}
+
+function renderSeasonTabs() {
+  const tabsEl = document.getElementById("seasonTabs");
+  if (!tabsEl) return;
+  const films = STATE.catalog.films || [];
+  const seasons = Array.from(new Set(films.map(filmSeason))).sort((a, b) => a - b);
+  const heading = document.getElementById("seasonHeading");
+  const pill = document.getElementById("anthologyPill");
+  if (pill) {
+    pill.textContent = seasons.length > 1
+      ? `Seasons 1–${seasons[seasons.length - 1]} · 1-Ångström Short Films`
+      : "Season 1 · 1-Ångström Short Films";
+  }
+  if (seasons.length <= 1) {
+    tabsEl.classList.add("hidden");
+    if (heading) heading.textContent = `Season 1 Anthology — ${films.length} Experimental PDB Molecular Action Short Films`;
+    return;
+  }
+  tabsEl.classList.remove("hidden");
+  const btns = [
+    { key: "all", label: `All (${films.length})` },
+    ...seasons.map(s => ({
+      key: String(s),
+      label: `Season ${s} (${films.filter(f => filmSeason(f) === s).length})`,
+    })),
+  ];
+  tabsEl.innerHTML = btns.map(b => {
+    const active = String(STATE.seasonFilter) === b.key;
+    return `<button class="seg-btn ${active ? "active" : ""}" data-season="${b.key}" role="tab" aria-selected="${active}">${b.label}</button>`;
+  }).join("");
+  tabsEl.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      STATE.seasonFilter = btn.dataset.season === "all" ? "all" : Number(btn.dataset.season);
+      renderFilmStrip();
+    };
+  });
+  if (heading) {
+    heading.textContent = STATE.seasonFilter === "all"
+      ? `Full Anthology — ${films.length} Experimental PDB Molecular Action Short Films`
+      : `Season ${STATE.seasonFilter} Anthology`;
+  }
+}
+
 function renderFilmStrip() {
   const strip = document.getElementById("filmStrip");
-  const films = STATE.catalog.films || [];
-  const liveCount = films.filter(f => f.status === "live").length;
-  document.getElementById("liveCountPill").textContent = `${liveCount} / ${films.length} Live`;
+  const allFilms = STATE.catalog.films || [];
+  const liveCount = allFilms.filter(f => f.status === "live").length;
+  document.getElementById("liveCountPill").textContent = `${liveCount} / ${allFilms.length} Live`;
+  renderSeasonTabs();
+
+  const films = STATE.seasonFilter === "all"
+    ? allFilms
+    : allFilms.filter(f => filmSeason(f) === Number(STATE.seasonFilter));
 
   strip.innerHTML = films.map(f => {
     const isLive = f.status === "live";
@@ -487,7 +546,7 @@ function renderFilmStrip() {
         <div class="film-thumb">
           ${posterHtml}
           <div class="thumb-overlay-top">
-            <span class="ep-num-tag">Film ${String(f.season_num).padStart(2, "0")}</span>
+            <span class="ep-num-tag">S${filmSeason(f)} · Film ${String(f.season_num).padStart(2, "0")}</span>
             <span class="status-tag ${isLive ? "live" : "soon"}">${isLive ? "● Now Playing" : "In Queue"}</span>
           </div>
         </div>
@@ -719,6 +778,9 @@ function selectFilm(filmId, pushHash) {
   if (!f) return;
   STATE.film = f;
   STATE.activeShotIdx = 0;
+  if (STATE.seasonFilter !== "all" && filmSeason(f) !== Number(STATE.seasonFilter)) {
+    STATE.seasonFilter = filmSeason(f);
+  }
 
   if (pushHash) {
     history.replaceState(null, "", `?film=${encodeURIComponent(f.id)}`);
@@ -728,8 +790,8 @@ function selectFilm(filmId, pushHash) {
 
   // Header
   document.getElementById("heroKicker").innerHTML = `
-    <span class="pill">Film ${String(f.season_num).padStart(2, "0")}</span>
-    <span class="pill mag">${f.archetype || "Season 1"}</span>
+    <span class="pill">Season ${filmSeason(f)} · Film ${String(f.season_num).padStart(2, "0")}</span>
+    <span class="pill mag">${f.archetype || "Molecular Action Cinema"}</span>
     <span class="pill ${f.status === "live" ? "em" : "muted"}">${f.status === "live" ? (f.tier_badge || "720p Master · 48 kHz Spatial Audio") : "In Production"}</span>
   `;
   document.getElementById("heroTitle").textContent = f.title;
