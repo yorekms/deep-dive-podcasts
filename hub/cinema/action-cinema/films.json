@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "season": 1,
   "release_tag": "v2026.12-molecular-action-cinema",
-  "updated_at": "2026-12-15T16:28:45.900004+00:00",
+  "updated_at": "2026-12-15T16:35:03.178857+00:00",
   "films": [
     {
       "id": "film01_cftr",
@@ -959,17 +959,49 @@
     {
       "id": "film03_pol2",
       "season_num": 6,
-      "status": "upcoming",
+      "status": "live",
       "icon": "\ud83e\uddec",
       "short_title": "RNA Pol II: 13-\u00c5 Trigger Loop & Rifampicin Block",
-      "title": "RNA Polymerase II: The 13-\u00c5 Trigger-Loop Snap, mRNA Ratchet & Rifampicin Roadblock",
-      "subtitle": "Crisp atomic Mg\u00b2\u207a catalysis across the 13.02-\u00c5 Trigger Loop (2E2I \u2194 2E2H) contrasted with steric antibiotic exit-channel blockade (6CCV).",
-      "archetype": "Archetype 1 \u00b7 Helical Translocation",
-      "duration_sec": 70,
+      "title": "RNA Polymerase II: Trigger-Loop Snap, Ratchet Step, and Rifampicin Roadblock",
+      "subtitle": "A dual-scale catalytic cycle with bacterial antibiotic contrast",
+      "archetype": "Archetype 1 \u00b7 Helical Nucleic-Acid Translocation & Editing",
+      "duration_sec": 60,
       "pdbs": [
-        "2E2I",
-        "2E2H",
-        "6CCV"
+        {
+          "id": "2E2I",
+          "role": "Eukaryotic RNA polymerase II open trigger-loop translocation state",
+          "state_label": "Open trigger loop",
+          "resolution_angstrom": 3.4,
+          "key_ligands": [
+            "DNA",
+            "RNA",
+            "Mg2+"
+          ]
+        },
+        {
+          "id": "2E2H",
+          "role": "Eukaryotic RNA polymerase II closed trigger-loop nucleotide-bound state",
+          "state_label": "Closed trigger loop with matched NTP",
+          "resolution_angstrom": 3.95,
+          "key_ligands": [
+            "DNA",
+            "RNA",
+            "GTP",
+            "Mg2+"
+          ]
+        },
+        {
+          "id": "6CCV",
+          "role": "Bacterial RNA polymerase with rifampicin bound in exit channel",
+          "state_label": "Rifampicin steric blockade",
+          "resolution_angstrom": 3.05,
+          "key_ligands": [
+            "DNA",
+            "RNA",
+            "Rifampicin",
+            "Mg2+"
+          ]
+        }
       ],
       "mech_id": "pol2_rna_sliding",
       "cinema_slug": "",
@@ -984,7 +1016,138 @@
       },
       "poster": "posters/film03_pol2_poster_16x9.jpg",
       "poster_clean": "posters/film03_pol2_poster_16x9.jpg",
-      "og_image": "posters/film03_pol2_og_1200x630.jpg"
+      "og_image": "posters/film03_pol2_og_1200x630.jpg",
+      "tier_badge": "Tier 0 Bioluminescent PDB \u00b7 720p (0% Hallucination)",
+      "captions_vtt": "captions/film03_pol2.vtt",
+      "videos": {
+        "hud_nlm": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film03_pol2_hud_nlm_720p.mp4",
+        "clean_nlm": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film03_pol2_clean_nlm_720p.mp4",
+        "hud_openai": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film03_pol2_hud_openai_vo_720p.mp4",
+        "clean_openai": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film03_pol2_clean_openai_vo_720p.mp4"
+      },
+      "pse_url": "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema/film03_pol2_master.pse",
+      "shots": [
+        {
+          "shot_num": 1,
+          "start_sec": 0.0,
+          "duration_sec": 10.0,
+          "act": "Act I \u00b7 Transcription Cradle",
+          "scale": "20 nm -> 8 nm",
+          "badge": "2E2I OPEN STATE",
+          "caption": "The polymerase cradle holds an open active center before nucleotide capture.",
+          "curious_note": "The polymerase cradle holds an open active center before nucleotide capture.",
+          "expert_note": "Catalytic cleft exposed for substrate entry | Trigger loop: open \u00b7 Bubble: formed \u00b7 Cutaway view isolates DNA-RNA hybrid geometry | Highlights: trigger loop region, bridge helix, DNA-RNA hybrid, RNA exit channel",
+          "nlm_quote": "it is time to open the final tiniest layer of the nesting doll",
+          "vo_line": "We peel into the tiniest layer: an open polymerase cradle holding split DNA and a rising newborn RNA ribbon."
+        },
+        {
+          "shot_num": 2,
+          "start_sec": 10.0,
+          "duration_sec": 10.0,
+          "act": "Act II \u00b7 Secondary Funnel Ascent",
+          "scale": "5 nm -> 2 nm",
+          "badge": "BASE-PAIR CHECK",
+          "caption": "A correctly matched nucleotide samples the template inside the open active center.",
+          "curious_note": "A correctly matched nucleotide samples the template inside the open active center.",
+          "expert_note": "Matched substrate climbs the secondary funnel | Substrate: matched \u00b7 Funnel: occupied \u00b7 Pre-catalytic alignment precedes trigger-loop closure | Highlights: secondary funnel, incoming NTP site, template base, catalytic metals",
+          "nlm_quote": "become the one angstrom traveler to see the absolute physical truth",
+          "vo_line": "Now we shrink to catalytic scale, riding an incoming nucleotide up the funnel toward the waiting template base."
+        },
+        {
+          "shot_num": 3,
+          "start_sec": 20.0,
+          "duration_sec": 10.0,
+          "act": "Act II \u00b7 Trigger-Loop Snap",
+          "scale": "2.5 nm",
+          "badge": "13.02 \u00c5 SWING",
+          "caption": "The mobile catalytic flap snaps shut to lock the matched nucleotide into position.",
+          "curious_note": "The mobile catalytic flap snaps shut to lock the matched nucleotide into position.",
+          "expert_note": "Open state clamps into catalytic geometry | Start: open flap \u00b7 End: closed clamp \u00b7 Experimental two-state morph from aligned crystal structures | Highlights: trigger loop region, bridge helix, matched NTP, metal coordination shell",
+          "nlm_quote": "You are now standing inside what appears to be a cavernous, towering molecular cathedral",
+          "vo_line": "Inside this molecular cathedral, the trigger loop swings shut and traps the correctly paired nucleotide for chemistry."
+        },
+        {
+          "shot_num": 4,
+          "start_sec": 30.0,
+          "duration_sec": 10.0,
+          "act": "Act III \u00b7 Two-Metal Catalysis",
+          "scale": "1 \u00c5 active site",
+          "badge": "CATALYTIC FLASH",
+          "caption": "Twin magnesium ions guide chemistry, extending the RNA chain and ejecting pyrophosphate.",
+          "curious_note": "Twin magnesium ions guide chemistry, extending the RNA chain and ejecting pyrophosphate.",
+          "expert_note": "RNA extends by one nucleotide | Cofactors: 2 Mg2+ \u00b7 Product: +1 bond \u00b7 Pyrophosphate release follows phosphodiester formation | Highlights: RNA 3-prime end, incoming phosphate chain, Mg2+ A, Mg2+ B, pyrophosphate path",
+          "nlm_quote": "the active site where the new genetic letters are welded together relies entirely on a catalytic magnesium ion",
+          "vo_line": "At the engine\u2019s heart, twin magnesium ions align the attack and weld one more phosphodiester bond into RNA."
+        },
+        {
+          "shot_num": 5,
+          "start_sec": 40.0,
+          "duration_sec": 10.0,
+          "act": "Act III \u00b7 Bridge Helix Ratchet",
+          "scale": "4 nm",
+          "badge": "+1 BASE ADVANCE",
+          "caption": "Bridge-helix motion and trigger-loop reopening reset the enzyme one nucleotide forward.",
+          "curious_note": "Bridge-helix motion and trigger-loop reopening reset the enzyme one nucleotide forward.",
+          "expert_note": "Hybrid advances into the next register | Advance: 3.4 \u00c5 \u00b7 State: reopened \u00b7 Bridge-helix flex biases forward movement after chemistry | Highlights: bridge helix, trigger loop region, DNA-RNA hybrid, translocation register",
+          "nlm_quote": "the instant the machinery tries to translocate, meaning it tries to ratchet forward",
+          "vo_line": "With chemistry complete, the bridge helix biases a one-base ratchet step, sliding the hybrid into the next position."
+        },
+        {
+          "shot_num": 6,
+          "start_sec": 50.0,
+          "duration_sec": 10.0,
+          "act": "Act IV \u00b7 Bacterial Rifampicin Roadblock",
+          "scale": "6 nm -> 4 nm",
+          "badge": "6CCV BLOCKED TUNNEL",
+          "caption": "In bacterial polymerase, rifampicin forms a physical roadblock that aborts RNA extension.",
+          "curious_note": "In bacterial polymerase, rifampicin forms a physical roadblock that aborts RNA extension.",
+          "expert_note": "Bacterial exit channel jammed upstream of catalysis | Block site: ~12 \u00c5 up \u00b7 Abortive RNA: 2-3 nt \u00b7 Catalysis can start, but elongation collides with the lodged drug | Highlights: bacterial RNA exit channel, bound rifampicin, short RNA stub, active-site to tunnel spacing",
+          "nlm_quote": "Because the magnesium active site 12 angstroms below us is perfectly clear and unobstructed",
+          "vo_line": "Rifampicin leaves catalysis untouched below, yet blocks the tunnel above, forcing tiny abortive transcripts to crash and fail."
+        }
+      ],
+      "legend": [
+        [
+          "#2563eb",
+          "Rpb1 Catalytic Cradle"
+        ],
+        [
+          "#0f766e",
+          "Rpb2 Clamp Wall"
+        ],
+        [
+          "#f43f5e",
+          "Bridge Helix Piston"
+        ],
+        [
+          "#e879f9",
+          "Trigger Loop Hinge"
+        ],
+        [
+          "#38bdf8",
+          "Template DNA Strand"
+        ],
+        [
+          "#2dd4bf",
+          "Non-Template DNA"
+        ],
+        [
+          "#f59e0b",
+          "Nascent mRNA Ribbon"
+        ],
+        [
+          "#34d399",
+          "Incoming NTP Substrate"
+        ],
+        [
+          "#fef08a",
+          "Catalytic Mg\u00b2\u207a Ions"
+        ],
+        [
+          "#ff3b5c",
+          "Rifampicin Steric Plug"
+        ]
+      ]
     },
     {
       "id": "film07_nav16",
