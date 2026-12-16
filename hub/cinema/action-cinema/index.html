@@ -334,8 +334,11 @@
   }
   .film-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb-overlay-top {
-    position: absolute; top: 4px; left: 4px; right: 4px;
-    display: flex; justify-content: space-between; align-items: center; gap: 3px;
+    position: absolute; top: 4px; left: 4px;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .thumb-playing-badge {
+    position: absolute; bottom: 4px; right: 4px;
   }
   .ep-num-tag {
     font-size: 0.58rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
@@ -636,8 +639,8 @@ function renderFilmStrip() {
           ${posterHtml}
           <div class="thumb-overlay-top">
             <span class="ep-num-tag">S${filmSeason(f)}·#${String(f.season_num).padStart(2, "0")}</span>
-            ${isActive ? `<span class="status-tag live">▶ Playing</span>` : (isLive ? "" : `<span class="status-tag soon">Queue</span>`)}
           </div>
+          ${isActive ? `<span class="status-tag live thumb-playing-badge">▶ Playing</span>` : (isLive ? "" : `<span class="status-tag soon thumb-playing-badge">Queue</span>`)}
         </div>
         <div class="film-card-body">
           <div class="film-card-title">${f.short_title || f.title}</div>
@@ -654,10 +657,13 @@ function renderFilmStrip() {
     btn.onclick = () => selectFilm(btn.dataset.filmId, true, true);
   });
 
-  // Gently keep active item visible inside the side rail without scrolling the page
+  // Gently keep active item visible inside the side rail container ONLY (never scroll outer page on mobile!)
   const activeCard = strip.querySelector(".film-card.active");
   if (activeCard) {
-    activeCard.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const top = activeCard.offsetTop - strip.offsetTop;
+    if (top < strip.scrollTop || top + activeCard.offsetHeight > strip.scrollTop + strip.clientHeight) {
+      strip.scrollTo({ top: Math.max(0, top - 40), behavior: "smooth" });
+    }
   }
 }
 

@@ -50,7 +50,7 @@
   .brand h1 { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.015em; color: #f8fafc; }
   .pill {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 0.67rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    font-size: 0.67rem; font-weight: 800; letter-spacing: 0.05em;
     padding: 3px 9px; border-radius: 999px;
     background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.42);
     white-space: nowrap;
@@ -260,8 +260,11 @@
   }
   .ep-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb-top {
-    position: absolute; top: 4px; left: 4px; right: 4px;
-    display: flex; justify-content: space-between; align-items: center; gap: 3px;
+    position: absolute; top: 4px; left: 4px;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .thumb-playing-badge {
+    position: absolute; bottom: 4px; right: 4px;
   }
   .ep-num-tag {
     font-size: 0.58rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
@@ -462,8 +465,8 @@ function renderEpisodeRail() {
         ${ep.poster ? `<img src="${ep.poster}" alt="${ep.title}" loading="lazy" />` : ""}
         <div class="thumb-top">
           <span class="ep-num-tag">S${epSeason(ep)}·Ep ${String(ep.num).padStart(2,"0")}</span>
-          ${isSel ? `<span class="status-pill live">▶ Playing</span>` : (ep.status !== "live" ? `<span class="status-pill soon">Soon</span>` : "")}
         </div>
+        ${isSel ? `<span class="status-pill live thumb-playing-badge">▶ Playing</span>` : (ep.status !== "live" ? `<span class="status-pill soon thumb-playing-badge">Soon</span>` : "")}
       </div>
       <div class="ep-body">
         <div class="ep-kicker">${ep.icon || "🔭"} ${ep.organ}</div>
@@ -474,9 +477,13 @@ function renderEpisodeRail() {
     grid.appendChild(card);
   });
 
+  // Scroll ONLY inside the playlist rail container (never scroll the outer window on mobile!)
   const activeCard = grid.querySelector(".ep-card.selected");
   if (activeCard) {
-    activeCard.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const top = activeCard.offsetTop - grid.offsetTop;
+    if (top < grid.scrollTop || top + activeCard.offsetHeight > grid.scrollTop + grid.clientHeight) {
+      grid.scrollTo({ top: Math.max(0, top - 40), behavior: "smooth" });
+    }
   }
 }
 
