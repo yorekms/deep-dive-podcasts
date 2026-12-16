@@ -18,7 +18,7 @@
     --bg2: #08101d;
     --panel: #0b1526;
     --panel2: #11203a;
-    --border: rgba(56, 189, 248, 0.20);
+    --border: rgba(56, 189, 248, 0.22);
     --border-soft: rgba(148, 163, 184, 0.16);
     --text: #e2e8f0;
     --muted: #94a3b8;
@@ -42,20 +42,20 @@
   a { color: var(--cyan); text-decoration: none; }
   a:hover { text-decoration: underline; }
 
-  /* Sticky Header */
+  /* Unified Sticky Top Navigation Bar */
   header.topbar {
-    position: sticky; top: 0; z-index: 50;
+    position: sticky; top: 0; z-index: 60;
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    padding: 10px 22px;
-    background: rgba(5, 10, 17, 0.93);
+    padding: 10px 20px;
+    background: rgba(5, 10, 17, 0.94);
     backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
   }
-  .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .brand h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.015em; color: #f8fafc; }
+  .brand { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .brand h1 { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.015em; color: #f8fafc; }
   .pill {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    font-size: 0.67rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
     padding: 3px 9px; border-radius: 999px;
     background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.42);
     white-space: nowrap;
@@ -66,119 +66,58 @@
   .pill.amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.45); }
   .pill.muted { background: rgba(148, 163, 184, 0.12); color: var(--muted); border-color: rgba(148, 163, 184, 0.28); }
 
-  .nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav-links { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
   .nav-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 12px; border-radius: 9px; font-size: 0.78rem; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 11px; border-radius: 9px; font-size: 0.76rem; font-weight: 700;
     color: var(--text); background: var(--panel); border: 1px solid var(--border-soft);
-    transition: all 0.16s ease; text-decoration: none;
+    transition: all 0.16s ease; text-decoration: none; white-space: nowrap;
   }
   .nav-btn:hover { border-color: var(--cyan); color: #fff; background: rgba(56, 189, 248, 0.14); text-decoration: none; }
-
-  main { max-width: 1520px; margin: 0 auto; padding: 18px 22px 64px; }
-
-  /* Season 1 Hero Strip */
-  .season-strip-wrap { margin-bottom: 18px; }
-  .season-head {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    margin-bottom: 10px;
+  .nav-btn.current {
+    border-color: rgba(56, 189, 248, 0.65); color: #fff;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(232, 121, 249, 0.16));
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
   }
-  .season-head > div, .hero-title-col, .theater-grid > *, .card { min-width: 0; max-width: 100%; }
-  .season-head h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 800; }
-  .film-strip {
+
+  /* Unified Cinema Shell: Left Video Stage + Right Sticky Playlist Rail */
+  main.cinema-shell {
+    max-width: 1620px;
+    margin: 0 auto;
+    padding: 14px 20px 56px;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-  }
-  @media (max-width: 1120px) { .film-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 680px) {
-    .film-strip {
-      display: flex; overflow-x: auto; gap: 10px; padding-bottom: 6px;
-      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
-    }
-    .film-strip .film-card { flex: 0 0 250px; scroll-snap-align: start; }
-  }
-
-  .film-card {
-    position: relative; display: flex; flex-direction: column; overflow: hidden;
-    background: var(--panel); border: 1px solid var(--border-soft); border-radius: 13px;
-    cursor: pointer; transition: all 0.18s ease; text-align: left; color: var(--text);
-  }
-  .film-card:hover { border-color: rgba(56, 189, 248, 0.55); transform: translateY(-2px); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45); }
-  .film-card.active {
-    border-color: var(--cyan);
-    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.55), 0 14px 32px rgba(8, 47, 73, 0.55);
-    background: linear-gradient(160deg, rgba(16, 36, 68, 0.96), rgba(11, 21, 38, 0.98));
-  }
-  .film-card.upcoming { opacity: 0.72; }
-  .film-card.upcoming:hover { opacity: 0.96; }
-  .film-thumb {
-    position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
-    background: radial-gradient(circle at 30% 30%, #152b4f 0%, #050a11 75%);
-  }
-  .film-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
-  .film-card:hover .film-thumb img { transform: scale(1.04); }
-  .film-thumb-placeholder {
-    width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 12px; text-align: center; gap: 4px;
-    background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.16), rgba(5, 10, 17, 0.96));
-  }
-  .film-thumb-placeholder .ph-icon { font-size: 1.65rem; }
-  .film-thumb-placeholder .ph-pdb { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.68rem; color: var(--cyan); }
-  .thumb-overlay-top {
-    position: absolute; top: 7px; left: 7px; right: 7px;
-    display: flex; justify-content: space-between; align-items: center; gap: 6px;
-  }
-  .ep-num-tag {
-    font-size: 0.65rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-    padding: 2px 7px; border-radius: 6px; background: rgba(5, 10, 17, 0.82); color: #f8fafc;
-    border: 1px solid rgba(148, 163, 184, 0.3); backdrop-filter: blur(6px);
-  }
-  .status-tag {
-    font-size: 0.62rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-    padding: 2px 7px; border-radius: 999px; backdrop-filter: blur(6px);
-  }
-  .status-tag.live { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.6); }
-  .status-tag.soon { background: rgba(15, 23, 42, 0.85); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
-  .film-card-body { padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 3px; }
-  .film-card-title { font-size: 0.82rem; font-weight: 800; color: #f8fafc; line-height: 1.25; }
-  .film-card-meta { font-size: 0.7rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .pdb-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #bae6fd; font-size: 0.68rem; }
-
-  /* Film Banner Header */
-  .hero-header {
-    display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 14px;
-    padding: 15px 18px; margin-bottom: 16px; border-radius: 15px;
-    background: linear-gradient(135deg, rgba(14, 28, 54, 0.86), rgba(8, 16, 29, 0.94));
-    border: 1px solid var(--border);
-  }
-  .hero-title-col { max-width: 980px; }
-  .hero-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 6px; }
-  .hero-title { font-size: 1.42rem; font-weight: 800; color: #f8fafc; letter-spacing: -0.015em; line-height: 1.2; margin-bottom: 5px; }
-  .hero-sub { font-size: 0.86rem; color: var(--muted); line-height: 1.48; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-
-  /* Main Split Grid */
-  .theater-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.42fr) minmax(350px, 0.88fr);
+    grid-template-columns: minmax(0, 1fr) 395px;
     gap: 18px;
     align-items: start;
   }
-  @media (max-width: 1080px) { .theater-grid { grid-template-columns: 1fr; } }
+  .stage-col, .playlist-rail, .companion-grid > *, .card { min-width: 0; max-width: 100%; }
 
   .card {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 15px;
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.42);
+    border-radius: 15px;
+    padding: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
   }
 
-  /* Cinema Toolbar */
+  /* Compact Active Film Banner above Video */
+  .hero-header {
+    display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding: 12px 15px; margin-bottom: 12px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(14, 28, 54, 0.88), rgba(8, 16, 29, 0.96));
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--cyan);
+  }
+  .hero-title-col { flex: 1; min-width: 240px; }
+  .hero-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .hero-title { font-size: 1.24rem; font-weight: 800; color: #f8fafc; letter-spacing: -0.015em; line-height: 1.22; margin-bottom: 4px; }
+  .hero-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.44; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  /* Video Toolbar & Player */
   .cinema-toolbar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    margin-bottom: 11px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px;
   }
   .switch-group {
     display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; padding: 3px;
@@ -187,7 +126,7 @@
   }
   .seg-btn {
     border: none; background: transparent; color: var(--muted);
-    font-size: 0.76rem; font-weight: 700; padding: 5px 11px; border-radius: 7px;
+    font-size: 0.74rem; font-weight: 700; padding: 5px 10px; border-radius: 7px;
     cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
   }
   .seg-btn:hover { color: #f8fafc; }
@@ -201,14 +140,13 @@
   }
   .tool-btn {
     display: inline-flex; align-items: center; gap: 5px;
-    padding: 6px 11px; border-radius: 9px; font-size: 0.75rem; font-weight: 700;
+    padding: 5px 10px; border-radius: 8px; font-size: 0.74rem; font-weight: 700;
     background: var(--panel2); color: var(--text); border: 1px solid var(--border-soft);
-    cursor: pointer; transition: all 0.15s ease; text-decoration: none;
+    cursor: pointer; transition: all 0.15s ease; text-decoration: none; white-space: nowrap;
   }
   .tool-btn:hover { border-color: var(--cyan); color: #fff; text-decoration: none; }
   .tool-btn.active { border-color: var(--emerald); color: #a7f3d0; background: rgba(52, 211, 153, 0.15); }
 
-  /* Video Frame */
   .video-stage {
     position: relative; width: 100%; aspect-ratio: 16 / 9;
     border-radius: 12px; overflow: hidden; background: #02050a;
@@ -220,18 +158,18 @@
   }
   .upcoming-stage-overlay {
     position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 28px; text-align: center; gap: 10px;
+    padding: 24px; text-align: center; gap: 10px;
     background: radial-gradient(circle at center, rgba(14, 28, 54, 0.92), rgba(5, 10, 17, 0.97));
   }
-  .upcoming-stage-overlay h3 { font-size: 1.25rem; color: #f8fafc; }
-  .upcoming-stage-overlay p { font-size: 0.88rem; color: var(--muted); max-width: 560px; }
+  .upcoming-stage-overlay h3 { font-size: 1.2rem; color: #f8fafc; }
+  .upcoming-stage-overlay p { font-size: 0.86rem; color: var(--muted); max-width: 540px; }
 
   /* Shot Chapter Strip */
   .chapter-strip {
     display: grid;
     grid-template-columns: repeat(var(--chap-cols, 6), minmax(0, 1fr));
     gap: 6px;
-    margin-top: 12px;
+    margin-top: 11px;
   }
   @media (max-width: 780px) { .chapter-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .chap-btn {
@@ -245,74 +183,197 @@
     background: linear-gradient(155deg, rgba(14, 42, 74, 0.92), rgba(9, 20, 38, 0.96));
     box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
   }
-  .chap-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.64rem; font-weight: 800; color: var(--cyan); text-transform: uppercase; }
-  .chap-name { font-size: 0.72rem; font-weight: 700; color: #f8fafc; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .chap-scale { font-size: 0.63rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chap-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.63rem; font-weight: 800; color: var(--cyan); text-transform: uppercase; }
+  .chap-name { font-size: 0.71rem; font-weight: 700; color: #f8fafc; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .chap-scale { font-size: 0.62rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Director's Shot Dock */
   .director-dock {
-    margin-top: 12px; padding: 13px 15px; border-radius: 12px;
+    margin-top: 11px; padding: 12px 14px; border-radius: 12px;
     background: #07101e; border: 1px solid var(--border-soft);
   }
-  .dock-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-  .dock-title { font-size: 0.96rem; font-weight: 800; color: #f8fafc; }
-  .dock-caption { font-size: 0.87rem; color: #cbd5e1; margin-bottom: 8px; line-height: 1.5; }
+  .dock-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 7px; }
+  .dock-title { font-size: 0.93rem; font-weight: 800; color: #f8fafc; }
+  .dock-caption { font-size: 0.85rem; color: #cbd5e1; margin-bottom: 7px; line-height: 1.48; }
   .dock-quote {
-    font-size: 0.8rem; color: #94a3b8; font-style: italic;
-    padding: 8px 11px; border-left: 3px solid var(--cyan); background: rgba(56, 189, 248, 0.06);
+    font-size: 0.79rem; color: #94a3b8; font-style: italic;
+    padding: 7px 11px; border-left: 3px solid var(--cyan); background: rgba(56, 189, 248, 0.06);
     border-radius: 0 8px 8px 0;
   }
 
-  /* Right Column: Live 3Dmol Companion */
+  /* Companion Row Beneath Video (3Dmol + Podcast/PDB) */
+  .companion-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 14px;
+    margin-top: 14px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { .companion-grid { grid-template-columns: 1fr; } }
+
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .card-head h3 { font-size: 0.92rem; font-weight: 800; color: #f8fafc; }
+  .card-head h3 { font-size: 0.9rem; font-weight: 800; color: #f8fafc; }
   #viewer3d {
-    position: relative; width: 100%; height: 320px; border-radius: 11px; overflow: hidden;
+    position: relative; width: 100%; height: 290px; border-radius: 11px; overflow: hidden;
     background: #040811; border: 1px solid rgba(56, 189, 248, 0.26);
   }
   .viewer-status {
     position: absolute; left: 9px; bottom: 9px; z-index: 6;
-    font-size: 0.69rem; font-weight: 700; color: #bae6fd;
+    font-size: 0.68rem; font-weight: 700; color: #bae6fd;
     padding: 4px 9px; border-radius: 8px; background: rgba(4, 8, 17, 0.84);
     border: 1px solid rgba(56, 189, 248, 0.35); pointer-events: none;
   }
-  .mol-controls {
-    display: flex; align-items: center; gap: 7px; margin-top: 9px; flex-wrap: wrap;
-  }
-  .mol-controls input[type="range"] { flex: 1; min-width: 110px; accent-color: var(--cyan); }
+  .mol-controls { display: flex; align-items: center; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+  .mol-controls input[type="range"] { flex: 1; min-width: 100px; accent-color: var(--cyan); }
   .legend-grid {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
-    padding-top: 10px; border-top: 1px solid var(--border-soft);
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px;
+    padding-top: 9px; border-top: 1px solid var(--border-soft);
   }
   .legend-chip {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 0.7rem; font-weight: 600; color: #cbd5e1;
-    padding: 3px 8px; border-radius: 999px; background: #07101f; border: 1px solid var(--border-soft);
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.68rem; font-weight: 600; color: #cbd5e1;
+    padding: 3px 7px; border-radius: 999px; background: #07101f; border: 1px solid var(--border-soft);
   }
-  .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-  /* Companion Podcast & PDB Card */
-  .research-card { margin-top: 14px; }
   .podcast-box {
     padding: 11px 12px; border-radius: 11px; background: #07101f; border: 1px solid rgba(250, 204, 21, 0.25);
     margin-bottom: 10px;
   }
-  .podcast-title { font-size: 0.82rem; font-weight: 700; color: #fef08a; margin: 5px 0 7px; }
+  .podcast-title { font-size: 0.81rem; font-weight: 700; color: #fef08a; margin: 4px 0 7px; line-height: 1.35; }
   .podcast-box audio { width: 100%; height: 34px; }
   .pdb-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .pdb-chip {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.73rem; font-weight: 700;
-    padding: 5px 9px; border-radius: 8px; background: rgba(56, 189, 248, 0.11);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; font-weight: 700;
+    padding: 4px 8px; border-radius: 8px; background: rgba(56, 189, 248, 0.11);
     color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.34);
   }
   .pdb-chip:hover { background: rgba(56, 189, 248, 0.22); text-decoration: none; color: #fff; }
+
+  /* RIGHT COLUMN: Sticky Side Video Playlist Rail */
+  aside.playlist-rail {
+    position: sticky;
+    top: 66px;
+    height: calc(100vh - 82px);
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+  }
+  .rail-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px; flex-shrink: 0;
+  }
+  .rail-head h2 {
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--cyan); font-weight: 800;
+  }
+  .rail-tabs {
+    display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; margin-bottom: 8px;
+    background: #060d18; border: 1px solid var(--border-soft); border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .rail-tabs .seg-btn { padding: 4px 7px; font-size: 0.69rem; }
+  .rail-search {
+    width: 100%; padding: 7px 10px; margin-bottom: 9px; border-radius: 9px;
+    background: #060d18; border: 1px solid var(--border-soft); color: var(--text);
+    font-size: 0.76rem; outline: none; flex-shrink: 0;
+  }
+  .rail-search:focus { border-color: var(--cyan); }
+  .rail-search::placeholder { color: #64748b; }
+
+  .film-strip {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+  }
+  .film-strip::-webkit-scrollbar { width: 6px; }
+  .film-strip::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.32); border-radius: 999px; }
+
+  /* Compact Horizontal Playlist Tile */
+  .film-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    gap: 9px;
+    align-items: center;
+    width: 100%;
+    padding: 6px;
+    background: #07101f;
+    border: 1px solid var(--border-soft);
+    border-radius: 11px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    text-align: left;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .film-card:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    background: #0d1c35;
+  }
+  .film-card.active {
+    border-color: var(--cyan);
+    background: linear-gradient(135deg, rgba(16, 42, 78, 0.95), rgba(11, 21, 38, 0.98));
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+  }
+  .film-card.upcoming { opacity: 0.65; }
+  .film-thumb {
+    position: relative; width: 118px; aspect-ratio: 16 / 9; border-radius: 7px; overflow: hidden;
+    background: radial-gradient(circle at 30% 30%, #152b4f 0%, #050a11 75%);
+    flex-shrink: 0;
+  }
+  .film-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-overlay-top {
+    position: absolute; top: 4px; left: 4px; right: 4px;
+    display: flex; justify-content: space-between; align-items: center; gap: 3px;
+  }
+  .ep-num-tag {
+    font-size: 0.58rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 1px 5px; border-radius: 5px; background: rgba(5, 10, 17, 0.86); color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+  }
+  .status-tag {
+    font-size: 0.56rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 1px 5px; border-radius: 999px;
+  }
+  .status-tag.live { background: rgba(16, 185, 129, 0.88); color: #03150e; }
+  .status-tag.soon { background: rgba(15, 23, 42, 0.85); color: #94a3b8; }
+  .film-card-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .film-card-title {
+    font-size: 0.77rem; font-weight: 700; color: #f8fafc; line-height: 1.24;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .film-card-meta {
+    font-size: 0.66rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 5px;
+  }
+  .pdb-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #bae6fd; font-size: 0.64rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .hidden { display: none !important; }
+
+  /* Responsive Stacking: Player Always On Top, Compact Scrollable Rail Right Below */
+  @media (max-width: 1120px) {
+    main.cinema-shell { grid-template-columns: 1fr; padding: 12px 12px 48px; }
+    aside.playlist-rail { position: static; height: auto; max-height: 430px; }
+  }
   @media (max-width: 680px) {
-    header.topbar { padding: 10px 12px; }
-    main { padding: 14px 12px 48px; }
-    .pill { white-space: normal; max-width: 100%; line-height: 1.35; border-radius: 12px; }
-    .seg-btn { padding: 5px 8px; font-size: 0.72rem; }
-    .hero-card, .hero-header { overflow-x: hidden; }
+    header.topbar { padding: 9px 12px; }
+    .pill { white-space: normal; max-width: 100%; line-height: 1.3; border-radius: 12px; }
+    .nav-btn { padding: 5px 8px; font-size: 0.71rem; }
+    .seg-btn { padding: 4px 7px; font-size: 0.7rem; }
+    .film-card { grid-template-columns: 104px minmax(0, 1fr); }
+    .film-thumb { width: 104px; }
   }
 </style>
 </head>
@@ -324,42 +385,30 @@
     <span class="pill mag" id="anthologyPill">Seasons 1–7 · 1-Ångström Short Films</span>
     <span class="pill em" id="liveCountPill">Loading Slate…</span>
   </div>
-  <nav class="nav-links" aria-label="Hub Navigation">
-    <a class="nav-btn" href="../">🌌 3D Cinema (140 Models)</a>
-    <a class="nav-btn" href="../mechanism-lab/">🧪 Mechanism Lab (26 Live)</a>
-    <a class="nav-btn" href="../../../">🏠 Network Hub</a>
+  <nav class="nav-links" aria-label="Cinema Network Navigation">
+    <a class="nav-btn current" href="./">🎬 Action Cinema</a>
+    <a class="nav-btn" href="../powers-of-ten/">🔭 Powers-of-Ten (39 Live)</a>
+    <a class="nav-btn" href="../">🌌 3D Cinema</a>
+    <a class="nav-btn" href="../mechanism-lab/">🧪 Mechanism Lab</a>
+    <a class="nav-btn" href="../../../">🏠 Hub</a>
   </nav>
 </header>
 
-<main>
-  <!-- Multi-Season Anthology Selector -->
-  <section class="season-strip-wrap" aria-label="Molecular Action Cinema Film Slate">
-    <div class="season-head">
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <h2 id="seasonHeading">Anthology — Experimental PDB Molecular Action Short Films</h2>
-        <div class="switch-group" id="seasonTabs" role="tablist" aria-label="Filter by Season"></div>
+<main class="cinema-shell">
+  <!-- LEFT STAGE: Video Theater Immediately Visible Above the Fold -->
+  <div class="stage-col">
+    <section class="hero-header">
+      <div class="hero-title-col">
+        <div class="hero-kicker" id="heroKicker"></div>
+        <div class="hero-title" id="heroTitle">Loading Molecular Action Cinema…</div>
+        <div class="hero-sub" id="heroSub"></div>
       </div>
-      <span class="pill">Abyssal Cryo-EM Grammar · Real RCSB Coordinates · Dual-Audience Audio</span>
-    </div>
-    <div class="film-strip" id="filmStrip"></div>
-  </section>
+      <div class="hero-actions" id="heroActions"></div>
+    </section>
 
-  <!-- Active Film Title Banner -->
-  <section class="hero-header">
-    <div class="hero-title-col">
-      <div class="hero-kicker" id="heroKicker"></div>
-      <div class="hero-title" id="heroTitle">Loading Molecular Action Cinema…</div>
-      <div class="hero-sub" id="heroSub"></div>
-    </div>
-    <div class="hero-actions" id="heroActions"></div>
-  </section>
-
-  <!-- Primary Split Stage -->
-  <section class="theater-grid">
-    <!-- Left Column: Video Theater + Chapters + Dual-Audience Shot Dock -->
-    <div class="card">
+    <section class="card" aria-label="Video Theater">
       <div class="cinema-toolbar" id="cinemaToolbar">
-        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
           <div class="switch-group" role="group" aria-label="Visual Cut">
             <button class="seg-btn active" id="btnCutHud" title="Dual-Audience Dark-Slate Science HUD">🔬 Science HUD</button>
             <button class="seg-btn" id="btnCutClean" title="Pure Unobstructed Full-Bleed Cinema">🎬 Clean Cinema</button>
@@ -369,7 +418,9 @@
             <button class="seg-btn" id="btnAudioVo" title="OpenAI Frame-Locked Documentary Voiceover + Spatial SFX">🗣️ Documentary VO</button>
           </div>
         </div>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <button class="tool-btn" id="btnPrevFilm" title="Previous Film">← Prev</button>
+          <button class="tool-btn" id="btnNextFilm" title="Next Film">Next →</button>
           <button class="tool-btn active" id="btnToggleCC" title="Toggle Closed Captions">CC</button>
           <a class="tool-btn" id="btnDownloadMp4" href="#" target="_blank" rel="noopener">⬇ MP4</a>
         </div>
@@ -378,12 +429,12 @@
       <div class="video-stage" id="videoStage">
         <video id="cinemaVideo" controls playsinline preload="metadata"></video>
         <div class="upcoming-stage-overlay hidden" id="upcomingOverlay">
-          <span class="pill gold">Season 1 · In Production Queue</span>
+          <span class="pill gold">In Production Queue</span>
           <h3 id="upcomingTitle"></h3>
           <p id="upcomingDesc"></p>
           <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:6px;">
-            <a class="tool-btn active" id="upcomingMechBtn" href="../mechanism-lab/">🧪 Explore Live 3D Mechanism Now →</a>
-            <a class="tool-btn" id="upcomingCinemaBtn" href="../">🌌 Open 80 nm Cinema Scene →</a>
+            <a class="tool-btn active" id="upcomingMechBtn" href="../mechanism-lab/">🧪 Explore Live 3D Mechanism →</a>
+            <a class="tool-btn" id="upcomingCinemaBtn" href="../">🌌 Open 80 nm Scene →</a>
           </div>
         </div>
       </div>
@@ -404,10 +455,10 @@
         <div class="dock-caption" id="dockCaption"></div>
         <div class="dock-quote" id="dockQuote"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- Right Column: Live 3Dmol Companion + Podcast + PDB Links -->
-    <div>
+    <!-- Companion Row Directly Beneath Video: 3Dmol + Full Podcast & PDB Provenance -->
+    <section class="companion-grid">
       <div class="card">
         <div class="card-head">
           <h3>⚛️ Interactive Atomic Companion</h3>
@@ -424,7 +475,7 @@
         <div class="legend-grid" id="legendGrid"></div>
       </div>
 
-      <div class="card research-card">
+      <div class="card">
         <div class="card-head">
           <h3>🎧 Full Deep-Dive Podcast &amp; PDB Provenance</h3>
           <span class="pill gold" id="podEpPill">Episode</span>
@@ -432,27 +483,39 @@
         <div class="podcast-box" id="podcastBox">
           <div class="podcast-title" id="podTitle"></div>
           <audio id="podAudio" controls preload="none"></audio>
-          <div style="display:flex; flex-wrap:wrap; gap:7px; margin-top:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
             <button class="tool-btn active" id="btnPodPeak">▶ Jump to Peak Mechanism</button>
             <a class="tool-btn" id="btnOpenMechLab" href="../mechanism-lab/">🧪 Mechanism Lab</a>
             <a class="tool-btn" id="btnOpen80nm" href="../">🌌 80 nm Scene</a>
           </div>
         </div>
-        <div style="font-size:0.74rem; color:var(--muted); margin-bottom:5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Experimental RCSB PDB Structures</div>
+        <div style="font-size:0.72rem; color:var(--muted); margin-bottom:5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Experimental RCSB PDB Structures</div>
         <div class="pdb-links" id="pdbLinks"></div>
       </div>
+    </section>
+  </div>
+
+  <!-- RIGHT STICKY SIDE PLAYLIST RAIL: Click Any Film & Watch Immediately Beside You -->
+  <aside class="playlist-rail" aria-label="Molecular Action Cinema Film Playlist">
+    <div class="rail-head">
+      <h2 id="seasonHeading">Anthology Playlist</h2>
+      <span class="pill" id="railShownCount">0 films</span>
     </div>
-  </section>
+    <div class="rail-tabs" id="seasonTabs" role="tablist" aria-label="Filter by Season"></div>
+    <input class="rail-search" id="railSearch" type="search" placeholder="🔍 Filter by title, protein, drug, or PDB ID…" aria-label="Filter films" />
+    <div class="film-strip" id="filmStrip"></div>
+  </aside>
 </main>
 
 <script>
 const STATE = {
   catalog: null,
   film: null,
-  seasonFilter: "all", // "all" | 1 | 2 | 3
-  cut: "hud",        // "hud" | "clean"
-  audio: "nlm",      // "nlm" | "openai"
-  audience: "curious", // "curious" | "expert"
+  seasonFilter: "all",
+  searchQuery: "",
+  cut: "hud",
+  audio: "nlm",
+  audience: "curious",
   ccEnabled: true,
   activeShotIdx: 0,
   viewer: null,
@@ -488,7 +551,24 @@ function filmSeason(f) {
   if (n <= 35) return 4;
   if (n <= 44) return 5;
   if (n <= 53) return 6;
-  return 7;
+  if (n <= 62) return 7;
+  return 8;
+}
+
+function getFilteredFilms() {
+  const allFilms = (STATE.catalog && STATE.catalog.films) || [];
+  let list = STATE.seasonFilter === "all"
+    ? allFilms
+    : allFilms.filter(f => filmSeason(f) === Number(STATE.seasonFilter));
+  const q = STATE.searchQuery.trim().toLowerCase();
+  if (q) {
+    list = list.filter(f => {
+      const pdbs = (f.pdbs || []).map(p => typeof p === "string" ? p : p.id).join(" ");
+      const hay = `${f.season_num} ${f.short_title || ""} ${f.title || ""} ${f.subtitle || ""} ${pdbs}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  return list;
 }
 
 function renderSeasonTabs() {
@@ -505,7 +585,6 @@ function renderSeasonTabs() {
   }
   if (seasons.length <= 1) {
     tabsEl.classList.add("hidden");
-    if (heading) heading.textContent = `Season 1 Anthology — ${films.length} Experimental PDB Molecular Action Short Films`;
     return;
   }
   tabsEl.classList.remove("hidden");
@@ -513,7 +592,7 @@ function renderSeasonTabs() {
     { key: "all", label: `All (${films.length})` },
     ...seasons.map(s => ({
       key: String(s),
-      label: `Season ${s} (${films.filter(f => filmSeason(f) === s).length})`,
+      label: `S${s} (${films.filter(f => filmSeason(f) === s).length})`,
     })),
   ];
   tabsEl.innerHTML = btns.map(b => {
@@ -528,8 +607,8 @@ function renderSeasonTabs() {
   });
   if (heading) {
     heading.textContent = STATE.seasonFilter === "all"
-      ? `Full Anthology — ${films.length} Experimental PDB Molecular Action Short Films`
-      : `Season ${STATE.seasonFilter} Anthology`;
+      ? "Full Anthology"
+      : `Season ${STATE.seasonFilter} Films`;
   }
 }
 
@@ -540,29 +619,30 @@ function renderFilmStrip() {
   document.getElementById("liveCountPill").textContent = `${liveCount} / ${allFilms.length} Live`;
   renderSeasonTabs();
 
-  const films = STATE.seasonFilter === "all"
-    ? allFilms
-    : allFilms.filter(f => filmSeason(f) === Number(STATE.seasonFilter));
+  const films = getFilteredFilms();
+  const countEl = document.getElementById("railShownCount");
+  if (countEl) countEl.textContent = `${films.length} film${films.length === 1 ? "" : "s"}`;
 
   strip.innerHTML = films.map(f => {
     const isLive = f.status === "live";
     const isActive = STATE.film && STATE.film.id === f.id;
+    const pdbText = (f.pdbs || []).map(p => typeof p === "string" ? p : p.id).join(" ↔ ");
     const posterHtml = f.poster
-      ? `<img src="${f.poster}" alt="${f.title}" loading="lazy" />`
-      : `<div class="film-thumb-placeholder"><div class="ph-icon">${f.icon || "🧬"}</div><div class="ph-pdb">${(f.pdbs || []).map(p => typeof p === "string" ? p : p.id).join(" · ")}</div></div>`;
+      ? `<img src="${f.poster}" alt="${f.short_title || f.title}" loading="lazy" />`
+      : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🧬</div>`;
     return `
       <button class="film-card ${isActive ? "active" : ""} ${isLive ? "" : "upcoming"}" data-film-id="${f.id}">
         <div class="film-thumb">
           ${posterHtml}
           <div class="thumb-overlay-top">
-            <span class="ep-num-tag">S${filmSeason(f)} · Film ${String(f.season_num).padStart(2, "0")}</span>
-            <span class="status-tag ${isLive ? "live" : "soon"}">${isLive ? "● Now Playing" : "In Queue"}</span>
+            <span class="ep-num-tag">S${filmSeason(f)}·#${String(f.season_num).padStart(2, "0")}</span>
+            ${isActive ? `<span class="status-tag live">▶ Playing</span>` : (isLive ? "" : `<span class="status-tag soon">Queue</span>`)}
           </div>
         </div>
         <div class="film-card-body">
           <div class="film-card-title">${f.short_title || f.title}</div>
           <div class="film-card-meta">
-            <span class="pdb-mono">${(f.pdbs || []).map(p => typeof p === "string" ? p : p.id).join(" ↔ ")}</span>
+            <span class="pdb-mono">${pdbText}</span>
             <span>${f.duration_sec}s</span>
           </div>
         </div>
@@ -571,8 +651,14 @@ function renderFilmStrip() {
   }).join("");
 
   strip.querySelectorAll(".film-card").forEach(btn => {
-    btn.onclick = () => selectFilm(btn.dataset.filmId, true);
+    btn.onclick = () => selectFilm(btn.dataset.filmId, true, true);
   });
+
+  // Gently keep active item visible inside the side rail without scrolling the page
+  const activeCard = strip.querySelector(".film-card.active");
+  if (activeCard) {
+    activeCard.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
 }
 
 function renderChapters() {
@@ -633,7 +719,7 @@ function updateShotDock() {
   }
 }
 
-function syncVideoSource(preservePlayback) {
+function syncVideoSource(preservePlayback, autoplayNow = false) {
   const f = STATE.film;
   const vid = document.getElementById("cinemaVideo");
   const overlay = document.getElementById("upcomingOverlay");
@@ -651,7 +737,7 @@ function syncVideoSource(preservePlayback) {
     overlay.classList.remove("hidden");
     toolbar.classList.add("hidden");
     document.getElementById("upcomingTitle").textContent = `Film ${String(f.season_num).padStart(2, "0")}: ${f.title}`;
-    document.getElementById("upcomingDesc").textContent = f.subtitle || "Scheduled in Season 1 production queue.";
+    document.getElementById("upcomingDesc").textContent = f.subtitle || "Scheduled in production queue.";
     document.getElementById("upcomingMechBtn").href = `../mechanism-lab/?m=${encodeURIComponent(f.mech_id || "")}`;
     const cBtn = document.getElementById("upcomingCinemaBtn");
     if (f.cinema_slug) {
@@ -668,13 +754,12 @@ function syncVideoSource(preservePlayback) {
 
   const url = activeVideoUrl();
   const prevTime = preservePlayback ? vid.currentTime : 0;
-  const wasPlaying = preservePlayback && !vid.paused;
+  const shouldPlay = autoplayNow || (preservePlayback && !vid.paused);
 
   vid.poster = f.poster_clean || f.poster || "";
   if (vid.dataset.src !== url) {
     vid.dataset.src = url;
     vid.src = url;
-    // Refresh WebVTT subtitle track
     vid.querySelectorAll("track").forEach(t => t.remove());
     if (f.captions_vtt) {
       const tr = document.createElement("track");
@@ -692,8 +777,11 @@ function syncVideoSource(preservePlayback) {
         vid.currentTime = prevTime;
       }
       applyCaptionVisibility();
-      if (wasPlaying) vid.play().catch(() => {});
+      if (shouldPlay) vid.play().catch(() => {});
     });
+  } else if (autoplayNow) {
+    vid.currentTime = 0;
+    vid.play().catch(() => {});
   }
   document.getElementById("btnDownloadMp4").href = url;
   updateShotDock();
@@ -753,7 +841,7 @@ async function loadMolCompanion(film) {
     statusEl.textContent = "3D model coming soon";
     return;
   }
-  statusEl.textContent = `Loading live 3D atomic trajectory…`;
+  statusEl.textContent = "Loading live 3D atomic trajectory…";
   try {
     if (!STATE.viewer) {
       STATE.viewer = $3Dmol.createViewer("viewer3d", { backgroundColor: "#040811", antialias: true });
@@ -781,7 +869,7 @@ async function loadMolCompanion(film) {
   }
 }
 
-function selectFilm(filmId, pushHash) {
+function selectFilm(filmId, pushHash, autoplayNow = false) {
   const films = STATE.catalog.films || [];
   const f = films.find(x => x.id === filmId) || films[0];
   if (!f) return;
@@ -797,26 +885,23 @@ function selectFilm(filmId, pushHash) {
 
   renderFilmStrip();
 
-  // Header
   document.getElementById("heroKicker").innerHTML = `
     <span class="pill">Season ${filmSeason(f)} · Film ${String(f.season_num).padStart(2, "0")}</span>
     <span class="pill mag">${f.archetype || "Molecular Action Cinema"}</span>
-    <span class="pill ${f.status === "live" ? "em" : "muted"}">${f.status === "live" ? (f.tier_badge || "720p Master · 48 kHz Spatial Audio") : "In Production"}</span>
+    <span class="pill ${f.status === "live" ? "em" : "muted"}">${f.status === "live" ? (f.tier_badge || "1080p Master · 48 kHz Spatial Audio") : "In Production"}</span>
   `;
   document.getElementById("heroTitle").textContent = f.title;
   document.getElementById("heroSub").textContent = f.subtitle || "";
 
   const actions = [];
-  if (f.pse_url) actions.push(`<a class="tool-btn" href="${f.pse_url}" target="_blank" rel="noopener">⬇ PyMOL Master (.pse)</a>`);
+  if (f.pse_url) actions.push(`<a class="tool-btn" href="${f.pse_url}" target="_blank" rel="noopener">⬇ PyMOL (.pse)</a>`);
   if (f.mech_id) actions.push(`<a class="tool-btn" href="../mechanism-lab/?m=${encodeURIComponent(f.mech_id)}">🧪 Mechanism Lab</a>`);
-  if (f.cinema_slug) actions.push(`<a class="tool-btn" href="../?slug=${encodeURIComponent(f.cinema_slug)}">🌌 80 nm Cinema</a>`);
+  if (f.cinema_slug) actions.push(`<a class="tool-btn" href="../?slug=${encodeURIComponent(f.cinema_slug)}">🌌 80 nm</a>`);
   document.getElementById("heroActions").innerHTML = actions.join("");
 
-  // Chapters & Video
   renderChapters();
-  syncVideoSource(false);
+  syncVideoSource(false, autoplayNow);
 
-  // Podcast & PDB links
   const pod = f.podcast || {};
   document.getElementById("podEpPill").textContent = pod.ep ? `Ep ${pod.ep}` : "Deep Dive";
   document.getElementById("podTitle").textContent = pod.title || "Linked Deep-Dive Podcast Treatise";
@@ -848,7 +933,21 @@ function selectFilm(filmId, pushHash) {
     return `<a class="pdb-chip" href="https://www.rcsb.org/structure/${encodeURIComponent(id)}" target="_blank" rel="noopener">PDB ${id}${role} ↗</a>`;
   }).join("");
 
+  // On mobile only, smoothly ensure the player is visible when tapping a playlist tile
+  if (autoplayNow && window.innerWidth <= 1120) {
+    const stage = document.getElementById("videoStage");
+    if (stage) stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
   loadMolCompanion(f);
+}
+
+function stepFilm(delta) {
+  const list = getFilteredFilms();
+  if (!list.length || !STATE.film) return;
+  const idx = list.findIndex(x => x.id === STATE.film.id);
+  const next = list[((idx >= 0 ? idx : 0) + delta + list.length) % list.length];
+  if (next) selectFilm(next.id, true, true);
 }
 
 // Event bindings
@@ -856,7 +955,10 @@ document.getElementById("btnCutHud").onclick = () => { STATE.cut = "hud"; syncVi
 document.getElementById("btnCutClean").onclick = () => { STATE.cut = "clean"; syncVideoSource(true); };
 document.getElementById("btnAudioNlm").onclick = () => { STATE.audio = "nlm"; syncVideoSource(true); };
 document.getElementById("btnAudioVo").onclick = () => { STATE.audio = "openai"; syncVideoSource(true); };
+document.getElementById("btnPrevFilm").onclick = () => stepFilm(-1);
+document.getElementById("btnNextFilm").onclick = () => stepFilm(1);
 document.getElementById("btnToggleCC").onclick = () => { STATE.ccEnabled = !STATE.ccEnabled; applyCaptionVisibility(); };
+document.getElementById("railSearch").oninput = (e) => { STATE.searchQuery = e.target.value || ""; renderFilmStrip(); };
 document.getElementById("btnAudCurious").onclick = () => {
   STATE.audience = "curious";
   document.getElementById("btnAudCurious").classList.add("active");
@@ -912,7 +1014,7 @@ async function init() {
   const params = new URLSearchParams(window.location.search);
   const wanted = params.get("film") || window.location.hash.replace(/^#/, "");
   const defaultLive = (STATE.catalog.films || []).find(f => f.status === "live") || STATE.catalog.films[0];
-  selectFilm(wanted || (defaultLive && defaultLive.id), false);
+  selectFilm(wanted || (defaultLive && defaultLive.id), false, false);
 }
 init().catch(err => {
   document.getElementById("heroTitle").textContent = "Could not load Action Cinema catalog";
