@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Molecular Action Cinema · Season 1 — 1-Ångström Cryo-EM Short Films | Deep-Dive Podcast Network</title>
+<title>Molecular Action Cinema · Seasons 1–4 — 1-Ångström Cryo-EM Short Films | Deep-Dive Podcast Network</title>
 <meta name="description" content="Cinematic 60–90 second molecular action short films anchored to real RCSB PDB cryo-EM structures, narrated by NotebookLM Deep Dive hosts and documentary voiceover, paired with interactive live 3D structures." />
-<meta property="og:title" content="Molecular Action Cinema · Season 1 — Deep-Dive Podcast Network" />
+<meta property="og:title" content="Molecular Action Cinema · Seasons 1–4 — Deep-Dive Podcast Network" />
 <meta property="og:description" content="Watch atomic machines in motion: 16.7-Å CFTR ATP clamps, 70-Å serpin catapults, 360° ATP synthase turbines & SNARE zippers — grounded in experimental PDB coordinates." />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="https://yorekms.github.io/deep-dive-podcasts/hub/cinema/action-cinema/posters/film01_cftr_og_1200x630.jpg" />
@@ -83,6 +83,7 @@
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     margin-bottom: 10px;
   }
+  .season-head > div, .hero-title-col, .theater-grid > *, .card { min-width: 0; max-width: 100%; }
   .season-head h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 800; }
   .film-strip {
     display: grid;
@@ -180,7 +181,8 @@
     margin-bottom: 11px;
   }
   .switch-group {
-    display: inline-flex; align-items: center; gap: 3px; padding: 3px;
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; padding: 3px;
+    max-width: 100%;
     background: #060d18; border: 1px solid var(--border-soft); border-radius: 10px;
   }
   .seg-btn {
@@ -227,7 +229,7 @@
   /* Shot Chapter Strip */
   .chapter-strip {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--chap-cols, 6), minmax(0, 1fr));
     gap: 6px;
     margin-top: 12px;
   }
@@ -306,8 +308,11 @@
   .pdb-chip:hover { background: rgba(56, 189, 248, 0.22); text-decoration: none; color: #fff; }
   .hidden { display: none !important; }
   @media (max-width: 680px) {
+    header.topbar { padding: 10px 12px; }
+    main { padding: 14px 12px 48px; }
     .pill { white-space: normal; max-width: 100%; line-height: 1.35; border-radius: 12px; }
-    .hero-card { overflow-x: hidden; }
+    .seg-btn { padding: 5px 8px; font-size: 0.72rem; }
+    .hero-card, .hero-header { overflow-x: hidden; }
   }
 </style>
 </head>
@@ -316,7 +321,7 @@
 <header class="topbar">
   <div class="brand">
     <h1>🎬 Molecular Action Cinema</h1>
-    <span class="pill mag" id="anthologyPill">Seasons 1–3 · 1-Ångström Short Films</span>
+    <span class="pill mag" id="anthologyPill">Seasons 1–4 · 1-Ångström Short Films</span>
     <span class="pill em" id="liveCountPill">Loading Slate…</span>
   </div>
   <nav class="nav-links" aria-label="Hub Navigation">
@@ -479,7 +484,8 @@ function filmSeason(f) {
   const n = Number(f.season_num || 1);
   if (n <= 8) return 1;
   if (n <= 17) return 2;
-  return 3;
+  if (n <= 26) return 3;
+  return 4;
 }
 
 function renderSeasonTabs() {
@@ -574,7 +580,7 @@ function renderChapters() {
     strip.innerHTML = "";
     return;
   }
-  strip.style.gridTemplateColumns = `repeat(${Math.min(shots.length, 6)}, minmax(0, 1fr))`;
+  strip.style.setProperty("--chap-cols", String(Math.min(shots.length, 6)));
   strip.innerHTML = shots.map((s, idx) => `
     <button class="chap-btn ${idx === STATE.activeShotIdx ? "active" : ""}" data-shot-idx="${idx}">
       <div class="chap-top"><span>Shot ${s.shot_num}</span><span>${s.start_sec}s</span></div>
