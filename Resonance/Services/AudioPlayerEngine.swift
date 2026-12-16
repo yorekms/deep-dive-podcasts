@@ -90,6 +90,13 @@ final class AudioPlayerEngine: ObservableObject {
         }
     }
 
+    @Published var skipListenedEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(skipListenedEnabled, forKey: "resonance_skip_listened_v1")
+            recomputeUpNextIfNeededAfterQueueEdit()
+        }
+    }
+
     @Published var skipBackwardSeconds: Int {
         didSet {
             UserDefaults.standard.set(skipBackwardSeconds, forKey: "resonance_skip_back_v1")
@@ -202,6 +209,11 @@ final class AudioPlayerEngine: ObservableObject {
             self.autoNextEnabled = true
         } else {
             self.autoNextEnabled = defaults.bool(forKey: "resonance_autonext_v1")
+        }
+        if defaults.object(forKey: "resonance_skip_listened_v1") == nil {
+            self.skipListenedEnabled = true
+        } else {
+            self.skipListenedEnabled = defaults.bool(forKey: "resonance_skip_listened_v1")
         }
         let savedBack = defaults.integer(forKey: "resonance_skip_back_v1")
         self.skipBackwardSeconds = Self.skipBackwardOptions.contains(savedBack) ? savedBack : 15
@@ -521,16 +533,24 @@ final class AudioPlayerEngine: ObservableObject {
         var result: [PodcastEpisode] = []
         result.reserveCapacity(limit)
 
+        func shouldInclude(_ ep: PodcastEpisode, allowListened: Bool) -> Bool {
+            guard !excluded.contains(ep.driveId) else { return false }
+            if !allowListened && skipListenedEnabled && isListened(ep.driveId) {
+                return false
+            }
+            return true
+        }
+
         if let cur = activeEpisode, let idx = primaryList.firstIndex(where: { $0.driveId == cur.driveId }) {
             for offset in 1..<primaryList.count {
                 let candidate = primaryList[(idx + offset) % primaryList.count]
-                if !excluded.contains(candidate.driveId) {
+                if shouldInclude(candidate, allowListened: false) {
                     result.append(candidate)
                     if result.count >= limit { return result }
                 }
             }
         } else {
-            for ep in primaryList where !excluded.contains(ep.driveId) {
+            for ep in primaryList where shouldInclude(ep, allowListened: false) {
                 result.append(ep)
                 if result.count >= limit { return result }
             }
@@ -539,8 +559,21 @@ final class AudioPlayerEngine: ObservableObject {
         if result.count < limit {
             let already = excluded.union(result.map(\.driveId))
             for ep in CatalogService.shared.episodes where !already.contains(ep.driveId) {
+                if skipListenedEnabled && isListened(ep.driveId) { continue }
                 result.append(ep)
                 if result.count >= limit { break }
+            }
+        }
+
+        if result.isEmpty && skipListenedEnabled {
+            if let cur = activeEpisode, let idx = primaryList.firstIndex(where: { $0.driveId == cur.driveId }) {
+                for offset in 1..<primaryList.count {
+                    let candidate = primaryList[(idx + offset) % primaryList.count]
+                    if shouldInclude(candidate, allowListened: true) {
+                        result.append(candidate)
+                        if result.count >= limit { break }
+                    }
+                }
             }
         }
         return result
@@ -810,14 +843,28 @@ final class AudioPlayerEngine: ObservableObject {
 
     func setPlayCount(_ count: Int, for driveId: String) {
         let clamped = max(0, count)
+        let prev = playCountCache[driveId] ?? 0
         if clamped == 0 {
             playCountCache.removeValue(forKey: driveId)
             defaults.removeObject(forKey: "res_cnt_\(driveId)")
         } else {
             playCountCache[driveId] = clamped
             defaults.set(clamped, forKey: "res_cnt_\(driveId)")
+            if prev == 0 {
+                savedPositionCache.removeValue(forKey: driveId)
+                defaults.removeObject(forKey: "res_pos_\(driveId)")
+            }
         }
         progressRevision &+= 1
+        recomputeUpNextIfNeededAfterQueueEdit()
+    }
+
+    func markListenedAndSkip(_ driveId: String) {
+        let currentCount = playCount(for: driveId)
+        setPlayCount(max(1, currentCount), for: driveId)
+        if activeEpisode?.driveId == driveId {
+            playNextEpisode()
+        }
     }
 
     @discardableResult
@@ -1253,20 +1300,36 @@ final class AudioPlayerEngine: ObservableObject {
         }
 
         let primaryList = playlistContext.isEmpty ? CatalogService.shared.episodes : playlistContext
+        let shouldSkipPlayed = (offset > 0) && skipListenedEnabled
+
         if let cur = activeEpisode, primaryList.count > 1,
            let idx = primaryList.firstIndex(where: { $0.driveId == cur.driveId }) {
-            let nextIdx = (idx + offset + primaryList.count) % primaryList.count
-            let candidate = primaryList[nextIdx]
-            if candidate.driveId != cur.driveId {
-                return candidate
+            if shouldSkipPlayed {
+                for step in 1..<primaryList.count {
+                    let nextIdx = (idx + step) % primaryList.count
+                    let candidate = primaryList[nextIdx]
+                    if candidate.driveId != cur.driveId && !isListened(candidate.driveId) {
+                        return candidate
+                    }
+                }
+            } else {
+                let nextIdx = (idx + offset + primaryList.count) % primaryList.count
+                let candidate = primaryList[nextIdx]
+                if candidate.driveId != cur.driveId {
+                    return candidate
+                }
             }
         }
 
-        // Fallback if playlistContext had only 1 episode (e.g. single download or narrow search filter):
-        // always continue seamlessly into the rest of the catalog so Auto-Next never dies!
+        // Fallback if playlistContext had only 1 episode or every episode in the current hub/filter was already listened:
+        // continue seamlessly into the next unplayed episode so Auto-Next never replays listened episodes or stalls!
         let catalogAll = CatalogService.shared.episodes
         guard !catalogAll.isEmpty else { return nil }
-        guard let cur = activeEpisode else { return catalogAll.first }
+        guard let cur = activeEpisode else {
+            return shouldSkipPlayed
+                ? (catalogAll.first(where: { !isListened($0.driveId) }) ?? catalogAll.first)
+                : catalogAll.first
+        }
 
         let sameHubUnplayed = catalogAll.first {
             $0.driveId != cur.driveId && $0.primaryHub == cur.primaryHub && !isListened($0.driveId)
@@ -1277,6 +1340,14 @@ final class AudioPlayerEngine: ObservableObject {
             $0.driveId != cur.driveId && !isListened($0.driveId)
         }
         if let anyUnplayed { return anyUnplayed }
+
+        if primaryList.count > 1,
+           let idx = primaryList.firstIndex(where: { $0.driveId == cur.driveId }) {
+            let nextIdx = (idx + offset + primaryList.count) % primaryList.count
+            if primaryList[nextIdx].driveId != cur.driveId {
+                return primaryList[nextIdx]
+            }
+        }
 
         if let idx = catalogAll.firstIndex(where: { $0.driveId == cur.driveId }), catalogAll.count > 1 {
             let nextIdx = (idx + offset + catalogAll.count) % catalogAll.count

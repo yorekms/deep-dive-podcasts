@@ -25,6 +25,7 @@ struct NowPlayingView: View {
     @State private var showQueueSheet: Bool = false
     @State private var recentlySavedMoment: AudioMoment?
     @State private var editingMoment: AudioMoment?
+    @State private var markedListenedBannerDriveId: String?
     @Environment(\.openURL) private var openURL
     @Environment(\.openMolecularViewer) private var openMolecularViewer
 
@@ -107,16 +108,56 @@ struct NowPlayingView: View {
                                             }
                                         }
 
+                                    let _ = player.progressRevision
+                                    let listenCnt = player.playCount(for: ep.driveId)
+                                    let isListened = listenCnt > 0
                                     HStack(spacing: 6) {
-                                        if offline.isSavedOffline(ep.driveId) {
-                                            Label("Offline", systemImage: "checkmark.circle.fill")
+                                        Button {
+                                            if isListened {
+                                                Haptics.light()
+                                                player.setPlayCount(0, for: ep.driveId)
+                                                if markedListenedBannerDriveId == ep.driveId {
+                                                    markedListenedBannerDriveId = nil
+                                                }
+                                            } else {
+                                                Haptics.success()
+                                                player.setPlayCount(1, for: ep.driveId)
+                                                markedListenedBannerDriveId = ep.driveId
+                                                let targetId = ep.driveId
+                                                Task {
+                                                    try? await Task.sleep(nanoseconds: 6_000_000_000)
+                                                    await MainActor.run {
+                                                        if markedListenedBannerDriveId == targetId {
+                                                            markedListenedBannerDriveId = nil
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        } label: {
+                                            HStack(spacing: 4) {
+                                                Image(systemName: isListened ? "checkmark.circle.fill" : "circle")
+                                                    .font(.system(size: 11, weight: .bold))
+                                                Text(listenCnt > 1 ? "Listened \(listenCnt)×" : (isListened ? "Listened" : "Mark Listened"))
+                                                    .font(.caption2.weight(.heavy))
+                                                    .lineLimit(1)
+                                            }
+                                            .fixedSize(horizontal: true, vertical: false)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(isListened ? ResonancePalette.emerald.opacity(0.22) : Color.white.opacity(0.08))
+                                            .foregroundStyle(isListened ? ResonancePalette.emerald : .white.opacity(0.85))
+                                            .clipShape(Capsule())
+                                            .overlay(
+                                                Capsule().stroke(isListened ? ResonancePalette.emerald.opacity(0.55) : Color.white.opacity(0.16), lineWidth: 1)
+                                            )
+                                        }
+                                        .buttonStyle(.plain)
+
+                                        if offline.isSavedOffline(ep.driveId) && !hasExpandable {
+                                            Label("Offline", systemImage: "arrow.down.circle.fill")
                                                 .font(.caption2.weight(.semibold))
                                                 .foregroundStyle(ResonancePalette.emerald)
-                                        }
-                                        if player.playCount(for: ep.driveId) > 0 {
-                                            Text("Played \(player.playCount(for: ep.driveId))×")
-                                                .font(.caption2.weight(.semibold))
-                                                .foregroundStyle(.secondary)
+                                                .lineLimit(1)
                                         }
                                         if hasExpandable {
                                             Spacer(minLength: 0)
@@ -131,11 +172,44 @@ struct NowPlayingView: View {
                                                 )
                                                 .font(.caption2.weight(.bold))
                                                 .foregroundStyle(ResonancePalette.cyan)
+                                                .lineLimit(1)
+                                                .fixedSize(horizontal: true, vertical: false)
                                             }
                                             .buttonStyle(.plain)
                                         }
                                     }
                                 }
+                            }
+
+                            // Quick "Marked Listened -> Skip to Next Unplayed" Banner
+                            if markedListenedBannerDriveId == ep.driveId {
+                                HStack(spacing: 8) {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .font(.caption)
+                                        .foregroundStyle(ResonancePalette.emerald)
+                                    Text("Marked as Listened")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.white.opacity(0.92))
+                                    Spacer()
+                                    Button {
+                                        Haptics.medium()
+                                        markedListenedBannerDriveId = nil
+                                        player.playNextEpisode()
+                                    } label: {
+                                        Label("Next Unplayed", systemImage: "forward.end.fill")
+                                            .font(.caption2.weight(.heavy))
+                                            .padding(.horizontal, 10)
+                                            .padding(.vertical, 5)
+                                            .background(ResonancePalette.emerald)
+                                            .foregroundStyle(.black)
+                                            .clipShape(Capsule())
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 7)
+                                .background(ResonancePalette.emerald.opacity(0.14))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
                             }
 
                             // Resumed Position Banner
@@ -345,6 +419,15 @@ struct NowPlayingView: View {
                                         Label(
                                             player.autoNextEnabled ? "Auto-Play Next: On" : "Auto-Play Next: Off",
                                             systemImage: player.autoNextEnabled ? "repeat.circle.fill" : "repeat.circle"
+                                        )
+                                    }
+
+                                    Button {
+                                        player.skipListenedEnabled.toggle()
+                                    } label: {
+                                        Label(
+                                            player.skipListenedEnabled ? "Skip Listened: On" : "Skip Listened: Off",
+                                            systemImage: player.skipListenedEnabled ? "forward.end.circle.fill" : "forward.end.circle"
                                         )
                                     }
 
@@ -748,6 +831,7 @@ struct NowPlayingView: View {
                 .padding(.bottom, 28)
                 .onChange(of: ep.driveId) { _, newId in
                     isOverviewExpanded = false
+                    markedListenedBannerDriveId = nil
                     quizSelections = [:]
                     transcriptDoc = nil
                     if openDrawer == .dossier && ep.trial == nil {

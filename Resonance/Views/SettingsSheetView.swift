@@ -38,11 +38,13 @@ struct SettingsSheetView: View {
 
                     Toggle("Auto-Play Next Episode", isOn: $player.autoNextEnabled)
 
+                    Toggle("Skip Already-Listened Episodes", isOn: $player.skipListenedEnabled)
+
                     Toggle("Smart Resume", isOn: $player.smartResumeEnabled)
                 } header: {
                     Text("Playback")
                 } footer: {
-                    Text("Smart Resume automatically steps back 3 seconds when you resume after pausing for 5 minutes or longer.")
+                    Text("Skip Already-Listened automatically jumps over episodes marked as Listened during Auto-Next and Next (explicit Play Next queue items still play). Smart Resume steps back 3 seconds after pausing for 5 minutes or longer.")
                 }
 
                 Section {

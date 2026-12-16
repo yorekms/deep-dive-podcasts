@@ -778,79 +778,119 @@ struct CatalogAndTrialsView: View {
                 }
             }
 
-            HStack(spacing: 12) {
-                Button {
-                    Haptics.light()
-                    Task { await offline.toggleOfflineDownload(for: ep) }
-                } label: {
-                    if let pct = offline.activeDownloads[ep.driveId] {
-                        HStack(spacing: 5) {
-                            DownloadProgressRing(progress: pct, size: 18)
-                            Text("\(Int((pct * 100).rounded()))%")
-                                .font(.caption2.monospacedDigit().weight(.bold))
-                                .foregroundStyle(ResonancePalette.cyan)
+            HStack(spacing: 8) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        Button {
+                            if cnt > 0 {
+                                Haptics.light()
+                                player.setPlayCount(0, for: ep.driveId)
+                            } else {
+                                Haptics.success()
+                                player.setPlayCount(1, for: ep.driveId)
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: cnt > 0 ? "checkmark.circle.fill" : "circle")
+                                    .font(.system(size: 12, weight: .bold))
+                                Text(cnt > 1 ? "\(cnt)×" : (cnt > 0 ? "Listened" : "Mark"))
+                                    .font(.caption2.weight(.bold))
+                                    .lineLimit(1)
+                            }
+                            .fixedSize(horizontal: true, vertical: false)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(cnt > 0 ? ResonancePalette.emerald.opacity(0.20) : Color.white.opacity(0.06))
+                            .foregroundStyle(cnt > 0 ? ResonancePalette.emerald : .secondary)
+                            .clipShape(Capsule())
+                            .overlay(
+                                Capsule().stroke(cnt > 0 ? ResonancePalette.emerald.opacity(0.50) : Color.white.opacity(0.12), lineWidth: 1)
+                            )
                         }
-                    } else if isOff {
-                        Label("Offline", systemImage: "checkmark.circle.fill")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(ResonancePalette.emerald)
-                    } else {
-                        Label("Download", systemImage: "arrow.down.circle")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(cnt > 0 ? "Unmark Listened" : "Mark as Listened")
+
+                        Button {
+                            Haptics.light()
+                            Task { await offline.toggleOfflineDownload(for: ep) }
+                        } label: {
+                            if let pct = offline.activeDownloads[ep.driveId] {
+                                HStack(spacing: 5) {
+                                    DownloadProgressRing(progress: pct, size: 18)
+                                    Text("\(Int((pct * 100).rounded()))%")
+                                        .font(.caption2.monospacedDigit().weight(.bold))
+                                        .foregroundStyle(ResonancePalette.cyan)
+                                }
+                            } else if isOff {
+                                Label("Offline", systemImage: "checkmark.circle.fill")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(ResonancePalette.emerald)
+                                    .lineLimit(1)
+                            } else {
+                                Label("Download", systemImage: "arrow.down.circle")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                        .buttonStyle(.plain)
+
+                        Button {
+                            Haptics.light()
+                            player.toggleFavorite(ep.driveId)
+                        } label: {
+                            Image(systemName: isFav ? "heart.fill" : "heart")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(isFav ? Color.pink : .secondary)
+                                .padding(.horizontal, 2)
+                        }
+                        .buttonStyle(.plain)
+
+                        if ep.trial != nil {
+                            Button {
+                                Haptics.selection()
+                                dossierSheetEpisode = ep
+                            } label: {
+                                Label("5-Tab Dossier", systemImage: "flask.fill")
+                                    .font(.caption2.weight(.bold))
+                                    .lineLimit(1)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 4)
+                                    .background(ResonancePalette.emerald.opacity(0.16))
+                                    .foregroundStyle(ResonancePalette.emerald)
+                                    .clipShape(Capsule())
+                            }
+                            .fixedSize(horizontal: true, vertical: false)
+                            .buttonStyle(.plain)
+                        }
+
+                        if catalog.hasCurated3D(for: ep) {
+                            let mech = catalog.mechanismRig(for: ep)
+                            let topHero = catalog.cinemaHeroes(for: ep).first
+                            let badgeText = mech != nil ? "🧪 3D Rig" : (topHero?.isShowcase == true ? "🧱 3D 80nm" : "🧬 3D Hero")
+                            let badgeTint: Color = mech != nil ? ResonancePalette.amber : ResonancePalette.cyan
+                            Button {
+                                Haptics.medium()
+                                onSelectEpisodeToPlay(ep, list)
+                                openMolecularViewer(catalog.defaultMolecularTarget(for: ep))
+                            } label: {
+                                Text(badgeText)
+                                    .font(.caption2.weight(.heavy))
+                                    .lineLimit(1)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 4)
+                                    .background(badgeTint.opacity(0.18))
+                                    .foregroundStyle(badgeTint)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(badgeTint.opacity(0.45), lineWidth: 1))
+                            }
+                            .fixedSize(horizontal: true, vertical: false)
+                            .buttonStyle(.plain)
+                        }
                     }
+                    .padding(.vertical, 1)
                 }
-                .buttonStyle(.plain)
-
-                Button {
-                    Haptics.light()
-                    player.toggleFavorite(ep.driveId)
-                } label: {
-                    Image(systemName: isFav ? "heart.fill" : "heart")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(isFav ? Color.pink : .secondary)
-                }
-                .buttonStyle(.plain)
-
-                if ep.trial != nil {
-                    Button {
-                        Haptics.selection()
-                        dossierSheetEpisode = ep
-                    } label: {
-                        Label("5-Tab Dossier", systemImage: "flask.fill")
-                            .font(.caption2.weight(.bold))
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 4)
-                            .background(ResonancePalette.emerald.opacity(0.16))
-                            .foregroundStyle(ResonancePalette.emerald)
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                if catalog.hasCurated3D(for: ep) {
-                    let mech = catalog.mechanismRig(for: ep)
-                    let topHero = catalog.cinemaHeroes(for: ep).first
-                    let badgeText = mech != nil ? "🧪 3D Rig" : (topHero?.isShowcase == true ? "🧱 3D 80nm" : "🧬 3D Hero")
-                    let badgeTint: Color = mech != nil ? ResonancePalette.amber : ResonancePalette.cyan
-                    Button {
-                        Haptics.medium()
-                        onSelectEpisodeToPlay(ep, list)
-                        openMolecularViewer(catalog.defaultMolecularTarget(for: ep))
-                    } label: {
-                        Text(badgeText)
-                            .font(.caption2.weight(.heavy))
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 4)
-                            .background(badgeTint.opacity(0.18))
-                            .foregroundStyle(badgeTint)
-                            .clipShape(Capsule())
-                            .overlay(Capsule().stroke(badgeTint.opacity(0.45), lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                Spacer()
 
                 Menu {
                     Button {
@@ -904,11 +944,11 @@ struct CatalogAndTrialsView: View {
             }
         }
         .padding(13)
-        .background(isCurrent ? accent.opacity(0.13) : ResonancePalette.card)
+        .background(isCurrent ? accent.opacity(0.13) : (cnt > 0 ? ResonancePalette.emerald.opacity(0.07) : ResonancePalette.card))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(isCurrent ? accent.opacity(0.65) : Color.white.opacity(0.07), lineWidth: 1)
+                .stroke(isCurrent ? accent.opacity(0.65) : (cnt > 0 ? ResonancePalette.emerald.opacity(0.32) : Color.white.opacity(0.07)), lineWidth: 1)
         )
     }
 

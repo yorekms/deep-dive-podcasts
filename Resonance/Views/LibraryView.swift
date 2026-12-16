@@ -325,8 +325,10 @@ struct LibraryView: View {
         progress: Double?,
         showDismissProgress: Bool
     ) -> some View {
+        let _ = player.progressRevision
         let accent = Color(hex: ep.accentHex)
         let isCurrent = player.activeEpisode?.driveId == ep.driveId
+        let isListened = player.isListened(ep.driveId)
 
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 11) {
@@ -351,6 +353,23 @@ struct LibraryView: View {
                     }
                 }
                 .buttonStyle(.plain)
+
+                Button {
+                    if isListened {
+                        Haptics.light()
+                        player.setPlayCount(0, for: ep.driveId)
+                    } else {
+                        Haptics.success()
+                        player.setPlayCount(1, for: ep.driveId)
+                    }
+                } label: {
+                    Image(systemName: isListened ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(isListened ? ResonancePalette.emerald : .secondary)
+                        .frame(width: 30, height: 32)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(isListened ? "Mark as Unplayed" : "Mark as Listened")
 
                 Menu {
                     Button {
@@ -386,12 +405,21 @@ struct LibraryView: View {
                         )
                     }
 
-                    if showDismissProgress {
+                    if isListened {
+                        Button {
+                            player.setPlayCount(0, for: ep.driveId)
+                        } label: {
+                            Label("Mark as Unplayed", systemImage: "circle")
+                        }
+                    } else {
                         Button {
                             player.setPlayCount(1, for: ep.driveId)
                         } label: {
                             Label("Mark as Listened", systemImage: "checkmark.circle")
                         }
+                    }
+
+                    if showDismissProgress {
                         Button(role: .destructive) {
                             player.clearInProgress(for: ep.driveId)
                         } label: {
@@ -412,11 +440,11 @@ struct LibraryView: View {
             }
         }
         .padding(12)
-        .background(isCurrent ? ResonancePalette.cyan.opacity(0.12) : ResonancePalette.card)
+        .background(isCurrent ? ResonancePalette.cyan.opacity(0.12) : (isListened ? ResonancePalette.emerald.opacity(0.06) : ResonancePalette.card))
         .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 15, style: .continuous)
-                .stroke(isCurrent ? ResonancePalette.cyan.opacity(0.6) : Color.white.opacity(0.07), lineWidth: 1)
+                .stroke(isCurrent ? ResonancePalette.cyan.opacity(0.6) : (isListened ? ResonancePalette.emerald.opacity(0.28) : Color.white.opacity(0.07)), lineWidth: 1)
         )
     }
 

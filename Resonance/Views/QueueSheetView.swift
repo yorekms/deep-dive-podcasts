@@ -130,6 +130,10 @@ struct QueueSheetView: View {
                             .tint(ResonancePalette.cyan)
                             .listRowBackground(ResonancePalette.card)
 
+                        Toggle("Skip Already-Listened Episodes", isOn: $player.skipListenedEnabled)
+                            .tint(ResonancePalette.emerald)
+                            .listRowBackground(ResonancePalette.card)
+
                         if player.autoNextEnabled {
                             ForEach(continuing) { ep in
                                 HStack(spacing: 11) {
@@ -161,6 +165,20 @@ struct QueueSheetView: View {
                                         }
                                     }
                                     .buttonStyle(.plain)
+
+                                    Button {
+                                        Haptics.success()
+                                        player.setPlayCount(1, for: ep.driveId)
+                                    } label: {
+                                        Image(systemName: "checkmark")
+                                            .font(.caption.weight(.bold))
+                                            .foregroundStyle(ResonancePalette.emerald)
+                                            .frame(width: 30, height: 30)
+                                            .background(ResonancePalette.emerald.opacity(0.14))
+                                            .clipShape(Circle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel("Mark as Listened")
 
                                     Button {
                                         Haptics.light()
