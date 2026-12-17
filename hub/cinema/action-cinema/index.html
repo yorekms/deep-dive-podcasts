@@ -781,9 +781,11 @@ function syncVideoSource(preservePlayback, autoplayNow = false) {
 
   vid.poster = f.poster_clean || f.poster || "";
   if (vid.dataset.src !== url) {
+    vid.pause();
+    for (let i = 0; i < vid.textTracks.length; i++) vid.textTracks[i].mode = "disabled";
+    vid.querySelectorAll("track").forEach(t => t.remove());
     vid.dataset.src = url;
     vid.src = url;
-    vid.querySelectorAll("track").forEach(t => t.remove());
     if (f.captions_vtt) {
       const tr = document.createElement("track");
       tr.kind = "subtitles";

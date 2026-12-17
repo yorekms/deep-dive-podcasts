@@ -508,8 +508,10 @@ function loadEpisode(ep, autoplay=false) {
     SEASON_FILTER = epSeason(ep);
   }
   const url = MODE === "hud" ? ep.videos.hud : ep.videos.clean;
-  vid.poster = ep.poster || "";
+  vid.pause();
+  for (let i = 0; i < vid.textTracks.length; i++) vid.textTracks[i].mode = "disabled";
   vid.querySelectorAll("track").forEach(t => t.remove());
+  vid.poster = ep.poster || "";
   vid.src = url;
   if (ep.captions_vtt) {
     const tr = document.createElement("track");
