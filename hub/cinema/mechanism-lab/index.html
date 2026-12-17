@@ -150,7 +150,7 @@
     background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(232, 121, 249, 0.20));
   }
 
-  /* Layer 1: Live 3Dmol WebGL Canvas */
+  /* Layer 1: Live 3Dmol WebGL Canvas + Split Compare + Ångström Curve */
   #viewer3d {
     width: 100%;
     height: 455px;
@@ -159,6 +159,31 @@
     border: 1px solid rgba(56, 189, 248, 0.30);
     position: relative;
     overflow: hidden;
+  }
+  .split-stage {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .split-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+  }
+  .split-pane {
+    position: relative; border-radius: 12px; overflow: hidden;
+    background: #030710; border: 1px solid rgba(56, 189, 248, 0.32);
+  }
+  .split-pane.active-pane { border-color: rgba(52, 211, 153, 0.45); }
+  .split-canvas { width: 100%; height: 420px; position: relative; }
+  .split-badge {
+    position: absolute; top: 9px; left: 9px; z-index: 8; pointer-events: none;
+    padding: 4px 9px; border-radius: 8px; font-size: 0.68rem; font-weight: 800;
+    letter-spacing: 0.04em; text-transform: uppercase; max-width: calc(100% - 18px);
+    background: rgba(5, 9, 20, 0.88); border: 1px solid rgba(56, 189, 248, 0.45); color: var(--cyan);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .split-badge.active-state { border-color: rgba(52, 211, 153, 0.55); color: var(--emerald); }
+  .split-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 7px 11px; border-radius: 10px;
+    background: #060d18; border: 1px solid var(--border-soft); font-size: 0.72rem; color: var(--muted);
   }
   .hud-badge {
     position: absolute; bottom: 10px; left: 10px; z-index: 6;
@@ -170,6 +195,55 @@
     display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px;
   }
   input[type=range] { flex: 1; min-width: 130px; accent-color: var(--emerald); cursor: pointer; }
+
+  /* Live Ångström Displacement Curve Panel */
+  .disp-panel {
+    margin-top: 9px; padding: 8px 11px 7px; border-radius: 10px;
+    background: #060d18; border: 1px solid var(--border-soft);
+  }
+  .disp-head {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 5px; font-size: 0.71rem; color: var(--muted); font-weight: 700;
+  }
+  .disp-stats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .disp-stat {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.67rem; font-weight: 800;
+    padding: 2px 7px; border-radius: 6px; background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border-soft); color: var(--text);
+  }
+  .disp-stat.cyan { color: var(--cyan); border-color: rgba(56, 189, 248, 0.38); }
+  .disp-stat.em { color: var(--emerald); border-color: rgba(52, 211, 153, 0.38); }
+  .disp-stat.gold { color: var(--gold); border-color: rgba(250, 204, 21, 0.38); }
+  #dispSvg {
+    width: 100%; height: 64px; display: block; cursor: pointer; overflow: visible;
+    user-select: none; touch-action: none;
+  }
+
+  /* Curated Learning Tracks inside Rail */
+  .track-row {
+    display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; flex-shrink: 0;
+  }
+  .track-pill {
+    border: 1px solid var(--border-soft); background: #060d18; color: var(--muted);
+    padding: 3px 7px; border-radius: 7px; font-size: 0.65rem; font-weight: 700; cursor: pointer;
+    transition: all 0.14s ease; white-space: nowrap;
+  }
+  .track-pill:hover { color: #fff; border-color: var(--gold); }
+  .track-pill.active {
+    color: #fef9c3; border-color: rgba(250, 204, 21, 0.62);
+    background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(245, 158, 11, 0.16));
+  }
+  .track-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; margin-bottom: 7px; border-radius: 9px; flex-shrink: 0;
+    background: rgba(250, 204, 21, 0.10); border: 1px solid rgba(250, 204, 21, 0.35);
+    font-size: 0.7rem; color: #fef08a; line-height: 1.3;
+  }
+  .track-clear {
+    border: 1px solid rgba(250, 204, 21, 0.45); background: rgba(5, 10, 17, 0.65); color: #fde047;
+    padding: 2px 6px; border-radius: 6px; font-size: 0.64rem; font-weight: 800; cursor: pointer; flex-shrink: 0;
+  }
+  .track-clear:hover { background: rgba(250, 204, 21, 0.22); }
 
   .step-strip {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 10px;
@@ -378,6 +452,8 @@
     header.topbar { padding: 8px 12px; }
     .pill { max-width: 100%; white-space: normal; line-height: 1.3; }
     #viewer3d { height: 340px; }
+    .split-grid { grid-template-columns: 1fr; }
+    .split-canvas { height: 255px; }
     .hero-title { font-size: 1.04rem; }
     .mech-card { grid-template-columns: 96px minmax(0, 1fr); }
     .mech-thumb { width: 96px; }
@@ -440,11 +516,15 @@
       </div>
     </section>
 
-    <!-- LAYER 1: LIVE GRAB-AND-SPIN 36-FRAME 3DMOL WEBGL -->
+    <!-- LAYER 1: LIVE GRAB-AND-SPIN 36-FRAME 3DMOL WEBGL + PRO SPLIT COMPARE & ÅNGSTRÖM CURVE -->
     <section class="card" aria-label="Live Interactive 3D Molecular Mechanism Viewer">
       <div class="card-head">
-        <h3>⚛️ Layer 1: Live Grab-and-Spin Animated 3D Mechanism (36-Frame PDB)</h3>
+        <h3>⚛️ Layer 1: Live Grab-and-Spin 3D Mechanism Lab Pro</h3>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <div class="switch-group" role="group" aria-label="3D Comparison Mode">
+            <button class="seg-btn active-em" id="btnModeMorph" title="Animated 36-frame trajectory">⚡ Morph</button>
+            <button class="seg-btn" id="btnModeSplit" title="Side-by-side synchronized Apo vs Active/Bound 3D">◫ Split Compare</button>
+          </div>
           <span class="pill em" id="frameLabel">Frame 1 / 36</span>
           <button class="tool-btn" id="btnPrevMech" title="Previous Mechanism">← Prev</button>
           <button class="tool-btn" id="btnNextMech" title="Next Mechanism">Next →</button>
@@ -453,6 +533,26 @@
 
       <div id="viewer3d" aria-label="Interactive 3D molecular trajectory — drag to spin, scroll to zoom">
         <div class="hud-badge" id="hudStatus">Loading 36-frame trajectory…</div>
+      </div>
+
+      <div id="splitStage" class="split-stage hidden" aria-label="Synchronized Apo vs Active Side-by-Side 3D Comparison">
+        <div class="split-grid">
+          <div class="split-pane">
+            <div class="split-badge" id="splitLeftBadge">FRAME 1 · RESTING / APO</div>
+            <div id="viewerLeft" class="split-canvas"></div>
+          </div>
+          <div class="split-pane active-pane">
+            <div class="split-badge active-state" id="splitRightBadge">FRAME 36 · ACTIVE / BOUND</div>
+            <div id="viewerRight" class="split-canvas"></div>
+          </div>
+        </div>
+        <div class="split-bar">
+          <span>🔗 Lockstep Apo (Frame 1) vs. Active/Drug (Frame 36) — drag or zoom either structure to inspect structural swing side-by-side</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="tool-btn active" id="btnSplitSync" title="Keep both 3D viewports rotating in lockstep">🔗 Sync Lock: ON</button>
+            <button class="tool-btn" id="btnSplitReset" title="Reset both 3D cameras">↺ Reset Both</button>
+          </div>
+        </div>
       </div>
 
       <div class="mol-controls">
@@ -467,8 +567,21 @@
           <button class="seg-btn active" id="btnStyleSpheres" title="Space-filling atomic spheres">Spheres</button>
           <button class="seg-btn" id="btnStyleTrace" title="Translucent backbone + emphasized active ligands">Backbone</button>
         </div>
+        <button class="tool-btn" id="btnLabels" title="Toggle 3D active-site and domain callout labels">🏷️ 3D Labels</button>
         <button class="tool-btn" id="btnSpin" title="Toggle slow turntable rotation">⟳ Spin</button>
         <button class="tool-btn" id="btnReset" title="Reset 3D camera">↺ Reset</button>
+      </div>
+
+      <div class="disp-panel" id="dispPanel" aria-label="Real-time conformational displacement curve in Angstroms">
+        <div class="disp-head">
+          <span>📐 Live Ångström Conformational Swing (Real PDB Coordinates vs. Frame 1 · Click curve to scrub)</span>
+          <div class="disp-stats">
+            <span class="disp-stat cyan" id="dispCurDelta">Swing: 0.0 Å</span>
+            <span class="disp-stat em" id="dispCurRmsd">RMSD: 0.0 Å</span>
+            <span class="disp-stat gold" id="dispPeak">Peak Δ: 0.0 Å</span>
+          </div>
+        </div>
+        <svg id="dispSvg" viewBox="0 0 600 64" preserveAspectRatio="none" role="img" aria-label="Atomic displacement curve across 36 frames"></svg>
       </div>
 
       <div class="step-strip" id="stepStrip"></div>
@@ -527,11 +640,16 @@
     </section>
   </div>
 
-  <!-- RIGHT STICKY SIDE PLAYLIST RAIL: Click Any of 80+ Mechanisms & Inspect Instantly Beside You -->
+  <!-- RIGHT STICKY SIDE PLAYLIST RAIL: Click Any Mechanism & Inspect Instantly Beside You -->
   <aside class="playlist-rail" aria-label="Interactive Molecular Mechanisms Playlist">
     <div class="rail-head">
       <h2 id="railHeading">All Mechanisms</h2>
       <span class="pill em" id="railCount">0 live</span>
+    </div>
+    <div class="track-row" id="trackFilters" role="group" aria-label="Curated Learning Tracks"></div>
+    <div class="track-banner hidden" id="trackBanner">
+      <span id="trackBannerText"></span>
+      <button class="track-clear" id="btnClearTrack">Clear ×</button>
     </div>
     <div class="rail-tabs" id="seasonTabs" role="tablist" aria-label="Filter by Season"></div>
     <div class="arch-filter-row" id="archFilters" role="group" aria-label="Filter by Motion Archetype"></div>
@@ -570,16 +688,101 @@ const ARCH_LABELS = {
   6: "A6 · Scissors & Traps",
 };
 
+const CURATED_TRACKS = [
+  { id: "all", label: "📚 All", title: "All Live Mechanisms", ids: null, re: null },
+  {
+    id: "nobel",
+    label: "🏆 Nobel Tour",
+    title: "Nobel Prize Molecular Machines Tour",
+    ids: new Set([
+      "pol2_rna_sliding", "atp_synthase_rotary", "snare_vesicle_fusion", "proteasome_26s_shredder",
+      "dicer_ago2_rnai", "circadian_clock_pendulum", "s4_piezo1_dome", "s4_trpv1_nociceptor",
+      "s4_beta2ar_gpcr", "s4_nak_atpase_pump", "s5_ctla4_pd1_checkpoint", "s6_cas9_rloop_scissors",
+      "s6_human_telomerase", "s6_30s_ribosome_streptomycin", "s6_cech_ribozyme", "s6_cdk2_cyclin_a",
+      "s7_hemoglobin_tr_switch", "s7_sgc_nitric_oxide", "s8_tlr4_md2_endotoxin", "s9_nachr_patch_clamp",
+      "s9_glycogen_phosphorylase", "s9_bamhi_dna_scissors", "s9_biased_gpcr_arrestin", "s10_trpm8_menthol_cold"
+    ]),
+    re: /\b(nobel|aquaporin|kinesin|topoisomerase|insulin|hmg-coa|ubiquitin)\b/i
+  },
+  {
+    id: "oncology",
+    label: "🎯 Oncology",
+    title: "Precision Oncology & Drug Traps",
+    ids: new Set([
+      "s4_kras_sotorasib", "s5_bcr_abl_asciminib", "s5_braf_v600e_dimer", "s5_parp1_dna_trap",
+      "s5_ctla4_pd1_checkpoint", "s6_human_telomerase", "s6_cdk2_cyclin_a", "s6_tubulin_taxol_colchicine",
+      "s6_mtorc1_rheb", "s8_egfr_antenna_osimertinib", "s9_xpo1_selinexor_trap", "s9_pcft_folate_gate",
+      "cereblon_molecular_glue", "proteasome_26s_shredder", "s6_nucleosome_oct4_sox2"
+    ]),
+    re: /\b(cancer|oncolog|tumor|kras|egfr|bcr|braf|parp|myc|bap1|smarca|selinexor|pemetrexed|taxol|imatinib|sotorasib|osimertinib|denifanstat|topoisomerase)\b/i
+  },
+  {
+    id: "neuro",
+    label: "⚡ Neuro & Channels",
+    title: "Ion Channels, Synapses & Neurobiology",
+    ids: new Set([
+      "cftr_atp_gate", "snare_vesicle_fusion", "nav_inactivation_latch", "tmc1_prestin_hearing",
+      "sert_ssri_rocking", "bk_channel_iris", "herg_longqt_block", "kcnq2_pip2_retigabine",
+      "clc7_lysosome_exchanger", "s4_piezo1_dome", "s4_trpv1_nociceptor", "s4_gabaa_diazepam",
+      "s4_nak_atpase_pump", "s4_rhodopsin_phototransduction", "s7_ampa_glua2_synapse",
+      "s7_nmda_ketamine_cork", "s7_muscarinic_m2_ach", "s7_mu_opioid_fentanyl",
+      "s8_trpa1_wasabi_gate", "s8_orexin_ox2r_sleep", "s9_nachr_patch_clamp", "s9_a2a_caffeine_switch",
+      "s10_trpm8_menthol_cold", "s10_hcn1_pacemaker_grid", "s10_channelrhodopsin_optogenetics",
+      "s10_camkii_memory_ring", "s10_ryr1_malignant_hyperthermia"
+    ]),
+    re: /\b(channel|synap|neuron|receptor|opioid|gaba|nmda|ampa|nav|hcn|trp|piezo|aquaporin|kinesin|dopamine|serotonin)\b/i
+  },
+  {
+    id: "immunity",
+    label: "🛡️ Immunity & Viral",
+    title: "Immunity, Antivirals & Antimicrobials",
+    ids: new Set([
+      "crispr_base_editor", "gsdmd_pyroptosis_pore", "ntcp_bile_elevator", "s5_ctla4_pd1_checkpoint",
+      "s5_tcr_pmhc_passport", "s5_complement_c3_detonation", "s5_sars_rsv_fusion_harpoon",
+      "s5_hiv_capsid_lenacapavir", "s5_flu_ha_ph_harpoon", "s6_cas9_rloop_scissors",
+      "s6_dna_gyrase_gepotidacin", "s8_phage_t4_syringe", "s8_hiv_protease_lazarus",
+      "s8_tlr4_md2_endotoxin", "s8_zosurabalpin_lpt_trap", "s8_rag12_vdj_antibody",
+      "s9_hiv_rt_polymerase", "s10_cgas_sting_alarm", "s10_complement_mac_pore",
+      "s10_neuraminidase_tamiflu", "atp_synthase_rotary", "pol2_rna_sliding"
+    ]),
+    re: /\b(immun|viral|virus|hiv|flu|sars|complement|fcrn|antibody|antibiotic|gyrase|phage|crispr|sting|tlr4|tamiflu|paxlovid|danicopan|efgartigimod)\b/i
+  },
+  {
+    id: "metabolism",
+    label: "🔥 Metabolism & Heart",
+    title: "Metabolism, Bioenergetics & Cardiovascular",
+    ids: new Set([
+      "serpin_antithrombin_trap", "atp_synthase_rotary", "groel_anfinsen_cage", "serca_ca_pump",
+      "myosin_power_stroke", "vatpase_proton_motor", "s4_glp1r_incretin", "s4_sglt2_empagliflozin",
+      "s6_mtorc1_rheb", "s7_photosystem_ii_water", "s7_nitrogenase_n2", "s7_hemoglobin_tr_switch",
+      "s7_sgc_nitric_oxide", "s7_ttr_amyloid_tafamidis", "s8_rubisco_carbon_fix",
+      "s9_glycogen_phosphorylase", "s9_citrate_synthase_clamshell", "s9_pcft_folate_gate",
+      "s10_mc4r_setmelanotide"
+    ]),
+    re: /\b(metabol|glucose|glut1|insulin|fatty acid|cox-?1|cox-?2|aspirin|statin|hmg|phenylalanine|cardiac|myosin|heparin|hemoglobin|photosystem|rubisco|glp-1|sglt2|mc4r|complex i)\b/i
+  }
+];
+
 const STATE = {
   mechanisms: [],
   active: null,
+  trackFilter: "all",
   seasonFilter: "all",
   archFilter: "all",
   searchQuery: "",
   renderStyle: "spheres",
+  viewMode: "morph", // "morph" | "split"
+  splitSync: true,
+  labelsOn: false,
   vidMode: "primary",
   spinOn: false,
   viewer: null,
+  viewerLeft: null,
+  viewerRight: null,
+  splitTimer: null,
+  lastLeftView: null,
+  lastRightView: null,
+  splitLoadedId: null,
   playing: true,
   curFrame: 0,
   totalFrames: 36,
@@ -587,10 +790,27 @@ const STATE = {
   timer: null,
   loadSeq: 0,
   pdbCache: new Map(),
+  parsedCache: new Map(),
+  lastLabelFrame: -1,
 };
+
+function matchesTrack(m, trackId) {
+  if (!trackId || trackId === "all") return true;
+  const tr = CURATED_TRACKS.find(t => t.id === trackId);
+  if (!tr) return true;
+  if (tr.ids && tr.ids.has(m.id)) return true;
+  if (tr.re) {
+    const hay = `${m.shortName} ${m.title} ${m.desc} ${m.archetype}`;
+    return tr.re.test(hay);
+  }
+  return false;
+}
 
 function getFilteredMechs() {
   let list = STATE.mechanisms;
+  if (STATE.trackFilter !== "all") {
+    list = list.filter(m => matchesTrack(m, STATE.trackFilter));
+  }
   if (STATE.seasonFilter !== "all") {
     list = list.filter(m => Number(m.season) === Number(STATE.seasonFilter));
   }
@@ -605,6 +825,45 @@ function getFilteredMechs() {
     });
   }
   return list;
+}
+
+function renderTrackFilters() {
+  const el = document.getElementById("trackFilters");
+  el.innerHTML = CURATED_TRACKS.map(t => {
+    const cnt = t.id === "all" ? STATE.mechanisms.length : STATE.mechanisms.filter(m => matchesTrack(m, t.id)).length;
+    return `<button class="track-pill ${STATE.trackFilter === t.id ? "active" : ""}" data-track="${t.id}" title="${t.title} (${cnt})">${t.label}${t.id === "all" ? "" : ` (${cnt})`}</button>`;
+  }).join("");
+  el.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      STATE.trackFilter = btn.dataset.track;
+      if (STATE.trackFilter !== "all") {
+        STATE.seasonFilter = "all";
+        STATE.archFilter = "all";
+      }
+      renderTrackFilters();
+      renderSeasonTabs();
+      renderArchFilters();
+      renderRail(false);
+      const list = getFilteredMechs();
+      if (STATE.trackFilter !== "all" && list.length && (!STATE.active || !list.some(x => x.id === STATE.active.id))) {
+        selectMechanism(list[0].id, true);
+      }
+    };
+  });
+}
+
+function updateTrackBanner(filteredList) {
+  const banner = document.getElementById("trackBanner");
+  const txt = document.getElementById("trackBannerText");
+  if (STATE.trackFilter === "all") {
+    banner.classList.add("hidden");
+    return;
+  }
+  const tr = CURATED_TRACKS.find(t => t.id === STATE.trackFilter);
+  const idx = STATE.active ? filteredList.findIndex(x => x.id === STATE.active.id) : -1;
+  const pos = idx >= 0 ? `Stop ${idx + 1} of ${filteredList.length}` : `${filteredList.length} mechanisms`;
+  txt.textContent = `${tr ? tr.label : ""} · ${pos} · Use Next → to step through the tour`;
+  banner.classList.remove("hidden");
 }
 
 function renderSeasonTabs() {
@@ -643,9 +902,15 @@ function renderArchFilters() {
 function renderRail(scrollActive = false) {
   const strip = document.getElementById("mechStrip");
   const list = getFilteredMechs();
+  updateTrackBanner(list);
   document.getElementById("railCount").textContent = `${list.length} shown`;
+  const activeTrack = CURATED_TRACKS.find(t => t.id === STATE.trackFilter);
   document.getElementById("railHeading").textContent =
-    STATE.seasonFilter === "all" ? `All ${STATE.mechanisms.length} Mechanisms` : `Season ${STATE.seasonFilter} Mechanisms`;
+    STATE.trackFilter !== "all" && activeTrack
+      ? activeTrack.title
+      : STATE.seasonFilter === "all"
+      ? `All ${STATE.mechanisms.length} Mechanisms`
+      : `Season ${STATE.seasonFilter} Mechanisms`;
 
   strip.innerHTML = list.map(m => {
     const isAct = STATE.active && m.id === STATE.active.id;
@@ -706,6 +971,353 @@ function renderRoadmap() {
   });
 }
 
+/* ===== REAL CLIENT-SIDE PDB TRAJECTORY PARSER (ÅNGSTRÖM DISPLACEMENT + 3D LABEL CENTROIDS) ===== */
+function parsePdbTrajectory(pdbText) {
+  const frames = [];
+  let cur = null;
+  const lines = pdbText.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (l.startsWith("MODEL")) {
+      cur = [];
+      frames.push(cur);
+    } else if (l.startsWith("ATOM  ") || l.startsWith("HETATM")) {
+      if (!cur) { cur = []; frames.push(cur); }
+      const x = parseFloat(l.slice(30, 38));
+      const y = parseFloat(l.slice(38, 46));
+      const z = parseFloat(l.slice(46, 54));
+      if (Number.isNaN(x) || Number.isNaN(y) || Number.isNaN(z)) continue;
+      cur.push({
+        isAtom: l.charCodeAt(0) === 65, // 'A' for ATOM
+        resn: l.slice(17, 20).trim(),
+        chain: l.charAt(21).trim(),
+        resi: parseInt(l.slice(22, 26), 10) || 0,
+        x, y, z,
+      });
+    }
+  }
+  if (!frames.length) {
+    return { frames: [], dispSwing: [0], dispRmsd: [0], maxSwing: 0, maxRmsd: 0, peakFrame: 0 };
+  }
+
+  function computeCurves(includeHetatm) {
+    const f0 = frames[0];
+    const idxs = [];
+    for (let i = 0; i < f0.length; i++) {
+      const a = f0[i];
+      if (a.resn === "LIP") continue;
+      if (includeHetatm || a.isAtom) idxs.push(i);
+    }
+    const dispSwing = [];
+    const dispRmsd = [];
+    let maxSwing = 0;
+    let maxRmsd = 0;
+    let peakFrame = 0;
+    for (let fi = 0; fi < frames.length; fi++) {
+      const fr = frames[fi];
+      const ds = [];
+      let sumSq = 0;
+      for (let k = 0; k < idxs.length; k++) {
+        const idx = idxs[k];
+        if (idx >= fr.length) continue;
+        const a0 = f0[idx];
+        const af = fr[idx];
+        const dx = af.x - a0.x;
+        const dy = af.y - a0.y;
+        const dz = af.z - a0.z;
+        const d2 = dx * dx + dy * dy + dz * dz;
+        sumSq += d2;
+        ds.push(Math.sqrt(d2));
+      }
+      if (!ds.length) { dispSwing.push(0); dispRmsd.push(0); continue; }
+      ds.sort((a, b) => a - b);
+      // 98th percentile captures moving loops/domains (e.g. 6.1 Å 150-loop or 56 Å STING) without single-atom noise
+      const p98 = ds[Math.min(ds.length - 1, Math.floor(ds.length * 0.98))];
+      const rmsd = Math.sqrt(sumSq / ds.length);
+      dispSwing.push(p98);
+      dispRmsd.push(rmsd);
+      if (p98 > maxSwing) { maxSwing = p98; peakFrame = fi; }
+      if (rmsd > maxRmsd) maxRmsd = rmsd;
+    }
+    return { dispSwing, dispRmsd, maxSwing, maxRmsd, peakFrame };
+  }
+
+  let res = computeCurves(false);
+  if (res.maxSwing < 0.25) res = computeCurves(true);
+  return { frames, ...res };
+}
+
+function renderDispCurve(parsed) {
+  const svg = document.getElementById("dispSvg");
+  if (!svg || !parsed || !parsed.dispSwing.length) return;
+  const W = 600, H = 64, padT = 8, padB = 8;
+  const n = parsed.dispSwing.length;
+  const maxY = Math.max(parsed.maxSwing * 1.12, 1.0);
+  const xAt = i => (n > 1 ? (i / (n - 1)) * W : 0);
+  const yAt = v => H - padB - (v / maxY) * (H - padT - padB);
+
+  const swingPts = parsed.dispSwing.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`);
+  const rmsdPts = parsed.dispRmsd.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`);
+  const areaPath = `M 0,${(H - padB).toFixed(1)} L ${swingPts.join(" L ")} L ${W},${(H - padB).toFixed(1)} Z`;
+
+  const dividers = [0.25, 0.5, 0.75].map(fr =>
+    `<line x1="${(fr * W).toFixed(1)}" y1="2" x2="${(fr * W).toFixed(1)}" y2="${H - 2}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3,3" stroke-width="1" />`
+  ).join("");
+
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="dispFillGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+      </linearGradient>
+    </defs>
+    ${dividers}
+    <line x1="0" y1="${H - padB}" x2="${W}" y2="${H - padB}" stroke="rgba(148,163,184,0.22)" stroke-width="1" />
+    <path d="${areaPath}" fill="url(#dispFillGrad)" />
+    <polyline points="${rmsdPts.join(" ")}" fill="none" stroke="#34d399" stroke-width="1.4" stroke-dasharray="4,3" opacity="0.85" />
+    <polyline points="${swingPts.join(" ")}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+    <line id="dispCursorLine" x1="0" y1="2" x2="0" y2="${H - padB}" stroke="#facc15" stroke-width="1.6" />
+    <circle id="dispCursorDot" cx="0" cy="${H - padB}" r="4.3" fill="#facc15" stroke="#050a11" stroke-width="1.5" />
+    <text x="6" y="13" fill="#94a3b8" font-size="9" font-family="ui-monospace,monospace">${parsed.maxSwing.toFixed(1)} Å</text>
+    <text x="6" y="${H - 11}" fill="#64748b" font-size="8.5" font-family="ui-monospace,monospace">0 Å (Apo F1)</text>
+    <text x="${W - 4}" y="${H - 11}" text-anchor="end" fill="#64748b" font-size="8.5" font-family="ui-monospace,monospace">F${n} Active</text>
+  `;
+  document.getElementById("dispPeak").textContent = `Peak Δ: ${parsed.maxSwing.toFixed(1)} Å (F${parsed.peakFrame + 1})`;
+  updateDispCursor(STATE.curFrame);
+}
+
+function updateDispCursor(f) {
+  const m = STATE.active;
+  const parsed = m && STATE.parsedCache.get(m.id);
+  if (!parsed || !parsed.dispSwing.length) return;
+  const n = parsed.dispSwing.length;
+  const idx = Math.max(0, Math.min(n - 1, f));
+  const swing = parsed.dispSwing[idx] || 0;
+  const rmsd = parsed.dispRmsd[idx] || 0;
+  document.getElementById("dispCurDelta").textContent = `Swing: ${swing.toFixed(1)} Å`;
+  document.getElementById("dispCurRmsd").textContent = `RMSD: ${rmsd.toFixed(1)} Å`;
+
+  const line = document.getElementById("dispCursorLine");
+  const dot = document.getElementById("dispCursorDot");
+  if (line && dot) {
+    const W = 600, H = 64, padT = 8, padB = 8;
+    const maxY = Math.max(parsed.maxSwing * 1.12, 1.0);
+    const x = n > 1 ? (idx / (n - 1)) * W : 0;
+    const y = H - padB - (swing / maxY) * (H - padT - padB);
+    line.setAttribute("x1", x.toFixed(1));
+    line.setAttribute("x2", x.toFixed(1));
+    dot.setAttribute("cx", x.toFixed(1));
+    dot.setAttribute("cy", y.toFixed(1));
+  }
+}
+
+/* ===== TOGGLEABLE 3D ACTIVE-SITE & DOMAIN CALLOUT LABELS ===== */
+function contrastFontColor(hex) {
+  const c = String(hex || "#38bdf8").replace("#", "");
+  if (c.length !== 6) return "#ffffff";
+  const r = parseInt(c.slice(0, 2), 16);
+  const g = parseInt(c.slice(2, 4), 16);
+  const b = parseInt(c.slice(4, 6), 16);
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.62 ? "#040914" : "#ffffff";
+}
+
+function atomMatchesSel(a, sel) {
+  if (!sel || typeof sel !== "object") return false;
+  if (sel.chain !== undefined) {
+    if (Array.isArray(sel.chain)) { if (!sel.chain.includes(a.chain)) return false; }
+    else if (a.chain !== String(sel.chain)) return false;
+  }
+  if (sel.resn !== undefined) {
+    if (Array.isArray(sel.resn)) { if (!sel.resn.includes(a.resn)) return false; }
+    else if (a.resn !== String(sel.resn)) return false;
+  }
+  if (sel.resi !== undefined) {
+    if (Array.isArray(sel.resi)) { if (!sel.resi.includes(a.resi)) return false; }
+    else if (typeof sel.resi === "string" && sel.resi.includes("-")) {
+      const [lo, hi] = sel.resi.split("-").map(Number);
+      if (a.resi < lo || a.resi > hi) return false;
+    } else if (a.resi !== Number(sel.resi)) return false;
+  }
+  return true;
+}
+
+function apply3DLabels(viewer, m, frameIdx) {
+  if (!viewer || !m) return;
+  viewer.removeAllLabels();
+  if (!STATE.labelsOn) return;
+  const parsed = STATE.parsedCache.get(m.id);
+  if (!parsed || !parsed.frames.length) return;
+  const fr = parsed.frames[Math.max(0, Math.min(parsed.frames.length - 1, frameIdx))];
+  if (!fr || !fr.length) return;
+
+  // Global centroid for slight outward offset so callouts don't crowd the core
+  let gx = 0, gy = 0, gz = 0;
+  for (let i = 0; i < fr.length; i++) { gx += fr[i].x; gy += fr[i].y; gz += fr[i].z; }
+  gx /= fr.length; gy /= fr.length; gz /= fr.length;
+
+  const rules = m.styleRules || [];
+  const legend = m.legend || [];
+  let placed = 0;
+  for (let li = 0; li < legend.length && placed < 6; li++) {
+    const [rawHex, rawLabel] = legend[li];
+    if (!rawLabel || /bilayer|membrane|lipid/i.test(rawLabel)) continue;
+    const hex = String(rawHex || "").toLowerCase();
+    const matchingRules = rules.filter(r => {
+      const st = r.st || {};
+      const c = (st.sphere && st.sphere.color) || (st.cartoon && st.cartoon.color) || (st.stick && st.stick.color) || "";
+      return String(c).toLowerCase() === hex && !(r.sel && r.sel.resn === "LIP");
+    });
+    if (!matchingRules.length) continue;
+
+    let sx = 0, sy = 0, sz = 0, cnt = 0;
+    for (let i = 0; i < fr.length; i++) {
+      const a = fr[i];
+      if (a.resn === "LIP") continue;
+      for (let ri = 0; ri < matchingRules.length; ri++) {
+        if (atomMatchesSel(a, matchingRules[ri].sel)) {
+          sx += a.x; sy += a.y; sz += a.z; cnt++;
+          break;
+        }
+      }
+    }
+    if (!cnt) continue;
+    let cx = sx / cnt, cy = sy / cnt, cz = sz / cnt;
+    const vx = cx - gx, vy = cy - gy, vz = cz - gz;
+    const norm = Math.hypot(vx, vy, vz) || 1;
+    cx += (vx / norm) * 2.5;
+    cy += (vy / norm) * 2.5;
+    cz += (vz / norm) * 2.5;
+
+    const cleanTxt = rawLabel.length > 26 ? rawLabel.slice(0, 25) + "…" : rawLabel;
+    viewer.addLabel(cleanTxt, {
+      position: { x: cx, y: cy, z: cz },
+      backgroundColor: rawHex,
+      backgroundOpacity: 0.86,
+      fontColor: contrastFontColor(rawHex),
+      fontSize: 11,
+      borderThickness: 1,
+      borderColor: "#040914",
+      inFront: true,
+      showBackground: true,
+    });
+    placed++;
+  }
+}
+
+/* ===== SYNCHRONIZED APO vs ACTIVE SPLIT-SCREEN 3D COMPARE ===== */
+function viewsDiffer(a, b) {
+  if (!a || !b || a.length !== b.length) return true;
+  for (let i = 0; i < a.length; i++) {
+    if (Math.abs(a[i] - b[i]) > 1e-4) return true;
+  }
+  return false;
+}
+
+function stopSplitSync() {
+  if (STATE.splitTimer) {
+    clearInterval(STATE.splitTimer);
+    STATE.splitTimer = null;
+  }
+}
+
+function startSplitSync() {
+  stopSplitSync();
+  if (STATE.viewMode !== "split" || !STATE.splitSync || !STATE.viewerLeft || !STATE.viewerRight) return;
+  STATE.lastLeftView = STATE.viewerLeft.getView().slice();
+  STATE.lastRightView = STATE.viewerRight.getView().slice();
+  STATE.splitTimer = setInterval(() => {
+    if (STATE.viewMode !== "split" || !STATE.splitSync || !STATE.viewerLeft || !STATE.viewerRight) return;
+    const lv = STATE.viewerLeft.getView();
+    const rv = STATE.viewerRight.getView();
+    if (viewsDiffer(lv, STATE.lastLeftView)) {
+      STATE.viewerRight.setView(lv);
+      STATE.viewerRight.render();
+      STATE.lastLeftView = lv.slice();
+      STATE.lastRightView = lv.slice();
+    } else if (viewsDiffer(rv, STATE.lastRightView)) {
+      STATE.viewerLeft.setView(rv);
+      STATE.viewerLeft.render();
+      STATE.lastLeftView = rv.slice();
+      STATE.lastRightView = rv.slice();
+    }
+  }, 45);
+}
+
+function populateSplitViewers() {
+  const m = STATE.active;
+  if (!m) return;
+  const pdbText = STATE.pdbCache.get(m.id);
+  if (!pdbText) return;
+
+  if (!STATE.viewerLeft) {
+    STATE.viewerLeft = $3Dmol.createViewer("viewerLeft", { backgroundColor: "#030710", antialias: true });
+  }
+  if (!STATE.viewerRight) {
+    STATE.viewerRight = $3Dmol.createViewer("viewerRight", { backgroundColor: "#030710", antialias: true });
+  }
+
+  const steps = m.steps || [];
+  const f1Label = steps[0] ? `FRAME 1 · ${steps[0].label}` : "FRAME 1 · RESTING / APO";
+  const fLastLabel = steps.length ? `FRAME ${STATE.totalFrames} · ${steps[steps.length - 1].label}` : `FRAME ${STATE.totalFrames} · ACTIVE / BOUND`;
+  document.getElementById("splitLeftBadge").textContent = f1Label;
+  document.getElementById("splitRightBadge").textContent = fLastLabel;
+
+  if (STATE.splitLoadedId !== m.id) {
+    STATE.viewerLeft.removeAllModels();
+    STATE.viewerLeft.addModelsAsFrames(pdbText, "pdb");
+    STATE.viewerRight.removeAllModels();
+    STATE.viewerRight.addModelsAsFrames(pdbText, "pdb");
+    STATE.splitLoadedId = m.id;
+  }
+
+  apply3DStyles(STATE.viewerLeft, m);
+  apply3DStyles(STATE.viewerRight, m);
+  STATE.viewerLeft.setFrame(0);
+  STATE.viewerRight.setFrame(Math.max(0, STATE.totalFrames - 1));
+  apply3DLabels(STATE.viewerLeft, m, 0);
+  apply3DLabels(STATE.viewerRight, m, Math.max(0, STATE.totalFrames - 1));
+
+  STATE.viewerLeft.resize();
+  STATE.viewerRight.resize();
+  STATE.viewerLeft.zoomTo();
+  STATE.viewerLeft.zoom(m.zoom || 1.08);
+  const v = STATE.viewerLeft.getView();
+  STATE.viewerRight.setView(v);
+  STATE.viewerLeft.spin(STATE.spinOn ? "y" : false);
+  STATE.viewerRight.spin(STATE.spinOn ? "y" : false);
+  STATE.viewerLeft.render();
+  STATE.viewerRight.render();
+  STATE.lastLeftView = v.slice();
+  STATE.lastRightView = v.slice();
+  startSplitSync();
+}
+
+function setViewMode(mode) {
+  STATE.viewMode = mode;
+  const isSplit = mode === "split";
+  document.getElementById("btnModeMorph").classList.toggle("active-em", !isSplit);
+  document.getElementById("btnModeSplit").classList.toggle("active-em", isSplit);
+  document.getElementById("viewer3d").classList.toggle("hidden", isSplit);
+  document.getElementById("splitStage").classList.toggle("hidden", !isSplit);
+
+  if (isSplit) {
+    pauseLoop();
+    const parsed = STATE.active && STATE.parsedCache.get(STATE.active.id);
+    const maxTxt = parsed ? ` · Peak Δ ${parsed.maxSwing.toFixed(1)} Å` : "";
+    document.getElementById("frameLabel").textContent = `Split Compare: Apo (F1) ↔ Active (F${STATE.totalFrames})${maxTxt}`;
+    requestAnimationFrame(() => populateSplitViewers());
+  } else {
+    stopSplitSync();
+    if (STATE.viewer) {
+      requestAnimationFrame(() => {
+        STATE.viewer.resize();
+        showFrame(STATE.curFrame, true);
+      });
+    }
+  }
+}
+
 function phaseLabel(f) {
   const steps = (STATE.active && STATE.active.steps) || [];
   for (const s of steps) {
@@ -714,14 +1326,21 @@ function phaseLabel(f) {
   return steps[0] ? steps[0].label : "";
 }
 
-function showFrame(f) {
+function showFrame(f, forceLabels = false) {
   STATE.curFrame = ((f % STATE.totalFrames) + STATE.totalFrames) % STATE.totalFrames;
-  if (STATE.viewer) {
+  if (STATE.viewer && STATE.viewMode === "morph") {
     STATE.viewer.setFrame(STATE.curFrame);
+    if (STATE.labelsOn && (forceLabels || !STATE.playing || Math.abs(STATE.curFrame - STATE.lastLabelFrame) >= 4 || STATE.curFrame === 0)) {
+      apply3DLabels(STATE.viewer, STATE.active, STATE.curFrame);
+      STATE.lastLabelFrame = STATE.curFrame;
+    }
     STATE.viewer.render();
   }
   document.getElementById("frameSlider").value = STATE.curFrame;
-  document.getElementById("frameLabel").textContent = `Frame ${STATE.curFrame + 1} / ${STATE.totalFrames} · ${phaseLabel(STATE.curFrame)}`;
+  if (STATE.viewMode === "morph") {
+    document.getElementById("frameLabel").textContent = `Frame ${STATE.curFrame + 1} / ${STATE.totalFrames} · ${phaseLabel(STATE.curFrame)}`;
+  }
+  updateDispCursor(STATE.curFrame);
   document.querySelectorAll("#stepStrip .step-btn").forEach((b, idx) => {
     const s = STATE.active && STATE.active.steps && STATE.active.steps[idx];
     b.classList.toggle("on", Boolean(s && s.range && STATE.curFrame >= s.range[0] && STATE.curFrame <= s.range[1]));
@@ -730,7 +1349,7 @@ function showFrame(f) {
 
 function startLoop() {
   if (STATE.timer) clearInterval(STATE.timer);
-  if (!STATE.playing) return;
+  if (!STATE.playing || STATE.viewMode !== "morph") return;
   STATE.timer = setInterval(() => showFrame(STATE.curFrame + 1), STATE.stepMs);
 }
 
@@ -748,7 +1367,6 @@ function apply3DStyles(viewer, m) {
   for (const r of rules) {
     let st = r.st;
     if (STATE.renderStyle === "trace" && st && st.sphere) {
-      // Scale down large structural backbone spheres cleanly while keeping small ligands/metals vibrant
       const origScale = Number(st.sphere.scale || 1.6);
       const isHighlight = origScale >= 2.15 || (r.sel && r.sel.resn && r.sel.resn !== "LIP");
       st = {
@@ -802,6 +1420,8 @@ async function selectMechanism(idOrQuery, pushUrl = false) {
   if (!m) return;
   STATE.active = m;
   STATE.vidMode = "primary";
+  STATE.splitLoadedId = null;
+  STATE.lastLabelFrame = -1;
   const mySeq = ++STATE.loadSeq;
 
   if (pushUrl && !MECH_EMBED_MODE) {
@@ -844,7 +1464,11 @@ async function selectMechanism(idOrQuery, pushUrl = false) {
     <button class="step-btn" data-frame="${s.jump}"><b>${s.label}</b><span>${s.sub}</span></button>
   `).join("");
   strip.querySelectorAll(".step-btn").forEach(b => {
-    b.onclick = () => { pauseLoop(); showFrame(parseInt(b.dataset.frame, 10)); };
+    b.onclick = () => {
+      if (STATE.viewMode === "split") setViewMode("morph");
+      pauseLoop();
+      showFrame(parseInt(b.dataset.frame, 10), true);
+    };
   });
 
   // Structural legend
@@ -863,7 +1487,11 @@ async function selectMechanism(idOrQuery, pushUrl = false) {
     </div>
   `).join("");
   sgrid.querySelectorAll(".story-tile").forEach(t => {
-    t.onclick = () => { pauseLoop(); showFrame(parseInt(t.dataset.jump, 10)); };
+    t.onclick = () => {
+      if (STATE.viewMode === "split") setViewMode("morph");
+      pauseLoop();
+      showFrame(parseInt(t.dataset.jump, 10), true);
+    };
   });
 
   // Layer 3: Synced Podcast Audio & RCSB PDB Links
@@ -922,18 +1550,31 @@ async function selectMechanism(idOrQuery, pushUrl = false) {
   }
   if (mySeq !== STATE.loadSeq) return;
 
+  let parsed = STATE.parsedCache.get(m.id);
+  if (!parsed) {
+    parsed = parsePdbTrajectory(pdbText);
+    STATE.parsedCache.set(m.id, parsed);
+  }
+
   STATE.viewer.removeAllModels();
   STATE.viewer.addModelsAsFrames(pdbText, "pdb");
-  STATE.totalFrames = STATE.viewer.getNumFrames() || 36;
+  STATE.totalFrames = STATE.viewer.getNumFrames() || parsed.frames.length || 36;
   document.getElementById("frameSlider").max = STATE.totalFrames - 1;
   apply3DStyles(STATE.viewer, m);
   STATE.viewer.zoomTo();
   STATE.viewer.zoom(m.zoom || 1.08);
   STATE.viewer.spin(STATE.spinOn ? "y" : false);
   STATE.curFrame = 0;
-  showFrame(0);
-  document.getElementById("hudStatus").textContent = `Drag to spin ${m.shortName} live in 3D · Scroll to zoom`;
-  if (STATE.playing) startLoop();
+  renderDispCurve(parsed);
+
+  if (STATE.viewMode === "split") {
+    populateSplitViewers();
+    document.getElementById("frameLabel").textContent = `Split Compare: Apo (F1) ↔ Active (F${STATE.totalFrames}) · Peak Δ ${parsed.maxSwing.toFixed(1)} Å`;
+  } else {
+    showFrame(0, true);
+    document.getElementById("hudStatus").textContent = `Drag to spin ${m.shortName} live in 3D · Peak Δ ${parsed.maxSwing.toFixed(1)} Å`;
+    if (STATE.playing) startLoop();
+  }
 }
 
 function stepRelative(delta) {
@@ -945,7 +1586,30 @@ function stepRelative(delta) {
 }
 
 // Wire controls
+document.getElementById("btnModeMorph").onclick = () => setViewMode("morph");
+document.getElementById("btnModeSplit").onclick = () => setViewMode("split");
+document.getElementById("btnSplitSync").onclick = () => {
+  STATE.splitSync = !STATE.splitSync;
+  const b = document.getElementById("btnSplitSync");
+  b.textContent = STATE.splitSync ? "🔗 Sync Lock: ON" : "🔓 Sync Lock: OFF";
+  b.classList.toggle("active", STATE.splitSync);
+  if (STATE.splitSync) startSplitSync();
+  else stopSplitSync();
+};
+document.getElementById("btnSplitReset").onclick = () => {
+  if (!STATE.viewerLeft || !STATE.viewerRight || !STATE.active) return;
+  STATE.viewerLeft.zoomTo();
+  STATE.viewerLeft.zoom(STATE.active.zoom || 1.08);
+  const v = STATE.viewerLeft.getView();
+  STATE.viewerRight.setView(v);
+  STATE.viewerLeft.render();
+  STATE.viewerRight.render();
+  STATE.lastLeftView = v.slice();
+  STATE.lastRightView = v.slice();
+};
+
 document.getElementById("btnPlay").onclick = () => {
+  if (STATE.viewMode === "split") setViewMode("morph");
   STATE.playing = !STATE.playing;
   const b = document.getElementById("btnPlay");
   b.textContent = STATE.playing ? "⏸ Pause" : "▶ Play";
@@ -953,41 +1617,99 @@ document.getElementById("btnPlay").onclick = () => {
   startLoop();
 };
 document.getElementById("frameSlider").oninput = e => {
+  if (STATE.viewMode === "split") setViewMode("morph");
   pauseLoop();
-  showFrame(parseInt(e.target.value, 10));
+  showFrame(parseInt(e.target.value, 10), true);
 };
+
+// Interactive click/drag scrubbing directly on the Live Ångström Displacement SVG curve!
+(function wireDispScrub() {
+  const svg = document.getElementById("dispSvg");
+  let dragging = false;
+  function scrubAt(ev) {
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+    const frame = Math.round(ratio * (STATE.totalFrames - 1));
+    if (STATE.viewMode === "split") setViewMode("morph");
+    pauseLoop();
+    showFrame(frame, true);
+  }
+  svg.addEventListener("pointerdown", ev => { dragging = true; svg.setPointerCapture(ev.pointerId); scrubAt(ev); });
+  svg.addEventListener("pointermove", ev => { if (dragging) scrubAt(ev); });
+  svg.addEventListener("pointerup", () => { dragging = false; });
+  svg.addEventListener("pointercancel", () => { dragging = false; });
+})();
+
 [["btnSlow", 160], ["btnNorm", 85], ["btnFast", 45]].forEach(([id, ms]) => {
   document.getElementById(id).onclick = () => {
     STATE.stepMs = ms;
     ["btnSlow", "btnNorm", "btnFast"].forEach(x => document.getElementById(x).classList.toggle("active-em", x === id));
-    if (STATE.playing) startLoop();
+    if (STATE.playing && STATE.viewMode === "morph") startLoop();
   };
 });
+
+function refreshActiveStylesAndLabels() {
+  if (!STATE.active) return;
+  if (STATE.viewer) {
+    apply3DStyles(STATE.viewer, STATE.active);
+    apply3DLabels(STATE.viewer, STATE.active, STATE.curFrame);
+    STATE.lastLabelFrame = STATE.curFrame;
+    STATE.viewer.render();
+  }
+  if (STATE.viewerLeft && STATE.viewerRight && STATE.splitLoadedId === STATE.active.id) {
+    apply3DStyles(STATE.viewerLeft, STATE.active);
+    apply3DStyles(STATE.viewerRight, STATE.active);
+    apply3DLabels(STATE.viewerLeft, STATE.active, 0);
+    apply3DLabels(STATE.viewerRight, STATE.active, Math.max(0, STATE.totalFrames - 1));
+    STATE.viewerLeft.render();
+    STATE.viewerRight.render();
+  }
+}
+
 document.getElementById("btnStyleSpheres").onclick = () => {
   STATE.renderStyle = "spheres";
   document.getElementById("btnStyleSpheres").classList.add("active");
   document.getElementById("btnStyleTrace").classList.remove("active");
-  if (STATE.viewer && STATE.active) { apply3DStyles(STATE.viewer, STATE.active); STATE.viewer.render(); }
+  refreshActiveStylesAndLabels();
 };
 document.getElementById("btnStyleTrace").onclick = () => {
   STATE.renderStyle = "trace";
   document.getElementById("btnStyleTrace").classList.add("active");
   document.getElementById("btnStyleSpheres").classList.remove("active");
-  if (STATE.viewer && STATE.active) { apply3DStyles(STATE.viewer, STATE.active); STATE.viewer.render(); }
+  refreshActiveStylesAndLabels();
+};
+document.getElementById("btnLabels").onclick = () => {
+  STATE.labelsOn = !STATE.labelsOn;
+  document.getElementById("btnLabels").classList.toggle("active", STATE.labelsOn);
+  refreshActiveStylesAndLabels();
 };
 document.getElementById("btnSpin").onclick = () => {
   STATE.spinOn = !STATE.spinOn;
   document.getElementById("btnSpin").classList.toggle("active", STATE.spinOn);
   if (STATE.viewer) STATE.viewer.spin(STATE.spinOn ? "y" : false);
+  if (STATE.viewerLeft) STATE.viewerLeft.spin(STATE.spinOn ? "y" : false);
+  if (STATE.viewerRight) STATE.viewerRight.spin(STATE.spinOn ? "y" : false);
 };
 document.getElementById("btnReset").onclick = () => {
-  if (!STATE.viewer || !STATE.active) return;
+  if (!STATE.active) return;
+  if (STATE.viewMode === "split") {
+    document.getElementById("btnSplitReset").click();
+    return;
+  }
+  if (!STATE.viewer) return;
   STATE.viewer.zoomTo();
   STATE.viewer.zoom(STATE.active.zoom || 1.08);
   STATE.viewer.render();
 };
 document.getElementById("btnPrevMech").onclick = () => stepRelative(-1);
 document.getElementById("btnNextMech").onclick = () => stepRelative(1);
+
+document.getElementById("btnClearTrack").onclick = () => {
+  STATE.trackFilter = "all";
+  renderTrackFilters();
+  renderRail(true);
+};
 
 document.getElementById("tabFilm").onclick = () => {
   document.getElementById("tabFilm").classList.add("active");
@@ -1017,8 +1739,14 @@ function handleMechEmbedMessage(msg) {
   if (!msg || typeof msg !== "object") return;
   if (msg.type === "CRPCinemaLoad" && (msg.mechanism || msg.m)) {
     selectMechanism(String(msg.mechanism || msg.m), false);
-  } else if (msg.type === "CRPCinemaResize" && STATE.viewer) {
-    setTimeout(() => { try { STATE.viewer.resize(); STATE.viewer.render(); } catch (e) {} }, 60);
+  } else if (msg.type === "CRPCinemaResize") {
+    setTimeout(() => {
+      try {
+        if (STATE.viewer) { STATE.viewer.resize(); STATE.viewer.render(); }
+        if (STATE.viewerLeft) { STATE.viewerLeft.resize(); STATE.viewerLeft.render(); }
+        if (STATE.viewerRight) { STATE.viewerRight.resize(); STATE.viewerRight.render(); }
+      } catch (e) {}
+    }, 60);
   }
 }
 window.__resonanceReceiveMessage = handleMechEmbedMessage;
@@ -1031,9 +1759,10 @@ async function boot() {
   STATE.mechanisms = data.mechanisms || [];
   const n = STATE.mechanisms.length;
   const maxS = Math.max(...STATE.mechanisms.map(m => Number(m.season || 1)));
-  document.title = `Molecular Mechanism Lab · Seasons 1–${maxS} — ${n} Live Interactive 3D PDB Morphs | Deep-Dive Podcast Network`;
-  document.getElementById("labLivePill").textContent = `${n} / ${n} LIVE · SEASONS 1–${maxS} · ALL 6 ARCHETYPES`;
+  document.title = `Molecular Mechanism Lab Pro · Seasons 1–${maxS} — ${n} Live Interactive 3D PDB Morphs | Deep-Dive Podcast Network`;
+  document.getElementById("labLivePill").textContent = `${n} / ${n} LIVE · SEASONS 1–${maxS} · PRO 3D`;
 
+  renderTrackFilters();
   renderSeasonTabs();
   renderArchFilters();
   if (!MECH_EMBED_MODE) renderRoadmap();
