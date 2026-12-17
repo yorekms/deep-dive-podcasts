@@ -919,7 +919,7 @@ function renderRail(scrollActive = false) {
     return `
       <button class="mech-card ${isAct ? "active" : ""}" data-id="${m.id}">
         <div class="mech-thumb">
-          <img src="${m.poster || (m.steps && m.steps[0] ? m.steps[0].img : "")}" alt="${m.shortName}" loading="lazy" />
+          <img src="${m.poster || (m.steps && m.steps[0] ? m.steps[0].img : "")}" alt="${m.shortName}" loading="lazy" onerror="if(!this.dataset.r){this.dataset.r=1;setTimeout(()=>{const s=this.getAttribute('src');this.src='';this.src=s;},500)}" />
           <span class="mech-num-tag">S${m.season}·#${m.seasonNum || m.num}</span>
           ${isAct ? `<span class="mech-live-tag">▶ 3D LIVE</span>` : ""}
         </div>
