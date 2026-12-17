@@ -900,8 +900,8 @@ async function selectMechanism(idOrQuery, pushUrl = false) {
     cBtn.classList.add("hidden");
   }
 
-  // Clickable RCSB PDB provenance chips
-  const pdbIds = Array.from(new Set(((m.pdbsFull || m.pdbs || "").match(/\b[0-9][A-Z0-9]{3}\b/g)) || []));
+  // Clickable RCSB PDB provenance chips (require at least 1 letter so publication years like 2019 are never matched)
+  const pdbIds = Array.from(new Set(((m.pdbsFull || m.pdbs || "").match(/\b[0-9](?=[A-Z0-9]*[A-Z])[A-Z0-9]{3}\b/g)) || []));
   document.getElementById("pdbChips").innerHTML = pdbIds.map(pid =>
     `<a class="pdb-chip" href="https://www.rcsb.org/structure/${pid}" target="_blank" rel="noopener">PDB ${pid} ↗</a>`
   ).join("");
