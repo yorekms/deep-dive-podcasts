@@ -650,7 +650,7 @@ function renderFilmStrip() {
     const isActive = STATE.film && STATE.film.id === f.id;
     const pdbText = (f.pdbs || []).map(p => typeof p === "string" ? p : p.id).join(" ↔ ");
     const posterHtml = f.poster
-      ? `<img src="${f.poster}" alt="${f.short_title || f.title}" loading="lazy" />`
+      ? `<img src="${f.poster}" alt="${f.short_title || f.title}" loading="lazy" onerror="if(!this.dataset.r){this.dataset.r=1;setTimeout(()=>{const s=this.getAttribute('src');this.src='';this.src=s;},500)}" />`
       : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🧬</div>`;
     return `
       <button class="film-card ${isActive ? "active" : ""} ${isLive ? "" : "upcoming"}" data-film-id="${f.id}">
