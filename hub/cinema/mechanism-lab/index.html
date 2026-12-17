@@ -1637,10 +1637,10 @@ document.getElementById("frameSlider").oninput = e => {
     pauseLoop();
     showFrame(frame, true);
   }
-  svg.addEventListener("pointerdown", ev => { dragging = true; svg.setPointerCapture(ev.pointerId); scrubAt(ev); });
-  svg.addEventListener("pointermove", ev => { if (dragging) scrubAt(ev); });
-  svg.addEventListener("pointerup", () => { dragging = false; });
-  svg.addEventListener("pointercancel", () => { dragging = false; });
+  svg.addEventListener("pointerdown", ev => { dragging = true; scrubAt(ev); });
+  window.addEventListener("pointermove", ev => { if (dragging) scrubAt(ev); });
+  window.addEventListener("pointerup", () => { dragging = false; });
+  window.addEventListener("pointercancel", () => { dragging = false; });
 })();
 
 [["btnSlow", 160], ["btnNorm", 85], ["btnFast", 45]].forEach(([id, ms]) => {
