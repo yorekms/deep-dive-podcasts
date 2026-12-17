@@ -185,7 +185,7 @@
       });
     }
 
-    var cacheKey = 'mc_suite_counts_v2';
+    var cacheKey = 'mc_suite_counts_v3';
     try {
       var raw = sessionStorage.getItem(cacheKey);
       if (raw) {
@@ -211,7 +211,7 @@
       var counts = {
         action: films.filter(function (f) { return f.status === 'live'; }).length || films.length || '',
         powers: eps.filter(function (e) { return e.status === 'live'; }).length || eps.length || '',
-        mech: mechs.length || 80,
+        mech: mechs.length || 89,
         '3d': heroes.length || ''
       };
       applyCounts(counts);
