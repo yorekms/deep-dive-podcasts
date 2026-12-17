@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#050914" />
+<title>Molecular Cinema Studio — Unified 3D, Action Films, Powers of Ten &amp; Mechanism Lab | Matthew S. Yorek</title>
+<meta name="description" content="Molecule-first unified theater combining 1080p Molecular Action Cinema short films, Powers-of-Ten multiscale zooms (100 μm → 1 Å), 26/26 live 36-frame Mechanism Lab morphs, 148+ interactive 3D/80nm molecular assemblies, and synchronized Deep-Dive audio treatises." />
+<meta property="og:title" content="Molecular Cinema Studio — 100 μm → 1 Å Unified Molecular Theater" />
+<meta property="og:description" content="Explore any molecule across Action Cinema films, Powers-of-Ten zooms, live 36-frame interactive 3D mechanisms, 80-nm lipid bilayer models, and Deep-Dive podcasts in one unified studio." />
+<meta property="og:image" content="https://yorekms.github.io/deep-dive-podcasts/hub/cinema/action-cinema/posters/film01_cftr_og_1200x630.jpg" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚛️</text></svg>" />
+<script src="https://3Dmol.org/build/3Dmol-min.js"></script>
+<style>
+  :root {
+    --bg: #050914;
+    --bg2: #081020;
+    --panel: #0b1428;
+    --panel2: #111e38;
+    --border: rgba(56, 189, 248, 0.22);
+    --border-soft: rgba(148, 163, 184, 0.16);
+    --text: #eef2ff;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --teal: #2dd4bf;
+    --gold: #facc15;
+    --mag: #e879f9;
+    --em: #34d399;
+    --rose: #fb7185;
+    --mc-nav-h: 48px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(ellipse 70% 45% at 20% 0%, rgba(56, 189, 248, 0.14), transparent 60%),
+      radial-gradient(ellipse 55% 40% at 85% 5%, rgba(232, 121, 249, 0.11), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.48;
+    min-height: 100vh;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Studio Sub-Bar: Compact Single-Row Mode Tabs + Live Stats */
+  .studio-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px;
+    padding: 6px 18px;
+    background: rgba(8, 15, 30, 0.86);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+  }
+  .studio-tabs { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .st-tab {
+    appearance: none; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(15, 23, 42, 0.78); color: #cbd5e1;
+    font-size: 0.74rem; font-weight: 800; transition: all 0.15s ease;
+  }
+  .st-tab:hover { border-color: var(--cyan); color: #fff; background: rgba(30, 41, 59, 0.92); }
+  .st-tab.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(232, 121, 249, 0.24));
+    border-color: rgba(56, 189, 248, 0.85); color: #fff;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+  }
+  .st-tab .cnt {
+    font-family: ui-monospace, monospace; font-size: 0.67rem; font-weight: 800;
+    padding: 1px 6px; border-radius: 999px;
+    background: rgba(2, 6, 23, 0.66); color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .st-tab.active .cnt { color: #fde68a; border-color: rgba(250, 204, 21, 0.45); }
+  .studio-stats {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 0.72rem; color: var(--muted); font-weight: 600;
+  }
+  .stat-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.38);
+    color: #6ee7b7; font-size: 0.7rem; font-weight: 800;
+  }
+
+  /* Full-Stage Embedded Iframe View (for Mechanism Lab & 3D Atlas tabs) */
+  #iframePortalWrap {
+    display: none;
+    width: 100%;
+    height: calc(100vh - var(--mc-nav-h) - 54px);
+    min-height: 620px;
+    background: #050914;
+  }
+  #iframePortalWrap.visible { display: block; }
+  #portalIframe { width: 100%; height: 100%; border: none; display: block; background: #050914; }
+
+  /* Unified Split Theater Shell (Molecule Atlas / Action Cinema / Powers of Ten) */
+  main.studio-shell {
+    max-width: 1640px; margin: 0 auto;
+    padding: 14px 18px 44px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 16px;
+    align-items: start;
+  }
+  main.studio-shell.hidden { display: none; }
+  .stage-col, .rail-col, .card { min-width: 0; max-width: 100%; }
+  .stage-col { display: flex; flex-direction: column; gap: 12px; }
+
+  /* Molecule Hero Header — Compact full-width title so 16:9 theater sits 100% above the fold */
+  .mol-header {
+    display: flex; flex-direction: column; gap: 6px;
+    background: linear-gradient(135deg, rgba(13, 24, 48, 0.92), rgba(8, 15, 30, 0.94));
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 14px;
+  }
+  .mol-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .mol-kickers { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px;
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.02em;
+    border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.12); color: #7dd3fc;
+  }
+  .pill.mag { border-color: rgba(232, 121, 249, 0.45); background: rgba(232, 121, 249, 0.14); color: #f5d0fe; }
+  .pill.gold { border-color: rgba(250, 204, 21, 0.45); background: rgba(250, 204, 21, 0.14); color: #fde68a; }
+  .pill.em { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.14); color: #6ee7b7; }
+  .pill.teal { border-color: rgba(45, 212, 191, 0.45); background: rgba(45, 212, 191, 0.14); color: #99f6e4; }
+  .mol-title { font-size: clamp(1.04rem, 1.55vw, 1.32rem); font-weight: 800; color: #f8fafc; line-height: 1.24; letter-spacing: -0.015em; }
+  .mol-sub { font-size: 0.8rem; color: #cbd5e1; line-height: 1.4; }
+  .mol-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+
+  .tool-btn {
+    appearance: none; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.86); color: #e2e8f0;
+    font-size: 0.74rem; font-weight: 700; text-decoration: none !important;
+    transition: all 0.15s ease; white-space: nowrap;
+  }
+  .tool-btn:hover { border-color: var(--cyan); color: #fff; background: rgba(30, 41, 59, 0.95); }
+  .tool-btn.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.22); color: #fff; }
+  .tool-btn.accent {
+    border-color: rgba(56, 189, 248, 0.65);
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(16, 185, 129, 0.26));
+    color: #f0fdfa;
+  }
+
+  /* Unified Multi-Mode Stage Card */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  }
+  .mode-ribbon {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 9px 12px;
+    background: linear-gradient(180deg, rgba(15, 28, 52, 0.98), rgba(10, 19, 38, 0.96));
+    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  }
+  .mode-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mode-btn {
+    appearance: none; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 11px; border-radius: 9px;
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    background: rgba(15, 23, 42, 0.85); color: #cbd5e1;
+    font-size: 0.76rem; font-weight: 800; transition: all 0.15s ease;
+  }
+  .mode-btn:hover { border-color: var(--cyan); color: #fff; transform: translateY(-0.5px); }
+  .mode-btn.active {
+    background: linear-gradient(135deg, #38bdf8, #2dd4bf);
+    color: #04131c; border-color: #7dd3fc;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+  }
+  .mode-btn.mode-action.active { background: linear-gradient(135deg, #e879f9, #38bdf8); color: #050914; border-color: #f0abfc; }
+  .mode-btn.mode-powers.active { background: linear-gradient(135deg, #38bdf8, #facc15); color: #050914; border-color: #fde68a; }
+  .mode-btn.mode-morph.active { background: linear-gradient(135deg, #f59e0b, #e879f9); color: #050914; border-color: #fde68a; }
+  .mode-btn.mode-3d.active { background: linear-gradient(135deg, #2dd4bf, #38bdf8); color: #04131c; border-color: #99f6e4; }
+  .mode-btn.mode-podcast.active { background: linear-gradient(135deg, #34d399, #38bdf8); color: #04131c; border-color: #6ee7b7; }
+  .stage-nav-btns { display: flex; align-items: center; gap: 5px; }
+
+  /* Sub-toolbar inside stage (cut switches / 3D controls) */
+  .sub-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 7px 12px;
+    background: rgba(6, 12, 24, 0.92);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .seg-group {
+    display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap;
+    padding: 3px; border-radius: 9px;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .seg-btn {
+    appearance: none; cursor: pointer; font-family: inherit;
+    padding: 4px 9px; border-radius: 7px; border: 1px solid transparent;
+    background: transparent; color: #94a3b8;
+    font-size: 0.72rem; font-weight: 700; transition: all 0.14s ease; white-space: nowrap;
+  }
+  .seg-btn:hover { color: #fff; }
+  .seg-btn.active {
+    background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.55); color: #fff;
+  }
+
+  /* Viewport Panes */
+  .stage-viewport { position: relative; width: 100%; background: #030711; }
+  .video-pane { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+  .video-pane video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+  .video-upcoming {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    text-align: center; padding: 24px; background: #040814; overflow: hidden;
+  }
+  .video-upcoming img.bg-poster {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.28; filter: blur(2px);
+  }
+  .video-upcoming > *:not(img.bg-poster) { position: relative; z-index: 2; }
+
+  .embed-pane { width: 100%; height: clamp(460px, 64vh, 660px); background: #050914; }
+  .embed-pane iframe { width: 100%; height: 100%; border: none; display: block; background: #050914; }
+
+  .morph-pane { position: relative; width: 100%; height: clamp(420px, 56vh, 560px); background: #040812; }
+  #morphCanvas { width: 100%; height: 100%; position: relative; }
+  .morph-hud {
+    position: absolute; left: 12px; bottom: 12px; right: 12px; z-index: 12;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 8px 12px; border-radius: 10px;
+    background: rgba(5, 9, 20, 0.86); border: 1px solid rgba(56, 189, 248, 0.35);
+    backdrop-filter: blur(10px);
+  }
+  .morph-scrubber { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; }
+  .morph-scrubber input[type=range] { flex: 1; accent-color: var(--cyan); cursor: pointer; }
+  .morph-frame-lbl { font-family: ui-monospace, monospace; font-size: 0.72rem; color: #fde68a; font-weight: 800; min-width: 72px; }
+  .morph-loading {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 15;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(5, 9, 20, 0.92); border: 1px solid var(--cyan);
+    color: #e0f2fe; font-size: 0.76rem; font-weight: 700; display: none;
+  }
+  .morph-loading.show { display: inline-flex; }
+
+  .podcast-pane {
+    padding: 22px 20px;
+    background: linear-gradient(135deg, rgba(11, 22, 44, 0.96), rgba(6, 12, 26, 0.98));
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .podcast-pane audio { width: 100%; border-radius: 10px; }
+  .pod-card-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .pod-thumb {
+    width: 120px; aspect-ratio: 16/9; border-radius: 10px; object-fit: cover;
+    border: 1px solid rgba(56, 189, 248, 0.35); background: #040814;
+  }
+
+  /* Below-Stage Companion Cards (Chapters / Scale Ladder / PDB Provenance) */
+  .details-card { padding: 13px 15px; display: flex; flex-direction: column; gap: 12px; }
+  .sec-row-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding-bottom: 7px; border-bottom: 1px solid var(--border-soft);
+  }
+  .sec-row-head h3 { font-size: 0.86rem; font-weight: 800; color: #f8fafc; letter-spacing: 0.01em; }
+
+  .chapter-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px;
+  }
+  .chap-card {
+    cursor: pointer; text-align: left; font-family: inherit;
+    padding: 9px 11px; border-radius: 10px;
+    background: rgba(15, 26, 48, 0.82); border: 1px solid rgba(148, 163, 184, 0.18);
+    color: var(--text); transition: all 0.14s ease;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .chap-card:hover { border-color: var(--cyan); background: rgba(20, 36, 66, 0.94); transform: translateY(-1px); }
+  .chap-card.active { border-color: var(--mag); background: rgba(88, 28, 135, 0.26); box-shadow: 0 0 0 1px rgba(232, 121, 249, 0.35); }
+  .chap-top { display: flex; justify-content: space-between; gap: 6px; font-family: ui-monospace, monospace; font-size: 0.68rem; color: var(--cyan); font-weight: 800; }
+  .chap-title { font-size: 0.78rem; font-weight: 800; color: #f8fafc; line-height: 1.28; }
+  .chap-note { font-size: 0.72rem; color: var(--muted); line-height: 1.38; }
+
+  .pdb-strip { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pdb-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 9px; border-radius: 9px;
+    background: rgba(8, 20, 40, 0.92); border: 1px solid rgba(56, 189, 248, 0.32);
+    font-size: 0.73rem; color: #e2e8f0;
+  }
+  .pdb-chip code { font-family: ui-monospace, monospace; font-weight: 800; color: var(--cyan); font-size: 0.76rem; }
+  .pdb-chip button {
+    appearance: none; cursor: pointer; font-family: inherit;
+    padding: 2px 7px; border-radius: 6px;
+    border: 1px solid rgba(45, 212, 191, 0.5); background: rgba(13, 148, 136, 0.24);
+    color: #99f6e4; font-size: 0.67rem; font-weight: 800;
+  }
+  .pdb-chip button:hover { background: #14b8a6; color: #04131c; }
+
+  .legend-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+  .leg-item {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 8px; border-radius: 7px;
+    background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.18);
+    font-size: 0.71rem; color: #cbd5e1;
+  }
+  .leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Right Sticky Smart Playlist Rail */
+  aside.rail-col {
+    position: sticky;
+    top: calc(var(--mc-nav-h) + 12px);
+    height: calc(100vh - var(--mc-nav-h) - 24px);
+    display: flex; flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  }
+  .rail-head {
+    padding: 11px 13px 9px;
+    border-bottom: 1px solid var(--border-soft);
+    background: rgba(8, 16, 32, 0.92);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .rail-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .rail-title-row h2 { font-size: 0.88rem; font-weight: 800; color: #f8fafc; }
+  .rail-search {
+    width: 100%; padding: 7px 10px; border-radius: 9px;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: rgba(4, 9, 20, 0.92); color: #f8fafc;
+    font-family: inherit; font-size: 0.78rem; outline: none;
+  }
+  .rail-search:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18); }
+  .rail-filters { display: flex; flex-wrap: wrap; gap: 4px; }
+  .rf-pill {
+    appearance: none; cursor: pointer; font-family: inherit;
+    padding: 3px 8px; border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(15, 23, 42, 0.82); color: #cbd5e1;
+    font-size: 0.68rem; font-weight: 700; transition: all 0.13s ease;
+  }
+  .rf-pill:hover { border-color: var(--cyan); color: #fff; }
+  .rf-pill.active {
+    background: rgba(56, 189, 248, 0.24); border-color: var(--cyan); color: #fff;
+  }
+  .rf-pill.multi.active {
+    background: linear-gradient(135deg, rgba(232, 121, 249, 0.3), rgba(56, 189, 248, 0.3));
+    border-color: var(--mag); color: #fff;
+  }
+
+  .rail-list {
+    flex: 1; overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .rail-card {
+    cursor: pointer; text-align: left; font-family: inherit; width: 100%;
+    display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 9px; align-items: center;
+    padding: 7px; border-radius: 11px;
+    background: rgba(13, 23, 44, 0.78); border: 1px solid rgba(148, 163, 184, 0.16);
+    color: var(--text); transition: all 0.14s ease;
+  }
+  .rail-card:hover { border-color: rgba(56, 189, 248, 0.65); background: rgba(19, 34, 64, 0.92); }
+  .rail-card.active {
+    border-color: var(--cyan);
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.30), rgba(88, 28, 135, 0.22));
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+  }
+  .rc-thumb {
+    position: relative; width: 112px; aspect-ratio: 16/9; border-radius: 7px; overflow: hidden;
+    background: linear-gradient(135deg, #0b1933, #171236);
+    display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+  .rc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rc-badge {
+    position: absolute; bottom: 3px; right: 3px;
+    font-family: ui-monospace, monospace; font-size: 0.58rem; font-weight: 800;
+    padding: 1px 5px; border-radius: 5px;
+    background: rgba(4, 9, 20, 0.86); color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+  .rc-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .rc-title {
+    font-size: 0.78rem; font-weight: 800; color: #f8fafc; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .rc-meta { font-size: 0.67rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-modes { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; margin-top: 1px; }
+  .mtag {
+    font-size: 0.6rem; font-weight: 800; padding: 1px 5px; border-radius: 5px;
+    border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(15, 23, 42, 0.9); color: #cbd5e1;
+  }
+  .mtag.act { color: #f5d0fe; border-color: rgba(232, 121, 249, 0.45); background: rgba(112, 26, 117, 0.3); }
+  .mtag.pot { color: #fde68a; border-color: rgba(250, 204, 21, 0.45); background: rgba(113, 63, 18, 0.3); }
+  .mtag.mch { color: #fed7aa; border-color: rgba(245, 158, 11, 0.45); background: rgba(124, 45, 18, 0.3); }
+  .mtag.m3d { color: #99f6e4; border-color: rgba(45, 212, 191, 0.45); background: rgba(17, 94, 89, 0.3); }
+  .mtag.pod { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.4); background: rgba(6, 78, 59, 0.3); }
+  .rail-foot {
+    padding: 7px 12px; font-size: 0.68rem; color: var(--muted);
+    border-top: 1px solid var(--border-soft); background: rgba(6, 12, 24, 0.92);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .empty-state { padding: 26px 14px; text-align: center; color: var(--muted); font-size: 0.8rem; }
+
+  @media (max-width: 1120px) {
+    main.studio-shell { grid-template-columns: 1fr; padding: 12px 12px 36px; }
+    aside.rail-col { position: static; height: auto; max-height: 520px; }
+  }
+  @media (max-width: 640px) {
+    .studio-bar { padding: 8px 10px; }
+    .st-tab { padding: 5px 9px; font-size: 0.72rem; }
+    .rail-card { grid-template-columns: 94px minmax(0, 1fr); }
+    .rc-thumb { width: 94px; }
+    .embed-pane { height: 480px; }
+    .morph-pane { height: 360px; }
+  }
+</style>
+<!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
+<script>
+(function () {
+  if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') return;
+  if (typeof window.gtag === 'function') return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  var gs = document.createElement('script');
+  gs.async = true;
+  gs.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PSHWV3TC';
+  (document.head || document.documentElement).appendChild(gs);
+  window.gtag('js', new Date());
+  window.gtag('config', 'G-EJ2SRH8M0G');
+})();
+</script>
+<script src="../cinema-chrome.js" data-mc-portal="studio" defer></script>
+</head>
+<body>
+
+<div class="studio-bar" role="region" aria-label="Unified Studio Mode Selector">
+  <div class="studio-tabs" role="tablist" aria-label="Browse Mode">
+    <button type="button" class="st-tab active" data-tab="atlas" role="tab" aria-selected="true">✨ All-in-One Atlas <span class="cnt" id="cntAtlas">…</span></button>
+    <button type="button" class="st-tab" data-tab="action" role="tab" aria-selected="false">🎬 Binge Action <span class="cnt" id="cntAction">…</span></button>
+    <button type="button" class="st-tab" data-tab="powers" role="tab" aria-selected="false">🔭 Binge Powers of Ten <span class="cnt" id="cntPowers">…</span></button>
+    <button type="button" class="st-tab" data-tab="mechanism" role="tab" aria-selected="false">⚡ Inline Mech Lab <span class="cnt" id="cntMech">26</span></button>
+    <button type="button" class="st-tab" data-tab="3d" role="tab" aria-selected="false">🌌 Inline 3D Atlas <span class="cnt" id="cnt3d">…</span></button>
+  </div>
+  <div class="studio-stats">
+    <span class="stat-pill" id="liveSyncPill">● Auto-Synced</span>
+    <span id="multiCountNote">Linking 100 μm → 1 Å</span>
+  </div>
+</div>
+
+<!-- Full-Stage Seamless Portal Embed (Mechanism Lab & 3D Atlas tabs) -->
+<section id="iframePortalWrap" aria-label="Interactive 3D Portal">
+  <iframe id="portalIframe" src="about:blank" title="Interactive 3D Molecular Stage" allow="autoplay; fullscreen"></iframe>
+</section>
+
+<!-- Unified Split Theater (Molecule Atlas / Action Cinema / Powers of Ten) -->
+<main class="studio-shell" id="studioShell">
+  <div class="stage-col">
+    <section class="mol-header">
+      <div class="mol-top-row">
+        <div class="mol-kickers" id="molKickers">
+          <span class="pill">Loading Molecular Cinema Studio…</span>
+        </div>
+        <div class="mol-actions" id="molActions"></div>
+      </div>
+      <h1 class="mol-title" id="molTitle">Loading Unified Molecular Catalog…</h1>
+      <p class="mol-sub" id="molSub">Combining Molecular Action Cinema, Powers-of-Ten multiscale zooms (100 μm → 1 Å), live 36-frame Mechanism Lab rigs, 3D/80nm bilayer scenes, and Deep-Dive audio treatises.</p>
+    </section>
+
+    <section class="card" aria-label="Unified Multi-Mode Theater">
+      <div class="mode-ribbon">
+        <div class="mode-pills" id="modePills" role="tablist" aria-label="Molecule Media Modes"></div>
+        <div class="stage-nav-btns">
+          <button type="button" class="tool-btn" id="btnPrevItem" title="Previous in current list">← Prev</button>
+          <button type="button" class="tool-btn" id="btnNextItem" title="Next in current list">Next →</button>
+          <button type="button" class="tool-btn" id="btnCopyLink" title="Copy direct link to this molecule and mode">🔗 Share</button>
+        </div>
+      </div>
+
+      <div class="sub-toolbar" id="subToolbar" style="display:none;"></div>
+
+      <div class="stage-viewport" id="stageViewport"></div>
+    </section>
+
+    <section class="card details-card" id="detailsCard" aria-label="Chapters, Scale Ladder and PDB Provenance"></section>
+  </div>
+
+  <aside class="rail-col" aria-label="Molecular Catalog Rail">
+    <div class="rail-head">
+      <div class="rail-title-row">
+        <h2 id="railTitle">✨ Molecule Atlas</h2>
+        <span class="pill" id="railCount">0</span>
+      </div>
+      <input type="search" id="railSearch" class="rail-search" placeholder="🔍 Search molecule, organ, drug, or PDB (e.g. CFTR, KRAS, 8FHD)…" aria-label="Search molecular catalog" />
+      <div class="rail-filters" id="railFilters"></div>
+    </div>
+    <div class="rail-list" id="railList">
+      <div class="empty-state">Loading live molecular catalogs…</div>
+    </div>
+    <div class="rail-foot">
+      <span id="railFootLeft">Auto-synced from live JSON feeds</span>
+      <span id="railFootRight"></span>
+    </div>
+  </aside>
+</main>
+
+<script>
+(function () {
+  const LIVE_MECH_IDS = new Set([
+    "pol2_rna_sliding", "atp_synthase_rotary", "cftr_atp_gate", "snare_vesicle_fusion",
+    "nav_inactivation_latch", "groel_anfinsen_cage", "crispr_base_editor", "serca_ca_pump",
+    "sert_ssri_rocking", "serpin_antithrombin_trap", "bk_channel_iris", "proteasome_26s_shredder",
+    "dicer_ago2_rnai", "vatpase_proton_motor", "ntcp_bile_elevator", "gsdmd_pyroptosis_pore",
+    "herg_longqt_block", "cereblon_molecular_glue", "replisome_pcna_clamp", "sec61_ribosome_er",
+    "tom40_mito_import", "myosin_power_stroke", "clc7_lysosome_exchanger", "tmc1_prestin_hearing",
+    "kcnq2_pip2_retigabine", "circadian_clock_pendulum"
+  ]);
+
+  const SYSTEMS = [
+    { id: "channels", label: "⚡ Ion Channels & Electrophysiology", short: "⚡ Channels", re: /\b(cftr|nav\d|scn\d|herg|kv\d|kcnq|slo1|bk channel|piezo|trpv|trpm|trpa|tmc1|prestin|clc-?7|hcn|ampa|glua|nmda|gabaa|gaba|sert|ryr1|serca|na\/?k|nak|atpase pump|ion channel|chloride|sodium|potassium|calcium|pacemaker|cochlea|pain|action potential|epilepsy|seizure|long-?qt|aquaporin|enac|kir\d|kcsa)\b/i },
+    { id: "oncology", label: "🧬 Oncology, Receptors & Signaling", short: "🧬 Oncology & GPCR", re: /\b(kras|sotorasib|bcr-?abl|asciminib|braf|parp|cereblon|lenalidomide|molecular glue|cdk2|cyclin|tubulin|taxol|mtorc1|egfr|osimertinib|checkpoint|pd-?1|ctla-?4|glp-?1|incretin|beta2ar|gpcr|rhodopsin|muscarinic|opioid|fentanyl|orexin|apoptosome|pcsk9|ldlr|cancer|oncology|kinase|tumor|melanoma|leukemia|breast|prostate)\b/i },
+    { id: "motors", label: "⚙️ Bioenergetics, Motors & Trafficking", short: "⚙️ Motors & Energy", re: /\b(atp synthase|respirasome|v-?atpase|myosin|sarcomere|snare|vesicle|groel|chaperon|proteasome|sec61|tom40|ntcp|sglt2|photosystem|nitrogenase|hemoglobin|sgc|nitric oxide|rubisco|autophagy|phagophore|mitochondri|bioenergetic|rotary|translocon|elevator|kinesin|dynein)\b/i },
+    { id: "genome", label: "✂️ Genome, RNA & Chromatin", short: "✂️ Genome & RNA", re: /\b(pol ?ii|polymerase|crispr|cas9|abe8|base editor|dicer|ago2|rnai|replisome|pcna|nucleosome|oct4|sox2|telomerase|ribosome|ribozyme|gyrase|circadian|clock|bmal1|rag1|chromatin|dna|rna|transcription|translation|splic|genome)\b/i },
+    { id: "immunity", label: "🛡️ Immunity, Pathogens & Hemostasis", short: "🛡️ Immunity & Virus", re: /\b(complement|c3|mac pore|gsdmd|gasdermin|pyroptosis|tcr|pmhc|antithrombin|serpin|heparin|clotting|antibody|fcrn|sars|rsv|hiv|capsid|influenza|flu|hemagglutinin|phage|t4|tlr4|endotoxin|zosurabalpin|lpt|immune|virus|viral|bacteria|antibiotic|complement|thrombin|coagul|cytokine)\b/i },
+    { id: "organs", label: "🧠 Organs, Synapses & Tissue Scales", short: "🧠 Organs & Tissue", re: /\b(retina|eye|ear|brain|synapse|heart|kidney|podocyte|lung|airway|pancreas|islet|gut|villi|liver|skin|neuromuscular|amyloid|tau|alzheimer|ttr|transthyretin|muscle|blood vessel|neuron)\b/i }
+  ];
+
+  // Canonical cross-catalog target matchers (connects Action Films <-> Powers of Ten <-> 3D Cinema even when PDB sets differ slightly)
+  const CANONICAL_KEYS = [
+    ["cftr", /\bcftr\b/i],
+    ["rhodopsin", /\brhodopsin|phototransduction|eye_retina|one photon/i],
+    ["tmc1_hearing", /\btmc1|prestin|cochlea|auditory|inner ear|tip-?link/i],
+    ["snare_synapse", /\bsnare|vesicle fusion|brain_synapse|synaptic vesicle/i],
+    ["atp_synthase", /\batp synthase|f1f0|f₁f₀/i],
+    ["respirasome", /\brespirasome|electron.*chain|complex i\b/i],
+    ["myosin_sarcomere", /\bmyosin|sarcomere|heart muscle/i],
+    ["groel_chaperone", /\bgroel|anfinsen/i],
+    ["crispr_cas9", /\bcrispr|cas9|abe8e|genome editing/i],
+    ["serca_ryr1", /\bserca|ryr1|sarcoplasmic/i],
+    ["proteasome_26s", /\bproteasome|26s\b/i],
+    ["cereblon_glue", /\bcereblon|molecular glue|crbn\b/i],
+    ["gsdmd_pyroptosis", /\bgsdmd|gasdermin|pyroptosis/i],
+    ["rnai_dicer_ago2", /\bdicer|ago2|argonaute|\brnai\b/i],
+    ["circadian_clock", /\bcircadian|clock:bmal/i],
+    ["nitrogenase", /\bnitrogenase|mofe/i],
+    ["glp1r", /\bglp-?1r?|incretin|semaglutide|tirzepatide/i],
+    ["hiv1_capsid", /\bhiv-?1? capsid|lenacapavir/i],
+    ["kras_sotorasib", /\bkras|sotorasib/i],
+    ["complement_c3_mac", /\bcomplement|c3 detonation|mac pore/i],
+    ["trpv1_pain", /\btrpv1|nociceptor|capsaicin|pain_trpv1/i],
+    ["serpin_clotting", /\bserpin|antithrombin|blood vessel.*clott/i],
+    ["phage_t4", /\bphage t4|t4.*syringe/i],
+    ["pd1_ctla4_immuno", /\bctla-?4|pd-?1|cancer immunotherapy|checkpoint/i],
+    ["ttr_amyloid", /\bttr\b|transthyretin|tafamidis/i],
+    ["nav_channel", /\bnav1\.[67]|voltage-?gated sodium|ifm.*latch/i],
+    ["herg_kv11", /\bherg\b|kv11\.1/i],
+    ["kcnq2_retigabine", /\bkcnq[24]\b|kv7\.2|retigabine/i],
+    ["bk_slo1", /\bbk channel|slo1\b/i],
+    ["piezo1", /\bpiezo1\b/i],
+    ["sert_ssri", /\bsert\b|serotonin transporter/i],
+    ["gabaa", /\bgaba.?a\b|diazepam/i],
+    ["pol2_transcription", /\bpol ?ii\b|rna polymerase ii/i],
+    ["pcna_replisome", /\bpcna\b|replisome/i],
+    ["sec61_translocon", /\bsec61\b|translocon/i],
+    ["tom40_import", /\btom40\b/i],
+    ["vatpase", /\bv-?atpase\b/i],
+    ["clc7", /\bclc-?7\b/i],
+    ["ntcp_bile", /\bntcp\b/i],
+    ["sglt2", /\bsglt2\b|empagliflozin/i],
+    ["bcr_abl", /\bbcr-?abl\b|asciminib/i],
+    ["braf_v600e", /\bbraf\b/i],
+    ["parp1", /\bparp1?\b/i],
+    ["tcr_pmhc", /\btcr\b.*pmhc|t-?cell receptor/i],
+    ["sars_rsv", /\bsars|rsv.*fusion/i],
+    ["flu_ha", /\binfluenza|flu.*ha\b|hemagglutinin/i],
+    ["telomerase", /\btelomerase\b/i],
+    ["ribosome_30s", /\b30s ribosome|streptomycin/i],
+    ["ribozyme", /\bribozyme\b/i],
+    ["gyrase", /\bgyrase\b|gepotidacin/i],
+    ["cdk2", /\bcdk2\b/i],
+    ["tubulin", /\btubulin\b|taxol|colchicine/i],
+    ["mtorc1", /\bmtorc1?\b/i],
+    ["photosystem_ii", /\bphotosystem ii/i],
+    ["hemoglobin", /\bhemoglobin\b/i],
+    ["sgc_no", /\bsgc\b|soluble guanylate/i],
+    ["ampa_glua2", /\bampa\b|glua2/i],
+    ["nmda_ketamine", /\bnmda\b|ketamine/i],
+    ["muscarinic_m2", /\bmuscarinic|m2.*ach/i],
+    ["mu_opioid", /\bmu-?opioid|fentanyl/i]
+  ];
+
+  const STATE = {
+    raw: { films: [], episodes: [], heroes: [], cinemaReleaseBase: "" },
+    molecules: [],
+    tab: "atlas",      // atlas | action | powers | mechanism | 3d
+    filter: "all",     // biological system or season or 'multi'
+    search: "",
+    activeItemId: null,
+    activeMode: "action", // action | powers | morph | 3d | podcast
+    actionCut: "hud_openai",
+    powersCut: "hud",
+    ccOn: true,
+    activeHeroIdx: 0,
+    viewer3d: null,
+    morphPlaying: true,
+    morphSpin: true,
+    morphStyle: "cartoon",
+    morphFrames: 36,
+    morphPdbCache: new Map(),
+    portalLoaded: ""
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  }
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) return "0:00";
+    const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+  function extractPdbsFromText(str) {
+    const out = new Set();
+    const matches = String(str || "").toUpperCase().match(/\b[0-9][A-Z0-9]{3}\b/g) || [];
+    matches.forEach(m => {
+      if (!/^(19|20)\d\d$/.test(m) && !/^\d{4}$/.test(m)) out.add(m);
+    });
+    return [...out];
+  }
+  function getCanonicalKey(text) {
+    const t = String(text || "");
+    for (const [k, re] of CANONICAL_KEYS) {
+      if (re.test(t)) return k;
+    }
+    return "";
+  }
+  function classifySystem(text, hub) {
+    const t = String(text || "");
+    for (const sys of SYSTEMS) {
+      if (sys.re.test(t)) return sys.id;
+    }
+    if (hub === "oncology") return "oncology";
+    if (hub === "biophysics") return "channels";
+    return "clinical";
+  }
+  function getSystemInfo(sysId) {
+    return SYSTEMS.find(s => s.id === sysId) || { id: "clinical", label: "🔬 Clinical Trials & Discovery", short: "🔬 Clinical & 3D" };
+  }
+  function potSeason(ep) {
+    if (ep.season) return Number(ep.season);
+    return Math.ceil(Number(ep.num || 1) / 8);
+  }
+  function filmPdbs(film) {
+    return (film.pdbs || []).map(p => (typeof p === "string" ? p : p.id || "")).map(s => s.toUpperCase()).filter(s => /^[0-9A-Z]{4}$/.test(s));
+  }
+  function potPdbs(ep) {
+    const raw = (ep.data_sources || []).join(" ") + " " + (ep.shots || []).map(s => `${s.title || ""} ${s.rung || ""}`).join(" ");
+    return extractPdbsFromText(raw);
+  }
+
+  /* Build Molecule-First Unified Catalog from all live JSON feeds */
+  function buildUnifiedCatalog() {
+    const films = STATE.raw.films;
+    const eps = STATE.raw.episodes;
+    const heroes = STATE.raw.heroes;
+    const relBase = STATE.raw.cinemaReleaseBase;
+
+    const molecules = [];
+    const usedEpIds = new Set();
+    const usedHeroSlugs = new Set();
+
+    // Helper: find matching heroes for a set of PDBs + optional explicit cinemaSlug + canonical key
+    function matchHeroes(pdbsSet, explicitSlug, canonKey) {
+      const matched = [];
+      const seen = new Set();
+      if (explicitSlug) {
+        const ex = heroes.find(h => h.slug === explicitSlug);
+        if (ex) { matched.push(ex); seen.add(ex.slug); }
+      }
+      heroes.forEach(h => {
+        if (seen.has(h.slug)) return;
+        const hPdbs = (h.pdbs || []).map(p => String(p).toUpperCase());
+        const overlap = hPdbs.some(p => pdbsSet.has(p));
+        const keyHit = canonKey && getCanonicalKey(`${h.shortLabel} ${h.title}`) === canonKey;
+        if (overlap || keyHit) {
+          matched.push(h);
+          seen.add(h.slug);
+        }
+      });
+      matched.sort((a, b) => (b.isShowcase ? 1 : 0) - (a.isShowcase ? 1 : 0));
+      return matched;
+    }
+
+    // 1. Seed with every Action Cinema film (richest molecular anchor!)
+    films.forEach(film => {
+      const fPdbList = filmPdbs(film);
+      const pdbSet = new Set(fPdbList);
+      const canon = getCanonicalKey(`${film.id} ${film.short_title} ${film.title}`);
+
+      // Match Powers-of-Ten episode (prefer live, exact PDB overlap or canonical target)
+      let matchedEp = null;
+      for (const ep of eps) {
+        if (usedEpIds.has(ep.id)) continue;
+        const ePdbs = potPdbs(ep);
+        const eCanon = getCanonicalKey(`${ep.id} ${ep.organ} ${ep.title} ${ep.subtitle}`);
+        if ((canon && eCanon && canon === eCanon) || ePdbs.some(p => pdbSet.has(p))) {
+          matchedEp = ep;
+          usedEpIds.add(ep.id);
+          ePdbs.forEach(p => pdbSet.add(p));
+          break;
+        }
+      }
+
+      const matchedHeroes = matchHeroes(pdbSet, film.cinema_slug, canon);
+      matchedHeroes.forEach(h => usedHeroSlugs.add(h.slug));
+
+      const hasMechLab = !!(film.mech_id && LIVE_MECH_IDS.has(film.mech_id));
+      const hasMorph36 = !!(film.webgl_pdb || hasMechLab);
+      const has3d = matchedHeroes.length > 0 || fPdbList.length > 0;
+      const hasPodcast = !!(film.podcast && film.podcast.audio_url);
+      const modeCount = 1 + (matchedEp && matchedEp.status === "live" ? 1 : 0) + (hasMorph36 ? 1 : 0) + (matchedHeroes.length > 0 ? 1 : 0) + (hasPodcast ? 1 : 0);
+
+      const textBlob = `${film.short_title} ${film.title} ${film.subtitle || ""} ${film.archetype || ""} ${matchedEp ? matchedEp.organ + " " + matchedEp.title : ""}`;
+      molecules.push({
+        id: film.id,
+        kind: "unified",
+        icon: film.icon || "⚛️",
+        title: film.short_title || film.title,
+        fullTitle: film.title || film.short_title,
+        subtitle: film.subtitle || (matchedEp ? matchedEp.subtitle : ""),
+        system: classifySystem(textBlob, matchedHeroes[0] ? matchedHeroes[0].hub : ""),
+        poster: film.poster ? `../action-cinema/${film.poster}` : (matchedEp && matchedEp.poster ? `../powers-of-ten/${matchedEp.poster}` : ""),
+        pdbs: [...pdbSet],
+        pdbDetails: Array.isArray(film.pdbs) ? film.pdbs : [],
+        film: film,
+        pot: matchedEp,
+        mechId: hasMechLab ? film.mech_id : "",
+        webglPdb: film.webgl_pdb ? `../${film.webgl_pdb.replace(/^\.\.\//, "")}` : "",
+        heroes: matchedHeroes,
+        podcast: film.podcast || null,
+        modeCount: modeCount,
+        liveFormatCount: 1 + (matchedEp && matchedEp.status === "live" ? 1 : 0) + (hasMechLab ? 1 : 0) + (matchedHeroes.length > 0 ? 1 : 0),
+        searchBlob: `${film.id} ${film.short_title} ${film.title} ${film.subtitle || ""} ${film.archetype || ""} ${[...pdbSet].join(" ")} ${matchedEp ? matchedEp.organ + " " + matchedEp.title + " " + (matchedEp.data_sources || []).join(" ") : ""} ${matchedHeroes.map(h => h.shortLabel + " " + h.title).join(" ")}`.toLowerCase()
+      });
+    });
+
+    // 2. Add remaining Powers-of-Ten episodes not already merged into an Action Film
+    eps.forEach(ep => {
+      if (usedEpIds.has(ep.id)) return;
+      const ePdbs = potPdbs(ep);
+      const pdbSet = new Set(ePdbs);
+      const canon = getCanonicalKey(`${ep.id} ${ep.organ} ${ep.title} ${ep.subtitle}`);
+      const matchedHeroes = matchHeroes(pdbSet, "", canon);
+      matchedHeroes.forEach(h => usedHeroSlugs.add(h.slug));
+
+      const isLive = ep.status === "live";
+      const textBlob = `${ep.organ} ${ep.title} ${ep.subtitle || ""} ${(ep.data_sources || []).join(" ")}`;
+      molecules.push({
+        id: `pot_${ep.id}`,
+        kind: "unified",
+        icon: ep.icon || "🔭",
+        title: `${ep.organ}: ${ep.title}`,
+        fullTitle: `Ep ${ep.num} · ${ep.organ} — ${ep.title}`,
+        subtitle: ep.subtitle || "",
+        system: classifySystem(textBlob, matchedHeroes[0] ? matchedHeroes[0].hub : "organs"),
+        poster: ep.poster ? `../powers-of-ten/${ep.poster}` : "",
+        pdbs: [...pdbSet],
+        pdbDetails: [],
+        film: null,
+        pot: ep,
+        mechId: "",
+        webglPdb: "",
+        heroes: matchedHeroes,
+        podcast: matchedHeroes[0] && matchedHeroes[0].audio ? { ep: matchedHeroes[0].ep, title: matchedHeroes[0].title, audio_url: matchedHeroes[0].audio } : null,
+        modeCount: (isLive ? 1 : 0) + (matchedHeroes.length > 0 ? 1 : 0),
+        liveFormatCount: (isLive ? 1 : 0) + (matchedHeroes.length > 0 ? 1 : 0),
+        searchBlob: `${ep.id} ep${ep.num} ${ep.organ} ${ep.title} ${ep.subtitle || ""} ${ep.span || ""} ${(ep.data_sources || []).join(" ")} ${[...pdbSet].join(" ")} ${matchedHeroes.map(h => h.shortLabel).join(" ")}`.toLowerCase()
+      });
+    });
+
+    // 3. Add remaining standalone 3D Cinema heroes (80nm showcases & atomic models)
+    heroes.forEach(h => {
+      if (usedHeroSlugs.has(h.slug)) return;
+      const hPdbs = (h.pdbs || []).map(p => String(p).toUpperCase());
+      const poster = h.ambientPoster && relBase ? `${relBase}/${h.ambientPoster}` : "";
+      molecules.push({
+        id: `hero_${h.slug}`,
+        kind: "unified",
+        icon: h.icon || (h.isShowcase ? "🧱" : "🌌"),
+        title: h.shortLabel || h.title,
+        fullTitle: h.title || h.shortLabel,
+        subtitle: h.subtitle || `${h.hubTitle || "3D Molecular Cinema"} · Interactive spinning 3D WebGL stage`,
+        system: classifySystem(`${h.shortLabel} ${h.title} ${h.subtitle || ""}`, h.hub),
+        poster: poster,
+        pdbs: hPdbs,
+        pdbDetails: [],
+        film: null,
+        pot: null,
+        mechId: "",
+        webglPdb: "",
+        heroes: [h],
+        podcast: h.audio ? { ep: h.ep, title: `Ep ${h.ep} · ${h.shortLabel || h.title}`, audio_url: h.audio } : null,
+        modeCount: 1 + (h.audio ? 1 : 0),
+        liveFormatCount: 1,
+        searchBlob: `${h.slug} ep${h.ep} ${h.shortLabel || ""} ${h.title || ""} ${h.subtitle || ""} ${h.hubTitle || ""} ${hPdbs.join(" ")}`.toLowerCase()
+      });
+    });
+
+    // Sort Molecule Atlas: Multi-format flagships first, then Action films, then live Powers-of-Ten, then 80nm Showcases, then atomic 3D
+    molecules.sort((a, b) => {
+      if (b.liveFormatCount !== a.liveFormatCount) return b.liveFormatCount - a.liveFormatCount;
+      const aScore = (a.film ? 40 : 0) + (a.pot && a.pot.status === "live" ? 25 : 0) + (a.mechId ? 15 : 0) + (a.heroes.some(h => h.isShowcase) ? 10 : 0);
+      const bScore = (b.film ? 40 : 0) + (b.pot && b.pot.status === "live" ? 25 : 0) + (b.mechId ? 15 : 0) + (b.heroes.some(h => h.isShowcase) ? 10 : 0);
+      if (bScore !== aScore) return bScore - aScore;
+      return a.title.localeCompare(b.title);
+    });
+
+    STATE.molecules = molecules;
+  }
+
+  /* Get current list of items for active tab + filter + search */
+  function getVisibleItems() {
+    const q = STATE.search.trim().toLowerCase();
+    if (STATE.tab === "action") {
+      return STATE.raw.films.filter(f => {
+        if (STATE.filter !== "all" && String(f.season || 1) !== String(STATE.filter)) return false;
+        if (!q) return true;
+        const hay = `${f.id} s${f.season} ${f.short_title} ${f.title} ${f.subtitle || ""} ${f.archetype || ""} ${filmPdbs(f).join(" ")}`.toLowerCase();
+        return hay.includes(q);
+      }).map(f => STATE.molecules.find(m => m.film && m.film.id === f.id)).filter(Boolean);
+    }
+    if (STATE.tab === "powers") {
+      const sortedEps = [...STATE.raw.episodes].sort((a, b) => Number(a.num || 0) - Number(b.num || 0));
+      return sortedEps.filter(e => {
+        if (STATE.filter === "live" && e.status !== "live") return false;
+        if (STATE.filter !== "all" && STATE.filter !== "live" && String(potSeason(e)) !== String(STATE.filter)) return false;
+        if (!q) return true;
+        const hay = `${e.id} ep${e.num} ${e.organ} ${e.title} ${e.subtitle || ""} ${e.span || ""} ${(e.data_sources || []).join(" ")}`.toLowerCase();
+        return hay.includes(q);
+      }).map(e => STATE.molecules.find(m => m.pot && m.pot.id === e.id)).filter(Boolean);
+    }
+    // Atlas tab
+    return STATE.molecules.filter(m => {
+      if (STATE.filter === "multi" && m.liveFormatCount < 2) return false;
+      if (STATE.filter !== "all" && STATE.filter !== "multi" && m.system !== STATE.filter) return false;
+      if (q && !m.searchBlob.includes(q)) return false;
+      return true;
+    });
+  }
+
+  function getAvailableModes(mol) {
+    const modes = [];
+    if (mol.film) modes.push({ id: "action", label: "🎬 Action Film", cls: "mode-action" });
+    if (mol.pot) modes.push({ id: "powers", label: mol.pot.status === "live" ? "🔭 Powers of Ten" : "🔭 Powers of Ten (Soon)", cls: "mode-powers" });
+    if (mol.mechId) modes.push({ id: "morph", label: "⚡ Mechanism Lab (36f)", cls: "mode-morph" });
+    else if (mol.webglPdb) modes.push({ id: "morph", label: "⚡ Live 36f Morph", cls: "mode-morph" });
+    if (mol.heroes.length || mol.pdbs.length) {
+      const has80 = mol.heroes.some(h => h.isShowcase);
+      modes.push({ id: "3d", label: has80 ? "🌌 3D / 80nm Bilayer" : "🌌 Interactive 3D", cls: "mode-3d" });
+    }
+    if (mol.podcast && mol.podcast.audio_url) modes.push({ id: "podcast", label: "🎧 Podcast", cls: "mode-podcast" });
+    return modes;
+  }
+
+  function pickDefaultMode(mol, preferred) {
+    const avail = getAvailableModes(mol).map(x => x.id);
+    if (preferred && avail.includes(preferred)) return preferred;
+    if (STATE.tab === "powers" && avail.includes("powers")) return "powers";
+    if (STATE.tab === "action" && avail.includes("action")) return "action";
+    if (mol.film && avail.includes("action")) return "action";
+    if (mol.pot && mol.pot.status === "live" && avail.includes("powers")) return "powers";
+    if (avail.includes("morph")) return "morph";
+    if (avail.includes("3d")) return "3d";
+    return avail[0] || "3d";
+  }
+
+  /* Render Studio Tabs & Counts */
+  function updateCountsUI() {
+    const liveFilms = STATE.raw.films.filter(f => f.status === "live").length || STATE.raw.films.length;
+    const liveEps = STATE.raw.episodes.filter(e => e.status === "live").length;
+    const multiCount = STATE.molecules.filter(m => m.liveFormatCount >= 2).length;
+    document.getElementById("cntAtlas").textContent = STATE.molecules.length;
+    document.getElementById("cntAction").textContent = liveFilms;
+    document.getElementById("cntPowers").textContent = `${liveEps}/${STATE.raw.episodes.length}`;
+    document.getElementById("cnt3d").textContent = STATE.raw.heroes.length;
+    document.getElementById("multiCountNote").textContent = `${multiCount} multi-format molecules · Auto-synced from live JSON`;
+  }
+
+  function switchTab(tab, keepFilter) {
+    STATE.tab = tab;
+    if (!keepFilter) STATE.filter = "all";
+    document.querySelectorAll(".st-tab").forEach(b => {
+      const act = b.dataset.tab === tab;
+      b.classList.toggle("active", act);
+      b.setAttribute("aria-selected", String(act));
+    });
+
+    const iframeWrap = document.getElementById("iframePortalWrap");
+    const portalIframe = document.getElementById("portalIframe");
+    const shell = document.getElementById("studioShell");
+
+    if (tab === "mechanism" || tab === "3d") {
+      shell.classList.add("hidden");
+      iframeWrap.classList.add("visible");
+      const targetUrl = tab === "mechanism" ? "../mechanism-lab/?embed=1" : "../?embed=1";
+      if (STATE.portalLoaded !== targetUrl) {
+        STATE.portalLoaded = targetUrl;
+        portalIframe.src = targetUrl;
+      }
+      syncUrl();
+      return;
+    }
+
+    iframeWrap.classList.remove("visible");
+    shell.classList.remove("hidden");
+    renderRailFilters();
+    renderRailList();
+
+    const items = getVisibleItems();
+    const curStillVisible = items.find(m => m.id === STATE.activeItemId);
+    if (curStillVisible) {
+      selectMolecule(curStillVisible, tab === "powers" ? "powers" : (tab === "action" ? "action" : null));
+    } else if (items.length) {
+      selectMolecule(items[0], tab === "powers" ? "powers" : (tab === "action" ? "action" : null));
+    }
+    syncUrl();
+  }
+
+  function renderRailFilters() {
+    const box = document.getElementById("railFilters");
+    const heading = document.getElementById("railTitle");
+    if (STATE.tab === "action") {
+      heading.textContent = "🎬 Action Cinema Lineup";
+      const seasons = [...new Set(STATE.raw.films.map(f => Number(f.season || 1)))].sort((a, b) => a - b);
+      const pills = [{ id: "all", label: `All (${STATE.raw.films.length})` }].concat(
+        seasons.map(s => ({ id: String(s), label: `S${s} (${STATE.raw.films.filter(f => Number(f.season || 1) === s).length})` }))
+      );
+      box.innerHTML = pills.map(p => `<button type="button" class="rf-pill ${String(STATE.filter) === p.id ? "active" : ""}" data-f="${p.id}">${esc(p.label)}</button>`).join("");
+    } else if (STATE.tab === "powers") {
+      heading.textContent = "🔭 Powers of Ten (100 μm → 1 Å)";
+      const seasons = [...new Set(STATE.raw.episodes.map(potSeason))].sort((a, b) => a - b);
+      const liveN = STATE.raw.episodes.filter(e => e.status === "live").length;
+      const pills = [
+        { id: "all", label: `All (${STATE.raw.episodes.length})` },
+        { id: "live", label: `Live (${liveN})` }
+      ].concat(
+        seasons.map(s => ({ id: String(s), label: `S${s} (${STATE.raw.episodes.filter(e => potSeason(e) === s).length})` }))
+      );
+      box.innerHTML = pills.map(p => `<button type="button" class="rf-pill ${String(STATE.filter) === p.id ? "active" : ""}" data-f="${p.id}">${esc(p.label)}</button>`).join("");
+    } else {
+      heading.textContent = "✨ Molecule Atlas";
+      const multiN = STATE.molecules.filter(m => m.liveFormatCount >= 2).length;
+      const sysCounts = {};
+      STATE.molecules.forEach(m => { sysCounts[m.system] = (sysCounts[m.system] || 0) + 1; });
+      const pills = [
+        { id: "all", label: `All (${STATE.molecules.length})`, cls: "" },
+        { id: "multi", label: `⭐ Multi-Format (${multiN})`, cls: "multi" }
+      ];
+      SYSTEMS.forEach(s => {
+        if (sysCounts[s.id]) pills.push({ id: s.id, label: `${s.short} (${sysCounts[s.id]})`, cls: "" });
+      });
+      if (sysCounts.clinical) pills.push({ id: "clinical", label: `🔬 Clinical (${sysCounts.clinical})`, cls: "" });
+      box.innerHTML = pills.map(p => `<button type="button" class="rf-pill ${p.cls} ${String(STATE.filter) === p.id ? "active" : ""}" data-f="${p.id}">${esc(p.label)}</button>`).join("");
+    }
+    box.querySelectorAll(".rf-pill").forEach(b => {
+      b.onclick = () => {
+        STATE.filter = b.dataset.f;
+        renderRailFilters();
+        renderRailList();
+      };
+    });
+  }
+
+  function renderRailList() {
+    const list = document.getElementById("railList");
+    const items = getVisibleItems();
+    document.getElementById("railCount").textContent = `${items.length} shown`;
+    if (!items.length) {
+      list.innerHTML = `<div class="empty-state">No molecules match "${esc(STATE.search)}". Try another target, organ, drug, or 4-letter PDB ID.</div>`;
+      return;
+    }
+
+    list.innerHTML = items.map(mol => {
+      const isAct = mol.id === STATE.activeItemId;
+      const thumbImg = (STATE.tab === "powers" && mol.pot && mol.pot.poster)
+        ? `../powers-of-ten/${mol.pot.poster}`
+        : mol.poster;
+      const badgeTxt = STATE.tab === "powers" && mol.pot
+        ? (mol.pot.status === "live" ? `Ep ${mol.pot.num}` : "Soon")
+        : (STATE.tab === "action" && mol.film
+          ? `S${mol.film.season || 1}`
+          : (mol.liveFormatCount >= 2 ? `${mol.liveFormatCount}× Studio` : (mol.pdbs[0] || "3D")));
+      const cardTitle = STATE.tab === "powers" && mol.pot
+        ? `${mol.pot.organ} — ${mol.pot.title}`
+        : mol.title;
+      const cardMeta = STATE.tab === "powers" && mol.pot
+        ? `${mol.pot.span || "100 μm → 1 Å"}${mol.pot.duration_sec ? " · " + fmtTime(mol.pot.duration_sec) : ""}`
+        : (mol.pdbs.length ? `PDB ${mol.pdbs.slice(0, 3).join(" · ")}` : getSystemInfo(mol.system).short);
+
+      const tags = [];
+      if (mol.film) tags.push(`<span class="mtag act">🎬 Film</span>`);
+      if (mol.pot) tags.push(`<span class="mtag pot">🔭 ${mol.pot.status === "live" ? "100μm→1Å" : "PoT Soon"}</span>`);
+      if (mol.mechId) tags.push(`<span class="mtag mch">⚡ MechLab</span>`);
+      else if (mol.webglPdb) tags.push(`<span class="mtag mch">⚡ 36f</span>`);
+      if (mol.heroes.length) tags.push(`<span class="mtag m3d">🌌 ${mol.heroes.some(h => h.isShowcase) ? "80nm" : "3D"}</span>`);
+      if (mol.podcast && mol.podcast.audio_url) tags.push(`<span class="mtag pod">🎧</span>`);
+
+      return `<button type="button" class="rail-card ${isAct ? "active" : ""}" data-mol-id="${esc(mol.id)}">
+        <div class="rc-thumb">
+          ${thumbImg ? `<img src="${esc(thumbImg)}" alt="" loading="lazy" />` : `<span>${esc(mol.icon)}</span>`}
+          <span class="rc-badge">${esc(badgeTxt)}</span>
+        </div>
+        <div class="rc-body">
+          <div class="rc-title">${esc(cardTitle)}</div>
+          <div class="rc-meta">${esc(cardMeta)}</div>
+          <div class="rc-modes">${tags.join("")}</div>
+        </div>
+      </button>`;
+    }).join("");
+
+    list.querySelectorAll(".rail-card").forEach(btn => {
+      btn.onclick = () => {
+        const mol = STATE.molecules.find(m => m.id === btn.dataset.molId);
+        if (mol) selectMolecule(mol, STATE.tab === "powers" ? "powers" : (STATE.tab === "action" ? "action" : null));
+      };
+    });
+  }
+
+  function selectMolecule(mol, preferredMode) {
+    if (!mol) return;
+    STATE.activeItemId = mol.id;
+    STATE.activeHeroIdx = 0;
+    STATE.activeMode = pickDefaultMode(mol, preferredMode);
+    STATE.viewer3d = null;
+
+    document.querySelectorAll(".rail-card").forEach(c => {
+      c.classList.toggle("active", c.dataset.molId === mol.id);
+    });
+
+    renderMoleculeHeader(mol);
+    renderModeRibbon(mol);
+    renderActiveStage(mol);
+    renderDetailsCard(mol);
+    syncUrl();
+  }
+
+  function renderMoleculeHeader(mol) {
+    const sys = getSystemInfo(mol.system);
+    const kickers = [`<span class="pill">${esc(sys.label)}</span>`];
+    if (mol.liveFormatCount >= 2) kickers.push(`<span class="pill mag">✨ ${mol.liveFormatCount} Formats Linked</span>`);
+    if (mol.film && mol.film.archetype) kickers.push(`<span class="pill gold">${esc(mol.film.archetype)}</span>`);
+    if (mol.pot && mol.pot.span) kickers.push(`<span class="pill teal">${esc(mol.pot.span)}</span>`);
+    document.getElementById("molKickers").innerHTML = kickers.join("");
+
+    const displayTitle = STATE.activeMode === "powers" && mol.pot
+      ? `${mol.pot.icon || "🔭"} ${mol.pot.organ} — ${mol.pot.title}`
+      : `${mol.icon} ${mol.fullTitle}`;
+    const displaySub = STATE.activeMode === "powers" && mol.pot
+      ? mol.pot.subtitle
+      : mol.subtitle;
+    document.getElementById("molTitle").textContent = displayTitle;
+    document.getElementById("molSub").textContent = displaySub || "";
+
+    // Context-aware direct action buttons (downloads / open dedicated full page)
+    const acts = [];
+    if (mol.film && mol.film.videos) {
+      const mp4 = mol.film.videos[STATE.actionCut] || mol.film.videos.hud_openai || mol.film.videos.hud_nlm;
+      if (mp4) acts.push(`<a class="tool-btn" href="${esc(mp4)}" target="_blank" rel="noopener">⬇ Film MP4</a>`);
+      if (mol.film.pse_url) acts.push(`<a class="tool-btn" href="${esc(mol.film.pse_url)}" target="_blank" rel="noopener">🧪 .pse</a>`);
+    }
+    if (mol.pot && mol.pot.status === "live" && mol.pot.videos) {
+      const pmp4 = mol.pot.videos[STATE.powersCut] || mol.pot.videos.hud;
+      if (pmp4) acts.push(`<a class="tool-btn" href="${esc(pmp4)}" target="_blank" rel="noopener">⬇ PoT 1080p</a>`);
+      if (mol.pot.qa_image) acts.push(`<a class="tool-btn" href="../powers-of-ten/${esc(mol.pot.qa_image)}" target="_blank" rel="noopener">🖼️ Visual QA</a>`);
+    }
+    if (mol.mechId) {
+      acts.push(`<a class="tool-btn" href="../mechanism-lab/?m=${encodeURIComponent(mol.mechId)}">⚡ Full Mech Lab ↗</a>`);
+    }
+    if (mol.heroes.length) {
+      acts.push(`<a class="tool-btn accent" href="../?slug=${encodeURIComponent(mol.heroes[0].slug)}">🌌 Full 3D Scene ↗</a>`);
+    }
+    document.getElementById("molActions").innerHTML = acts.join("");
+  }
+
+  function renderModeRibbon(mol) {
+    const modes = getAvailableModes(mol);
+    const box = document.getElementById("modePills");
+    box.innerHTML = modes.map(m =>
+      `<button type="button" class="mode-btn ${m.cls} ${STATE.activeMode === m.id ? "active" : ""}" data-mode="${m.id}" role="tab" aria-selected="${STATE.activeMode === m.id}">${esc(m.label)}</button>`
+    ).join("");
+    box.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.onclick = () => {
+        STATE.activeMode = btn.dataset.mode;
+        STATE.viewer3d = null;
+        renderMoleculeHeader(mol);
+        renderModeRibbon(mol);
+        renderActiveStage(mol);
+        renderDetailsCard(mol);
+        syncUrl();
+      };
+    });
+  }
+
+  function renderActiveStage(mol) {
+    const subBar = document.getElementById("subToolbar");
+    const vp = document.getElementById("stageViewport");
+    subBar.style.display = "none";
+    subBar.innerHTML = "";
+
+    // 1. ACTION FILM MODE
+    if (STATE.activeMode === "action" && mol.film) {
+      const f = mol.film;
+      const vids = f.videos || {};
+      const cuts = [
+        { k: "hud_openai", label: "🔬 Science HUD · Doc VO" },
+        { k: "clean_openai", label: "🎬 Clean IMAX · Doc VO" },
+        { k: "hud_nlm", label: "🔬 Science HUD · Podcast" },
+        { k: "clean_nlm", label: "🎬 Clean IMAX · Podcast" }
+      ].filter(c => vids[c.k]);
+      if (!vids[STATE.actionCut] && cuts.length) STATE.actionCut = cuts[0].k;
+
+      subBar.style.display = "flex";
+      subBar.innerHTML = `
+        <div class="seg-group" role="group" aria-label="Film Cut">
+          ${cuts.map(c => `<button type="button" class="seg-btn ${STATE.actionCut === c.k ? "active" : ""}" data-cut="${c.k}">${esc(c.label)}</button>`).join("")}
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="tool-btn ${STATE.ccOn ? "active" : ""}" id="btnStudioCC">CC ${STATE.ccOn ? "ON" : "OFF"}</button>
+          <a class="tool-btn" href="../action-cinema/?film=${encodeURIComponent(f.id)}">Open Action Page ↗</a>
+        </div>`;
+
+      const posterUrl = f.poster ? `../action-cinema/${f.poster}` : "";
+      const vttUrl = f.captions_vtt ? `../action-cinema/${f.captions_vtt}` : "";
+      const srcUrl = vids[STATE.actionCut] || "";
+
+      vp.innerHTML = `<div class="video-pane">
+        <video id="studioVideo" controls playsinline preload="metadata" ${posterUrl ? `poster="${esc(posterUrl)}"` : ""}>
+          ${srcUrl ? `<source src="${esc(srcUrl)}" type="video/mp4" />` : ""}
+          ${vttUrl ? `<track kind="captions" src="${esc(vttUrl)}" srclang="en" label="English" default />` : ""}
+        </video>
+      </div>`;
+
+      const vidEl = document.getElementById("studioVideo");
+      const syncCC = () => {
+        for (let i = 0; i < vidEl.textTracks.length; i++) vidEl.textTracks[i].mode = STATE.ccOn ? "showing" : "hidden";
+      };
+      vidEl.addEventListener("loadedmetadata", syncCC);
+      setTimeout(syncCC, 150);
+      vidEl.addEventListener("timeupdate", () => highlightActiveChapter(vidEl.currentTime));
+
+      subBar.querySelectorAll("[data-cut]").forEach(b => {
+        b.onclick = () => {
+          const t = vidEl.currentTime || 0;
+          const wasPlaying = !vidEl.paused;
+          STATE.actionCut = b.dataset.cut;
+          renderMoleculeHeader(mol);
+          renderActiveStage(mol);
+          const nv = document.getElementById("studioVideo");
+          nv.addEventListener("loadedmetadata", () => {
+            nv.currentTime = t;
+            if (wasPlaying) nv.play().catch(() => {});
+          }, { once: true });
+        };
+      });
+      document.getElementById("btnStudioCC").onclick = () => {
+        STATE.ccOn = !STATE.ccOn;
+        syncCC();
+        const b = document.getElementById("btnStudioCC");
+        b.classList.toggle("active", STATE.ccOn);
+        b.textContent = `CC ${STATE.ccOn ? "ON" : "OFF"}`;
+      };
+      return;
+    }
+
+    // 2. POWERS OF TEN MODE
+    if (STATE.activeMode === "powers" && mol.pot) {
+      const ep = mol.pot;
+      const posterUrl = ep.poster ? `../powers-of-ten/${ep.poster}` : "";
+      if (ep.status !== "live" || !ep.videos || (!ep.videos.hud && !ep.videos.clean)) {
+        vp.innerHTML = `<div class="video-upcoming">
+          ${posterUrl ? `<img class="bg-poster" src="${esc(posterUrl)}" alt="" />` : ""}
+          <span class="pill gold">In Production · 1080p Narrated Zoom</span>
+          <h2 style="font-size:1.15rem;max-width:560px;">${esc(ep.organ)} — ${esc(ep.title)}</h2>
+          <p style="font-size:0.84rem;color:#cbd5e1;max-width:540px;">${esc(ep.subtitle || "")}</p>
+          ${mol.heroes.length ? `<button type="button" class="tool-btn accent" id="btnJumpTo3d">🌌 Explore Live 3D / 80nm Structure Now →</button>` : ""}
+        </div>`;
+        const jb = document.getElementById("btnJumpTo3d");
+        if (jb) jb.onclick = () => { STATE.activeMode = "3d"; renderModeRibbon(mol); renderActiveStage(mol); renderDetailsCard(mol); };
+        return;
+      }
+
+      const vids = ep.videos || {};
+      if (!vids[STATE.powersCut]) STATE.powersCut = vids.hud ? "hud" : "clean";
+      subBar.style.display = "flex";
+      subBar.innerHTML = `
+        <div class="seg-group" role="group" aria-label="Powers of Ten Cut">
+          ${vids.hud ? `<button type="button" class="seg-btn ${STATE.powersCut === "hud" ? "active" : ""}" data-pcut="hud">🔬 HUD + Log Scale Bar</button>` : ""}
+          ${vids.clean ? `<button type="button" class="seg-btn ${STATE.powersCut === "clean" ? "active" : ""}" data-pcut="clean">🎬 Clean Borderless Master</button>` : ""}
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="tool-btn ${STATE.ccOn ? "active" : ""}" id="btnStudioCC">CC ${STATE.ccOn ? "ON" : "OFF"}</button>
+          <a class="tool-btn" href="../powers-of-ten/?ep=${encodeURIComponent(ep.id)}">Open Powers Page ↗</a>
+        </div>`;
+
+      const vttUrl = ep.captions_vtt ? `../powers-of-ten/${ep.captions_vtt}` : "";
+      vp.innerHTML = `<div class="video-pane">
+        <video id="studioVideo" controls playsinline preload="metadata" ${posterUrl ? `poster="${esc(posterUrl)}"` : ""}>
+          <source src="${esc(vids[STATE.powersCut])}" type="video/mp4" />
+          ${vttUrl ? `<track kind="captions" src="${esc(vttUrl)}" srclang="en" label="English" default />` : ""}
+        </video>
+      </div>`;
+
+      const vidEl = document.getElementById("studioVideo");
+      const syncCC = () => {
+        for (let i = 0; i < vidEl.textTracks.length; i++) vidEl.textTracks[i].mode = STATE.ccOn ? "showing" : "hidden";
+      };
+      vidEl.addEventListener("loadedmetadata", syncCC);
+      setTimeout(syncCC, 150);
+      vidEl.addEventListener("timeupdate", () => highlightActiveChapter(vidEl.currentTime));
+
+      subBar.querySelectorAll("[data-pcut]").forEach(b => {
+        b.onclick = () => {
+          const t = vidEl.currentTime || 0;
+          const wasPlaying = !vidEl.paused;
+          STATE.powersCut = b.dataset.pcut;
+          renderMoleculeHeader(mol);
+          renderActiveStage(mol);
+          const nv = document.getElementById("studioVideo");
+          nv.addEventListener("loadedmetadata", () => {
+            nv.currentTime = t;
+            if (wasPlaying) nv.play().catch(() => {});
+          }, { once: true });
+        };
+      });
+      document.getElementById("btnStudioCC").onclick = () => {
+        STATE.ccOn = !STATE.ccOn;
+        syncCC();
+        const b = document.getElementById("btnStudioCC");
+        b.classList.toggle("active", STATE.ccOn);
+        b.textContent = `CC ${STATE.ccOn ? "ON" : "OFF"}`;
+      };
+      return;
+    }
+
+    // 3. LIVE 36-FRAME MECHANISM / MORPH MODE
+    if (STATE.activeMode === "morph") {
+      if (mol.mechId) {
+        subBar.style.display = "flex";
+        subBar.innerHTML = `
+          <span class="pill gold">⚡ Full 36-Frame Interactive Mechanism Lab Rig</span>
+          <a class="tool-btn" href="../mechanism-lab/?m=${encodeURIComponent(mol.mechId)}">Open Full Mechanism Lab ↗</a>`;
+        vp.innerHTML = `<div class="embed-pane">
+          <iframe src="../mechanism-lab/?embed=1&m=${encodeURIComponent(mol.mechId)}" title="Live Mechanism Lab Rig" allow="fullscreen"></iframe>
+        </div>`;
+        return;
+      }
+      if (mol.webglPdb) {
+        subBar.style.display = "flex";
+        subBar.innerHTML = `
+          <div class="seg-group">
+            <button type="button" class="seg-btn ${STATE.morphStyle === "cartoon" ? "active" : ""}" data-mstyle="cartoon">🧬 Ribbon Cartoon</button>
+            <button type="button" class="seg-btn ${STATE.morphStyle === "spacefill" ? "active" : ""}" data-mstyle="spacefill">⚛️ Space-Fill VDW</button>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="tool-btn ${STATE.morphSpin ? "active" : ""}" id="btnMorphSpin">🔄 Spin</button>
+            <button type="button" class="tool-btn" id="btnMorphReset">🌐 Reset View</button>
+          </div>`;
+
+        vp.innerHTML = `<div class="morph-pane">
+          <div class="morph-loading show" id="morphLoadPill">⏳ Loading 36-frame Kabsch PDB morph…</div>
+          <div id="morphCanvas"></div>
+          <div class="morph-hud">
+            <button type="button" class="tool-btn active" id="btnMorphPlay">⏸ Pause</button>
+            <div class="morph-scrubber">
+              <input type="range" id="morphSlider" min="0" max="35" value="0" aria-label="Conformational morph frame" />
+              <span class="morph-frame-lbl" id="morphFrameLbl">Frame 1 / 36</span>
+            </div>
+            <span style="font-size:0.7rem;color:#94a3b8;">Drag to rotate · Scroll to zoom</span>
+          </div>
+        </div>`;
+
+        initInlineMorphViewer(mol);
+        return;
+      }
+    }
+
+    // 4. INTERACTIVE 3D / 80NM BILAYER CINEMA MODE
+    if (STATE.activeMode === "3d") {
+      const hero = mol.heroes[STATE.activeHeroIdx] || mol.heroes[0] || null;
+      const pdb = mol.pdbs[0] || "";
+      let embedSrc = "../?embed=1";
+      let fullHref = "../";
+      if (hero) {
+        embedSrc = `../?embed=1&slug=${encodeURIComponent(hero.slug)}`;
+        fullHref = `../?slug=${encodeURIComponent(hero.slug)}`;
+      } else if (pdb) {
+        embedSrc = `../?embed=1&pdb=${encodeURIComponent(pdb)}&pdbs=${encodeURIComponent(mol.pdbs.join(","))}&title=${encodeURIComponent(mol.title.slice(0, 80))}`;
+        fullHref = `../?pdb=${encodeURIComponent(pdb)}`;
+      }
+
+      subBar.style.display = "flex";
+      const heroChips = mol.heroes.length > 1
+        ? `<div class="seg-group">${mol.heroes.map((h, i) => `<button type="button" class="seg-btn ${i === STATE.activeHeroIdx ? "active" : ""}" data-hidx="${i}">${h.isShowcase ? "🧱 " : "⚛️ "}${esc(h.shortLabel || h.slug)}</button>`).join("")}</div>`
+        : `<span class="pill teal">${hero ? (hero.isShowcase ? "🧱 80-nm Mesoscale Membrane Showcase" : "🌌 Interactive 3D Molecular Cinema") : `🧬 Live RCSB PDB ${esc(pdb)}`}</span>`;
+      subBar.innerHTML = `${heroChips}<a class="tool-btn" href="${esc(fullHref)}">Open Full 3D Cinema ↗</a>`;
+
+      vp.innerHTML = `<div class="embed-pane">
+        <iframe src="${esc(embedSrc)}" title="Interactive 3D Molecular Cinema" allow="fullscreen"></iframe>
+      </div>`;
+
+      subBar.querySelectorAll("[data-hidx]").forEach(b => {
+        b.onclick = () => {
+          STATE.activeHeroIdx = Number(b.dataset.hidx);
+          renderActiveStage(mol);
+        };
+      });
+      return;
+    }
+
+    // 5. DEEP-DIVE PODCAST MODE
+    if (STATE.activeMode === "podcast" && mol.podcast && mol.podcast.audio_url) {
+      const pod = mol.podcast;
+      vp.innerHTML = `<div class="podcast-pane">
+        <div class="pod-card-row">
+          ${mol.poster ? `<img class="pod-thumb" src="${esc(mol.poster)}" alt="" />` : ""}
+          <div style="flex:1;min-width:220px;">
+            <div class="pill em" style="margin-bottom:5px;">🎧 Deep-Dive Audio Treatise${pod.ep ? " · Ep " + esc(pod.ep) : ""}</div>
+            <h2 style="font-size:1.02rem;color:#f8fafc;line-height:1.3;">${esc(pod.title || mol.fullTitle)}</h2>
+          </div>
+        </div>
+        <audio id="studioAudio" controls preload="metadata" src="${esc(pod.audio_url)}"></audio>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          ${pod.peak_sec ? `<button type="button" class="tool-btn accent" id="btnPodPeak">🎯 Jump to 1-Å Mechanism Moment (${esc(pod.peak_mmss || fmtTime(pod.peak_sec))})</button>` : ""}
+          <button type="button" class="tool-btn" id="btnPodStart">⏮ Start from 0:00</button>
+          <a class="tool-btn" href="../../../">🏠 Browse All 15 Podcast Hubs</a>
+        </div>
+      </div>`;
+
+      const aud = document.getElementById("studioAudio");
+      const bp = document.getElementById("btnPodPeak");
+      if (bp) bp.onclick = () => { aud.currentTime = Number(pod.peak_sec || 0); aud.play().catch(() => {}); };
+      document.getElementById("btnPodStart").onclick = () => { aud.currentTime = 0; aud.play().catch(() => {}); };
+    }
+  }
+
+  /* Native 3Dmol 36-Frame Morph Player for Action Cinema films beyond the 26 Mechanism Lab rigs */
+  async function initInlineMorphViewer(mol) {
+    const loadPill = document.getElementById("morphLoadPill");
+    const canvasEl = document.getElementById("morphCanvas");
+    const slider = document.getElementById("morphSlider");
+    const lbl = document.getElementById("morphFrameLbl");
+    const playBtn = document.getElementById("btnMorphPlay");
+    if (!canvasEl || typeof $3Dmol === "undefined") return;
+
+    try {
+      let pdbText = STATE.morphPdbCache.get(mol.webglPdb);
+      if (!pdbText) {
+        const res = await fetch(mol.webglPdb);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        pdbText = await res.text();
+        STATE.morphPdbCache.set(mol.webglPdb, pdbText);
+      }
+      if (STATE.activeItemId !== mol.id || STATE.activeMode !== "morph") return;
+
+      canvasEl.innerHTML = "";
+      const viewer = $3Dmol.createViewer(canvasEl, { backgroundColor: "#040812", antialias: true });
+      STATE.viewer3d = viewer;
+      viewer.addModelsAsFrames(pdbText, "pdb");
+
+      const applyMorphStyles = () => {
+        const rules = (mol.film && mol.film.mol_style) || [];
+        const isSpace = STATE.morphStyle === "spacefill";
+        viewer.setStyle({}, isSpace ? { sphere: { color: "spectrum", scale: 0.95 } } : { cartoon: { color: "spectrum", opacity: 0.94 } });
+        rules.forEach(r => {
+          const sel = r.sel || {};
+          if (r.style) {
+            if (isSpace && r.style.cartoon && r.style.cartoon.color) {
+              viewer.setStyle(sel, { sphere: { color: r.style.cartoon.color, scale: 0.95 } });
+            } else {
+              viewer.setStyle(sel, r.style);
+            }
+          }
+        });
+        viewer.render();
+      };
+
+      applyMorphStyles();
+      viewer.zoomTo();
+      if (mol.film && mol.film.mol_zoom) viewer.zoom(mol.film.mol_zoom);
+      STATE.morphPlaying = true;
+      viewer.animate({ loop: "backAndForth", interval: 65 });
+      if (STATE.morphSpin) viewer.spin("y", 0.35);
+      viewer.render();
+      if (loadPill) loadPill.classList.remove("show");
+
+      canvasEl.addEventListener("pointerdown", () => {
+        if (STATE.morphSpin) {
+          STATE.morphSpin = false;
+          viewer.spin(false);
+          const sb = document.getElementById("btnMorphSpin");
+          if (sb) sb.classList.remove("active");
+        }
+      });
+
+      playBtn.onclick = () => {
+        STATE.morphPlaying = !STATE.morphPlaying;
+        if (STATE.morphPlaying) {
+          viewer.animate({ loop: "backAndForth", interval: 65 });
+          playBtn.textContent = "⏸ Pause";
+          playBtn.classList.add("active");
+        } else {
+          viewer.stopAnimate();
+          playBtn.textContent = "▶ Play";
+          playBtn.classList.remove("active");
+        }
+      };
+
+      slider.oninput = () => {
+        STATE.morphPlaying = false;
+        viewer.stopAnimate();
+        playBtn.textContent = "▶ Play";
+        playBtn.classList.remove("active");
+        const f = Number(slider.value);
+        viewer.setFrame(f);
+        viewer.render();
+        lbl.textContent = `Frame ${f + 1} / 36`;
+      };
+
+      document.querySelectorAll("[data-mstyle]").forEach(b => {
+        b.onclick = () => {
+          STATE.morphStyle = b.dataset.mstyle;
+          document.querySelectorAll("[data-mstyle]").forEach(x => x.classList.toggle("active", x.dataset.mstyle === STATE.morphStyle));
+          applyMorphStyles();
+        };
+      });
+      document.getElementById("btnMorphSpin").onclick = () => {
+        STATE.morphSpin = !STATE.morphSpin;
+        viewer.spin(STATE.morphSpin ? "y" : false, 0.35);
+        document.getElementById("btnMorphSpin").classList.toggle("active", STATE.morphSpin);
+      };
+      document.getElementById("btnMorphReset").onclick = () => {
+        viewer.zoomTo();
+        if (mol.film && mol.film.mol_zoom) viewer.zoom(mol.film.mol_zoom);
+        viewer.render();
+      };
+    } catch (err) {
+      if (loadPill) loadPill.textContent = "Could not load 36-frame morph PDB — try 3D Cinema tab.";
+    }
+  }
+
+  /* Render Contextual Details Below Stage (Shot Storyboard / Scale Ladder / PDB Provenance) */
+  function renderDetailsCard(mol) {
+    const card = document.getElementById("detailsCard");
+    const blocks = [];
+
+    // Action Film Shot Storyboard
+    if (STATE.activeMode === "action" && mol.film && Array.isArray(mol.film.shots) && mol.film.shots.length) {
+      blocks.push(`<div>
+        <div class="sec-row-head">
+          <h3>🎬 Interactive Shot Storyboard (Click to Seek)</h3>
+          <span class="pill mag">${mol.film.shots.length} Acts · ${fmtTime(mol.film.duration_sec || 60)}</span>
+        </div>
+        <div class="chapter-grid" style="margin-top:8px;">
+          ${mol.film.shots.map((sh, i) => `
+            <button type="button" class="chap-card" data-seek="${Number(sh.start_sec || 0)}" data-chap-idx="${i}">
+              <div class="chap-top"><span>${esc(sh.act || "Shot " + (i + 1))}</span><span>${fmtTime(sh.start_sec || 0)}</span></div>
+              <div class="chap-title">${esc(sh.badge || sh.scale || "")}</div>
+              <div class="chap-note">${esc(sh.curious_note || sh.caption || "")}</div>
+            </button>`).join("")}
+        </div>
+      </div>`);
+    }
+
+    // Powers-of-Ten Scale Ladder
+    if (STATE.activeMode === "powers" && mol.pot && Array.isArray(mol.pot.shots) && mol.pot.shots.length) {
+      blocks.push(`<div>
+        <div class="sec-row-head">
+          <h3>🪜 6-Order Scale Ladder Jump (${esc(mol.pot.span || "100 μm → 1 Å")})</h3>
+          <span class="pill gold">${mol.pot.shots.length} Magnification Rungs</span>
+        </div>
+        <div class="chapter-grid" style="margin-top:8px;">
+          ${mol.pot.shots.map((sh, i) => `
+            <button type="button" class="chap-card" data-seek="${Number(sh.t || 0)}" data-chap-idx="${i}">
+              <div class="chap-top"><span>${esc(sh.rung || "")}</span><span>${fmtTime(sh.t || 0)}</span></div>
+              <div class="chap-title">${esc(sh.title || "")}</div>
+            </button>`).join("")}
+        </div>
+      </div>`);
+    }
+
+    // Domain Color Legend for Morph / Action modes
+    if ((STATE.activeMode === "morph" || STATE.activeMode === "action") && mol.film && Array.isArray(mol.film.legend) && mol.film.legend.length) {
+      blocks.push(`<div>
+        <div class="sec-row-head"><h3>🎨 Structural Color Key</h3></div>
+        <div class="legend-strip" style="margin-top:8px;">
+          ${mol.film.legend.map(l => `<span class="leg-item"><span class="leg-dot" style="background:${esc(l.color || "#38bdf8")};"></span><strong>${esc(l.label || "")}</strong>${l.detail ? " · " + esc(l.detail) : ""}</span>`).join("")}
+        </div>
+      </div>`);
+    }
+
+    // Experimental PDB & Cryo-ET Provenance (Always shown!)
+    const pdbCards = [];
+    if (mol.pdbDetails && mol.pdbDetails.length) {
+      mol.pdbDetails.forEach(p => {
+        const pid = String(p.id || "").toUpperCase();
+        if (!pid) return;
+        pdbCards.push(`<span class="pdb-chip">
+          <a href="https://www.rcsb.org/structure/${encodeURIComponent(pid)}" target="_blank" rel="noopener"><code>${esc(pid)}</code></a>
+          <span>${esc(p.state_label || p.role || "")}${p.resolution_angstrom ? ` (${p.resolution_angstrom} Å)` : ""}</span>
+          <button type="button" data-spin-pdb="${esc(pid)}">Spin 3D</button>
+        </span>`);
+      });
+    } else if (mol.pdbs.length) {
+      mol.pdbs.slice(0, 8).forEach(pid => {
+        pdbCards.push(`<span class="pdb-chip">
+          <a href="https://www.rcsb.org/structure/${encodeURIComponent(pid)}" target="_blank" rel="noopener"><code>${esc(pid)}</code></a>
+          <button type="button" data-spin-pdb="${esc(pid)}">Spin 3D</button>
+        </span>`);
+      });
+    }
+    if (mol.pot && Array.isArray(mol.pot.data_sources) && mol.pot.data_sources.length) {
+      mol.pot.data_sources.forEach(ds => {
+        pdbCards.push(`<span class="pdb-chip" style="border-color:rgba(250,204,21,0.35);color:#fde68a;">🔬 ${esc(ds)}</span>`);
+      });
+    }
+
+    if (pdbCards.length) {
+      blocks.push(`<div>
+        <div class="sec-row-head">
+          <h3>🧬 Experimental Structural Provenance (RCSB PDB / Cryo-ET)</h3>
+          <span style="font-size:0.72rem;color:var(--muted);">100% anchored to experimental coordinates</span>
+        </div>
+        <div class="pdb-strip" style="margin-top:8px;">${pdbCards.join("")}</div>
+      </div>`);
+    }
+
+    card.innerHTML = blocks.join("") || `<div style="font-size:0.8rem;color:var(--muted);">Switch modes above to explore all linked films, 36-frame animations, and 3D structures.</div>`;
+
+    // Wire chapter seek buttons
+    card.querySelectorAll("[data-seek]").forEach(btn => {
+      btn.onclick = () => {
+        const v = document.getElementById("studioVideo");
+        if (!v) return;
+        v.currentTime = Number(btn.dataset.seek || 0);
+        v.play().catch(() => {});
+        highlightActiveChapter(v.currentTime);
+      };
+    });
+
+    // Wire Spin 3D buttons on individual PDB chips
+    card.querySelectorAll("[data-spin-pdb]").forEach(btn => {
+      btn.onclick = () => {
+        const pid = btn.dataset.spinPdb;
+        const vp = document.getElementById("stageViewport");
+        const subBar = document.getElementById("subToolbar");
+        STATE.activeMode = "3d";
+        renderModeRibbon(mol);
+        subBar.style.display = "flex";
+        subBar.innerHTML = `<span class="pill teal">🧬 Live RCSB Structure: PDB ${esc(pid)}</span><a class="tool-btn" href="../?pdb=${encodeURIComponent(pid)}">Open Full 3D Cinema ↗</a>`;
+        vp.innerHTML = `<div class="embed-pane"><iframe src="../?embed=1&pdb=${encodeURIComponent(pid)}&pdbs=${encodeURIComponent(mol.pdbs.join(","))}&title=${encodeURIComponent(mol.title.slice(0, 80))}" title="RCSB PDB ${esc(pid)}" allow="fullscreen"></iframe></div>`;
+      };
+    });
+  }
+
+  function highlightActiveChapter(t) {
+    const cards = Array.from(document.querySelectorAll("#detailsCard .chap-card[data-seek]"));
+    if (!cards.length) return;
+    let activeIdx = 0;
+    cards.forEach((c, i) => {
+      if (t >= Number(c.dataset.seek || 0) - 0.15) activeIdx = i;
+    });
+    cards.forEach((c, i) => c.classList.toggle("active", i === activeIdx));
+  }
+
+  function stepItem(delta) {
+    const items = getVisibleItems();
+    if (!items.length) return;
+    const idx = items.findIndex(m => m.id === STATE.activeItemId);
+    const next = items[(idx + delta + items.length) % items.length];
+    selectMolecule(next, STATE.tab === "powers" ? "powers" : (STATE.tab === "action" ? "action" : null));
+  }
+
+  function syncUrl() {
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set("tab", STATE.tab);
+      if (STATE.activeItemId && STATE.tab !== "mechanism" && STATE.tab !== "3d") {
+        url.searchParams.set("m", STATE.activeItemId);
+        url.searchParams.set("mode", STATE.activeMode);
+      } else {
+        url.searchParams.delete("m");
+        url.searchParams.delete("mode");
+      }
+      history.replaceState({}, "", url);
+    } catch (e) {}
+  }
+
+  /* Wire Global UI Controls */
+  document.querySelectorAll(".st-tab").forEach(b => {
+    b.onclick = () => switchTab(b.dataset.tab, false);
+  });
+  document.getElementById("railSearch").oninput = e => {
+    STATE.search = e.target.value || "";
+    renderRailList();
+  };
+  document.getElementById("btnPrevItem").onclick = () => stepItem(-1);
+  document.getElementById("btnNextItem").onclick = () => stepItem(1);
+  document.getElementById("btnCopyLink").onclick = () => {
+    const btn = document.getElementById("btnCopyLink");
+    navigator.clipboard?.writeText(location.href).then(() => {
+      btn.textContent = "✓ Copied";
+      setTimeout(() => { btn.textContent = "🔗 Share"; }, 1400);
+    }).catch(() => {});
+  };
+
+  /* Boot: Fetch All Live JSON Feeds in Parallel */
+  async function boot() {
+    const bust = "?v=" + Math.floor(Date.now() / 60000);
+    const [filmsRes, potRes, cinRes] = await Promise.all([
+      fetch("../action-cinema/films.json" + bust).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch("../powers-of-ten/episodes.json" + bust).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch("../cinema.json" + bust).then(r => r.ok ? r.json() : null).catch(() => null)
+    ]);
+
+    STATE.raw.films = (filmsRes && Array.isArray(filmsRes.films)) ? filmsRes.films : [];
+    STATE.raw.episodes = (potRes && Array.isArray(potRes.episodes)) ? potRes.episodes : [];
+    STATE.raw.heroes = (cinRes && Array.isArray(cinRes.heroes)) ? cinRes.heroes : [];
+    STATE.raw.cinemaReleaseBase = (cinRes && cinRes.releaseBase) || "";
+
+    buildUnifiedCatalog();
+    updateCountsUI();
+
+    const stamp = (potRes && potRes.updated_at) || (filmsRes && filmsRes.updated_at) || (cinRes && cinRes.updatedAt) || "";
+    if (stamp) document.getElementById("railFootRight").textContent = "Synced " + String(stamp).slice(0, 10);
+
+    // Honor URL deep links (?tab=, ?m=, ?mode=, ?q=)
+    const qp = new URLSearchParams(location.search);
+    const reqTab = qp.get("tab") || "atlas";
+    const reqM = qp.get("m") || "";
+    const reqMode = qp.get("mode") || "";
+    const reqQ = qp.get("q") || "";
+    if (reqQ) {
+      STATE.search = reqQ;
+      document.getElementById("railSearch").value = reqQ;
+    }
+
+    const validTab = ["atlas", "action", "powers", "mechanism", "3d"].includes(reqTab) ? reqTab : "atlas";
+    STATE.tab = validTab;
+    document.querySelectorAll(".st-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === validTab));
+
+    if (validTab === "mechanism" || validTab === "3d") {
+      switchTab(validTab, true);
+      return;
+    }
+
+    renderRailFilters();
+    renderRailList();
+
+    const items = getVisibleItems();
+    const initialMol = (reqM && STATE.molecules.find(m => m.id === reqM || (m.pot && m.pot.id === reqM) || m.heroes.some(h => h.slug === reqM)))
+      || items[0]
+      || STATE.molecules[0];
+    if (initialMol) selectMolecule(initialMol, reqMode || null);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

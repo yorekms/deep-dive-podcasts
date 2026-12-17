@@ -27,7 +27,8 @@
     nav16VideoUrl: CV_HUB_BASE + 'media/my-nav16-animation.mp4?v=3',
     nav16PosterUrl: CV_HUB_BASE + 'media/my-nav16-poster.jpg?v=3',
     cinemaJsonUrl: CV_HUB_BASE + 'cinema/cinema.json',
-    cinemaPortalUrl: CV_HUB_BASE + 'cinema/'
+    cinemaPortalUrl: CV_HUB_BASE + 'cinema/',
+    cinemaStudioUrl: CV_HUB_BASE + 'cinema/studio/'
   };
 
   var PUBLICATIONS = [
@@ -421,7 +422,7 @@
             '<source src="' + esc(CONFIG.nav16VideoUrl) + '" type="video/mp4" />' +
           '</video>' +
           '<div class="my-hero-reel-top" style="position:absolute;top:7px;left:7px;right:7px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none;">' +
-            '<a id="my-cv-reel-count" href="' + esc(CONFIG.cinemaPortalUrl) + '" target="_blank" rel="noopener" style="pointer-events:auto;text-decoration:none;border:1px solid rgba(56,189,248,0.45);background:rgba(6,10,20,0.78);backdrop-filter:blur(8px);color:#BAE6FD;font-size:9px;font-weight:800;letter-spacing:0.04em;padding:2.5px 8px;border-radius:999px;white-space:nowrap;">&#9883;&#65039; Molecular Heroes</a>' +
+            '<a id="my-cv-reel-count" href="' + esc(CONFIG.cinemaStudioUrl) + '" target="_blank" rel="noopener" style="pointer-events:auto;text-decoration:none;border:1px solid rgba(56,189,248,0.45);background:rgba(6,10,20,0.78);backdrop-filter:blur(8px);color:#BAE6FD;font-size:9px;font-weight:800;letter-spacing:0.04em;padding:2.5px 8px;border-radius:999px;white-space:nowrap;">&#10024; Cinema Studio</a>' +
             '<div style="pointer-events:auto;display:inline-flex;align-items:center;gap:3px;">' +
               '<button type="button" id="my-cv-reel-prev" class="my-reel-btn" title="Previous molecular hero" aria-label="Previous molecular hero">&#8249;</button>' +
               '<button type="button" id="my-cv-video-toggle" class="my-reel-btn" title="Pause or resume rotation" aria-label="Pause or resume">&#9646;&#9646;</button>' +
@@ -1302,7 +1303,7 @@
       var s = reelSlides[reelIdx];
       if (reelCount) {
         reelCount.innerHTML = '&#9883;&#65039; Hero ' + (reelIdx + 1) + ' / ' + reelSlides.length;
-        reelCount.href = CONFIG.cinemaPortalUrl;
+        reelCount.href = CONFIG.cinemaStudioUrl;
       }
       if (reelTitle) reelTitle.textContent = s.label;
       if (reelSub) reelSub.textContent = s.sub;
