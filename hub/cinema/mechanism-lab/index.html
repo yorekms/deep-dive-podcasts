@@ -27,6 +27,7 @@
     --violet: #a855f7;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-padding-top: 76px; }
   body {
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: radial-gradient(ellipse at top center, #0e1e3a 0%, var(--bg) 58%);
@@ -1050,7 +1051,7 @@ function parsePdbTrajectory(pdbText) {
 function renderDispCurve(parsed) {
   const svg = document.getElementById("dispSvg");
   if (!svg || !parsed || !parsed.dispSwing.length) return;
-  const W = 600, H = 64, padT = 8, padB = 8;
+  const W = 600, H = 68, padT = 10, padB = 14;
   const n = parsed.dispSwing.length;
   const maxY = Math.max(parsed.maxSwing * 1.12, 1.0);
   const xAt = i => (n > 1 ? (i / (n - 1)) * W : 0);
@@ -1061,9 +1062,10 @@ function renderDispCurve(parsed) {
   const areaPath = `M 0,${(H - padB).toFixed(1)} L ${swingPts.join(" L ")} L ${W},${(H - padB).toFixed(1)} Z`;
 
   const dividers = [0.25, 0.5, 0.75].map(fr =>
-    `<line x1="${(fr * W).toFixed(1)}" y1="2" x2="${(fr * W).toFixed(1)}" y2="${H - 2}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3,3" stroke-width="1" />`
+    `<line x1="${(fr * W).toFixed(1)}" y1="2" x2="${(fr * W).toFixed(1)}" y2="${H - padB}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3,3" stroke-width="1" />`
   ).join("");
 
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = `
     <defs>
       <linearGradient id="dispFillGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1078,9 +1080,9 @@ function renderDispCurve(parsed) {
     <polyline points="${swingPts.join(" ")}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
     <line id="dispCursorLine" x1="0" y1="2" x2="0" y2="${H - padB}" stroke="#facc15" stroke-width="1.6" />
     <circle id="dispCursorDot" cx="0" cy="${H - padB}" r="4.3" fill="#facc15" stroke="#050a11" stroke-width="1.5" />
-    <text x="6" y="13" fill="#94a3b8" font-size="9" font-family="ui-monospace,monospace">${parsed.maxSwing.toFixed(1)} Å</text>
-    <text x="6" y="${H - 11}" fill="#64748b" font-size="8.5" font-family="ui-monospace,monospace">0 Å (Apo F1)</text>
-    <text x="${W - 4}" y="${H - 11}" text-anchor="end" fill="#64748b" font-size="8.5" font-family="ui-monospace,monospace">F${n} Active</text>
+    <text x="4" y="10" fill="#94a3b8" font-size="8.5" font-family="ui-monospace,monospace">${parsed.maxSwing.toFixed(1)} Å</text>
+    <text x="4" y="${H - 2}" fill="#64748b" font-size="8.5" font-family="ui-monospace,monospace">0 Å (Apo F1)</text>
+    <text x="${W - 4}" y="${H - 2}" text-anchor="end" fill="#64748b" font-size="8.5" font-family="ui-monospace,monospace">F${n} Active</text>
   `;
   document.getElementById("dispPeak").textContent = `Peak Δ: ${parsed.maxSwing.toFixed(1)} Å (F${parsed.peakFrame + 1})`;
   updateDispCursor(STATE.curFrame);
@@ -1100,7 +1102,7 @@ function updateDispCursor(f) {
   const line = document.getElementById("dispCursorLine");
   const dot = document.getElementById("dispCursorDot");
   if (line && dot) {
-    const W = 600, H = 64, padT = 8, padB = 8;
+    const W = 600, H = 68, padT = 10, padB = 14;
     const maxY = Math.max(parsed.maxSwing * 1.12, 1.0);
     const x = n > 1 ? (idx / (n - 1)) * W : 0;
     const y = H - padB - (swing / maxY) * (H - padT - padB);
