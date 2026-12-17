@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="theme-color" content="#050914" />
 <title>Molecular Cinema Studio — Unified 3D, Action Films, Powers of Ten &amp; Mechanism Lab | Matthew S. Yorek</title>
-<meta name="description" content="Molecule-first unified theater combining 1080p Molecular Action Cinema short films, Powers-of-Ten multiscale zooms (100 μm → 1 Å), 26/26 live 36-frame Mechanism Lab morphs, 148+ interactive 3D/80nm molecular assemblies, and synchronized Deep-Dive audio treatises." />
+<meta name="description" content="Molecule-first unified theater combining 1080p Molecular Action Cinema short films, Powers-of-Ten multiscale zooms (100 μm → 1 Å), 80+ live 36-frame Mechanism Lab morphs, 148+ interactive 3D/80nm molecular assemblies, and synchronized Deep-Dive audio treatises." />
 <meta property="og:title" content="Molecular Cinema Studio — 100 μm → 1 Å Unified Molecular Theater" />
 <meta property="og:description" content="Explore any molecule across Action Cinema films, Powers-of-Ten zooms, live 36-frame interactive 3D mechanisms, 80-nm lipid bilayer models, and Deep-Dive podcasts in one unified studio." />
 <meta property="og:image" content="https://yorekms.github.io/deep-dive-podcasts/hub/cinema/action-cinema/posters/film01_cftr_og_1200x630.jpg" />
@@ -442,7 +442,7 @@
     <button type="button" class="st-tab active" data-tab="atlas" role="tab" aria-selected="true">✨ All-in-One Atlas <span class="cnt" id="cntAtlas">…</span></button>
     <button type="button" class="st-tab" data-tab="action" role="tab" aria-selected="false">🎬 Binge Action <span class="cnt" id="cntAction">…</span></button>
     <button type="button" class="st-tab" data-tab="powers" role="tab" aria-selected="false">🔭 Binge Powers of Ten <span class="cnt" id="cntPowers">…</span></button>
-    <button type="button" class="st-tab" data-tab="mechanism" role="tab" aria-selected="false">⚡ Inline Mech Lab <span class="cnt" id="cntMech">26</span></button>
+    <button type="button" class="st-tab" data-tab="mechanism" role="tab" aria-selected="false">⚡ Inline Mech Lab <span class="cnt" id="cntMech">80</span></button>
     <button type="button" class="st-tab" data-tab="3d" role="tab" aria-selected="false">🌌 Inline 3D Atlas <span class="cnt" id="cnt3d">…</span></button>
   </div>
   <div class="studio-stats">
@@ -884,6 +884,7 @@
     document.getElementById("cntAtlas").textContent = STATE.molecules.length;
     document.getElementById("cntAction").textContent = liveFilms;
     document.getElementById("cntPowers").textContent = `${liveEps}/${STATE.raw.episodes.length}`;
+    document.getElementById("cntMech").textContent = LIVE_MECH_IDS.size;
     document.getElementById("cnt3d").textContent = STATE.raw.heroes.length;
     document.getElementById("multiCountNote").textContent = `${multiCount} multi-format molecules · Auto-synced from live JSON`;
   }
@@ -1618,11 +1619,16 @@
   /* Boot: Fetch All Live JSON Feeds in Parallel */
   async function boot() {
     const bust = "?v=" + Math.floor(Date.now() / 60000);
-    const [filmsRes, potRes, cinRes] = await Promise.all([
+    const [filmsRes, potRes, cinRes, mechRes] = await Promise.all([
       fetch("../action-cinema/films.json" + bust).then(r => r.ok ? r.json() : null).catch(() => null),
       fetch("../powers-of-ten/episodes.json" + bust).then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch("../cinema.json" + bust).then(r => r.ok ? r.json() : null).catch(() => null)
+      fetch("../cinema.json" + bust).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch("../mechanism-lab/mechanisms.json" + bust).then(r => r.ok ? r.json() : null).catch(() => null)
     ]);
+
+    if (mechRes && Array.isArray(mechRes.mechanisms)) {
+      mechRes.mechanisms.forEach(m => { if (m && m.id) LIVE_MECH_IDS.add(m.id); });
+    }
 
     STATE.raw.films = (filmsRes && Array.isArray(filmsRes.films)) ? filmsRes.films : [];
     STATE.raw.episodes = (potRes && Array.isArray(potRes.episodes)) ? potRes.episodes : [];

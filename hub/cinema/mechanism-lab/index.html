@@ -3,280 +3,392 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Molecular Mechanism Lab — 26 / 26 Live Interactive Mechanisms (All 6 Archetypes)</title>
+<title>Molecular Mechanism Lab · Seasons 1–9 — 80 Live Interactive 3D PDB Morphs | Deep-Dive Podcast Network</title>
+<meta name="description" content="Explore 80 live interactive 36-frame Kabsch-aligned RCSB PDB molecular mechanisms in WebGL 3D, synced to 1080p Ultra-IMAX short films, PyMOL sessions, and full Deep-Dive podcast episodes." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
 <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
 <style>
   :root {
-    --bg: #050914;
-    --panel: #0b1326;
-    --panel2: #111c36;
+    --bg: #050a11;
+    --bg2: #08101d;
+    --panel: #0b1526;
+    --panel2: #11203a;
     --border: rgba(56, 189, 248, 0.22);
+    --border-soft: rgba(148, 163, 184, 0.16);
     --text: #e2e8f0;
     --muted: #94a3b8;
     --cyan: #38bdf8;
+    --teal: #2dd4bf;
     --amber: #f59e0b;
-    --rose: #f43f5e;
+    --gold: #facc15;
+    --coral: #f43f5e;
     --magenta: #e879f9;
     --emerald: #34d399;
     --violet: #a855f7;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    margin: 0;
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(circle at top center, #0e1a36 0%, var(--bg) 68%);
+    background: radial-gradient(ellipse at top center, #0e1e3a 0%, var(--bg) 58%);
     color: var(--text);
+    min-height: 100vh;
     line-height: 1.5;
   }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 10px 22px;
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .hidden { display: none !important; }
+
+  /* Unified Portal Header */
+  header.topbar {
+    position: sticky; top: 0; z-index: 60;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding: 10px 20px;
+    background: rgba(5, 10, 17, 0.94);
+    backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
-    background: rgba(5, 9, 20, 0.92);
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    backdrop-filter: blur(10px);
   }
   .brand { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .brand h1 { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.015em; color: #f8fafc; }
   .pill {
-    font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-    padding: 4px 10px; border-radius: 999px;
-    background: rgba(56,189,248,0.16); color: var(--cyan); border: 1px solid rgba(56,189,248,0.45);
-  }
-  .pill.gold { background: rgba(245,158,11,0.16); color: var(--amber); border-color: rgba(245,158,11,0.45); }
-  .pill.em { background: rgba(52,211,153,0.15); color: var(--emerald); border-color: rgba(52,211,153,0.45); }
-  .pill.mag { background: rgba(232,121,249,0.15); color: var(--magenta); border-color: rgba(232,121,249,0.45); }
-  h1 { margin: 0; font-size: 16.5px; font-weight: 800; }
-  a.back {
-    color: var(--cyan); text-decoration: none; font-size: 12.5px; font-weight: 700;
-    padding: 6px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--panel);
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 0.67rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.42);
     white-space: nowrap;
   }
-  a.back:hover { border-color: var(--cyan); background: rgba(56,189,248,0.12); }
+  .pill.em { background: rgba(52, 211, 153, 0.16); color: var(--emerald); border-color: rgba(52, 211, 153, 0.48); }
+  .pill.gold { background: rgba(250, 204, 21, 0.15); color: var(--gold); border-color: rgba(250, 204, 21, 0.45); }
+  .pill.mag { background: rgba(232, 121, 249, 0.16); color: var(--magenta); border-color: rgba(232, 121, 249, 0.48); }
+  .pill.amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.45); }
 
-  main { max-width: 1460px; margin: 0 auto; padding: 18px 24px 68px; }
+  .nav-links { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .nav-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 11px; border-radius: 9px; font-size: 0.76rem; font-weight: 700;
+    color: var(--text); background: var(--panel); border: 1px solid var(--border-soft);
+    transition: all 0.16s ease; text-decoration: none; white-space: nowrap;
+  }
+  .nav-btn:hover { border-color: var(--cyan); color: #fff; background: rgba(56, 189, 248, 0.14); text-decoration: none; }
+  .nav-btn.current {
+    border-color: rgba(52, 211, 153, 0.65); color: #fff;
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.24), rgba(56, 189, 248, 0.16));
+  }
 
-  /* 26-Mechanism Complete Roadmap Switcher (Waves 1–4 across all 6 Universal Motion Archetypes) */
-  .mech-switcher {
+  /* Unified Harmonized Shell: Left 3D Stage + Right Sticky Playlist Rail */
+  main.lab-shell {
+    max-width: 1620px;
+    margin: 0 auto;
+    padding: 14px 20px 56px;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 5px;
-    margin-bottom: 10px;
-  }
-  @media (max-width: 1180px) { .mech-switcher { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 680px) { .mech-switcher { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .mech-tab {
-    text-align: left;
-    cursor: pointer;
-    background: rgba(11, 19, 38, 0.92);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 9px;
-    padding: 4px 8px;
-    color: var(--text);
-    transition: all 0.16s ease;
-    position: relative;
-  }
-  .mech-tab.wave2 {
-    border-color: rgba(232, 121, 249, 0.28);
-    background: rgba(15, 20, 44, 0.92);
-  }
-  .mech-tab.wave3 {
-    border-color: rgba(245, 158, 11, 0.30);
-    background: rgba(20, 21, 40, 0.92);
-  }
-  .mech-tab.wave4 {
-    border-color: rgba(45, 212, 191, 0.34);
-    background: rgba(9, 27, 40, 0.92);
-  }
-  .mech-tab:hover {
-    border-color: var(--cyan);
-    transform: translateY(-1px);
-    background: rgba(17, 28, 54, 0.96);
-  }
-  .mech-tab.active {
-    border-color: var(--emerald);
-    background: linear-gradient(155deg, rgba(16, 42, 66, 0.95) 0%, rgba(11, 24, 48, 0.98) 100%);
-    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), 0 10px 26px rgba(0, 0, 0, 0.4);
-  }
-  .mech-tab .arch-num {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 9px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
-    color: var(--cyan); margin-bottom: 1px;
-  }
-  .mech-tab.wave2 .arch-num { color: var(--magenta); }
-  .mech-tab.wave3 .arch-num { color: var(--amber); }
-  .mech-tab.wave4 .arch-num { color: #2dd4bf; }
-  .mech-tab.active .arch-num { color: var(--emerald); }
-  .mech-tab .arch-title {
-    font-size: 11.5px; font-weight: 800; line-height: 1.18; margin-bottom: 1px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .mech-tab .arch-sub {
-    font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-
-  .hero-intro {
-    margin-bottom: 16px;
-    padding: 14px 18px;
-    border-radius: 14px;
-    background: rgba(11, 19, 38, 0.78);
-    border: 1px solid var(--border);
-  }
-  .hero-top {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    margin-bottom: 6px;
-  }
-  .hero-intro h2 { margin: 0; font-size: 22px; font-weight: 800; }
-  .hero-badges { display: flex; flex-wrap: wrap; gap: 7px; }
-  .hero-intro p { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 1140px; }
-
-  .grid-main {
-    display: grid;
-    grid-template-columns: minmax(0, 1.32fr) minmax(350px, 0.98fr);
+    grid-template-columns: minmax(0, 1fr) 395px;
     gap: 18px;
-    margin-bottom: 18px;
+    align-items: start;
   }
-  @media (max-width: 1040px) { .grid-main { grid-template-columns: 1fr; } }
+  .stage-col, .playlist-rail, .companion-grid > *, .card { min-width: 0; max-width: 100%; }
 
   .card {
     background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 16px;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+    border-radius: 15px;
+    padding: 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
   }
   .card-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 10px;
   }
-  .card-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+  .card-head h3 { font-size: 0.92rem; font-weight: 800; color: #f8fafc; }
 
+  /* Compact Dynamic Hero Header */
+  .hero-header {
+    display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    padding: 12px 15px; margin-bottom: 12px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(14, 28, 54, 0.88), rgba(8, 16, 29, 0.96));
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--emerald);
+  }
+  .hero-title-col { flex: 1; min-width: 240px; }
+  .hero-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 5px; }
+  .hero-title { font-size: 1.22rem; font-weight: 800; color: #f8fafc; letter-spacing: -0.015em; line-height: 1.24; margin-bottom: 4px; }
+  .hero-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.46; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  /* Buttons & Switch Groups */
+  .switch-group {
+    display: inline-flex; gap: 3px; padding: 3px;
+    background: #060d18; border: 1px solid var(--border-soft); border-radius: 10px;
+  }
+  .seg-btn {
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    padding: 5px 10px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    transition: all 0.15s ease; white-space: nowrap;
+  }
+  .seg-btn:hover { color: #fff; background: rgba(148, 163, 184, 0.10); }
+  .seg-btn.active {
+    background: rgba(56, 189, 248, 0.22); color: #fff; border-color: rgba(56, 189, 248, 0.55);
+  }
+  .seg-btn.active-em {
+    background: rgba(52, 211, 153, 0.22); color: #ecfdf5; border-color: rgba(52, 211, 153, 0.55);
+  }
+  .seg-btn.active-mag {
+    background: rgba(232, 121, 249, 0.22); color: #fdf4ff; border-color: rgba(232, 121, 249, 0.55);
+  }
+  .tool-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid var(--border-soft); background: #07101f; color: var(--text);
+    padding: 6px 11px; border-radius: 9px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    transition: all 0.15s ease; text-decoration: none; white-space: nowrap;
+  }
+  .tool-btn:hover { border-color: var(--cyan); color: #fff; background: rgba(56, 189, 248, 0.15); text-decoration: none; }
+  .tool-btn.active { border-color: var(--emerald); color: #ecfdf5; background: rgba(52, 211, 153, 0.18); }
+  .tool-btn.primary {
+    border-color: rgba(232, 121, 249, 0.6); color: #fdf4ff;
+    background: linear-gradient(135deg, rgba(232, 121, 249, 0.25), rgba(56, 189, 248, 0.18));
+  }
+  .tool-btn.peak {
+    border-color: rgba(245, 158, 11, 0.6); color: #fef3c7;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(232, 121, 249, 0.20));
+  }
+
+  /* Layer 1: Live 3Dmol WebGL Canvas */
   #viewer3d {
     width: 100%;
-    height: 460px;
+    height: 455px;
     border-radius: 12px;
-    background: #040710;
-    border: 1px solid rgba(56,189,248,0.28);
+    background: #030710;
+    border: 1px solid rgba(56, 189, 248, 0.30);
     position: relative;
     overflow: hidden;
   }
   .hud-badge {
-    position: absolute; bottom: 12px; left: 12px; z-index: 6;
-    background: rgba(5, 9, 20, 0.86); border: 1px solid rgba(56,189,248,0.35);
-    border-radius: 10px; padding: 7px 12px; font-size: 12px; color: #e2e8f0;
+    position: absolute; bottom: 10px; left: 10px; z-index: 6;
+    background: rgba(5, 9, 20, 0.86); border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 9px; padding: 6px 11px; font-size: 0.74rem; color: #e2e8f0;
     pointer-events: none;
   }
-  .controls {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px;
+  .mol-controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px;
   }
-  button.btn, a.btn {
-    cursor: pointer; font-weight: 700; font-size: 12.5px; color: var(--text);
-    background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 7px 12px;
-    transition: all 0.15s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-  }
-  button.btn:hover, a.btn:hover { border-color: var(--cyan); background: rgba(56,189,248,0.16); }
-  button.btn.active { background: rgba(52,211,153,0.2); border-color: var(--emerald); color: #ecfdf5; }
-  button.btn.peak {
-    background: linear-gradient(135deg, rgba(245,158,11,0.26), rgba(232,121,249,0.22));
-    border-color: var(--amber); color: #fef3c7;
-  }
-  button.btn.peak:hover { background: rgba(245,158,11,0.34); }
-  input[type=range] { flex: 1; min-width: 120px; accent-color: var(--cyan); }
+  input[type=range] { flex: 1; min-width: 130px; accent-color: var(--emerald); cursor: pointer; }
 
   .step-strip {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 10px;
   }
-  @media (max-width: 640px) { .step-strip { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 720px) { .step-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .step-btn {
-    text-align: left; padding: 9px 10px; border-radius: 10px; cursor: pointer;
-    background: rgba(17, 28, 54, 0.85); border: 1px solid rgba(148,163,184,0.2); color: var(--text);
+    text-align: left; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+    background: #07101f; border: 1px solid var(--border-soft); color: var(--text);
+    transition: all 0.15s ease;
   }
-  .step-btn.on { border-color: var(--amber); background: rgba(245,158,11,0.14); }
-  .step-btn b { display: block; font-size: 12px; color: var(--amber); }
-  .step-btn span { font-size: 11px; color: var(--muted); }
+  .step-btn:hover { border-color: var(--cyan); background: #0d1c35; }
+  .step-btn.on { border-color: var(--amber); background: rgba(245, 158, 11, 0.14); }
+  .step-btn b { display: block; font-size: 0.75rem; color: var(--gold); line-height: 1.25; margin-bottom: 2px; }
+  .step-btn span { display: block; font-size: 0.7rem; color: var(--muted); line-height: 1.3; }
 
-  .legend { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; font-size: 11.5px; }
+  .legend-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .leg {
     display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px;
-    background: rgba(15,23,42,0.8); border: 1px solid rgba(148,163,184,0.18);
+    background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border-soft); font-size: 0.72rem; color: #cbd5e1;
   }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 
-  .vid-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
+  /* Companion Row Beneath 3D Stage: Layer 2 Film/Storyboard + Layer 3 Podcast Sync */
+  .companion-grid {
+    display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.88fr); gap: 14px; margin-top: 14px;
+  }
+  @media (max-width: 980px) { .companion-grid { grid-template-columns: 1fr; } }
+
   video.mech-vid {
-    width: 100%; border-radius: 12px; background: #000; border: 1px solid rgba(56,189,248,0.28);
+    width: 100%; border-radius: 11px; background: #000; border: 1px solid rgba(56, 189, 248, 0.28);
     aspect-ratio: 16 / 9; display: block;
   }
-  .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vid-caption {
+    margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+    background: #07101f; border-left: 3px solid var(--cyan); font-size: 0.77rem; color: var(--muted);
+  }
+  .vid-caption strong { color: #f8fafc; }
+  .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .story-tile {
     cursor: pointer; border-radius: 10px; overflow: hidden;
-    border: 1px solid rgba(148,163,184,0.22); background: #040710;
-    transition: border-color 0.15s ease;
+    border: 1px solid var(--border-soft); background: #050a14; transition: border-color 0.15s ease;
   }
   .story-tile:hover { border-color: var(--amber); }
-  .story-tile img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
-  .story-tile div { padding: 6px 8px; font-size: 11.5px; color: var(--muted); }
-  .story-tile strong { color: var(--amber); display: block; font-size: 12px; }
+  .story-tile img { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; }
+  .story-tile div { padding: 6px 8px; font-size: 0.72rem; color: var(--muted); line-height: 1.32; }
+  .story-tile strong { color: var(--gold); display: block; font-size: 0.74rem; margin-bottom: 2px; }
 
-  .vid-caption {
-    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-    background: rgba(15,23,42,0.85); border-left: 3px solid var(--cyan); font-size: 12.5px; color: var(--muted);
+  .podcast-box {
+    background: #07101f; border: 1px solid var(--border-soft); border-radius: 11px; padding: 11px;
   }
-  .vid-caption strong { color: var(--text); }
-  .hidden { display: none !important; }
-
-  /* Podcast Audio Sync Bar */
-  .audio-card {
-    margin-bottom: 24px;
-    display: grid;
-    grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.15fr);
-    gap: 16px;
-    align-items: center;
-    background: linear-gradient(135deg, rgba(11, 21, 44, 0.96), rgba(18, 26, 52, 0.92));
-  }
-  @media (max-width: 900px) { .audio-card { grid-template-columns: 1fr; } }
+  .audio-title { font-size: 0.84rem; font-weight: 700; color: #f8fafc; margin-bottom: 7px; line-height: 1.35; }
   .audio-quote {
-    font-size: 12.5px; color: #cbd5e1; font-style: italic;
-    padding: 8px 12px; border-left: 3px solid var(--amber);
-    background: rgba(5, 9, 20, 0.55); border-radius: 8px; margin-top: 8px;
+    font-size: 0.76rem; color: #cbd5e1; font-style: italic;
+    padding: 8px 10px; border-left: 3px solid var(--amber);
+    background: rgba(5, 9, 20, 0.65); border-radius: 8px; margin-bottom: 9px; line-height: 1.42;
   }
-  .audio-controls-col { display: flex; flex-direction: column; gap: 10px; }
-  audio.pod-audio { width: 100%; height: 40px; border-radius: 10px; }
-  .audio-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  audio.pod-audio { width: 100%; height: 38px; border-radius: 9px; margin-bottom: 8px; }
+  .pdb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pdb-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; font-weight: 700;
+    padding: 4px 9px; border-radius: 8px;
+    background: rgba(250, 204, 21, 0.10); border: 1px solid rgba(250, 204, 21, 0.36); color: var(--gold);
+  }
+  .pdb-chip:hover { background: rgba(250, 204, 21, 0.22); text-decoration: none; color: #fef08a; }
 
-  .roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(410px, 1fr)); gap: 14px; margin-top: 14px; }
-  .arch-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-  .arch-card h4 { margin: 0 0 10px; font-size: 14px; color: var(--cyan); }
-  .mech-item { padding: 8px 0; border-top: 1px solid rgba(148,163,184,0.12); font-size: 12.5px; }
-  .mech-item:first-of-type { border-top: none; }
-  .mech-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--amber); margin: 3px 0; align-items: center; }
-  .mech-quote { font-size: 11.5px; color: var(--muted); font-style: italic; }
-  .live-chip {
-    cursor: pointer; border: 1px solid rgba(52,211,153,0.65); background: rgba(52,211,153,0.18);
-    color: #6ee7b7; border-radius: 999px; padding: 2px 9px; font-size: 10.5px; font-weight: 800;
+  /* RIGHT STICKY SIDE PLAYLIST RAIL (Harmonized Across Action Cinema, Powers-of-Ten & Mechanism Lab) */
+  aside.playlist-rail {
+    position: sticky;
+    top: 66px;
+    height: calc(100vh - 82px);
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
   }
-  .live-chip:hover { background: rgba(52,211,153,0.34); color: #ecfdf5; }
+  .rail-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 7px; flex-shrink: 0;
+  }
+  .rail-head h2 {
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--emerald); font-weight: 800;
+  }
+  .rail-tabs {
+    display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; margin-bottom: 6px;
+    background: #060d18; border: 1px solid var(--border-soft); border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .rail-tabs .seg-btn { padding: 3.5px 6.5px; font-size: 0.68rem; }
+  .arch-filter-row {
+    display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 7px; flex-shrink: 0;
+  }
+  .arch-pill {
+    border: 1px solid var(--border-soft); background: #060d18; color: var(--muted);
+    padding: 3px 7px; border-radius: 7px; font-size: 0.66rem; font-weight: 700; cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .arch-pill:hover { color: #fff; border-color: var(--cyan); }
+  .arch-pill.active { color: #fff; border-color: var(--magenta); background: rgba(232, 121, 249, 0.22); }
+
+  .rail-search {
+    width: 100%; padding: 7px 10px; margin-bottom: 8px; border-radius: 9px;
+    background: #060d18; border: 1px solid var(--border-soft); color: var(--text);
+    font-size: 0.76rem; outline: none; flex-shrink: 0;
+  }
+  .rail-search:focus { border-color: var(--emerald); }
+  .rail-search::placeholder { color: #64748b; }
+
+  .mech-strip {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(52, 211, 153, 0.35) transparent;
+  }
+  .mech-strip::-webkit-scrollbar { width: 6px; }
+  .mech-strip::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.35); border-radius: 999px; }
+
+  /* Compact Horizontal Mechanism Tile */
+  .mech-card {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 9px;
+    align-items: center;
+    width: 100%;
+    padding: 6px;
+    background: #07101f;
+    border: 1px solid var(--border-soft);
+    border-radius: 11px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    text-align: left;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .mech-card:hover { border-color: rgba(56, 189, 248, 0.55); background: #0d1c35; }
+  .mech-card.active {
+    border-color: var(--emerald);
+    background: linear-gradient(135deg, rgba(16, 46, 62, 0.92), rgba(11, 21, 38, 0.98));
+    box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45);
+  }
+  .mech-thumb {
+    position: relative; width: 112px; aspect-ratio: 16 / 9; border-radius: 7px; overflow: hidden;
+    background: #03070e; flex-shrink: 0;
+  }
+  .mech-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mech-num-tag {
+    position: absolute; top: 4px; left: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.6rem; font-weight: 800; padding: 1px 5px; border-radius: 5px;
+    background: rgba(5, 10, 17, 0.86); color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.38);
+  }
+  .mech-live-tag {
+    position: absolute; bottom: 4px; right: 4px;
+    font-size: 0.56rem; font-weight: 800; padding: 1px 5px; border-radius: 5px;
+    background: rgba(52, 211, 153, 0.92); color: #04120c; letter-spacing: 0.04em;
+  }
+  .mech-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mech-name {
+    font-size: 0.77rem; font-weight: 700; color: #f8fafc; line-height: 1.24;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .mech-sub {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.64rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mech-arch-mini {
+    font-size: 0.62rem; color: var(--teal); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Complete Archetype Index Below Main Stage */
+  .roadmap-section {
+    max-width: 1620px; margin: 0 auto; padding: 0 20px 60px;
+  }
+  .roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; margin-top: 12px; }
+  .arch-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .arch-card h4 { margin: 0 0 9px; font-size: 0.88rem; color: var(--cyan); display: flex; justify-content: space-between; align-items: center; }
+  .arch-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 0; border-top: 1px solid rgba(148, 163, 184, 0.10); font-size: 0.76rem;
+  }
+  .arch-row:first-of-type { border-top: none; }
+  .arch-row-btn {
+    cursor: pointer; text-align: left; background: none; border: none; color: #e2e8f0;
+    font-weight: 600; font-size: 0.76rem; padding: 0; flex: 1; min-width: 0;
+  }
+  .arch-row-btn:hover { color: var(--emerald); }
+  .arch-row-pdb {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.66rem; color: var(--gold); white-space: nowrap;
+  }
+
+  /* Responsive Tablet & Mobile */
+  @media (max-width: 1120px) {
+    main.lab-shell { grid-template-columns: 1fr; padding: 12px 14px 28px; }
+    aside.playlist-rail { position: static; height: auto; max-height: 560px; }
+    .roadmap-section { padding: 0 14px 48px; }
+  }
+  @media (max-width: 640px) {
+    header.topbar { padding: 8px 12px; }
+    #viewer3d { height: 340px; }
+    .hero-title { font-size: 1.04rem; }
+    .mech-card { grid-template-columns: 96px minmax(0, 1fr); }
+    .mech-thumb { width: 96px; }
+    .roadmap-grid { grid-template-columns: 1fr; }
+  }
 
   /* Embedded Mode (?embed=1) for Carrd.co, Resonance Web PWA & Native iOS */
-  body.embed-mode header { display: none !important; }
-  body.embed-mode main { padding: 10px 12px 18px; max-width: 100%; }
-  body.embed-mode .mech-switcher { gap: 6px; margin-bottom: 10px; }
-  body.embed-mode .mech-tab { padding: 7px 9px; border-radius: 10px; }
-  body.embed-mode .mech-tab .arch-title { font-size: 11.8px; }
-  body.embed-mode .hero-intro { padding: 10px 12px; margin-bottom: 10px; }
-  body.embed-mode .hero-intro h2 { font-size: 15.5px; }
-  body.embed-mode .hero-intro p { font-size: 12px; }
-  body.embed-mode .grid-main { gap: 10px; margin-bottom: 10px; }
-  body.embed-mode .card { padding: 11px; border-radius: 12px; }
+  body.embed-mode header.topbar, body.embed-mode .roadmap-section { display: none !important; }
+  body.embed-mode main.lab-shell { grid-template-columns: 1fr; padding: 10px 12px 18px; max-width: 100%; }
+  body.embed-mode aside.playlist-rail { max-height: 260px; position: static; }
   body.embed-mode #viewer3d { height: clamp(230px, 46vh, 380px); }
   body.embed-mode .pod-audio { display: none !important; }
-  body.embed-mode .audio-card { margin-bottom: 6px; padding: 10px 12px; }
-  body.embed-mode .roadmap-section { display: none !important; }
 </style>
 <!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
 <script>
@@ -296,1300 +408,400 @@
 <script src="../cinema-chrome.js" data-mc-portal="mechanism" defer></script>
 </head>
 <body>
-<header>
+
+<header class="topbar">
   <div class="brand">
-    <span class="pill em">26 / 26 LIVE · ALL 6 ARCHETYPES</span>
-    <h1>Molecular Mechanism Lab</h1>
-    <span class="pill gold" id="hdrMorphBadge">2E2H ↔ 2E2I REAL 13-Å MORPH</span>
+    <h1>⚡ Molecular Mechanism Lab</h1>
+    <span class="pill em" id="labLivePill">Loading Mechanisms…</span>
+    <span class="pill gold" id="hdrMorphBadge">36-FRAME REAL PDB MORPHS</span>
   </div>
-  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-    <a class="back" href="../action-cinema/" style="color:#f0abfc;border-color:rgba(232,121,249,0.5);background:rgba(232,121,249,0.12);">🎥 Action Cinema (Season 1) →</a>
-    <a class="back" href="../">← 140-Model Molecular Cinema</a>
-  </div>
+  <nav class="nav-links" aria-label="Cinema Network Navigation">
+    <a class="nav-btn" href="../action-cinema/">🎬 Action Cinema</a>
+    <a class="nav-btn" href="../powers-of-ten/">🔭 Powers-of-Ten</a>
+    <a class="nav-btn current" href="./">⚡ Mechanism Lab</a>
+    <a class="nav-btn" href="../">🌌 3D Atlas</a>
+    <a class="nav-btn" href="../../../">🏠 Hub</a>
+  </nav>
 </header>
 
-<main>
-  <!-- TOP 6-MECHANISM ARCHETYPE SWITCHER -->
-  <nav class="mech-switcher" id="mechSwitcher" aria-label="Molecular Motion Archetypes"></nav>
+<main class="lab-shell">
+  <!-- LEFT STAGE: Live 3Dmol WebGL + Synced Video/Storyboard + Podcast Player -->
+  <div class="stage-col">
+    <section class="hero-header">
+      <div class="hero-title-col">
+        <div class="hero-kicker" id="mechBadges"></div>
+        <h2 class="hero-title" id="mechTitle">Loading interactive 3D molecular mechanism…</h2>
+        <p class="hero-sub" id="mechDesc"></p>
+      </div>
+      <div class="hero-actions">
+        <a class="tool-btn primary hidden" id="btnActionFilm" href="../action-cinema/">🎬 Watch 1080p Film</a>
+        <a class="tool-btn" id="btnDownloadPse" href="#" target="_blank" rel="noopener">⬇ PyMOL .pse</a>
+      </div>
+    </section>
 
-  <!-- DYNAMIC MECHANISM HEADER -->
-  <section class="hero-intro">
-    <div class="hero-top">
-      <h2 id="mechTitle">Loading mechanism…</h2>
-      <div class="hero-badges" id="mechBadges"></div>
-    </div>
-    <p id="mechDesc"></p>
-  </section>
-
-  <!-- LAYER 1 + LAYER 2 STUDIO GRID -->
-  <section class="grid-main">
-    <!-- LEFT: LIVE ANIMATED 3DMOL WEBGL -->
-    <div class="card">
+    <!-- LAYER 1: LIVE GRAB-AND-SPIN 36-FRAME 3DMOL WEBGL -->
+    <section class="card" aria-label="Live Interactive 3D Molecular Mechanism Viewer">
       <div class="card-head">
         <h3>⚛️ Layer 1: Live Grab-and-Spin Animated 3D Mechanism (36-Frame PDB)</h3>
-        <span class="pill em" id="frameLabel">Frame 1 / 36</span>
-      </div>
-      <div id="viewer3d">
-        <div class="hud-badge" id="hudStatus">Loading 36-frame trajectory…</div>
-      </div>
-      <div class="controls">
-        <button class="btn active" id="btnPlay">⏸ Pause</button>
-        <input type="range" id="frameSlider" min="0" max="35" value="0" />
-        <button class="btn" id="btnSlow">0.5×</button>
-        <button class="btn active" id="btnNorm">1×</button>
-        <button class="btn" id="btnFast">2×</button>
-        <button class="btn" id="btnReset">↺ Reset View</button>
-      </div>
-      <div class="step-strip" id="stepStrip"></div>
-      <div class="legend" id="legendBar"></div>
-    </div>
-
-    <!-- RIGHT: PYMOL AO MECHANISM FILM + 4-STEP STORYBOARD KEYFRAMES -->
-    <div class="card">
-      <div class="card-head">
-        <h3>🎬 Layer 2: Ray-Traced PyMOL AO Film &amp; Storyboard</h3>
-        <a class="btn" id="btnDownloadPse" href="#" target="_blank" rel="noopener">⬇ PyMOL .pse</a>
-      </div>
-      <div class="vid-tabs">
-        <button class="btn active" id="tabFilm">PyMOL AO Film (7.2s · 144f)</button>
-        <button class="btn" id="tabStory">4-Step Storyboard (Click to Sync 3D)</button>
-      </div>
-      <div id="paneFilm">
-        <video class="mech-vid" id="mechVideo" controls autoplay loop muted playsinline></video>
-        <div class="vid-caption" id="filmCaption"></div>
-      </div>
-      <div id="paneStory" class="hidden">
-        <div class="story-grid" id="storyGrid"></div>
-        <div class="vid-caption">
-          Click any ray-traced keyframe above to pause and snap the live 3D WebGL viewer on the left directly to that exact structural transition.
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span class="pill em" id="frameLabel">Frame 1 / 36</span>
+          <button class="tool-btn" id="btnPrevMech" title="Previous Mechanism">← Prev</button>
+          <button class="tool-btn" id="btnNextMech" title="Next Mechanism">Next →</button>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- LAYER 3: LIVE SYNCED PODCAST AUDIO PLAYER -->
-  <section class="card audio-card">
-    <div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-        <span class="pill gold" id="audioEpBadge">🎧 Ep 2228</span>
-        <span class="pill mag" id="audioPeakBadge">Peak Mechanism @ 53:12</span>
+      <div id="viewer3d" aria-label="Interactive 3D molecular trajectory — drag to spin, scroll to zoom">
+        <div class="hud-badge" id="hudStatus">Loading 36-frame trajectory…</div>
       </div>
-      <strong id="audioTitle" style="font-size:15px;">Synced Podcast Deep-Dive</strong>
-      <div class="audio-quote" id="audioQuote"></div>
-    </div>
-    <div class="audio-controls-col">
-      <audio class="pod-audio" id="podAudio" controls preload="none"></audio>
-      <div class="audio-actions">
-        <button class="btn peak" id="btnJumpPeak">▶ Jump to Peak Explanation (53:12)</button>
-        <a class="btn hidden" id="btnOpenCinema" href="../">🌌 Open Full 80 nm Cinema Scene →</a>
-      </div>
-    </div>
-  </section>
 
-  <!-- MASTER 26-MECHANISM AUDITED ROADMAP -->
-  <section class="roadmap-section">
-    <div class="card-head">
-      <h3 style="font-size:18px;">📋 Master Mechanistic Animation Audit — 26 / 26 Live (100% Complete Across All 6 Universal Archetypes)</h3>
-      <span class="pill">Audited Across 878 Whisper Transcripts · 16,710 Motion Cues · 1,604 PDBs</span>
+      <div class="mol-controls">
+        <button class="tool-btn active" id="btnPlay">⏸ Pause</button>
+        <input type="range" id="frameSlider" min="0" max="35" value="0" aria-label="Conformational Frame Slider" />
+        <div class="switch-group" role="group" aria-label="Playback Speed">
+          <button class="seg-btn" id="btnSlow">0.5×</button>
+          <button class="seg-btn active-em" id="btnNorm">1×</button>
+          <button class="seg-btn" id="btnFast">2×</button>
+        </div>
+        <div class="switch-group" role="group" aria-label="3D Render Style">
+          <button class="seg-btn active" id="btnStyleSpheres" title="Space-filling atomic spheres">Spheres</button>
+          <button class="seg-btn" id="btnStyleTrace" title="Translucent backbone + emphasized active ligands">Backbone</button>
+        </div>
+        <button class="tool-btn" id="btnSpin" title="Toggle slow turntable rotation">⟳ Spin</button>
+        <button class="tool-btn" id="btnReset" title="Reset 3D camera">↺ Reset</button>
+      </div>
+
+      <div class="step-strip" id="stepStrip"></div>
+      <div class="legend-bar" id="legendBar"></div>
+    </section>
+
+    <!-- LAYER 2 + LAYER 3 COMPANION GRID -->
+    <section class="companion-grid">
+      <div class="card">
+        <div class="card-head">
+          <h3>🎬 Layer 2: Mechanism Film &amp; 4-Step Storyboard</h3>
+          <div class="switch-group" role="group" aria-label="Media View">
+            <button class="seg-btn active" id="tabFilm">Film</button>
+            <button class="seg-btn" id="tabStory">4-Step Snap</button>
+          </div>
+        </div>
+        <div id="filmModeRow" style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
+          <div class="switch-group" id="vidCutSwitch" role="group" aria-label="Video Track">
+            <button class="seg-btn active" id="btnVidPrimary">🔬 HUD / AO Film</button>
+            <button class="seg-btn" id="btnVidClean">🎬 Clean</button>
+            <button class="seg-btn" id="btnVidVo">🗣️ Doc VO</button>
+          </div>
+        </div>
+        <div id="paneFilm">
+          <video class="mech-vid" id="mechVideo" controls playsinline preload="metadata"></video>
+          <div class="vid-caption" id="filmCaption"></div>
+        </div>
+        <div id="paneStory" class="hidden">
+          <div class="story-grid" id="storyGrid"></div>
+          <div class="vid-caption">
+            Click any conformational step card above to pause and snap the live 3D WebGL viewer directly to that transition frame.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>🎧 Layer 3: Synced Deep-Dive Podcast</h3>
+          <span class="pill gold" id="audioEpBadge">Episode</span>
+        </div>
+        <div class="podcast-box">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+            <span class="pill mag" id="audioPeakBadge">Peak Mechanism</span>
+          </div>
+          <div class="audio-title" id="audioTitle">Synced Podcast Deep-Dive</div>
+          <div class="audio-quote" id="audioQuote"></div>
+          <audio class="pod-audio" id="podAudio" controls preload="none"></audio>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button class="tool-btn peak" id="btnJumpPeak">▶ Jump to Peak Explanation</button>
+            <a class="tool-btn hidden" id="btnOpenCinema" href="../">🌌 80 nm Scene →</a>
+          </div>
+        </div>
+        <div style="font-size:0.7rem; color:var(--muted); margin-top:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">Experimental RCSB PDB Structures</div>
+        <div class="pdb-chips" id="pdbChips"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- RIGHT STICKY SIDE PLAYLIST RAIL: Click Any of 80+ Mechanisms & Inspect Instantly Beside You -->
+  <aside class="playlist-rail" aria-label="Interactive Molecular Mechanisms Playlist">
+    <div class="rail-head">
+      <h2 id="railHeading">All Mechanisms</h2>
+      <span class="pill em" id="railCount">0 live</span>
     </div>
-    <div class="roadmap-grid" id="roadmapGrid"></div>
-  </section>
+    <div class="rail-tabs" id="seasonTabs" role="tablist" aria-label="Filter by Season"></div>
+    <div class="arch-filter-row" id="archFilters" role="group" aria-label="Filter by Motion Archetype"></div>
+    <input class="rail-search" id="railSearch" type="search" placeholder="🔍 Search protein, drug, PDB ID, or Ep #…" aria-label="Search mechanisms" />
+    <div class="mech-strip" id="mechStrip"></div>
+  </aside>
 </main>
 
+<!-- COMPLETE ARCHETYPE INDEX ACROSS ALL LIVE MECHANISMS -->
+<section class="roadmap-section">
+  <div class="card-head">
+    <h3 id="roadmapTitle" style="font-size:1.05rem;">📋 Complete Molecular Mechanism Index Across All 6 Universal Motion Archetypes</h3>
+    <span class="pill" id="roadmapPill">Real RCSB PDB Kabsch-Aligned 36-Frame Morphs</span>
+  </div>
+  <div class="roadmap-grid" id="roadmapGrid"></div>
+</section>
+
 <script>
-const REL_BASE = "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-pdb-cinema-mechanisms/";
 const MECH_URL_PARAMS = new URLSearchParams(window.location.search);
 const MECH_EMBED_MODE = MECH_URL_PARAMS.get("embed") === "1";
-if (MECH_EMBED_MODE) {
-  document.body.classList.add("embed-mode");
-}
+if (MECH_EMBED_MODE) document.body.classList.add("embed-mode");
 
 function notifyMechHost(payload) {
   if (!MECH_EMBED_MODE || !payload) return;
-  try {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage(payload, "*");
-    }
-  } catch (e) {}
-  try {
-    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) {
-      window.webkit.messageHandlers.resonanceBridge.postMessage(payload);
-    }
-  } catch (e) {}
+  try { if (window.parent && window.parent !== window) window.parent.postMessage(payload, "*"); } catch (e) {}
+  try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) window.webkit.messageHandlers.resonanceBridge.postMessage(payload); } catch (e) {}
 }
 
-const MECHANISMS = [
-  {
-    id: "pol2_rna_sliding",
-    num: 1,
-    archetype: "Archetype 1 · Helical Translocation",
-    shortName: "RNA Pol II mRNA Slide",
-    pdbs: "2E2H ↔ 2E2I",
-    morphBadge: "2E2H ↔ 2E2I · 13.02-Å TRIGGER LOOP",
-    title: "RNA Polymerase II Transcription: Real 13-Å Trigger-Loop Swing & Helical mRNA Sliding",
-    desc: "Built on Roger Kornberg's transcribing Pol II structures (PDB 2E2H closed trigger loop + GTP ↔ PDB 2E2I open trigger loop): incoming NTP rises up the secondary funnel, the magenta Trigger Loop snaps closed by 13.02 Å, Mg²⁺ catalysis fires, and the crimson Bridge Helix ratchets the golden mRNA ribbon forward out the exit channel.",
-    pdbUrl: "../models/proto_pol2_rna_sliding_36f.pdb",
-    mp4: REL_BASE + "proto_pol2_rna_sliding_pymol_ao.mp4",
-    pse: REL_BASE + "proto_pol2_rna_sliding_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Atomic Rig (100% Real PDB Coordinates):</strong> 144 ray-traced frames showing 3 consecutive nucleotides entering the secondary pore, clamping under the 13.02-Å magenta Trigger Loop (Kabsch-aligned <code>2E2H ↔ 2E2I</code> morph), flashing at Mg²⁺ A/B, and sliding nascent mRNA cleanly out the exit pore.",
-    zoom: 1.12,
-    ep: 2228,
-    epTitle: "Ep 2228 · RNA Polymerase Transcription & Rifampicin Exit-Channel Block (73.0 min)",
-    peakSec: 3192,
-    peakMmss: "53:12",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2228_EXT_HP_240_The_Ammonia_Tube_That_Needed_Ice_the_Gut_Restricted_Rifamycin_and_the_Hy.m4a",
-    quote: "“...newly minted RNA strand is supposed to leave the polymerase machine to go out into the cell. Suspended right across this pathway, wedged into the walls of the tunnel, is the rifamycin molecule...”",
-    cinemaSlug: null,
-    steps: [
-      { range: [0, 10], jump: 3, label: "Step 1 · NTP Entry", sub: "Emerald GTP rises up funnel", img: REL_BASE + "proto_pol2_step1_ntp_funnel_entry.png", cap: "Open 2E2I Trigger Loop; GTP ascends secondary pore." },
-      { range: [11, 20], jump: 15, label: "Step 2 · 13-Å Snap", sub: "Trigger Loop swings closed", img: REL_BASE + "proto_pol2_step2_trigger_loop_13a_snap.png", cap: "Real 2E2H closure clamps GTP; Mg²⁺ A/B flash." },
-      { range: [21, 28], jump: 24, label: "Step 3 · Bridge Push", sub: "Mg²⁺ bond + helix ratchet", img: REL_BASE + "proto_pol2_step3_bridge_helix_push.png", cap: "Phosphodiester bond forms; crimson helix flexes." },
-      { range: [29, 35], jump: 32, label: "Step 4 · mRNA Slide", sub: "RNA & DNA step +1 base", img: REL_BASE + "proto_pol2_step4_mrna_exit_slide.png", cap: "PPi ejects down pore; mRNA + DNA step +1 base." }
-    ],
-    legend: [
-      ["#2563eb", "Rpb1 Cutaway Cradle"], ["#0f766e", "Rpb2 Back Wall"], ["#f43f5e", "Bridge Helix Piston"],
-      ["#e879f9", "13-Å Trigger Loop"], ["#38bdf8", "Unzipping DNA Duplex"], ["#f59e0b", "Sliding Nascent mRNA"], ["#34d399", "Incoming NTP / Mg²⁺"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#0f766e", scale: 1.55}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 2.00}});
-      v.setStyle({chain: "C"}, {sphere: {color: "#38bdf8", scale: 2.10}});
-      v.setStyle({chain: "H"}, {sphere: {color: "#2dd4bf", scale: 1.95}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.45}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.95}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#fef08a", scale: 2.45}});
-    }
-  },
-  {
-    id: "atp_synthase_rotary",
-    num: 2,
-    archetype: "Archetype 2 · Rotary Motor",
-    shortName: "F₁F₀-ATP Synthase",
-    pdbs: "5ARA · 6TT7",
-    morphBadge: "5ARA CUTAWAY · 120°/360° ROTOR",
-    title: "Mitochondrial F₁F₀-ATP Synthase Rotary Turbine: H⁺ Proton Flow, c-Ring Torque & γ-Stalk Crank",
-    desc: "Built directly on bovine mitochondrial F₁F₀-ATP synthase (PDB 5ARA / 5ARE / 5ARI / 6TT7) with one front α/β pair cut away to expose the electric-magenta asymmetric γ-stalk camshaft: H⁺ protons descend the stator half-channel, spin the crimson/amber c-ring rotor 120° per ATP step, pulse the teal β catalytic chambers Open → Loose → Tight, and eject golden ATP.",
-    pdbUrl: "../models/proto_atp_synthase_rotary_36f.pdb",
-    mp4: REL_BASE + "proto_atp_synthase_rotary_pymol_ao.mp4",
-    pse: REL_BASE + "proto_atp_synthase_rotary_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Rotary Turbine Rig (360° Full 3-ATP Turn):</strong> 144 ray-traced frames showing emerald H⁺ ions traversing the a-subunit stator half-channel to drive the crimson/amber c-ring + electric-magenta γ camshaft inside the cutaway α₃β₃ catalytic hexamer.",
-    zoom: 1.05,
-    ep: 3748,
-    epTitle: "Ep 3748 · Bedaquiline (Sirturo) & Mitochondrial/Mycobacterial ATP Synthase Lock (62.1 min)",
-    peakSec: 1537,
-    peakMmss: "25:37",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep3748_TRL_125_Bedaquiline_Sirturo_STREAM_Stage_2_NCT02409290_ATP_Synthase_Lock.m4a",
-    quote: "“...on chain nine of the rotor, the GLU-65 residue is locked at 2.04 angstroms... jamming the rotary turbine of ATP synthase dead in its tracks...”",
-    cinemaSlug: "ep3748",
-    steps: [
-      { range: [0, 8], jump: 2, label: "Step 1 · H⁺ Entry", sub: "Protons enter stator half-channel", img: REL_BASE + "proto_atp_synthase_rotary_step1_h_proton_entry.png", cap: "Emerald H⁺ protons enter from intermembrane space into stator." },
-      { range: [9, 17], jump: 11, label: "Step 2 · c-Ring Spin", sub: "120° rotary torque in bilayer", img: REL_BASE + "proto_atp_synthase_rotary_step2_cring_120_rotation.png", cap: "Protonated c-ring rotates smoothly inside inner mitochondrial membrane." },
-      { range: [18, 26], jump: 22, label: "Step 3 · γ Cam Crank", sub: "β chambers cycle O→L→T", img: REL_BASE + "proto_atp_synthase_rotary_step3_gamma_cam_crank.png", cap: "Asymmetric magenta γ-stalk wedges the cutaway teal β-subunits." },
-      { range: [27, 35], jump: 31, label: "Step 4 · ATP Eject", sub: "Glowing ATP leaves catalytic cleft", img: REL_BASE + "proto_atp_synthase_rotary_step4_atp_release.png", cap: "Conformational Open shift releases synthesized golden ATP into matrix." }
-    ],
-    legend: [
-      ["#f43f5e", "Spinning c-Ring Rotor"], ["#e879f9", "Rotating γ Camshaft"], ["#06b6d4", "Pulsing β Catalytic Chambers"],
-      ["#1e40af", "α Dome Cutaway"], ["#4f46e5", "Peripheral Stator & OSCP"], ["#34d399", "H⁺ Proton Stream"], ["#facc15", "Ejecting ATP"], ["#d97706", "Inner Mito Bilayer"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#06b6d4", scale: 1.65}});
-      v.setStyle({chain: "C"}, {sphere: {color: "#4f46e5", scale: 1.45}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.75}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.90}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.95}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.40}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
-    }
-  },
-  {
-    id: "cftr_atp_gate",
-    num: 3,
-    archetype: "Archetype 3 · Alternating-Access Gate",
-    shortName: "CFTR Cl⁻ Channel",
-    pdbs: "5UAK ↔ 6MSM + 8EIQ",
-    morphBadge: "5UAK ↔ 6MSM · 16.7-Å NBD CLAMP",
-    title: "CFTR Chloride Channel: Real 16.7-Å NBD1/NBD2 ATP Dimerization, Cl⁻ Surge & Ivacaftor Wedge",
-    desc: "Kabsch-aligned real conformational morph across 1,130 shared residues between dephosphorylated closed CFTR (PDB 5UAK) and ATP-bound open CFTR (PDB 6MSM) plus experimental Ivacaftor potentiator (PDB 8EIQ VX7): two golden ATP molecules clamp violet NBD2 and amber NBD1 shut by 16.7 Å, opening the transmembrane Cl⁻ pore while magenta Ivacaftor wedges the front TM8 hinge open.",
-    pdbUrl: "../models/proto_cftr_atp_gate_36f.pdb",
-    mp4: REL_BASE + "proto_cftr_atp_gate_pymol_ao.mp4",
-    pse: REL_BASE + "proto_cftr_atp_gate_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Real Two-State CFTR Morph (5UAK ↔ 6MSM + 8EIQ):</strong> Watch the cytosolic NBD1/NBD2 jaws clamp shut around dual ATPs, unleash emerald Cl⁻ ions straight up the cutaway pore, and lock open under the real 8EIQ front-TM8 Ivacaftor wedge.",
-    zoom: 1.08,
-    ep: 2671,
-    epTitle: "Ep 2671 · When the Folding Clock Breaks: Cystic Fibrosis CFTR Classes I–V & Ivacaftor (91.7 min)",
-    peakSec: 2007,
-    peakMmss: "33:27",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2671_CHAN_11_When_the_Folding_Clock_Breaks_Cystic_Fibrosis_CFTR_Classes_I_V.m4a",
-    quote: "“...about 50% of the normal number of CFTR channels is plenty to keep your lungs and pancreas perfectly healthy... and Ivacaftor wedges right into the TM8 hinge to hold the chloride gate open...”",
-    cinemaSlug: "showcase_cftr_airway_80nm",
-    steps: [
-      { range: [0, 8], jump: 3, label: "Step 1 · Closed 5UAK", sub: "Cytosolic NBDs splayed open", img: REL_BASE + "proto_cftr_atp_gate_step1_closed_5uak_nbds.png", cap: "Inward-facing 5UAK conformation with NBD1/NBD2 separated and pore sealed." },
-      { range: [9, 16], jump: 13, label: "Step 2 · ATP Clamp", sub: "16.7-Å NBD1/NBD2 dimerization", img: REL_BASE + "proto_cftr_atp_gate_step2_atp_nbd_dimerization.png", cap: "Dual golden ATPs sandwich NBD1 and NBD2 tightly together." },
-      { range: [17, 25], jump: 20, label: "Step 3 · Cl⁻ Surge", sub: "Open 6MSM transmembrane pore", img: REL_BASE + "proto_cftr_atp_gate_step3_open_6msm_cl_surge.png", cap: "TMD1/TMD2 swing into 6MSM conducting state; emerald Cl⁻ pours upward." },
-      { range: [26, 35], jump: 27, label: "Step 4 · Ivacaftor Lock", sub: "8EIQ VX7 props TM8 hinge", img: REL_BASE + "proto_cftr_atp_gate_step4_ivacaftor_vx7_lock.png", cap: "Magenta Ivacaftor (VX7) docks into real 8EIQ front TM8 pocket to stabilize open gate." }
-    ],
-    legend: [
-      ["#2563eb", "TMD1 Pore Domain"], ["#0d9488", "TMD2 Pore Domain"], ["#f59e0b", "NBD1 ATP Jaw"],
-      ["#a855f7", "NBD2 ATP Jaw"], ["#f43ff0", "Ivacaftor (8EIQ VX7)"], ["#facc15", "ATP Sandwich Pair"], ["#34d399", "Cl⁻ Ion Surge"], ["#d97706", "Airway Bilayer"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#2563eb", scale: 1.55}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#0d9488", scale: 1.55}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.65}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.65}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43ff0", scale: 3.45}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.85}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.15}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
-    }
-  },
-  {
-    id: "snare_vesicle_fusion",
-    num: 4,
-    archetype: "Archetype 4 · Membrane Zipper",
-    shortName: "SNARE Vesicle Fusion",
-    pdbs: "5CCG + 1SFC",
-    morphBadge: "5CCG + 1SFC · 28-kBT ZIPPER",
-    title: "SNARE 4-Helix Zipper & Dual-Membrane Synaptic Vesicle Fusion: Ca²⁺ Trigger to Quanta Release",
-    desc: "Built on the tripartite Synaptotagmin-1–SNARE complex (PDB 5CCG / 1SFC) mirrored around a central synaptic fusion pore between a curved upper synaptic vesicle bilayer and lower plasma membrane: Ca²⁺ sparks strike violet Synaptotagmin C2 domains, unleashing the 28-kBT coiled-coil zipper that drags both bilayers together and bursts emerald neurotransmitter quanta into the cleft.",
-    pdbUrl: "../models/proto_snare_vesicle_fusion_36f.pdb",
-    mp4: REL_BASE + "proto_snare_vesicle_fusion_pymol_ao.mp4",
-    pse: REL_BASE + "proto_snare_vesicle_fusion_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Dual-Membrane Fusion Rig (5CCG + 1SFC):</strong> Watch golden VAMP2 v-SNAREs zip tightly down onto crimson Syntaxin-1A + blue/teal SNAP-25, pulling the curved vesicle dome onto the plasma membrane to open a wide central fusion pore.",
-    zoom: 1.06,
-    ep: 1584,
-    epTitle: "Ep 1584 · One Angstrom #04: SNARE Four-Helix Zipper & Synaptic Vesicle Fusion (50.9 min)",
-    peakSec: 1708,
-    peakMmss: "28:28",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Shoulders_One_Angstrom_04_SNARE_Four_Helix_Zipper_1SFC_5CCG.m4a",
-    quote: "“...stops short of fusion. In this half-zippered state, it stores about 28 kBT of remaining potential energy. It acts like a coiled spring waiting for the final signal — calcium rushing into the cell...”",
-    cinemaSlug: "showcase_snare_vesicle_fusion_80nm",
-    steps: [
-      { range: [0, 8], jump: 2, label: "Step 1 · Half-Zippered", sub: "28-kBT spring primed & splayed", img: REL_BASE + "proto_snare_vesicle_fusion_step1_half_zippered_primed.png", cap: "Golden VAMP2 helices splay up toward the curved docked synaptic vesicle." },
-      { range: [9, 16], jump: 9, label: "Step 2 · Ca²⁺ Trigger", sub: "Sparks strike Synaptotagmin C2", img: REL_BASE + "proto_snare_vesicle_fusion_step2_ca2_synaptotagmin_trigger.png", cap: "Action-potential Ca²⁺ binds violet Synaptotagmin-1 C2A/C2B domains." },
-      { range: [17, 25], jump: 19, label: "Step 3 · Full Zipper", sub: "4-helix bundle drags bilayers", img: REL_BASE + "proto_snare_vesicle_fusion_step3_28kbt_full_zipper_pull.png", cap: "C-terminal zippering pulls the upper vesicle dome 40 Å onto plasma membrane." },
-      { range: [26, 35], jump: 28, label: "Step 4 · Fusion Pore", sub: "Neurotransmitter quanta erupt", img: REL_BASE + "proto_snare_vesicle_fusion_step4_fusion_pore_quanta.png", cap: "Central lipid pore pops open; emerald neurotransmitter quanta flood the cleft." }
-    ],
-    legend: [
-      ["#f59e0b", "VAMP2 (v-SNARE)"], ["#f43f5e", "Syntaxin-1A (t-SNARE)"], ["#38bdf8", "SNAP-25 N-Helix"],
-      ["#14b8a6", "SNAP-25 C-Helix"], ["#a855f7", "Synaptotagmin-1 C2A/B"], ["#facc15", "Ca²⁺ Trigger Sparks"], ["#34d399", "Neurotransmitter Quanta"], ["#d97706", "Vesicle + PM Bilayers"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.95}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
-      v.setStyle({chain: "A"}, {sphere: {color: "#38bdf8", scale: 1.85}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.85}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.65}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.10}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.95}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.45}});
-    }
-  },
-  {
-    id: "nav_inactivation_latch",
-    num: 5,
-    archetype: "Archetype 5 · Voltage-Sensor Latch",
-    shortName: "Nav1.6 IFM Latch",
-    pdbs: "8FHD · 6KZO · 6KZP",
-    morphBadge: "8FHD · S4 +10.5-Å & IFM LATCH",
-    title: "Armstrong–Bezanilla Nav1.6 Voltage-Sensor S4 Ratchet & Fast-Inactivation IFM Hinged Lid",
-    desc: "Built on human Nav1.6 (PDB 8FHD, with exact III–IV linker IFM motif at residues 1479–1481) inside a cutaway axonal membrane: depolarization ratchets the glowing yellow Arg/Lys gating charges along the magenta S4 helices upward by +10.5 Å, dilating the teal S6 gate for a blazing cyan Na⁺ action-potential spike before the golden IFM hinged lid swings shut to terminate conduction.",
-    pdbUrl: "../models/proto_nav_inactivation_latch_36f.pdb",
-    mp4: REL_BASE + "proto_nav_inactivation_latch_pymol_ao.mp4",
-    pse: REL_BASE + "proto_nav_inactivation_latch_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Action-Potential Gating Rig (8FHD):</strong> Watch all 23 real S4 Arg/Lys positive gating charges (bright yellow) ratchet upward across the bilayer, triggering the Na⁺ inward spike until the amber IFM latch slams into its 8FHD pocket.",
-    zoom: 1.10,
-    ep: 1593,
-    epTitle: "Ep 1593 · One Angstrom #12: Resurgent Spikes, Window Currents & Nav1.6 IFM Latch (44.1 min)",
-    peakSec: 579,
-    peakMmss: "09:39",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Shoulders_One_Angstrom_12_Resurgent_Spikes_Window_Currents_NaV1_6_8FHD_CaV3_1_6KZP.m4a",
-    quote: "“...because this little loop of protein was tethered at both ends to the main channel body, rather than just dangling freely, Catterall refined the ball-and-chain idea into the hinged-lid metaphor — the IFM latch...”",
-    cinemaSlug: null,
-    steps: [
-      { range: [0, 7], jump: 3, label: "Step 1 · Resting (-70 mV)", sub: "S4 Arg down · pore closed", img: REL_BASE + "proto_nav_inactivation_latch_step1_resting_s4_down.png", cap: "At resting potential, S4 Arg charges sit inward and Na⁺ waits outside." },
-      { range: [8, 15], jump: 12, label: "Step 2 · S4 Ratchet", sub: "+10.5-Å Arg/Lys upward thrust", img: REL_BASE + "proto_nav_inactivation_latch_step2_s4_upward_ratchet.png", cap: "Membrane depolarization pulls yellow S4 Arg/Lys charges upward." },
-      { range: [16, 23], jump: 19, label: "Step 3 · Na⁺ Spike", sub: "S6 dilates · action potential", img: REL_BASE + "proto_nav_inactivation_latch_step3_open_na_spike.png", cap: "Teal S6 inner gate opens; cyan Na⁺ ions plunge straight into the axon." },
-      { range: [24, 35], jump: 29, label: "Step 4 · IFM Latch", sub: "Res 1479–1481 plugs inner gate", img: REL_BASE + "proto_nav_inactivation_latch_step4_ifm_latch_inactivation.png", cap: "Golden III–IV IFM hinged lid snaps upward, halting Na⁺ influx cleanly." }
-    ],
-    legend: [
-      ["#1e40af", "Nav1.6 Pore Scaffold"], ["#e879f9", "S4 Voltage Sensors"], ["#fde047", "S4 Arg/Lys (+) Charges"],
-      ["#14b8a6", "S6 Activation Gate"], ["#f59e0b", "IFM Latch (1479–1481)"], ["#38bdf8", "Na⁺ Action-Potential Surge"], ["#d97706", "Axon Membrane"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.75}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.85}});
-      v.setStyle({chain: "E", resn: ["ARG", "LYS"]}, {sphere: {color: "#fde047", scale: 2.35}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.25}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#38bdf8", scale: 2.95}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
-    }
-  },
-  {
-    id: "groel_anfinsen_cage",
-    num: 6,
-    archetype: "Archetype 6 · Allosteric Folding Cage",
-    shortName: "GroEL–GroES Cage",
-    pdbs: "1OEL ↔ 1AON",
-    morphBadge: "1OEL ↔ 1AON · 45.5-Å EXPANSION",
-    title: "GroEL–GroES Two-Stroke Anfinsen Folding Cage: Real 45.5-Å Apical Expansion & Hydrophilic Flip",
-    desc: "Kabsch-aligned real 45.5-Å apical-domain morph between apo GroEL (PDB 1OEL) and the ATP/GroES-capped bullet complex (PDB 1AON) with 2 front subunits sliced open like a cathedral cutaway: crimson hydrophobic walls capture a tangled unfolded client polypeptide, equatorial ATP binding expands the cis-ring and flips the inner lining hydrophilic sky-blue under the amber GroES dome, letting the native emerald protein fold and eject cleanly.",
-    pdbUrl: "../models/proto_groel_anfinsen_cage_36f.pdb",
-    mp4: REL_BASE + "proto_groel_anfinsen_cage_pymol_ao.mp4",
-    pse: REL_BASE + "proto_groel_anfinsen_cage_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Cathedral-Cutaway Chaperonin Rig (1OEL ↔ 1AON):</strong> Watch real 45.5-Å apical elevation + hydrophobic-rose to hydrophilic-cyan wall reversal inside the sealed amber GroES Anfinsen sanctuary.",
-    zoom: 1.06,
-    ep: 4318,
-    epTitle: "Ep 4318 · Protein Folding Funnel Debate (Wolynes vs Foldons) & GroEL–GroES Cage (43.5 min)",
-    peakSec: 1433,
-    peakMmss: "23:53",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep4318_THYD_134_Paired_Debate_Protein_Folding_Funnel_Wolynes_vs_Discrete_Foldo.m4a",
-    quote: "“...all this machine does is mechanically stretch the tangled protein, throw it into this safe, watery isolation chamber, cap the lid and say, okay, try falling down your funnel again without any other molecules bumping into you...”",
-    cinemaSlug: "showcase_groel_hsp70_hsp90_chaperones_80nm",
-    steps: [
-      { range: [0, 7], jump: 4, label: "Step 1 · Apo Capture", sub: "Sticky hydrophobic 1OEL rim", img: REL_BASE + "proto_groel_anfinsen_cage_step1_apo_1oel_unfolded_capture.png", cap: "Crimson hydrophobic apo 1OEL apical ring traps tangled orange polypeptide." },
-      { range: [8, 16], jump: 13, label: "Step 2 · 45.5-Å Expand", sub: "ATP drives 1OEL → 1AON lift", img: REL_BASE + "proto_groel_anfinsen_cage_step2_atp_45a_expansion.png", cap: "Equatorial ATP binding elevates apical walls 45.5 Å; amber GroES descends." },
-      { range: [17, 26], jump: 24, label: "Step 3 · Anfinsen Fold", sub: "GroES caps hydrophilic sanctuary", img: REL_BASE + "proto_groel_anfinsen_cage_step3_groes_cap_hydrophilic_fold.png", cap: "Sky-blue hydrophilic chamber seals shut; client collapses to native emerald fold." },
-      { range: [27, 35], jump: 32, label: "Step 4 · Native Release", sub: "GroES lifts · folded protein exits", img: REL_BASE + "proto_groel_anfinsen_cage_step4_groes_lift_native_release.png", cap: "Trans-ring ATP allostery pops off GroES, ejecting the compact folded protein." }
-    ],
-    legend: [
-      ["#f43f5e", "Apo Hydrophobic Apical Rim"], ["#38bdf8", "Expanded Hydrophilic Wall"], ["#0f766e", "Trans-Ring Chamber"],
-      ["#f59e0b", "7-Subunit GroES Cap"], ["#fb923c", "Unfolded Polypeptide"], ["#34d399", "Folded Native Protein"], ["#facc15", "Equatorial ATPs"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#38bdf8", scale: 1.75}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.75}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#0f766e", scale: 1.70}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.70}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#fb923c", scale: 2.35}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.55}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.10}});
-    }
-  },
-  {
-    id: "crispr_base_editor",
-    num: 7,
-    archetype: "Archetype 1 · Helical Editing",
-    shortName: "CRISPR ABE8e Editor",
-    pdbs: "6VPC · 8WUT",
-    morphBadge: "6VPC ABE8e · R-LOOP FLIP & Zn²⁺ A→G",
-    title: "CRISPR-Cas9 ABE8e Base Editor: R-Loop ssDNA Unzip, TadA-8e Capture & Zn²⁺ A→G Deamination",
-    desc: "Built directly on the cryo-EM structure of the Cas9–TadA-8e adenine base editor (PDB 6VPC) with a cutaway front catalytic pocket: cyan sgRNA hybridizes the target DNA strand, unzipping the amber non-target ssDNA R-loop so the electric-magenta/violet TadA-8e homodimer swings in, flips the crimson target Adenine (8AZ) directly over its golden catalytic Zn²⁺ ion, and converts it cleanly into emerald Inosine (G-edit) without a double-strand break.",
-    pdbUrl: "../models/proto_crispr_base_editor_36f.pdb",
-    mp4: REL_BASE + "proto_crispr_base_editor_pymol_ao.mp4",
-    pse: REL_BASE + "proto_crispr_base_editor_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Catalytic Base-Editing Rig (PDB 6VPC):</strong> 144 ray-traced frames showing R-loop DNA unwinding, TadA-8e homodimer docking onto the exposed ssDNA loop, and catalytic Zn²⁺-mediated hydrolytic deamination flipping crimson Adenine into emerald Inosine (A→G).",
-    zoom: 0.94,
-    ep: 2687,
-    epTitle: "Ep 2687 · One Angstrom Inside the Base Editor: ABE8e, CBE, DddA & Split Inteins (61.5 min)",
-    peakSec: 1093,
-    peakMmss: "18:13",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2687_CHAN_21_One_ngstr_m_Inside_the_Base_Editor_ABE8e_CBE_DddA_Split_Intein.m4a",
-    quote: "“...that conceptual leap was the stroke of genius from David Liu's lab at Harvard, spearheaded by Alexis Komor and Nicole Gaudelli — hydrolytic deamination instead of molecular scissors...”",
-    cinemaSlug: "showcase_base_prime_editing_arena_80nm",
-    steps: [
-      { range: [0, 8], jump: 2, label: "Step 1 · R-Loop Unzip", sub: "sgRNA hybridizes · ssDNA opens", img: REL_BASE + "proto_crispr_base_editor_step1_rloop_dna_unzip.png", cap: "Cas9 REC/NUC lobes pry open the amber non-target ssDNA R-loop." },
-      { range: [9, 18], jump: 12, label: "Step 2 · TadA-8e Dock", sub: "Deaminase dimer grabs ssDNA", img: REL_BASE + "proto_crispr_base_editor_step2_tada8e_ssdna_capture.png", cap: "Electric-magenta/violet TadA-8e swings down onto the exposed ssDNA bulge." },
-      { range: [19, 27], jump: 23, label: "Step 3 · Zn²⁺ A→G", sub: "Adenine flips & deaminates", img: REL_BASE + "proto_crispr_base_editor_step3_zn2_a_to_g_deamination.png", cap: "Catalytic golden Zn²⁺ converts crimson Adenine (8AZ) to emerald Inosine." },
-      { range: [28, 35], jump: 32, label: "Step 4 · Duplex Reset", sub: "Edited base re-anneals intact", img: REL_BASE + "proto_crispr_base_editor_step4_edited_duplex_release.png", cap: "TadA-8e releases; DNA re-zips cleanly carrying the emerald A→G base edit." }
-    ],
-    legend: [
-      ["#1e40af", "Cas9 NUC Cutaway"], ["#0f766e", "Cas9 REC Lobe"], ["#e879f9", "TadA-8e Monomer 1"],
-      ["#a855f7", "TadA-8e Monomer 2"], ["#22d3ee", "sgRNA Guide"], ["#38bdf8", "Target DNA"], ["#f59e0b", "Non-Target ssDNA"], ["#f43f5e", "Target Adenine (8AZ)"], ["#34d399", "Edited Inosine (G)"], ["#facc15", "Catalytic Zn²⁺"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#0f766e", scale: 1.55}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.75}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#a855f7", scale: 1.75}});
-      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 2.15}});
-      v.setStyle({chain: "H"}, {sphere: {color: "#38bdf8", scale: 2.10}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.25}});
-      v.setStyle({resn: "ADE"}, {sphere: {color: "#f43f5e", scale: 3.40}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.50}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.10}});
-    }
-  },
-  {
-    id: "serca_ca_pump",
-    num: 8,
-    archetype: "Archetype 2 · Clamshell Motor",
-    shortName: "SERCA1a Ca²⁺ Pump",
-    pdbs: "1SU4 ↔ 2C8K",
-    morphBadge: "1SU4 ↔ 2C8K · REAL 79.0-Å CLAMSHELL",
-    title: "Toyoshima SERCA1a Ca²⁺-ATPase: Real 79.0-Å E1→E2 Clamshell Stroke & Active SR Ca²⁺ Pumping",
-    desc: "Kabsch-aligned real 994-residue two-state conformational morph between Toyoshima's open E1·2Ca²⁺ structure (PDB 1SU4) and compact phosphorylated E2 structure (PDB 2C8K, M7–M10 anchor RMSD 1.84 Å, max domain sweep 79.0 Å): golden ATP snaps the amber N-domain jaw onto the cyan P-domain while the magenta A-domain rotates 110°, pumping two emerald Ca²⁺ ions through the cutaway TM pore against a 10,000-fold SR gradient.",
-    pdbUrl: "../models/proto_serca_ca_pump_36f.pdb",
-    mp4: REL_BASE + "proto_serca_ca_pump_pymol_ao.mp4",
-    pse: REL_BASE + "proto_serca_ca_pump_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Real 79-Å Clamshell Pump (1SU4 ↔ 2C8K):</strong> Watch all 3 cytosolic actuator/nucleotide/phosphorylation domains collapse in real atomic coordinates to drive two emerald Ca²⁺ ions down into the sarcoplasmic reticulum lumen.",
-    zoom: 1.06,
-    ep: 4087,
-    epTitle: "Ep 4087 · Ebashi & Toyoshima: Troponin, SERCA (1SU4/2C8K) & RyR1 Calcium Cycle (63.8 min)",
-    peakSec: 769,
-    peakMmss: "12:49",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep4087_SOG_151_Ebashi_Toyoshima_Troponin_SERCA_1SU4_2C8K_RyR1_5T15.m4a",
-    quote: "“...sealed microscopic membrane vesicles from the sarcoplasmic reticulum — the moment you added ATP to the fluid, SERCA pumped calcium right across the membrane...”",
-    cinemaSlug: "ep4087",
-    steps: [
-      { range: [0, 8], jump: 3, label: "Step 1 · Open E1", sub: "2× Ca²⁺ enter high-affinity sites", img: REL_BASE + "proto_serca_ca_pump_step1_e1_open_ca2_bind.png", cap: "Open 1SU4 cytosolic jaws welcome 2 emerald Ca²⁺ ions from cytoplasm." },
-      { range: [9, 19], jump: 12, label: "Step 2 · ATP Clamp", sub: "N-domain swings onto P-domain", img: REL_BASE + "proto_serca_ca_pump_step2_atp_n_p_clamp.png", cap: "Golden ATP bridges the amber N-domain jaw onto cyan Asp351 P-domain." },
-      { range: [20, 29], jump: 21, label: "Step 3 · 79-Å Stroke", sub: "A-domain 110° rotation to E2", img: REL_BASE + "proto_serca_ca_pump_step3_79a_e2_power_stroke.png", cap: "Real 79.0-Å 1SU4→2C8K clamshell collapse crushes TM Ca²⁺ affinity." },
-      { range: [30, 35], jump: 29, label: "Step 4 · SR Release", sub: "Ca²⁺ ejects into SR lumen", img: REL_BASE + "proto_serca_ca_pump_step4_sr_lumenal_ca2_release.png", cap: "Lumenal TM gate opens, ejecting both emerald Ca²⁺ ions into the SR." }
-    ],
-    legend: [
-      ["#1d4ed8", "TM1–10 Bilayer Pore"], ["#06b6d4", "P-Domain (Asp351)"], ["#f59e0b", "N-Domain ATP Jaw"],
-      ["#e879f9", "A-Domain 110° Actuator"], ["#34d399", "2× Pumped Ca²⁺"], ["#facc15", "Bridging ATP"], ["#d97706", "SR Membrane Bilayer"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.55}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#06b6d4", scale: 1.65}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.75}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.75}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.10}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.30}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
-    }
-  },
-  {
-    id: "sert_ssri_rocking",
-    num: 9,
-    archetype: "Archetype 3 · Rocking Bundle",
-    shortName: "SERT & SSRI Wedge",
-    pdbs: "5I6X ↔ 6DZZ",
-    morphBadge: "5I6X ↔ 6DZZ · 25.6-Å ROCKING BUNDLE",
-    title: "Human Serotonin Transporter (SERT): Real 25.6-Å Rocking Bundle & Paroxetine (8PR) SSRI Wedge",
-    desc: "Kabsch-aligned real 540-residue conformational morph between outward-open human SERT bound to Paroxetine (PDB 5I6X) and inward-open SERT (PDB 6DZZ, scaffold RMSD 2.23 Å, TM1a swing 25.6 Å): emerald Serotonin (5-HT) + sky-cyan Na⁺ drop into the central cutaway S1 vestibule, rock the golden TM1/2/6/7 bundle inward to release 5-HT into the presynapse, and then electric-magenta Paroxetine wedges straight into the real 5I6X pocket to arrest reuptake.",
-    pdbUrl: "../models/proto_sert_ssri_rocking_36f.pdb",
-    mp4: REL_BASE + "proto_sert_ssri_rocking_pymol_ao.mp4",
-    pse: REL_BASE + "proto_sert_ssri_rocking_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Alternating-Access SERT Morph (5I6X ↔ 6DZZ):</strong> Watch the golden TM1/2/6/7 rocking bundle swing 25.6 Å against the blue cutaway scaffold to transport emerald 5-HT inward, before magenta Paroxetine (8PR) locks SERT outward-open.",
-    zoom: 1.12,
-    ep: 2421,
-    epTitle: "Ep 2421 · From a Failed Asylum Antipsychotic to Prozac Nation: SERT & SSRIs (76.6 min)",
-    peakSec: 1026,
-    peakMmss: "17:06",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2421_FMP_18_From_a_Failed_Asylum_Antipsychotic_to_Prozac_Nation.m4a",
-    quote: "“...what it actually blocked fiercely was the reuptake of a completely different neurotransmitter — Serotonin, also known as 5-HT...”",
-    cinemaSlug: null,
-    steps: [
-      { range: [0, 7], jump: 3, label: "Step 1 · Outward 5-HT", sub: "Serotonin + Na⁺ enter S1 pocket", img: REL_BASE + "proto_sert_ssri_rocking_step1_outward_open_5ht.png", cap: "Outward-open 5I6X vestibule captures synaptic emerald 5-HT + Na⁺." },
-      { range: [8, 15], jump: 12, label: "Step 2 · 25.6-Å Rock", sub: "TM1/2/6/7 tilts to 6DZZ inward", img: REL_BASE + "proto_sert_ssri_rocking_step2_25a_rocking_bundle.png", cap: "Golden rocking bundle pivots 25.6 Å, sealing the extracellular gate." },
-      { range: [16, 23], jump: 20, label: "Step 3 · 5-HT Release", sub: "Inward gate opens to cytosol", img: REL_BASE + "proto_sert_ssri_rocking_step3_cytosolic_5ht_release.png", cap: "6DZZ cytosolic pathway opens, releasing emerald 5-HT into the neuron." },
-      { range: [24, 35], jump: 29, label: "Step 4 · SSRI Wedge", sub: "Paroxetine 8PR jams outward", img: REL_BASE + "proto_sert_ssri_rocking_step4_paroxetine_ssri_wedge.png", cap: "Magenta Paroxetine locks S1 outward-open, elevating synaptic 5-HT." }
-    ],
-    legend: [
-      ["#1d4ed8", "SERT Scaffold Cutaway"], ["#f59e0b", "25.6-Å Rocking Bundle (TM1/2/6/7)"], ["#f43ff0", "Paroxetine SSRI (8PR)"],
-      ["#34d399", "Serotonin (5-HT)"], ["#38bdf8", "Na⁺ Co-Ion"], ["#d97706", "Presynaptic Bilayer"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.55}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.85}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#f43ff0", scale: 3.60}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.20}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#38bdf8", scale: 2.70}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
-    }
-  },
-  {
-    id: "serpin_antithrombin_trap",
-    num: 10,
-    archetype: "Archetype 4 · Serpin Catapult",
-    shortName: "Antithrombin Trap",
-    pdbs: "1TB6 ↔ 1E03",
-    morphBadge: "1TB6 ↔ 1E03 · 62.7-Å RCL CATAPULT",
-    title: "Antithrombin–Heparin 70-Å Serpin Mousetrap: Five-Sugar Lock, RCL Snap & Thrombin Crush",
-    desc: "Kabsch-aligned real 411-residue serpin spring morph between heparin-activated Antithrombin–Thrombin Michaelis complex (PDB 1TB6) and latent RCL-inserted Antithrombin (PDB 1E03, core RMSD 1.92 Å, real RCL displacement 62.7 Å): emerald heparin pentasaccharide docks into violet Helix-D to expel the golden Reactive Center Loop bait, crimson Thrombin bites the loop, and the RCL snaps straight down into cyan β-Sheet A — catapulting and crushing Thrombin 70 Å onto the opposite pole.",
-    pdbUrl: "../models/proto_serpin_antithrombin_trap_36f.pdb",
-    mp4: REL_BASE + "proto_serpin_antithrombin_trap_pymol_ao.mp4",
-    pse: REL_BASE + "proto_serpin_antithrombin_trap_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Serpin Mousetrap Rig (1TB6 ↔ 1E03):</strong> Watch emerald five-sugar heparin arm the golden RCL spring, lure crimson Thrombin onto the top bait loop, and violently catapult the protease 70 Å down to the opposite pole.",
-    zoom: 0.96,
-    ep: 2117,
-    epTitle: "Ep 2117 · One Angstrom at Jean Choay's Five-Sugar Lock: Heparin & Antithrombin (61.8 min)",
-    peakSec: 872,
-    peakMmss: "14:32",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2117_HP_209_One_ngstr_m_at_Jean_Choays_Five_Sugar_Lock.m4a",
-    quote: "“...antithrombin III has this critical region on its surface called the Reactive Center Loop, or RCL — this loop is the bait that snaps shut and flings thrombin 70 angstroms...”",
-    cinemaSlug: "showcase_coagulation_heparin_cascade_80nm",
-    steps: [
-      { range: [0, 7], jump: 3, label: "Step 1 · 5-Sugar Lock", sub: "Heparin primes Helix-D & RCL", img: REL_BASE + "proto_serpin_antithrombin_trap_step1_heparin_5sugar_lock.png", cap: "Emerald heparin pentasaccharide locks into violet Helix-D, arming the RCL." },
-      { range: [8, 15], jump: 11, label: "Step 2 · RCL Bite", sub: "Thrombin cleaves golden bait", img: REL_BASE + "proto_serpin_antithrombin_trap_step2_thrombin_rcl_bite.png", cap: "Crimson Thrombin forms a covalent acyl-enzyme bond on the top RCL loop." },
-      { range: [16, 24], jump: 20, label: "Step 3 · 70-Å Fling", sub: "RCL snaps into β-Sheet A", img: REL_BASE + "proto_serpin_antithrombin_trap_step3_70a_serpin_catapult.png", cap: "62.7-Å RCL insertion into cyan β-Sheet A swings Thrombin across the body." },
-      { range: [25, 35], jump: 27, label: "Step 4 · Crushed Pole", sub: "Protease jammed at bottom pole", img: REL_BASE + "proto_serpin_antithrombin_trap_step4_thrombin_crushed_pole.png", cap: "Thrombin slams into the bottom serpin pole, permanently distorting its active site." }
-    ],
-    legend: [
-      ["#1e40af", "Antithrombin Core"], ["#06b6d4", "β-Sheet A Zipper Track"], ["#a855f7", "Helix-D Heparin Pocket"],
-      ["#f59e0b", "62.7-Å RCL Spring"], ["#f43f5e", "Thrombin Protease"], ["#34d399", "Heparin 5-Sugar Lock"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#06b6d4", scale: 1.75}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.80}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.15}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.65}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.15}});
-    }
-  },
-  {
-    id: "bk_channel_iris",
-    num: 11,
-    archetype: "Archetype 5 · Ca²⁺-Gating Iris",
-    shortName: "BK Channel Iris",
-    pdbs: "6V3G ↔ 6V38",
-    morphBadge: "6V3G ↔ 6V38 · 15.0-Å SCALLOPED IRIS",
-    title: "MacKinnon Human BK (Slo1) Channel: Real 15.0-Å 4-Fold Ca²⁺-Gating Ring Scalloped Iris Bloom",
-    desc: "Kabsch-aligned real 3,424-residue tetrameric morph between Roderick MacKinnon's Ca²⁺-free closed human BK channel (PDB 6V3G) and Ca²⁺-bound open BK channel (PDB 6V38, pore RMSD 2.86 Å, max gating-ring radial swing 15.0 Å): 8 golden Ca²⁺ ions lock into the amber RCK1 and violet RCK2 Ca²⁺ bowls, blooming the 4-fold cytosolic gating ring outward like a scalloped camera iris to yank open the teal S6 gate for an explosive Big-K⁺ efflux surge.",
-    pdbUrl: "../models/proto_bk_channel_iris_36f.pdb",
-    mp4: REL_BASE + "proto_bk_channel_iris_pymol_ao.mp4",
-    pse: REL_BASE + "proto_bk_channel_iris_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Real Tetrameric BK Iris Morph (6V3G ↔ 6V38):</strong> Watch 8 real golden Ca²⁺ ions expand the amber/violet RCK1–RCK2 gating ring outward by 15.0 Å, tugging the teal C-linker/S6 gate wide open for a continuous cyan Big-K⁺ efflux column.",
-    zoom: 1.06,
-    ep: 2685,
-    epTitle: "Ep 2685 · Fast-Spiking Fire & Big Potassium: The Scalloped Iris of BK & KCNC1 (59.4 min)",
-    peakSec: 2008,
-    peakMmss: "33:28",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2685_CHAN_19_Fast_Spiking_Fire_Big_Potassium_The_Scalloped_Iris_KCNC1_MEAK_.m4a",
-    quote: "“...PDB 6V3G — the 4.0-angstrom structure of the human Big Potassium or BK channel in its calcium-free state, solved by Zhao Tao and Nobel laureate Roderick MacKinnon...”",
-    cinemaSlug: null,
-    steps: [
-      { range: [0, 7], jump: 3, label: "Step 1 · Closed 6V3G", sub: "Ca²⁺-free compact gating ring", img: REL_BASE + "proto_bk_channel_iris_step1_ca_free_closed_6v3g.png", cap: "Compact 6V3G RCK1/RCK2 ring leaves the teal S6 hydrophobic gate shut." },
-      { range: [8, 15], jump: 10, label: "Step 2 · 8× Ca²⁺ Bind", sub: "Ions dock into RCK1/RCK2 bowls", img: REL_BASE + "proto_bk_channel_iris_step2_8x_ca2_bowl_binding.png", cap: "8 golden Ca²⁺ ions snap into the real 6V38 high-affinity RCK pockets." },
-      { range: [16, 24], jump: 19, label: "Step 3 · 15-Å Iris", sub: "Scalloped ring blooms outward", img: REL_BASE + "proto_bk_channel_iris_step3_scalloped_iris_bloom.png", cap: "4-fold RCK1/RCK2 gating ring flares 15.0 Å outward, pulling S6 open." },
-      { range: [25, 35], jump: 27, label: "Step 4 · Big-K⁺ Surge", sub: "250-pS conductance efflux column", img: REL_BASE + "proto_bk_channel_iris_step4_big_k_efflux_surge.png", cap: "Unobstructed cyan K⁺ stream blasts upward through the open cutaway pore." }
-    ],
-    legend: [
-      ["#1e40af", "VSD / TM Domain"], ["#14b8a6", "S6 Gate & C-Linker"], ["#f59e0b", "RCK1 Upper Iris Ring"],
-      ["#a855f7", "RCK2 Ca²⁺ Bowl Ring"], ["#facc15", "8× Activating Ca²⁺"], ["#22d3ee", "Big-K⁺ Efflux Column"], ["#d97706", "Plasma Membrane"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.75}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.70}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.65}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.10}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#22d3ee", scale: 2.90}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
-    }
-  },
-  {
-    id: "proteasome_26s_shredder",
-    num: 12,
-    archetype: "Archetype 6 · AAA+ Shredder",
-    shortName: "26S Proteasome",
-    pdbs: "6MSB ↔ 6MSE",
-    morphBadge: "6MSB ↔ 6MSE · 22.6-Å AAA+ UNFOLDING",
-    title: "Human 26S Proteasome: Real 22.6-Å AAA+ Hand-Over-Hand Unfolding, Rpn11 DUB Clip & 20S Shredder",
-    desc: "Kabsch-aligned real 13,390-residue cryo-EM morph between substrate-engaged human 26S proteasome states EA1 (PDB 6MSB) and ED1 (PDB 6MSE, 20S core RMSD 0.70 Å, AAA+ Rpt1–6 spiral staircase shift 22.6 Å) with a clean front cutaway exposing the catalytic 20S chamber: cyan Rpn11 clips and recycles the golden K48 Ubiquitin tag while the magenta AAA+ ATPase staircase ratchets the orange polypeptide down into the crimson 20S β1/β2/β5 chamber to burst out as emerald oligopeptides.",
-    pdbUrl: "../models/proto_proteasome_26s_shredder_36f.pdb",
-    mp4: REL_BASE + "proto_proteasome_26s_shredder_pymol_ao.mp4",
-    pse: REL_BASE + "proto_proteasome_26s_shredder_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Cutaway 26S Shredder Rig (6MSB ↔ 6MSE):</strong> Watch cyan Rpn11 cleave and recycle golden Ubiquitin sideways while the 22.6-Å magenta AAA+ Rpt1–6 motor threads the orange substrate straight into the crimson 20S β-ring shredder.",
-    zoom: 0.88,
-    ep: 2362,
-    epTitle: "Ep 2362 · One Angstrom Inside the Cellular Garbage Disposal: Ubiquitin & 26S Proteasome (64.6 min)",
-    peakSec: 1271,
-    peakMmss: "21:11",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2362_SGOA_15_One_ngstr_m_Inside_the_Cellular_Garbage_Disposal.m4a",
-    quote: "“...onto a specific lysine side chain on the target protein — an irreversible isopeptide bond. The ubiquitin tag is welded on, sending the substrate into the 26S shredder...”",
-    cinemaSlug: "showcase_crowded_cytoplasm_goodsell_80nm",
-    steps: [
-      { range: [0, 8], jump: 3, label: "Step 1 · PolyUb Dock", sub: "Substrate engaged above Rpn11", img: REL_BASE + "proto_proteasome_26s_shredder_step1_k48_polyub_capture.png", cap: "Golden Ubiquitin-tagged orange substrate docks atop the 19S regulatory cap." },
-      { range: [9, 17], jump: 11, label: "Step 2 · Rpn11 Clip", sub: "DUB cleaves & recycles Ubiquitin", img: REL_BASE + "proto_proteasome_26s_shredder_step2_rpn11_dub_clip.png", cap: "Cyan Rpn11 metalloprotease clips the isopeptide bond, sparing golden Ubiquitin." },
-      { range: [18, 26], jump: 21, label: "Step 3 · AAA+ Pull", sub: "22.6-Å Rpt1–6 hand-over-hand", img: REL_BASE + "proto_proteasome_26s_shredder_step3_aaa_hand_over_hand_pull.png", cap: "ATP-fueled magenta Rpt1–6 staircase unfolds and threads substrate downward." },
-      { range: [27, 35], jump: 30, label: "Step 4 · 20S Shred", sub: "β1/β2/β5 rings eject peptides", img: REL_BASE + "proto_proteasome_26s_shredder_step4_20s_beta_shredding.png", cap: "Crimson 20S catalytic chamber dices protein into emerald oligopeptides." }
-    ],
-    legend: [
-      ["#1e40af", "20S α-Rings Cutaway"], ["#f43f5e", "20S β1/β2/β5 Shredder"], ["#e879f9", "AAA+ Rpt1–6 Unfoldase"],
-      ["#22d3ee", "Rpn11 DUB Gate"], ["#f59e0b", "Recycled Ubiquitin"], ["#fb923c", "Unfolding Substrate"], ["#34d399", "Shredded Peptides"], ["#facc15", "AAA+ ATP Fuel"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.75}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.80}});
-      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 1.95}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.05}});
-      v.setStyle({chain: "H"}, {sphere: {color: "#fb923c", scale: 2.55}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.15}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.30}});
-    }
-  },
-  {
-    id: "dicer_ago2_rnai",
-    num: 13,
-    archetype: "Archetype 1 · RNAi mRNA Slicer",
-    shortName: "Argonaute2 Slicer",
-    pdbs: "4W5O ↔ 9CMP",
-    morphBadge: "4W5O ↔ 9CMP · 27.4-Å PAZ/N SLICE",
-    title: "Human Argonaute2 RNAi Catalytic Slicing: Real 27.4-Å PAZ/N Opening & Mg²⁺ Target mRNA Cleavage",
-    desc: "Kabsch-aligned real 750-residue cryo-EM/crystal morph between seed-paired Human Argonaute2 (PDB 4W5O) and fully paired slicing-competent Ago2 (PDB 9CMP, PIWI/MID anchor RMSD 1.21 Å, max PAZ/N opening 27.4 Å): cyan siRNA guide pairs across the central cleft with orange target mRNA, prying open the amber PAZ clamp and violet N-domain wedge so the crimson PIWI DEDH catalytic triad + golden Mg²⁺ cleaves target mRNA right between nucleotides 13–14.",
-    pdbUrl: "../models/proto_dicer_ago2_rnai_36f.pdb",
-    mp4: REL_BASE + "proto_dicer_ago2_rnai_pymol_ao.mp4",
-    pse: REL_BASE + "proto_dicer_ago2_rnai_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO RNAi Catalytic Slicing Rig (4W5O ↔ 9CMP):</strong> Watch amber PAZ + violet N-domain swing open 27.4 Å to accommodate the full 21-nt siRNA–mRNA duplex, flash golden Mg²⁺ right at the scissile bond, and eject both cleaved mRNA halves cleanly.",
-    zoom: 0.96,
-    ep: 2364,
-    epTitle: "Ep 2364 · One Angstrom in the Quiet Worm: Dicer 65-Å Ruler & Argonaute2 RNAi Slicing (83.2 min)",
-    peakSec: 1498,
-    peakMmss: "24:58",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2364_SGOA_17_One_ngstr_m_in_the_Quiet_Worm.m4a",
-    quote: "“...Dicer acts as a 65-angstrom molecular ruler chopping dsRNA into 22-nucleotide guides — then Argonaute2 opens its PAZ cleft and slices target mRNA cleanly in half...”",
-    cinemaSlug: "showcase_rnai_dicer_argonaute2_80nm",
-    steps: [
-      { range: [0, 8], jump: 3, label: "Step 1 · Seed Pair", sub: "Compact 4W5O guide-seed capture", img: REL_BASE + "proto_dicer_ago2_rnai_step1_seed_paired_4w5o.png", cap: "Cyan siRNA guide anchored in teal MID captures incoming orange target mRNA." },
-      { range: [9, 19], jump: 14, label: "Step 2 · 27.4-Å Open", sub: "PAZ & N-domain pry open cleft", img: REL_BASE + "proto_dicer_ago2_rnai_step2_27a_paz_cleft_open.png", cap: "Full 21-nt duplex propagation swings amber PAZ + violet N-domain open 27.4 Å." },
-      { range: [20, 27], jump: 24, label: "Step 3 · Mg²⁺ Slice", sub: "9CMP PIWI cleaves scissile bond", img: REL_BASE + "proto_dicer_ago2_rnai_step3_mg2_mrna_slice_9cmp.png", cap: "Golden catalytic Mg²⁺ on crimson PIWI snips target mRNA cleanly at nt 13–14." },
-      { range: [28, 35], jump: 32, label: "Step 4 · Eject Halves", sub: "Sliced mRNA fragments exit cleft", img: REL_BASE + "proto_dicer_ago2_rnai_step4_cleaved_mrna_release.png", cap: "Emerald 3' and orange 5' mRNA products fly apart; Ago2 resets for turnover." }
-    ],
-    legend: [
-      ["#0e7490", "MID 5'-Guide Anchor"], ["#f43f5e", "PIWI Catalytic Slicer"], ["#f59e0b", "27.4-Å PAZ Clamp"],
-      ["#a855f7", "N-Domain Wedge"], ["#22d3ee", "21-nt siRNA Guide"], ["#fb923c", "Target mRNA (5' Half)"], ["#34d399", "Cleaved 3' mRNA"], ["#facc15", "Catalytic Mg²⁺"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#0e7490", scale: 1.65}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.65}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.75}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.65}});
-      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 2.25}});
-      v.setStyle({chain: "H"}, {sphere: {color: "#fb923c", scale: 2.35}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#34d399", scale: 2.35}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.40}});
-    }
-  },
-  {
-    id: "vatpase_proton_motor",
-    num: 14,
-    archetype: "Archetype 2 · Rotary H⁺ Pump",
-    shortName: "V-ATPase H⁺ Pump",
-    pdbs: "6WM2 ↔ 6WM3 ↔ 6WM4",
-    morphBadge: "6WM2/3/4 · 10 H⁺ / 3 ATP ROTOR",
-    title: "Mammalian Lysosomal V-ATPase: Real 3-State 10-Subunit c-Ring Rotary Proton Pump & Arg740 Gate",
-    desc: "Built across all three experimental human V-ATPase cryo-EM rotational states (PDB 6WM2 State 1 ↔ 6WM3 State 2 ↔ 6WM4 State 3, V0 a-subunit anchor RMSD 0.98–1.23 Å) with a front V1 cutaway: ATP hydrolysis in the teal/blue A₃B₃ head cranks the electric-magenta D/F/d central axle and crimson 10-subunit c-ring 360°, pumping 10 emerald H⁺ protons past the blazing golden Arg740 salt-bridge gate into the acidic lysosome (3.33 H⁺/ATP).",
-    pdbUrl: "../models/proto_vatpase_proton_motor_36f.pdb",
-    mp4: REL_BASE + "proto_vatpase_proton_motor_pymol_ao.mp4",
-    pse: REL_BASE + "proto_vatpase_proton_motor_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO 3-State Human V-ATPase Rig (6WM2 ↔ 6WM3 ↔ 6WM4):</strong> Watch all 3 real cryo-EM V1 catalytic conformations drive 360° rotation of the crimson 10-c-ring, pumping emerald H⁺ ions down past golden Arg740 into the acidic lysosome.",
-    zoom: 0.90,
-    ep: 2375,
-    epTitle: "Ep 2375 · One Angstrom Inside the Acid Organelle: Mammalian V-ATPase Proton Motor (63.5 min)",
-    peakSec: 2908,
-    peakMmss: "48:28",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2375_SGOA_28_One_ngstr_m_Inside_the_Cori_Cycle_the_Acid_Organelle.m4a",
-    quote: "“...and the c-ring rotates exactly 10 protons past that violent ARG740 salt bridge — 10 protons divided by 3 ATP equals an exact ratio of 3.33 protons pumped per ATP burned...”",
-    cinemaSlug: "showcase_vatpase_lysosome_80nm",
-    steps: [
-      { range: [0, 8], jump: 2, label: "Step 1 · State 1 (6WM2)", sub: "ATP fires V1 catalytic head", img: REL_BASE + "proto_vatpase_proton_motor_step1_state1_6wm2_atp_drive.png", cap: "Golden ATP binds the cutaway teal/blue V1 A₃B₃ head to initiate torque." },
-      { range: [9, 17], jump: 12, label: "Step 2 · State 2 (6WM3)", sub: "120° D/F/d axle & c-ring turn", img: REL_BASE + "proto_vatpase_proton_motor_step2_state2_6wm3_120_turn.png", cap: "Magenta D/F/d central rotor cranks the crimson 10-c-ring 120° inside bilayer." },
-      { range: [18, 26], jump: 24, label: "Step 3 · Arg740 Gate", sub: "State 3 (6WM4) electrostatic strip", img: REL_BASE + "proto_vatpase_proton_motor_step3_state3_6wm4_arg740_gate.png", cap: "Golden Arg740 on V0 subunit-a strips protons off the rotating c-ring." },
-      { range: [27, 35], jump: 32, label: "Step 4 · Acid Lumen", sub: "10 H⁺ / 3 ATP acidify lysosome", img: REL_BASE + "proto_vatpase_proton_motor_step4_10_protons_acid_lumen.png", cap: "Emerald H⁺ stream floods downward into the pH 4.5 lysosomal lumen." }
-    ],
-    legend: [
-      ["#06b6d4", "V1 Catalytic A-Subunits"], ["#1d4ed8", "V1 B-Subunits & V0-a"], ["#6366f1", "3 Peripheral Stator Stalks"],
-      ["#e879f9", "Rotating D/F/d Camshaft"], ["#f43f5e", "10-Subunit c-Ring Rotor"], ["#facc15", "Arg740 Gate / ATP"], ["#34d399", "Pumped H⁺ Protons"], ["#d97706", "Lysosomal Bilayer"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.70}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#06b6d4", scale: 1.75}});
-      v.setStyle({chain: "C"}, {sphere: {color: "#6366f1", scale: 1.55}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.85}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#e879f9", scale: 1.85}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#facc15", scale: 2.85}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.25}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.55}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.55}});
-    }
-  },
-  {
-    id: "ntcp_bile_elevator",
-    num: 15,
-    archetype: "Archetype 3 · Bile Elevator",
-    shortName: "NTCP & HBV preS1",
-    pdbs: "7PQG ↔ 8HRX + 7ZYI",
-    morphBadge: "7PQG ↔ 8HRX · 12.5-Å ELEVATOR & preS1",
-    title: "Hepatocyte Bile-Acid Transporter NTCP: Real 12.5-Å Core Elevator & HBV myr-preS1 Pore Blockade",
-    desc: "Kabsch-aligned real 299-residue alternating-access morph between inward human NTCP (PDB 7PQG) and open-pore NTCP bound to the Hepatitis B Virus myr-preS1 lipopeptide (PDB 8HRX, panel TM1/5/6 RMSD 1.71 Å, core elevator shift 12.5 Å) plus real Cholate bile acid & 2× Na⁺ (PDB 7ZYI): emerald bile acid rides the golden Core Elevator down into the hepatocyte before electric-magenta HBV preS1 (and Bulevirtide) plugs straight down into the open tunnel.",
-    pdbUrl: "../models/proto_ntcp_bile_elevator_36f.pdb",
-    mp4: REL_BASE + "proto_ntcp_bile_elevator_pymol_ao.mp4",
-    pse: REL_BASE + "proto_ntcp_bile_elevator_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Hepatocyte NTCP Elevator Rig (7PQG ↔ 8HRX + 7ZYI):</strong> Watch the amber TM2–4/7–9 core elevator slide 12.5 Å against the blue panel domain to deliver emerald Cholate + 2× Na⁺, then watch magenta HBV myr-preS1 jam straight into the open pore.",
-    zoom: 1.06,
-    ep: 2373,
-    epTitle: "Ep 2373 · One Angstrom on the Australia Antigen: HBV Entry, NTCP Elevator & Bulevirtide (48.7 min)",
-    peakSec: 2393,
-    peakMmss: "39:53",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2373_SGOA_26_One_ngstr_m_on_the_Australia_Antigen.m4a",
-    quote: "“...standing right outside the liver cell at NTCP — the bile-acid elevator that Hepatitis B hijacks by plunging its myr-preS1 lipopeptide straight into the open transporter pore...”",
-    cinemaSlug: "showcase_hbv_ntcp_entry_80nm",
-    steps: [
-      { range: [0, 8], jump: 3, label: "Step 1 · Bile Capture", sub: "Cholate + 2× Na⁺ enter 8HRX", img: REL_BASE + "proto_ntcp_bile_elevator_step1_open_bile_na_bind.png", cap: "Open hepatocyte NTCP welcomes emerald Cholate + 2 sky-cyan Na⁺ from blood." },
-      { range: [9, 16], jump: 12, label: "Step 2 · 12.5-Å Slide", sub: "Core elevator shifts to 7PQG", img: REL_BASE + "proto_ntcp_bile_elevator_step2_12a_core_elevator_stroke.png", cap: "Golden TM2–4/7–9 Core Elevator translates 12.5 Å downward past blue panel." },
-      { range: [17, 24], jump: 20, label: "Step 3 · Liver Exit", sub: "Bile acid & Na⁺ enter cytosol", img: REL_BASE + "proto_ntcp_bile_elevator_step3_cytosolic_bile_release.png", cap: "Emerald Cholate + Na⁺ exit cleanly into hepatocyte; elevator resets open." },
-      { range: [25, 35], jump: 29, label: "Step 4 · preS1 Plug", sub: "HBV myr-preS1 jams NTCP pore", img: REL_BASE + "proto_ntcp_bile_elevator_step4_hbv_pres1_pore_block.png", cap: "Magenta 47-aa HBV preS1 lipopeptide plugs the open tunnel, blocking bile acids." }
-    ],
-    legend: [
-      ["#1d4ed8", "NTCP Panel (TM1/5/6)"], ["#f59e0b", "12.5-Å Core Elevator"], ["#f43ff0", "HBV myr-preS1 (8HRX)"],
-      ["#34d399", "Cholate Bile Acid (7ZYI)"], ["#38bdf8", "2× Na⁺ Co-Ions"], ["#d97706", "Hepatocyte Bilayer"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.60}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.80}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#f43ff0", scale: 2.25}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.15}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#38bdf8", scale: 2.80}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
-    }
-  },
-  {
-    id: "gsdmd_pyroptosis_pore",
-    num: 16,
-    archetype: "Archetype 4 · Megapore Punch",
-    shortName: "Gasdermin-D Pore",
-    pdbs: "6N9O ↔ 6VFE",
-    morphBadge: "6N9O ↔ 6VFE · 33-SUBUNIT MEGAPORE",
-    title: "Gasdermin-D 33-Subunit Pyroptosis Megapore: Real 40.9-Å β-Hairpin Punch & IL-1β Eruption",
-    desc: "Kabsch-aligned real 33-subunit prepore-to-pore morph built by superimposing auto-inhibited human GSDMD (PDB 6N9O, globular anchor RMSD 1.27 Å) onto all 33 subunits of the human Gasdermin-D transmembrane β-barrel megapore (PDB 6VFE, 215-Å inner lumen) with a 105° cathedral cutaway: golden Caspase-1/4 cleaved C-terminal caps detach, 66 crimson β-hairpin blades plunge 40.9 Å upward through the plasma membrane, blowing open a giant hole for emerald IL-1β pyroptotic eruption.",
-    pdbUrl: "../models/proto_gsdmd_pyroptosis_pore_36f.pdb",
-    mp4: REL_BASE + "proto_gsdmd_pyroptosis_pore_pymol_ao.mp4",
-    pse: REL_BASE + "proto_gsdmd_pyroptosis_pore_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO 33-Subunit Pyroptosis Cathedral (6N9O ↔ 6VFE):</strong> Watch golden auto-inhibitory caps drop away, 66 crimson β-hairpins punch straight upward through the plasma membrane to open a 215-Å lumen, and emerald IL-1β cytokines blast outward.",
-    zoom: 0.94,
-    ep: 1582,
-    epTitle: "Ep 1582 · One Angstrom #02: Gasdermin-D 33-Subunit Pyroptotic β-Barrel Megapore (47.3 min)",
-    peakSec: 1109,
-    peakMmss: "18:29",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Shoulders_One_Angstrom_02_Gasdermin_D_Pyroptotic_Barrel_6N9O_6VFE.m4a",
-    quote: "“...zero IL-1β escapes into the surrounding fluid until Caspase cleaves Gasdermin-D — the 33-subunit β-barrel megapore is the indispensable physical gate of pyroptosis...”",
-    cinemaSlug: "ep1582",
-    steps: [
-      { range: [0, 8], jump: 3, label: "Step 1 · Cap Cleave", sub: "Caspase frees 6N9O prepore ring", img: REL_BASE + "proto_gsdmd_pyroptosis_pore_step1_caspase_cap_release.png", cap: "Golden auto-inhibitory C-terminal caps detach beneath intact plasma membrane." },
-      { range: [9, 19], jump: 14, label: "Step 2 · 66-Blade Punch", sub: "40.9-Å β-hairpins pierce lipid", img: REL_BASE + "proto_gsdmd_pyroptosis_pore_step2_66_hairpin_membrane_punch.png", cap: "33 GSDMD-N subunits unfurl 66 crimson β-hairpins upward into the bilayer." },
-      { range: [20, 27], jump: 24, label: "Step 3 · 215-Å Pore", sub: "6VFE β-barrel blows open hole", img: REL_BASE + "proto_gsdmd_pyroptosis_pore_step3_215a_megapore_open.png", cap: "Lipid center ruptures cleanly, exposing the giant 215-Å 6VFE β-barrel lumen." },
-      { range: [28, 35], jump: 30, label: "Step 4 · IL-1β Burst", sub: "Inflammatory cytokines erupt out", img: REL_BASE + "proto_gsdmd_pyroptosis_pore_step4_il1beta_pyroptosis_burst.png", cap: "Blazing emerald IL-1β cytokines blast straight upward into extracellular space." }
-    ],
-    legend: [
-      ["#1d4ed8", "33-Subunit GSDMD-N Crown"], ["#f43f5e", "66 Transmembrane β-Hairpins"], ["#f59e0b", "Cleaved C-Term Cap (6N9O)"],
-      ["#34d399", "Erupting IL-1β Cytokines"], ["#d97706", "Rupturing Plasma Membrane"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.90}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.75}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.40}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.70}});
-    }
-  },
-  {
-    id: "herg_longqt_block",
-    num: 17,
-    archetype: "Archetype 5 · Cardiac K⁺ Gate",
-    shortName: "hERG Long-QT Block",
-    pdbs: "7CN1 ↔ 8ZYO",
-    morphBadge: "7CN1 ↔ 8ZYO · ASTEMIZOLE LONG-QT PLUG",
-    title: "Cardiac hERG (Kv11.1) Channel: S4 Ratchet, Repolarizing I_Kr Surge & Astemizole Long-QT Block",
-    desc: "Kabsch-aligned real 4-chain tetrameric cryo-EM morph between K⁺-conducting human hERG (PDB 7CN1) and Astemizole-blocked human hERG (PDB 8ZYO, 4-chain pore RMSD 0.92 Å) rotated 45° with a clean front pore window: 27 yellow S4 Arg/Lys positive charges ratchet +8.5 Å upward on cardiac depolarization to open the teal S6 gate and unleash cyan K⁺ repolarization through the TVGFG filter — until electric-magenta Astemizole (XB7) wedges dead-center into the golden Tyr652/Phe656 cavity, choking off I_Kr and causing Long-QT arrhythmia.",
-    pdbUrl: "../models/proto_herg_longqt_block_36f.pdb",
-    mp4: REL_BASE + "proto_herg_longqt_block_pymol_ao.mp4",
-    pse: REL_BASE + "proto_herg_longqt_block_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Cardiac hERG Long-QT Rig (7CN1 ↔ 8ZYO):</strong> Watch yellow S4 gating charges trigger repolarizing cyan K⁺ efflux through the cutaway pore, then watch real 34-atom magenta Astemizole (XB7) slam into the golden Tyr652/Phe656 ring to halt conduction.",
-    zoom: 1.04,
-    ep: 2661,
-    epTitle: "Ep 2661 · When the Heart Forgets How to Reset: hERG, KCNQ1 & Long QT Syndrome (77.1 min)",
-    peakSec: 2316,
-    peakMmss: "38:36",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2661_CHAN_01_When_the_Heart_Forgets_How_to_Reset_Congenital_Long_QT_Syndrom.m4a",
-    quote: "“...now look over at the S4 voltage sensor — it senses the electrical voltage spike of the heartbeat and opens the potassium gate to reset the ventricle, unless a drug plugs the central aromatic cavity...”",
-    cinemaSlug: "ep2661",
-    steps: [
-      { range: [0, 7], jump: 3, label: "Step 1 · Resting (-85 mV)", sub: "S4 Arg down · S6 gate closed", img: REL_BASE + "proto_herg_longqt_block_step1_resting_s4_down.png", cap: "Ventricular resting state: yellow S4 charges sit inward and S6 gate is sealed." },
-      { range: [8, 15], jump: 12, label: "Step 2 · S4 Ratchet", sub: "+8.5-Å depolarization opens S6", img: REL_BASE + "proto_herg_longqt_block_step2_s4_ratchet_s6_open.png", cap: "Cardiac action potential pulls 27 yellow S4 Arg/Lys charges upward, opening S6." },
-      { range: [16, 24], jump: 20, label: "Step 3 · I_Kr Reset", sub: "Cyan K⁺ surges through TVGFG", img: REL_BASE + "proto_herg_longqt_block_step3_cardiac_ikr_repolarization.png", cap: "Continuous cyan K⁺ stream blasts upward to repolarize the heartbeat cleanly." },
-      { range: [25, 35], jump: 29, label: "Step 4 · Long-QT Plug", sub: "Astemizole XB7 jams Tyr652/Phe656", img: REL_BASE + "proto_herg_longqt_block_step4_astemizole_longqt_plug.png", cap: "Magenta Astemizole wedges into the golden aromatic ring, halting K⁺ efflux." }
-    ],
-    legend: [
-      ["#1d4ed8", "hERG VSD/Pore Scaffold"], ["#a855f7", "S4 Voltage Sensors"], ["#fde047", "27× S4 Arg/Lys (+)"],
-      ["#14b8a6", "S6 Activation Gate"], ["#f59e0b", "Tyr652/Phe656 Ring"], ["#22d3ee", "TVGFG Filter & K⁺ Surge"], ["#f43ff0", "Astemizole (8ZYO XB7)"], ["#d97706", "Cardiac Sarcolemma"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1d4ed8", scale: 1.55}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.75}});
-      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 1.95}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.30}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.85}});
-      v.setStyle({chain: "E", resn: ["ARG", "LYS"]}, {sphere: {color: "#fde047", scale: 2.35}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43ff0", scale: 2.65}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#22d3ee", scale: 3.05}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
-    }
-  },
-  {
-    id: "cereblon_molecular_glue",
-    num: 18,
-    archetype: "Archetype 6 · Molecular Glue",
-    shortName: "Cereblon Glue",
-    pdbs: "8CVP ↔ 5FQD",
-    morphBadge: "8CVP ↔ 5FQD · 41.5-Å SENSOR SNAP",
-    title: "Cereblon–DDB1 Molecular Glue: Real 41.5-Å Allosteric Sensor Snap, Lenalidomide Tri-Trp Cage & CK1α Capture",
-    desc: "Kabsch-aligned real 340-residue allosteric morph between apo OPEN human Cereblon–DDB1 (PDB 8CVP) and CLOSED Lenalidomide–CK1α complex (PDB 5FQD, CRBN LON-domain RMSD 1.24 Å, max TBD sensor-loop snap 41.5 Å): electric-magenta Lenalidomide (LVY) glides into the golden Tri-Trp cage (Trp380/386/400), snapping the violet Thalidomide-Binding Domain 41.5 Å shut onto cyan LON to sculpt the neo-interface that captures emerald CK1α for E3 ubiquitin degradation.",
-    pdbUrl: "../models/proto_cereblon_molecular_glue_36f.pdb",
-    mp4: REL_BASE + "proto_cereblon_molecular_glue_pymol_ao.mp4",
-    pse: REL_BASE + "proto_cereblon_molecular_glue_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Cereblon Molecular-Glue Rig (8CVP ↔ 5FQD):</strong> Watch magenta Lenalidomide dock into the golden Tri-Trp pocket, trigger the real 41.5-Å open→closed CRBN clamshell snap, and glue emerald CK1α onto the CRL4^CRBN E3 ligase.",
-    zoom: 0.90,
-    ep: 2134,
-    epTitle: "Ep 2134 · One Angstrom at Frances Kelsey's 1960 Stand: Thalidomide, Cereblon & Molecular Glues (65.2 min)",
-    peakSec: 1583,
-    peakMmss: "26:23",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2134_HP_226_One_ngstr_m_at_Frances_Kelseys_1960_Stand_Cereblon_Molecular_Glues.m4a",
-    quote: "“...Cereblon's tri-tryptophan cage grips the glutarimide ring of thalidomide and lenalidomide, snapping the sensor loop shut to create a composite molecular-glue surface that recruits CK1α and IKZF1...”",
-    cinemaSlug: "showcase_cereblon_molecular_glue_80nm",
-    steps: [
-      { range: [0, 8], jump: 3, label: "Step 1 · Apo Open", sub: "8CVP TBD splayed 41.5 Å open", img: REL_BASE + "proto_cereblon_molecular_glue_step1_apo_open_8cvp_crbn.png", cap: "Apo open Cereblon cannot bind CK1α; magenta Lenalidomide approaches pocket." },
-      { range: [9, 17], jump: 13, label: "Step 2 · Tri-Trp Dock", sub: "Lenalidomide enters Trp380/386/400", img: REL_BASE + "proto_cereblon_molecular_glue_step2_lenalidomide_tritrp_dock.png", cap: "Electric-magenta Lenalidomide (LVY) seats tightly inside the golden Tri-Trp cage." },
-      { range: [18, 25], jump: 22, label: "Step 3 · 41.5-Å Snap", sub: "8CVP → 5FQD clamshell closes", img: REL_BASE + "proto_cereblon_molecular_glue_step3_41a_allosteric_snap.png", cap: "Violet TBD + sensor loop snap 41.5 Å closed onto cyan LON, creating glue face." },
-      { range: [26, 35], jump: 30, label: "Step 4 · CK1α Glue", sub: "Neo-substrate locked for Ub tag", img: REL_BASE + "proto_cereblon_molecular_glue_step4_ck1a_neosubstrate_capture.png", cap: "Emerald CK1α locks cleanly onto the composite CRBN + Lenalidomide interface." }
-    ],
-    legend: [
-      ["#1e40af", "DDB1 E3 Ligase Scaffold"], ["#06b6d4", "CRBN LON Domain"], ["#a855f7", "41.5-Å CRBN TBD Sensor"],
-      ["#facc15", "Tri-Trp Cage (380/386/400)"], ["#f43ff0", "Lenalidomide Glue (LVY)"], ["#34d399", "CK1α Neo-Substrate (5FQD)"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.75}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#06b6d4", scale: 1.75}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.85}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#facc15", scale: 2.35}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43ff0", scale: 2.75}});
-      v.setStyle({chain: "C"}, {sphere: {color: "#34d399", scale: 1.75}});
-    }
-  },
-  {
-    id: "replisome_pcna_clamp",
-    num: 19,
-    archetype: "Archetype 1 · Clamp Loader",
-    shortName: "RFC–PCNA Clamp",
-    pdbs: "7TI8 ↔ 7TIC",
-    morphBadge: "7TI8 ↔ 7TIC · 20.9-Å PCNA CRACK",
-    title: "Eukaryotic DNA Replication Fork: Real 20.9-Å RFC–PCNA Sliding Clamp Opening, DNA Entry & Processive Glide",
-    desc: "Kabsch-aligned real 2,512-residue cryo-EM morph between RFC-cracked OPEN PCNA (PDB 7TI8) and CLOSED DNA-encircling PCNA (PDB 7TIC, Subunit-F hinge anchor RMSD 1.36 Å, real PCNA ring crack-open displacement 20.9 Å): fueled by 4 golden ATP molecules, the blue/violet RFC pentameric spiral wrench cracks the crimson PCNA Subunit-H gate 20.9 Å open so the cyan/sky primer–template DNA duplex slips cleanly inside, snaps PCNA shut around DNA, detaches upward, and lets the locked trimer glide processively down the replication fork.",
-    pdbUrl: "../models/proto_replisome_pcna_clamp_36f.pdb",
-    mp4: REL_BASE + "proto_replisome_pcna_clamp_pymol_ao.mp4",
-    pse: REL_BASE + "proto_replisome_pcna_clamp_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Real RFC–PCNA Clamp-Loader Morph (7TI8 ↔ 7TIC):</strong> Watch the blue/violet RFC ATPase wrench pry the crimson PCNA gate 20.9 Å open, slide double-stranded DNA cleanly into the ring, snap the clamp shut, and glide processively along DNA.",
-    zoom: 0.78,
-    ep: 2335,
-    epTitle: "Ep 2335 · One Angstrom on Okazaki's Back-Stitched Lagging Strand: Replisome, RFC–PCNA & Pol δ (60.9 min)",
-    peakSec: 758,
-    peakMmss: "12:38",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2335_SGOA_02_One_ngstr_m_on_Okazaki_s_Back_Stitched_Lagging_Strand.m4a",
-    quote: "“...the cell waits for the replication fork to unwind a short stretch of the lagging strand template — then RFC cracks the PCNA sliding clamp open around DNA so Pol δ can back-stitch each Okazaki fragment...”",
-    cinemaSlug: "showcase_replisome_okazaki_80nm",
-    steps: [
-      { range: [0, 8], jump: 4, label: "Step 1 · 20.9-Å Crack", sub: "RFC ATPase pries 7TI8 open", img: REL_BASE + "proto_replisome_pcna_clamp_step1_rfc_cracks_pcna_21a.png", cap: "ATP-bound RFC pentamer cracks crimson PCNA Subunit H open by 20.9 Å (PDB 7TI8)." },
-      { range: [9, 17], jump: 15, label: "Step 2 · DNA Entry", sub: "Duplex slips through open ring", img: REL_BASE + "proto_replisome_pcna_clamp_step2_dna_slips_through_gap.png", cap: "Cyan/sky primer–template DNA slides horizontally through the wide 20.9-Å PCNA gap." },
-      { range: [18, 26], jump: 24, label: "Step 3 · Snap Shut", sub: "7TIC toroidal clamp locks DNA", img: REL_BASE + "proto_replisome_pcna_clamp_step3_pcna_snaps_shut_7tic.png", cap: "ATP hydrolysis ejects RFC upward as PCNA snaps tightly shut into closed 7TIC around DNA." },
-      { range: [27, 35], jump: 31, label: "Step 4 · Fork Glide", sub: "Locked clamp slides on DNA", img: REL_BASE + "proto_replisome_pcna_clamp_step4_processive_fork_glide.png", cap: "Closed toroidal PCNA ring glides processively down DNA to tether Okazaki synthesis." }
-    ],
-    legend: [
-      ["#1e40af", "RFC Subunits A–C"], ["#a855f7", "RFC Subunits D–E"], ["#f59e0b", "PCNA Subunit F (Hinge)"],
-      ["#14b8a6", "PCNA Subunit G (Arc)"], ["#f43f5e", "PCNA Subunit H (20.9-Å Gate)"], ["#22d3ee", "Template DNA"], ["#38bdf8", "Okazaki DNA"], ["#facc15", "4× RFC ATP Fuel"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.65}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.85}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.85}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
-      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 2.35}});
-      v.setStyle({chain: "H"}, {sphere: {color: "#38bdf8", scale: 2.35}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.30}});
-    }
-  },
-  {
-    id: "sec61_ribosome_er",
-    num: 20,
-    archetype: "Archetype 1 · ER Translocon",
-    shortName: "Sec61 ER Gate",
-    pdbs: "3J7Q ↔ 3J7R",
-    morphBadge: "3J7Q ↔ 3J7R · 7.5-Å LATERAL GATE",
-    title: "Mammalian Sec61 Rough-ER Translocon: Real 7.5-Å Lateral-Gate Opening, Hydrophobic Plug Displacement & Protein Threading",
-    desc: "Kabsch-aligned real 374-residue mammalian cryo-EM morph between idle CLOSED Sec61α (PDB 3J7Q) and translating OPEN Sec61α (PDB 3J7R, C-half anchor RMSD 0.56 Å, real lateral-gate TM2b/TM7 swing 7.5 Å): the crimson hydrophobic plug seals the resting ER pore until a translating ribosome docks above, swinging the amber lateral gate open so the electric-magenta signal peptide partitions sideways into the lipid bilayer while the emerald nascent polypeptide threads cleanly into the rough-ER lumen.",
-    pdbUrl: "../models/proto_sec61_ribosome_er_36f.pdb",
-    mp4: REL_BASE + "proto_sec61_ribosome_er_pymol_ao.mp4",
-    pse: REL_BASE + "proto_sec61_ribosome_er_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Mammalian Sec61 Translocon Morph (3J7Q ↔ 3J7R):</strong> Watch the crimson luminal plug swing aside and the amber TM2b/TM7 lateral gate pry open 7.5 Å to partition the magenta signal helix sideways while threading emerald protein into the ER lumen.",
-    zoom: 1.00,
-    ep: 2342,
-    epTitle: "Ep 2342 · One Angstrom Through Blobel's Sec61 Membrane Doorway: SRP & ER Translocation (61.8 min)",
-    peakSec: 2408,
-    peakMmss: "40:08",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2342_SGOA_09_One_ngstr_m_Through_Blobel_s_Sec61_Membrane_Doorway.m4a",
-    quote: "“...the SRP delivers the translating ribosome straight to Günter Blobel's Sec61 protein-conducting doorway — swinging open both the luminal plug and the lateral membrane seam without leaking calcium...”",
-    cinemaSlug: null,
-    steps: [
-      { range: [0, 8], jump: 2, label: "Step 1 · Sealed Plug", sub: "Idle 3J7Q blocks ER Ca²⁺ leak", img: REL_BASE + "proto_sec61_ribosome_er_step1_idle_closed_plug_3j7q.png", cap: "Closed Sec61α (3J7Q) packs its crimson luminal plug tightly inside the hourglass." },
-      { range: [9, 17], jump: 14, label: "Step 2 · 7.5-Å Seam", sub: "TM2b/TM7 lateral gate cracks open", img: REL_BASE + "proto_sec61_ribosome_er_step2_lateral_gate_open_3j7r.png", cap: "Ribosome docking pries the amber TM2b/TM7 lateral gate open 7.5 Å (PDB 3J7R)." },
-      { range: [18, 25], jump: 23, label: "Step 3 · Signal Exit", sub: "Magenta helix slips into bilayer", img: REL_BASE + "proto_sec61_ribosome_er_step3_signal_helix_partition.png", cap: "Electric-magenta hydrophobic signal peptide partitions sideways through the open seam." },
-      { range: [26, 35], jump: 29, label: "Step 4 · ER Thread", sub: "Nascent chain enters ER lumen", img: REL_BASE + "proto_sec61_ribosome_er_step4_er_lumen_threading.png", cap: "Emerald nascent polypeptide glides straight through the central pore into the ER lumen." }
-    ],
-    legend: [
-      ["#1e40af", "Sec61α C-Half Scaffold"], ["#f59e0b", "7.5-Å Lateral Gate (TM2b/TM7)"], ["#f43f5e", "Hydrophobic Plug"],
-      ["#14b8a6", "Sec61β / Sec61γ"], ["#e879f9", "Signal Peptide Helix"], ["#34d399", "Nascent ER Polypeptide"], ["#d97706", "Rough ER Bilayer"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.85}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#f43f5e", scale: 2.15}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.65}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#e879f9", scale: 2.35}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.65}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.55}});
-    }
-  },
-  {
-    id: "tom40_mito_import",
-    num: 21,
-    archetype: "Archetype 2 · Mito Portal",
-    shortName: "TOM40 β-Barrel",
-    pdbs: "7CK6",
-    morphBadge: "7CK6 · TWIN 19-STRAND β-BARRELS",
-    title: "Human Mitochondrial TOM40 Core Complex: Twin 19-Strand β-Barrel Portals, TOM22 Bridge & Electrophoretic Presequence Import",
-    desc: "Built directly from the 3.1-Å human outer-mitochondrial-membrane TOM core complex cryo-EM structure (PDB 7CK6) with clean front cutaway windows on both level 19-strand β-barrels: positively charged golden amphipathic MTS presequences dock onto the central electric-violet TOM22 acidic receptor bridge, thread straight through both twin azure TOM40 β-barrel pores flanked by teal TOM5/6/7 helices, and emerge into the intermembrane space driven by the −180 mV inner-membrane electrophoretic pull.",
-    pdbUrl: "../models/proto_tom40_mito_import_36f.pdb",
-    mp4: REL_BASE + "proto_tom40_mito_import_pymol_ao.mp4",
-    pse: REL_BASE + "proto_tom40_mito_import_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Twin-Barrel Human TOM40 Rig (7CK6):</strong> Watch golden positively-charged mitochondrial targeting sequences and trailing emerald unfolded cargo thread simultaneously through BOTH cutaway 19-strand β-barrel portals flanking violet TOM22.",
-    zoom: 1.00,
-    ep: 4078,
-    epTitle: "Ep 4078 · Schatz & Neupert: Cracking the Mitochondrial TOM40 Import Portal & Endosymbiont Logistics (59.1 min)",
-    peakSec: 1703,
-    peakMmss: "28:23",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep4078_SOG_150_Schatz_Neupert_TOM40_7CK6_6UCU_Mitochondrial_Import.m4a",
-    quote: "“...let's pull out the molecular calculator to compute the electrophoretic pull of the inner membrane battery — yanking positively charged amphipathic presequences straight through twin 19-strand TOM40 β-barrels...”",
-    cinemaSlug: "ep4078",
-    steps: [
-      { range: [0, 8], jump: 2, label: "Step 1 · TOM22 Dock", sub: "MTS presequence meets violet bridge", img: REL_BASE + "proto_tom40_mito_import_step1_tom22_presequence_dock.png", cap: "Golden positively-charged MTS presequence approaches the central TOM22 receptor." },
-      { range: [9, 17], jump: 11, label: "Step 2 · Twin Entry", sub: "Both 19-strand β-barrels open", img: REL_BASE + "proto_tom40_mito_import_step2_twin_barrel_entry.png", cap: "Amphipathic presequences dive simultaneously into both cutaway TOM40 β-barrels." },
-      { range: [18, 26], jump: 21, label: "Step 3 · −180 mV Pull", sub: "Electrophoretic translocation", img: REL_BASE + "proto_tom40_mito_import_step3_electrophoretic_pull.png", cap: "Inner-membrane potential pulls unfolded emerald nuclear-encoded cargo straight down." },
-      { range: [27, 35], jump: 30, label: "Step 4 · IMS Emerge", sub: "Cargo exits toward TIM23 motor", img: REL_BASE + "proto_tom40_mito_import_step4_ims_cargo_emergence.png", cap: "Polypeptide emerges cleanly into the intermembrane space for TIM23/mtHsp70 import." }
-    ],
-    legend: [
-      ["#1e40af", "Twin 19-Strand TOM40 β-Barrels"], ["#a855f7", "Central TOM22 Receptor Bridge"], ["#14b8a6", "TOM5 / TOM6 / TOM7 Helices"],
-      ["#facc15", "Amphipathic MTS Presequence"], ["#34d399", "Unfolded Cargo Polypeptide"], ["#d97706", "Outer Mito Membrane"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.85}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.60}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 2.95}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.65}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.55}});
-    }
-  },
-  {
-    id: "myosin_power_stroke",
-    num: 22,
-    archetype: "Archetype 2 · Linear Motor",
-    shortName: "Cardiac β-Myosin",
-    pdbs: "8QYR ↔ 8EFI",
-    morphBadge: "8QYR ↔ 8EFI · 44.6-Å POWER-STROKE",
-    title: "Human Cardiac β-Myosin (MYH7): Real 44.6-Å Lever-Arm Power-Stroke on F-Actin & Allosteric Mavacamten Hinge Lock",
-    desc: "Kabsch-aligned real 695-residue structural morph between cocked Pre-Powerstroke Human Cardiac β-Myosin bound to Mavacamten (PDB 8QYR) and Post-Powerstroke Rigor Myosin bound to a 5-monomer F-Actin + Tropomyosin thin filament (PDB 8EFI, core motor RMSD 3.8 Å, real converter/lever-arm swing 44.6 Å across residues 34–781): Pi release fires the massive amber lever-arm power-stroke pulling the blue F-actin track leftward, ATP re-cocks the head, and electric-magenta Mavacamten (XB2) wedges straight into the converter hinge to quiet hypertrophic cardiomyopathy.",
-    pdbUrl: "../models/proto_myosin_power_stroke_36f.pdb",
-    mp4: REL_BASE + "proto_myosin_power_stroke_pymol_ao.mp4",
-    pse: REL_BASE + "proto_myosin_power_stroke_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Human Cardiac β-Myosin Rig (8QYR ↔ 8EFI):</strong> Watch emerald Pi ejection unleash the real 8QYR → 8EFI amber lever-arm power-stroke across blue F-Actin + teal Tropomyosin, then see electric-magenta Mavacamten (XB2) wedge right into the converter hinge.",
-    zoom: 0.90,
-    ep: 2123,
-    epTitle: "Ep 2123 · One Angstrom at the Folded Myosin Head & Pacemaker Pore: MYH7 & Mavacamten (56.8 min)",
-    peakSec: 1025,
-    peakMmss: "17:05",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2123_HP_215_One_ngstr_m_at_the_Folded_Myosin_Head_Pacemaker_Pore.m4a",
-    quote: "“...we see the mavacamten molecule bound perfectly within a deep, allosteric pocket nestled right at the mechanical crossroads — sitting between the N-terminal subdomain, relay helix, converter domain, and lever arm of myosin...”",
-    cinemaSlug: "showcase_myh7_srx_sarcomere_80nm",
-    steps: [
-      { range: [0, 8], jump: 3, label: "Step 1 · Cocked 8QYR", sub: "Pre-powerstroke ADP·Pi head", img: REL_BASE + "proto_myosin_power_stroke_step1_cocked_pre_powerstroke_8qyr.png", cap: "Cocked 8QYR cardiac myosin head docks atop blue F-actin + teal tropomyosin." },
-      { range: [9, 19], jump: 17, label: "Step 2 · Power-Stroke", sub: "Pi release swings lever arm 44.6 Å", img: REL_BASE + "proto_myosin_power_stroke_step2_45a_lever_arm_stroke_8efi.png", cap: "Emerald Pi release fires the 8QYR → 8EFI amber lever-arm swing, pulling F-actin." },
-      { range: [20, 26], jump: 24, label: "Step 3 · ATP Re-Cock", sub: "Head lifts & resets lever angle", img: REL_BASE + "proto_myosin_power_stroke_step3_atp_recock_cycle.png", cap: "Fresh ATP detaches the motor domain and re-cocks the amber lever arm." },
-      { range: [27, 35], jump: 31, label: "Step 4 · Mavacamten", sub: "XB2 locks converter crossroads", img: REL_BASE + "proto_myosin_power_stroke_step4_mavacamten_xb2_lock.png", cap: "Electric-magenta Mavacamten (8QYR XB2) wedges into the converter, arresting Pi release." }
-    ],
-    legend: [
-      ["#1e40af", "5-Monomer F-Actin Track"], ["#14b8a6", "Tropomyosin Regulatory Cable"], ["#a855f7", "β-Cardiac Myosin Motor"],
-      ["#f59e0b", "44.6-Å Converter & Lever Arm"], ["#f43ff0", "Mavacamten (8QYR XB2)"], ["#facc15", "Bound ADP"], ["#34d399", "Releasing Pi"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.70}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.70}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.75}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.15}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43ff0", scale: 2.70}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 3.60}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.30}});
-    }
-  },
-  {
-    id: "clc7_lysosome_exchanger",
-    num: 23,
-    archetype: "Archetype 3 · 2Cl⁻/1H⁺ Exchanger",
-    shortName: "ClC-7 / Ostm1",
-    pdbs: "7JM7",
-    morphBadge: "7JM7 · DOUBLE-BARRELED 2Cl⁻/1H⁺",
-    title: "Human Lysosomal ClC-7 / Ostm1 Complex: Double-Barreled Glu247 Gate Swing & Antiparallel 2 Cl⁻ / 1 H⁺ Exchange",
-    desc: "Built from the 2.8-Å cryo-EM structure of human lysosomal ClC-7 bound to its obligate acid-proof β-subunit Ostm1 (PDB 7JM7) with front cutaway windows on both double-barreled transmembrane pores: as cytosolic teal CBS domains bind golden ATP above and the violet glycosylated Ostm1 canopy shields the lumen below against pH 4.5 proteases, the blazing amber Glu247 side-chain gates swing up and down to couple 2 descending emerald Cl⁻ counter-ions strictly to 1 ascending cyan H⁺ proton.",
-    pdbUrl: "../models/proto_clc7_lysosome_exchanger_36f.pdb",
-    mp4: REL_BASE + "proto_clc7_lysosome_exchanger_pymol_ao.mp4",
-    pse: REL_BASE + "proto_clc7_lysosome_exchanger_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Human ClC-7 / Ostm1 Exchanger Rig (7JM7):</strong> Watch BOTH blazing amber Glu247 gates oscillate inside the cutaway ClC-7 dimer, driving strictly coupled antiparallel 2 emerald Cl⁻ downward vs. 1 cyan H⁺ upward beneath the violet Ostm1 acid shield.",
-    zoom: 0.96,
-    ep: 2674,
-    epTitle: "Ep 2674 · Beyond the Outer Membrane: Organellar TRPML1 & Lysosomal ClC-7 2Cl⁻/1H⁺ Exchanger (52.8 min)",
-    peakSec: 1452,
-    peakMmss: "24:12",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2674_CHAN_14_Beyond_the_Outer_Membrane_and_Beyond_the_Genome_Organellar_TRP.m4a",
-    quote: "“...and twist number two: ClC-7 is not a passive chloride channel — Alessio Accardi and Christopher Miller proved this family is an active coupled 2-chloride-for-1-proton exchanger...”",
-    cinemaSlug: null,
-    steps: [
-      { range: [0, 8], jump: 2, label: "Step 1 · Cl⁻ Capture", sub: "Cytosolic Cl⁻ enters twin pores", img: REL_BASE + "proto_clc7_lysosome_exchanger_step1_cytosolic_cl_capture.png", cap: "Twin azure ClC-7 barrels capture cytosolic emerald Cl⁻ beneath ATP-bound CBS domains." },
-      { range: [9, 17], jump: 11, label: "Step 2 · Glu247 Swing", sub: "Carboxylate gate flips protonation", img: REL_BASE + "proto_clc7_lysosome_exchanger_step2_glu247_gate_swing.png", cap: "Blazing amber Glu247 side-chain gates swing upward to pick up luminal H⁺." },
-      { range: [18, 26], jump: 21, label: "Step 3 · 2Cl⁻ : 1H⁺", sub: "Strict antiparallel counter-exchange", img: REL_BASE + "proto_clc7_lysosome_exchanger_step3_2cl_in_1h_out_exchange.png", cap: "2 emerald Cl⁻ descend into the lysosome while 1 cyan H⁺ climbs back to the cytosol." },
-      { range: [27, 35], jump: 30, label: "Step 4 · Ostm1 Shield", sub: "Violet canopy resists pH 4.5 acid", img: REL_BASE + "proto_clc7_lysosome_exchanger_step4_ostm1_acid_shield.png", cap: "Glycosylated violet Ostm1 canopy protects ClC-7 inside the destructive acidic lumen." }
-    ],
-    legend: [
-      ["#1e40af", "ClC-7 Double-Barreled TM"], ["#a855f7", "Ostm1 Acid-Proof Canopy"], ["#14b8a6", "Cytosolic CBS Domains"],
-      ["#f59e0b", "Swinging Glu247 Gates"], ["#34d399", "2× Cl⁻ Into Lysosome"], ["#22d3ee", "1× H⁺ Out to Cytosol"], ["#d97706", "Lysosomal Membrane"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.75}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.70}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.55}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 3.10}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#22d3ee", scale: 2.95}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.55}});
-    }
-  },
-  {
-    id: "tmc1_prestin_hearing",
-    num: 24,
-    archetype: "Archetype 4 · Hair-Cell Tip-Link",
-    shortName: "TMC1–TMIE Hearing",
-    pdbs: "7USW",
-    morphBadge: "7USW · TIP-LINK TENSION GATE",
-    title: "Auditory Hair-Cell TMC1–TMIE–CIB2 Mechanotransduction Complex: PCDH15 Tip-Link Yank & Sub-Millisecond Cochlear Cation Surge",
-    desc: "Built directly from the native cryo-EM mechanotransduction complex structure (PDB 7USW) showing the dimeric azure TMC1 pore, cytosolic teal CIB2 anchor feet, and flanking electric-magenta peripheral TMIE helices: sound deflection of stereocilia pulls the golden PCDH15 tip-link wires upward onto flanking TMIE, yanking open the amber TM4/TM6 mechanosensitive pore walls within microseconds to unleash a blazing cyan K⁺/Ca²⁺ receptor current into the inner-ear hair cell.",
-    pdbUrl: "../models/proto_tmc1_prestin_hearing_36f.pdb",
-    mp4: REL_BASE + "proto_tmc1_prestin_hearing_pymol_ao.mp4",
-    pse: REL_BASE + "proto_tmc1_prestin_hearing_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Cochlear TMC1–TMIE Mechanotransduction Rig (7USW):</strong> Watch golden PCDH15 tip-link wires yank the flanking magenta TMIE helices upward, flexing open the amber TM4/TM6 pore grooves to fire twin cyan cation streams into the hair cell.",
-    zoom: 0.94,
-    ep: 2348,
-    epTitle: "Ep 2348 · Auditory Biophysics: TMC1–TMIE Tip-Link Mechanotransduction & Why Your Own Voice Sounds Different (57.4 min)",
-    peakSec: 2664,
-    peakMmss: "44:24",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2348_VICE_34_Why_Your_Own_Voice_Sounds_Horrible_on_Recordings_Why_Yanny_vs_.m4a",
-    quote: "“...how does it physically open when the wire pulls on it? The central pore is formed by two TMC1 subunits — and the genius lies in these flanking peripheral helices called TMIE...”",
-    cinemaSlug: "ep2348",
-    steps: [
-      { range: [0, 8], jump: 2, label: "Step 1 · Slack Wire", sub: "Silent resting TMC1–TMIE complex", img: REL_BASE + "proto_tmc1_prestin_hearing_step1_resting_slack_tiplink.png", cap: "In silence, golden PCDH15 tip-links are slack and both TMC1 cation grooves stay shut." },
-      { range: [9, 18], jump: 14, label: "Step 2 · TMIE Yank", sub: "Sound wave pulls tip-link upward", img: REL_BASE + "proto_tmc1_prestin_hearing_step2_pcdh15_yanks_tmie.png", cap: "Acoustic deflection yanks golden PCDH15 wires upward, tilting flanking magenta TMIE." },
-      { range: [19, 25], jump: 23, label: "Step 3 · TM4/6 Open", sub: "Mechanosensitive pore dilates", img: REL_BASE + "proto_tmc1_prestin_hearing_step3_tm4_tm6_pore_dilate.png", cap: "Amber TM4/TM6 pore walls flex laterally outward to open the hydrophilic ion groove." },
-      { range: [26, 35], jump: 29, label: "Step 4 · Ion Surge", sub: "Microsecond hair-cell depolarization", img: REL_BASE + "proto_tmc1_prestin_hearing_step4_cochlear_cation_surge.png", cap: "Blazing cyan K⁺/Ca²⁺ receptor current blasts downward into the auditory hair cell." }
-    ],
-    legend: [
-      ["#1e40af", "TMC1 Mechanosensitive Dimer"], ["#14b8a6", "Cytosolic CIB2 / CALM Foot"], ["#f59e0b", "TM4/TM6 Pore Wall Gate"],
-      ["#f43ff0", "Flanking Peripheral TMIE"], ["#facc15", "PCDH15 Tip-Link Wires"], ["#22d3ee", "K⁺/Ca²⁺ Receptor Current"], ["#d97706", "Stereocilium Bilayer"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.65}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.65}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 1.85}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#f43ff0", scale: 2.05}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 2.75}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#22d3ee", scale: 3.00}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.55}});
-    }
-  },
-  {
-    id: "kcnq2_pip2_retigabine",
-    num: 25,
-    archetype: "Archetype 5 · M-Current Brake",
-    shortName: "KCNQ2 Retigabine",
-    pdbs: "7CR0 ↔ 7CR2",
-    morphBadge: "7CR0 ↔ 7CR2 · Trp236 RETIGABINE WEDGE",
-    title: "Human Neuronal KCNQ2 (Kv7.2) M-Current Brake: PIP₂ S4–S5 Coupling, Real Retigabine Trp236 Wedge & Anti-Seizure K⁺ Efflux",
-    desc: "Kabsch-aligned real 4-subunit cryo-EM morph between apo CLOSED human KCNQ2 (PDB 7CR0) and Retigabine-bound human KCNQ2 (PDB 7CR2, 4-chain pore RMSD 0.46 Å) rotated 45° to display all 4 flanking violet S4 voltage sensors (28 real golden Arg/Lys charges) and front Trp236 pockets: 4 emerald PIP₂ headgroups dock at the cytosolic S4–S5 linker to couple voltage sensing, then 4 real electric-magenta Retigabine (FBX) anticonvulsant wedges slide straight beside blazing amber Trp236 to lock the teal S6 gate open and launch a stabilizing cyan M-current K⁺ brake.",
-    pdbUrl: "../models/proto_kcnq2_pip2_retigabine_36f.pdb",
-    mp4: REL_BASE + "proto_kcnq2_pip2_retigabine_pymol_ao.mp4",
-    pse: REL_BASE + "proto_kcnq2_pip2_retigabine_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO Human KCNQ2 M-Current Rig (7CR0 ↔ 7CR2):</strong> Watch emerald PIP₂ couple the cytosolic S4–S5 linker and 4 real magenta Retigabine (FBX) wedges lock beside golden Trp236, opening the teal S6 gate for a hyperpolarizing cyan K⁺ M-current brake.",
-    zoom: 1.00,
-    ep: 2667,
-    epTitle: "Ep 2667 · The Subthreshold Brake & the Migrating Storm: KCNQ2/KCNQ3 M-Current, PIP₂ & Retigabine (77.2 min)",
-    peakSec: 3271,
-    peakMmss: "54:31",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-characters-and-beyond/Ep2667_CHAN_07_The_Subthreshold_Brake_and_the_Migrating_Storm_KCNQ2_KCNQ3_M_C.m4a",
-    quote: "“...PIP₂ couples the S4–S5 linker to open the subthreshold M-current brake — and retigabine wedges right into the conserved Trp236 pocket between S5 and S6 to hold KCNQ2 open and silence epileptic storms...”",
-    cinemaSlug: null,
-    steps: [
-      { range: [0, 8], jump: 2, label: "Step 1 · Apo Closed", sub: "7CR0 S6 inner gate shut", img: REL_BASE + "proto_kcnq2_pip2_retigabine_step1_apo_closed_7cr0.png", cap: "Without PIP₂ or Retigabine, closed 7CR0 leaves neuronal hyperexcitability unbraked." },
-      { range: [9, 17], jump: 13, label: "Step 2 · PIP₂ Dock", sub: "Inner leaflet couples S4–S5", img: REL_BASE + "proto_kcnq2_pip2_retigabine_step2_pip2_s4_s5_coupling.png", cap: "4 emerald PIP₂ headgroups dock at the cytosolic S4–S5 linker to prime S6 opening." },
-      { range: [18, 27], jump: 23, label: "Step 3 · Trp236 Wedge", sub: "Retigabine locks S5–S6 seam", img: REL_BASE + "proto_kcnq2_pip2_retigabine_step3_retigabine_trp236_wedge.png", cap: "4 real magenta Retigabine (7CR2 FBX) drugs slide right beside blazing amber Trp236." },
-      { range: [28, 35], jump: 29, label: "Step 4 · M-Current", sub: "Subthreshold K⁺ brake fires", img: REL_BASE + "proto_kcnq2_pip2_retigabine_step4_m_current_k_brake.png", cap: "Cyan K⁺ ions stream steadily upward through the dilated pore, calming seizure firing." }
-    ],
-    legend: [
-      ["#1e40af", "KCNQ2 VSD Scaffold"], ["#a855f7", "S4 Voltage Sensors"], ["#facc15", "28× S4 Arg/Lys Charges"],
-      ["#f59e0b", "Trp236 Drug Pocket"], ["#f43ff0", "4× Retigabine (7CR2 FBX)"], ["#34d399", "4× Activating PIP₂"], ["#14b8a6", "S6 Activation Gate"], ["#22d3ee", "M-Current K⁺ Brake"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.55}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.75}});
-      v.setStyle({chain: "E", resn: ["ARG", "LYS"]}, {sphere: {color: "#facc15", scale: 2.25}});
-      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 1.80}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.75}});
-      v.setStyle({chain: "D"}, {sphere: {color: "#f59e0b", scale: 2.35}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43ff0", scale: 2.45}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#34d399", scale: 3.25}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#22d3ee", scale: 2.95}});
-      v.setStyle({resn: "LIP"}, {sphere: {color: "#d97706", scale: 1.50}});
-    }
-  },
-  {
-    id: "circadian_clock_pendulum",
-    num: 26,
-    archetype: "Archetype 6 · 24-Hr Clock",
-    shortName: "Circadian Clock",
-    pdbs: "4F3L + 4H10 + 4CT0",
-    morphBadge: "4F3L + 4H10 + 4CT0 · REDOX ZN CLASP",
-    title: "Mammalian 24-Hour Circadian TTFL Pendulum: CLOCK:BMAL1 E-Box Activation → CRY1–Zn²⁺–PER2 Repressive Displacement",
-    desc: "Built by Kabsch-superposing the full mammalian CLOCK:BMAL1 bHLH–PAS heterodimer (PDB 4F3L) onto E-box promoter DNA-bound CLOCK:BMAL1 (PDB 4H10, 110-residue bHLH RMSD 2.04 Å) alongside the CRY1–PER2 repressive complex locked by its exact single intermolecular redox Zn²⁺ atom (PDB 4CT0): during Circadian Day, azure CLOCK + teal BMAL1 grip the cyan E-box DNA to stream emerald Per/Cry mRNA; at Dusk, the crimson PER2 belt zips around violet CRY1 via the blazing golden Zn²⁺ clasp; during Circadian Night, CRY1–Zn–PER2 docks onto PAS-B, silences mRNA, and lifts CLOCK:BMAL1 cleanly 38 Å off E-box DNA.",
-    pdbUrl: "../models/proto_circadian_clock_pendulum_36f.pdb",
-    mp4: REL_BASE + "proto_circadian_clock_pendulum_pymol_ao.mp4",
-    pse: REL_BASE + "proto_circadian_clock_pendulum_mechanism.pse",
-    filmCaption: "<strong>PyMOL AO 24-Hour Circadian Clock Rig (4F3L + 4H10 + 4CT0):</strong> Watch daytime emerald Per/Cry mRNA stream off E-box DNA until crimson PER2 zips onto violet CRY1 via the single golden redox Zn²⁺ clasp, docking onto CLOCK:BMAL1 to lift it 38 Å off DNA at night.",
-    zoom: 0.90,
-    ep: 2365,
-    epTitle: "Ep 2365 · One Angstrom Inside the 24-Hour Molecular Pendulum: CLOCK:BMAL1, CRY1–PER2 & Zinc Clasp (61.2 min)",
-    peakSec: 2131,
-    peakMmss: "35:31",
-    audioUrl: "https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.11-one-medicine/Ep2365_SGOA_18_One_ngstr_m_Inside_the_24_Hour_Molecular_Pendulum.m4a",
-    quote: "“...joining this PER2 belt shut is a highly conserved redox-sensitive intermolecular zinc clasp — a single solitary atom of zinc coordinated by four amino acids locking CRY1 and PER2 to shut down CLOCK:BMAL1...”",
-    cinemaSlug: "showcase_circadian_clock_ttfl_80nm",
-    steps: [
-      { range: [0, 8], jump: 3, label: "Step 1 · Circadian Day", sub: "CLOCK:BMAL1 drives E-box mRNA", img: REL_BASE + "proto_circadian_clock_pendulum_step1_day_clock_bmal1_ebox.png", cap: "Azure CLOCK + teal BMAL1 clamp cyan E-box DNA, driving emerald Per/Cry mRNA." },
-      { range: [9, 17], jump: 14, label: "Step 2 · Dusk Zn Clasp", sub: "PER2 belt locks CRY1 via Zn²⁺", img: REL_BASE + "proto_circadian_clock_pendulum_step2_dusk_per2_zn_clasp.png", cap: "Crimson PER2 zips around violet CRY1 onto the single blazing golden redox Zn²⁺ clasp." },
-      { range: [18, 25], jump: 23, label: "Step 3 · Night Dock", sub: "CRY1–PER2 shuts off transcription", img: REL_BASE + "proto_circadian_clock_pendulum_step3_night_cry1_per2_dock.png", cap: "Assembled CRY1–Zn–PER2 repressor locks onto CLOCK:BMAL1 PAS-B, silencing mRNA." },
-      { range: [26, 35], jump: 28, label: "Step 4 · E-Box Lift", sub: "Complex clears DNA for 24-hr reset", img: REL_BASE + "proto_circadian_clock_pendulum_step4_ebox_displacement_reset.png", cap: "Repressive supercomplex lifts 38 Å off bare E-box DNA until dawn degradation resets." }
-    ],
-    legend: [
-      ["#1e40af", "CLOCK (4F3L + 4H10)"], ["#14b8a6", "BMAL1 bHLH–PAS"], ["#22d3ee", "E-Box Promoter DNA"],
-      ["#a855f7", "CRY1 Repressor (4CT0)"], ["#f43f5e", "PER2 Belt (4CT0)"], ["#facc15", "Single Redox Zn²⁺ Clasp"], ["#34d399", "Daytime Per/Cry mRNA"]
-    ],
-    applyStyle(v) {
-      v.setStyle({}, {});
-      v.setStyle({chain: "A"}, {sphere: {color: "#1e40af", scale: 1.75}});
-      v.setStyle({chain: "F"}, {sphere: {color: "#14b8a6", scale: 1.75}});
-      v.setStyle({chain: "C"}, {sphere: {color: "#22d3ee", scale: 2.35}});
-      v.setStyle({chain: "H"}, {sphere: {color: "#38bdf8", scale: 2.35}});
-      v.setStyle({chain: "E"}, {sphere: {color: "#a855f7", scale: 1.85}});
-      v.setStyle({chain: "B"}, {sphere: {color: "#f43f5e", scale: 1.95}});
-      v.setStyle({resn: "SSB"}, {sphere: {color: "#facc15", scale: 4.10}});
-      v.setStyle({resn: "ION"}, {sphere: {color: "#34d399", scale: 2.75}});
+const ARCH_LABELS = {
+  all: "All 6",
+  1: "A1 · Enzymes & Polymerases",
+  2: "A2 · Rotary & Allosteric",
+  3: "A3 · Channels & Gates",
+  4: "A4 · GPCRs & Signaling",
+  5: "A5 · Motors & Harpoons",
+  6: "A6 · Scissors & Traps",
+};
+
+const STATE = {
+  mechanisms: [],
+  active: null,
+  seasonFilter: "all",
+  archFilter: "all",
+  searchQuery: "",
+  renderStyle: "spheres",
+  vidMode: "primary",
+  spinOn: false,
+  viewer: null,
+  playing: true,
+  curFrame: 0,
+  totalFrames: 36,
+  stepMs: 85,
+  timer: null,
+  loadSeq: 0,
+  pdbCache: new Map(),
+};
+
+function getFilteredMechs() {
+  let list = STATE.mechanisms;
+  if (STATE.seasonFilter !== "all") {
+    list = list.filter(m => Number(m.season) === Number(STATE.seasonFilter));
+  }
+  if (STATE.archFilter !== "all") {
+    list = list.filter(m => Number(m.archetypeNum) === Number(STATE.archFilter));
+  }
+  const q = STATE.searchQuery.trim().toLowerCase();
+  if (q) {
+    list = list.filter(m => {
+      const hay = `${m.num} ${m.season} ep${m.ep} ${m.shortName} ${m.title} ${m.pdbs} ${m.pdbsFull || ""} ${m.archetype} ${m.desc}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  return list;
+}
+
+function renderSeasonTabs() {
+  const el = document.getElementById("seasonTabs");
+  const seasons = Array.from(new Set(STATE.mechanisms.map(m => Number(m.season)))).sort((a, b) => a - b);
+  const btns = [
+    { k: "all", lbl: `All (${STATE.mechanisms.length})` },
+    ...seasons.map(s => ({ k: String(s), lbl: `S${s} (${STATE.mechanisms.filter(m => Number(m.season) === s).length})` })),
+  ];
+  el.innerHTML = btns.map(b => `<button class="seg-btn ${String(STATE.seasonFilter) === b.k ? "active-em" : ""}" data-season="${b.k}" role="tab">${b.lbl}</button>`).join("");
+  el.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      STATE.seasonFilter = btn.dataset.season;
+      renderSeasonTabs();
+      renderRail();
+    };
+  });
+}
+
+function renderArchFilters() {
+  const el = document.getElementById("archFilters");
+  const keys = ["all", "1", "2", "3", "4", "5", "6"];
+  el.innerHTML = keys.map(k => {
+    const label = k === "all" ? "All 6 Archetypes" : `A${k}`;
+    return `<button class="arch-pill ${String(STATE.archFilter) === k ? "active" : ""}" data-arch="${k}" title="${ARCH_LABELS[k]}">${label}</button>`;
+  }).join("");
+  el.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => {
+      STATE.archFilter = btn.dataset.arch;
+      renderArchFilters();
+      renderRail();
+    };
+  });
+}
+
+function renderRail(scrollActive = false) {
+  const strip = document.getElementById("mechStrip");
+  const list = getFilteredMechs();
+  document.getElementById("railCount").textContent = `${list.length} shown`;
+  document.getElementById("railHeading").textContent =
+    STATE.seasonFilter === "all" ? `All ${STATE.mechanisms.length} Mechanisms` : `Season ${STATE.seasonFilter} Mechanisms`;
+
+  strip.innerHTML = list.map(m => {
+    const isAct = STATE.active && m.id === STATE.active.id;
+    const archShort = (m.archetype || "").replace(/^Archetype\s+\d+\s*·\s*/i, "");
+    return `
+      <button class="mech-card ${isAct ? "active" : ""}" data-id="${m.id}">
+        <div class="mech-thumb">
+          <img src="${m.poster || (m.steps && m.steps[0] ? m.steps[0].img : "")}" alt="${m.shortName}" loading="lazy" />
+          <span class="mech-num-tag">S${m.season}·#${m.seasonNum || m.num}</span>
+          ${isAct ? `<span class="mech-live-tag">▶ 3D LIVE</span>` : ""}
+        </div>
+        <div class="mech-meta">
+          <div class="mech-name">${m.shortName}</div>
+          <div class="mech-sub">${m.pdbs} · Ep ${m.ep}</div>
+          <div class="mech-arch-mini">${archShort}</div>
+        </div>
+      </button>
+    `;
+  }).join("");
+
+  strip.querySelectorAll(".mech-card").forEach(card => {
+    card.onclick = () => selectMechanism(card.dataset.id, true);
+  });
+
+  if (scrollActive) {
+    const actEl = strip.querySelector(".mech-card.active");
+    if (actEl) {
+      const targetTop = actEl.offsetTop - strip.clientHeight / 2 + actEl.clientHeight / 2;
+      strip.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
     }
   }
-];
+}
 
-const EP_TO_MECH = Object.fromEntries(MECHANISMS.map(m => [m.ep, m.id]));
-const pdbCache = new Map();
-
-let viewer = null;
-let activeMech = MECHANISMS[0];
-let playing = true;
-let curFrame = 0;
-let totalFrames = 36;
-let stepMs = 85;
-let timer = null;
-let loadSeq = 0;
+function renderRoadmap() {
+  const grid = document.getElementById("roadmapGrid");
+  const groups = [1, 2, 3, 4, 5, 6];
+  document.getElementById("roadmapTitle").textContent =
+    `📋 Complete Molecular Mechanism Index — ${STATE.mechanisms.length} / ${STATE.mechanisms.length} Live Across All 6 Universal Archetypes`;
+  grid.innerHTML = groups.map(an => {
+    const items = STATE.mechanisms.filter(m => Number(m.archetypeNum) === an);
+    return `
+      <div class="arch-card">
+        <h4><span>${ARCH_LABELS[an]}</span><span class="pill em">${items.length} Live</span></h4>
+        ${items.map(m => `
+          <div class="arch-row">
+            <button class="arch-row-btn" data-id="${m.id}">S${m.season}·#${m.seasonNum || m.num} ${m.shortName}</button>
+            <span class="arch-row-pdb">${m.pdbs}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }).join("");
+  grid.querySelectorAll(".arch-row-btn").forEach(b => {
+    b.onclick = () => {
+      selectMechanism(b.dataset.id, true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  });
+}
 
 function phaseLabel(f) {
-  for (const s of activeMech.steps) {
-    if (f >= s.range[0] && f <= s.range[1]) return `${s.label} · ${s.sub}`;
+  const steps = (STATE.active && STATE.active.steps) || [];
+  for (const s of steps) {
+    if (s.range && f >= s.range[0] && f <= s.range[1]) return `${s.label} · ${s.sub}`;
   }
-  return activeMech.steps[0].label;
+  return steps[0] ? steps[0].label : "";
 }
 
 function showFrame(f) {
-  curFrame = ((f % totalFrames) + totalFrames) % totalFrames;
-  if (viewer) {
-    viewer.setFrame(curFrame);
-    viewer.render();
+  STATE.curFrame = ((f % STATE.totalFrames) + STATE.totalFrames) % STATE.totalFrames;
+  if (STATE.viewer) {
+    STATE.viewer.setFrame(STATE.curFrame);
+    STATE.viewer.render();
   }
-  document.getElementById("frameSlider").value = curFrame;
-  document.getElementById("frameLabel").textContent = `Frame ${curFrame + 1} / ${totalFrames} · ${phaseLabel(curFrame)}`;
+  document.getElementById("frameSlider").value = STATE.curFrame;
+  document.getElementById("frameLabel").textContent = `Frame ${STATE.curFrame + 1} / ${STATE.totalFrames} · ${phaseLabel(STATE.curFrame)}`;
   document.querySelectorAll("#stepStrip .step-btn").forEach((b, idx) => {
-    const s = activeMech.steps[idx];
-    b.classList.toggle("on", s && curFrame >= s.range[0] && curFrame <= s.range[1]);
+    const s = STATE.active && STATE.active.steps && STATE.active.steps[idx];
+    b.classList.toggle("on", Boolean(s && s.range && STATE.curFrame >= s.range[0] && STATE.curFrame <= s.range[1]));
   });
 }
 
 function startLoop() {
-  if (timer) clearInterval(timer);
-  if (!playing) return;
-  timer = setInterval(() => showFrame(curFrame + 1), stepMs);
+  if (STATE.timer) clearInterval(STATE.timer);
+  if (!STATE.playing) return;
+  STATE.timer = setInterval(() => showFrame(STATE.curFrame + 1), STATE.stepMs);
 }
 
 function pauseLoop() {
-  playing = false;
+  STATE.playing = false;
   const b = document.getElementById("btnPlay");
   b.textContent = "▶ Play";
   b.classList.remove("active");
-  if (timer) clearInterval(timer);
+  if (STATE.timer) clearInterval(STATE.timer);
 }
 
-function renderSwitcher() {
-  const nav = document.getElementById("mechSwitcher");
-  nav.innerHTML = MECHANISMS.map(m => `
-    <button class="mech-tab ${m.num > 18 ? "wave4" : m.num > 12 ? "wave3" : m.num > 6 ? "wave2" : ""} ${m.id === activeMech.id ? "active" : ""}" data-id="${m.id}">
-      <div class="arch-num"><span>#${m.num} · Ep ${m.ep}</span><span>${m.pdbs}</span></div>
-      <div class="arch-title">${m.shortName}</div>
-      <div class="arch-sub">${m.archetype.replace(/^Archetype \d+ · /, "")}</div>
-    </button>
-  `).join("");
-  nav.querySelectorAll(".mech-tab").forEach(btn => {
-    btn.onclick = () => selectMechanism(btn.dataset.id, true);
-  });
+function apply3DStyles(viewer, m) {
+  viewer.setStyle({}, {});
+  const rules = m.styleRules || [];
+  for (const r of rules) {
+    let st = r.st;
+    if (STATE.renderStyle === "trace" && st && st.sphere) {
+      // Scale down large structural backbone spheres cleanly while keeping small ligands/metals vibrant
+      const origScale = Number(st.sphere.scale || 1.6);
+      const isHighlight = origScale >= 2.15 || (r.sel && r.sel.resn && r.sel.resn !== "LIP");
+      st = {
+        sphere: {
+          color: st.sphere.color,
+          scale: isHighlight ? origScale * 0.92 : origScale * 0.48,
+          opacity: isHighlight ? 1.0 : 0.72,
+        }
+      };
+    }
+    if (r.add) viewer.addStyle(r.sel, st);
+    else viewer.setStyle(r.sel, st);
+  }
 }
 
-async function selectMechanism(id, pushUrl = false) {
-  const m = MECHANISMS.find(x => x.id === id) || MECHANISMS[0];
-  activeMech = m;
-  const mySeq = ++loadSeq;
+function syncMechVideo() {
+  const m = STATE.active;
+  if (!m) return;
+  const vid = document.getElementById("mechVideo");
+  const url =
+    STATE.vidMode === "clean" ? (m.mp4Clean || m.actionMp4Clean || m.mp4) :
+    STATE.vidMode === "vo" ? (m.mp4Vo || m.actionMp4Vo || m.mp4) :
+    m.mp4;
+
+  document.getElementById("btnVidPrimary").classList.toggle("active", STATE.vidMode === "primary");
+  document.getElementById("btnVidClean").classList.toggle("active", STATE.vidMode === "clean");
+  document.getElementById("btnVidVo").classList.toggle("active", STATE.vidMode === "vo");
+  document.getElementById("btnVidClean").classList.toggle("hidden", !(m.mp4Clean || m.actionMp4Clean));
+  document.getElementById("btnVidVo").classList.toggle("hidden", !(m.mp4Vo || m.actionMp4Vo));
+
+  vid.pause();
+  for (let i = 0; i < vid.textTracks.length; i++) vid.textTracks[i].mode = "disabled";
+  vid.poster = m.poster || (m.steps && m.steps[0] ? m.steps[0].img : "");
+  vid.src = url;
+  vid.load();
+}
+
+function resolveMechanism(query) {
+  if (!query) return STATE.mechanisms[0];
+  const q = String(query).trim();
+  return (
+    STATE.mechanisms.find(x => x.id === q) ||
+    STATE.mechanisms.find(x => x.actionFilmId === q) ||
+    STATE.mechanisms.find(x => String(x.seasonNum) === q || String(x.num) === q) ||
+    STATE.mechanisms[0]
+  );
+}
+
+async function selectMechanism(idOrQuery, pushUrl = false) {
+  const m = resolveMechanism(idOrQuery);
+  if (!m) return;
+  STATE.active = m;
+  STATE.vidMode = "primary";
+  const mySeq = ++STATE.loadSeq;
 
   if (pushUrl && !MECH_EMBED_MODE) {
     const url = new URL(window.location.href);
@@ -1597,67 +809,75 @@ async function selectMechanism(id, pushUrl = false) {
     window.history.replaceState({}, "", url.toString());
   }
 
-  renderSwitcher();
+  renderRail(true);
 
-  document.getElementById("hdrMorphBadge").textContent = m.morphBadge;
+  document.getElementById("hdrMorphBadge").textContent = m.morphBadge || m.pdbs;
   document.getElementById("mechTitle").textContent = m.title;
   document.getElementById("mechDesc").textContent = m.desc;
   document.getElementById("mechBadges").innerHTML = `
+    <span class="pill em">Season ${m.season} · #${m.seasonNum || m.num}</span>
     <span class="pill">${m.archetype}</span>
     <span class="pill gold">PDB ${m.pdbs}</span>
-    <span class="pill em">36f Live WebGL + 144f PyMOL AO</span>
+    <span class="pill mag">${m.morphBadge}</span>
   `;
+
+  const actBtn = document.getElementById("btnActionFilm");
+  if (m.actionFilmId) {
+    actBtn.href = `../action-cinema/?film=${encodeURIComponent(m.actionFilmId)}`;
+    actBtn.classList.remove("hidden");
+  } else {
+    actBtn.classList.add("hidden");
+  }
+
+  const pseBtn = document.getElementById("btnDownloadPse");
+  if (m.pse) {
+    pseBtn.href = m.pse;
+    pseBtn.classList.remove("hidden");
+  } else {
+    pseBtn.classList.add("hidden");
+  }
 
   // Step buttons
   const strip = document.getElementById("stepStrip");
-  strip.innerHTML = m.steps.map(s => `
+  strip.innerHTML = (m.steps || []).map(s => `
     <button class="step-btn" data-frame="${s.jump}"><b>${s.label}</b><span>${s.sub}</span></button>
   `).join("");
   strip.querySelectorAll(".step-btn").forEach(b => {
-    b.onclick = () => showFrame(parseInt(b.dataset.frame, 10));
+    b.onclick = () => { pauseLoop(); showFrame(parseInt(b.dataset.frame, 10)); };
   });
 
   // Structural legend
-  document.getElementById("legendBar").innerHTML = m.legend.map(([col, txt]) =>
+  document.getElementById("legendBar").innerHTML = (m.legend || []).map(([col, txt]) =>
     `<span class="leg"><i class="dot" style="background:${col}"></i>${txt}</span>`
   ).join("");
 
-  // Layer 2: Film + 4-Step Storyboard + .pse link
-  document.getElementById("btnDownloadPse").href = m.pse;
-  const vid = document.getElementById("mechVideo");
-  vid.poster = m.steps[0].img;
-  vid.src = m.mp4;
-  vid.load();
-  vid.play().catch(() => {});
-  document.getElementById("filmCaption").innerHTML = m.filmCaption;
-
+  // Layer 2: Synced Film & Storyboard
+  syncMechVideo();
+  document.getElementById("filmCaption").innerHTML = m.filmCaption || "";
   const sgrid = document.getElementById("storyGrid");
-  sgrid.innerHTML = m.steps.map(s => `
+  sgrid.innerHTML = (m.steps || []).map(s => `
     <div class="story-tile" data-jump="${s.jump}">
-      <img src="${s.img}" alt="${s.label}" loading="lazy" />
+      <img src="${s.img || m.poster || ""}" alt="${s.label}" loading="lazy" />
       <div><strong>${s.label}</strong>${s.cap}</div>
     </div>
   `).join("");
   sgrid.querySelectorAll(".story-tile").forEach(t => {
-    t.onclick = () => {
-      pauseLoop();
-      showFrame(parseInt(t.dataset.jump, 10));
-    };
+    t.onclick = () => { pauseLoop(); showFrame(parseInt(t.dataset.jump, 10)); };
   });
 
-  // Layer 3: Synced Podcast Audio Player
+  // Layer 3: Synced Podcast Audio & RCSB PDB Links
   document.getElementById("audioEpBadge").textContent = `🎧 Ep ${m.ep}`;
   document.getElementById("audioPeakBadge").textContent = `Peak Mechanism @ ${m.peakMmss}`;
-  document.getElementById("audioTitle").textContent = m.epTitle;
-  document.getElementById("audioQuote").textContent = m.quote;
+  document.getElementById("audioTitle").textContent = m.epTitle || `Ep ${m.ep}`;
+  document.getElementById("audioQuote").textContent = m.quote || "";
   const audio = document.getElementById("podAudio");
-  if (!MECH_EMBED_MODE) {
+  if (!MECH_EMBED_MODE && m.audioUrl) {
     audio.pause();
     audio.src = m.audioUrl;
     audio.load();
   }
   const jumpBtn = document.getElementById("btnJumpPeak");
-  jumpBtn.textContent = `▶ Jump to Peak Explanation (${m.peakMmss})`;
+  jumpBtn.textContent = `▶ Jump to Peak (${m.peakMmss})`;
   jumpBtn.onclick = () => {
     if (MECH_EMBED_MODE) {
       notifyMechHost({ type: "CRPCinemaSeek", ep: m.ep, time: m.peakSec, mechanism: m.id });
@@ -1667,142 +887,164 @@ async function selectMechanism(id, pushUrl = false) {
       try { audio.currentTime = m.peakSec; } catch (_) {}
       audio.play().catch(() => {});
     };
-    if (audio.readyState >= 1) {
-      seekAndPlay();
-    } else {
-      audio.addEventListener("loadedmetadata", seekAndPlay, { once: true });
-      audio.load();
-    }
+    if (audio.readyState >= 1) seekAndPlay();
+    else { audio.addEventListener("loadedmetadata", seekAndPlay, { once: true }); audio.load(); }
   };
-  const cinemaBtn = document.getElementById("btnOpenCinema");
+
+  const cBtn = document.getElementById("btnOpenCinema");
   if (m.cinemaSlug) {
-    cinemaBtn.href = `../?slug=${encodeURIComponent(m.cinemaSlug)}${MECH_EMBED_MODE ? "&embed=1" : ""}`;
-    cinemaBtn.classList.remove("hidden");
+    cBtn.href = `../?slug=${encodeURIComponent(m.cinemaSlug)}${MECH_EMBED_MODE ? "&embed=1" : ""}`;
+    cBtn.classList.remove("hidden");
   } else {
-    cinemaBtn.classList.add("hidden");
+    cBtn.classList.add("hidden");
   }
+
+  // Clickable RCSB PDB provenance chips
+  const pdbIds = Array.from(new Set(((m.pdbsFull || m.pdbs || "").match(/\b[0-9][A-Z0-9]{3}\b/g)) || []));
+  document.getElementById("pdbChips").innerHTML = pdbIds.map(pid =>
+    `<a class="pdb-chip" href="https://www.rcsb.org/structure/${pid}" target="_blank" rel="noopener">PDB ${pid} ↗</a>`
+  ).join("");
+
   notifyMechHost({ type: "CRPCinemaSelected", mechanism: m.id, ep: m.ep, title: m.shortName });
 
   // Layer 1: Load 36-frame live animated PDB into 3Dmol WebGL
   document.getElementById("hudStatus").textContent = `Loading 36-frame ${m.shortName} trajectory…`;
-  if (!viewer) {
-    viewer = $3Dmol.createViewer("viewer3d", { backgroundColor: "#040710", antialias: true });
+  if (!STATE.viewer) {
+    STATE.viewer = $3Dmol.createViewer("viewer3d", { backgroundColor: "#030710", antialias: true });
   }
-  let pdbText = pdbCache.get(m.id);
+  let pdbText = STATE.pdbCache.get(m.id);
   if (!pdbText) {
     const resp = await fetch(m.pdbUrl);
     if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${m.pdbUrl}`);
     pdbText = await resp.text();
-    pdbCache.set(m.id, pdbText);
+    STATE.pdbCache.set(m.id, pdbText);
   }
-  if (mySeq !== loadSeq) return; // Superseded by faster switch
+  if (mySeq !== STATE.loadSeq) return;
 
-  viewer.removeAllModels();
-  viewer.addModelsAsFrames(pdbText, "pdb");
-  totalFrames = viewer.getNumFrames() || 36;
-  document.getElementById("frameSlider").max = totalFrames - 1;
-  m.applyStyle(viewer);
-  viewer.zoomTo();
-  viewer.zoom(m.zoom || 1.08);
-  curFrame = 0;
+  STATE.viewer.removeAllModels();
+  STATE.viewer.addModelsAsFrames(pdbText, "pdb");
+  STATE.totalFrames = STATE.viewer.getNumFrames() || 36;
+  document.getElementById("frameSlider").max = STATE.totalFrames - 1;
+  apply3DStyles(STATE.viewer, m);
+  STATE.viewer.zoomTo();
+  STATE.viewer.zoom(m.zoom || 1.08);
+  STATE.viewer.spin(STATE.spinOn ? "y" : false);
+  STATE.curFrame = 0;
   showFrame(0);
-  document.getElementById("hudStatus").textContent = `Grab & drag to spin ${m.shortName} live in 3D · Scroll to zoom`;
-  if (playing) startLoop();
+  document.getElementById("hudStatus").textContent = `Drag to spin ${m.shortName} live in 3D · Scroll to zoom`;
+  if (STATE.playing) startLoop();
 }
 
+function stepRelative(delta) {
+  const list = getFilteredMechs();
+  if (!list.length || !STATE.active) return;
+  const idx = list.findIndex(x => x.id === STATE.active.id);
+  const next = list[(idx + delta + list.length) % list.length];
+  if (next) selectMechanism(next.id, true);
+}
+
+// Wire controls
 document.getElementById("btnPlay").onclick = () => {
-  playing = !playing;
+  STATE.playing = !STATE.playing;
   const b = document.getElementById("btnPlay");
-  b.textContent = playing ? "⏸ Pause" : "▶ Play";
-  b.classList.toggle("active", playing);
+  b.textContent = STATE.playing ? "⏸ Pause" : "▶ Play";
+  b.classList.toggle("active", STATE.playing);
   startLoop();
 };
-document.getElementById("frameSlider").oninput = (e) => {
+document.getElementById("frameSlider").oninput = e => {
   pauseLoop();
   showFrame(parseInt(e.target.value, 10));
 };
 [["btnSlow", 160], ["btnNorm", 85], ["btnFast", 45]].forEach(([id, ms]) => {
   document.getElementById(id).onclick = () => {
-    stepMs = ms;
-    ["btnSlow", "btnNorm", "btnFast"].forEach(x => document.getElementById(x).classList.toggle("active", x === id));
-    if (playing) startLoop();
+    STATE.stepMs = ms;
+    ["btnSlow", "btnNorm", "btnFast"].forEach(x => document.getElementById(x).classList.toggle("active-em", x === id));
+    if (STATE.playing) startLoop();
   };
 });
-document.getElementById("btnReset").onclick = () => {
-  if (!viewer) return;
-  viewer.zoomTo();
-  viewer.zoom(activeMech.zoom || 1.08);
-  viewer.render();
+document.getElementById("btnStyleSpheres").onclick = () => {
+  STATE.renderStyle = "spheres";
+  document.getElementById("btnStyleSpheres").classList.add("active");
+  document.getElementById("btnStyleTrace").classList.remove("active");
+  if (STATE.viewer && STATE.active) { apply3DStyles(STATE.viewer, STATE.active); STATE.viewer.render(); }
 };
+document.getElementById("btnStyleTrace").onclick = () => {
+  STATE.renderStyle = "trace";
+  document.getElementById("btnStyleTrace").classList.add("active");
+  document.getElementById("btnStyleSpheres").classList.remove("active");
+  if (STATE.viewer && STATE.active) { apply3DStyles(STATE.viewer, STATE.active); STATE.viewer.render(); }
+};
+document.getElementById("btnSpin").onclick = () => {
+  STATE.spinOn = !STATE.spinOn;
+  document.getElementById("btnSpin").classList.toggle("active", STATE.spinOn);
+  if (STATE.viewer) STATE.viewer.spin(STATE.spinOn ? "y" : false);
+};
+document.getElementById("btnReset").onclick = () => {
+  if (!STATE.viewer || !STATE.active) return;
+  STATE.viewer.zoomTo();
+  STATE.viewer.zoom(STATE.active.zoom || 1.08);
+  STATE.viewer.render();
+};
+document.getElementById("btnPrevMech").onclick = () => stepRelative(-1);
+document.getElementById("btnNextMech").onclick = () => stepRelative(1);
 
 document.getElementById("tabFilm").onclick = () => {
   document.getElementById("tabFilm").classList.add("active");
   document.getElementById("tabStory").classList.remove("active");
   document.getElementById("paneFilm").classList.remove("hidden");
+  document.getElementById("filmModeRow").classList.remove("hidden");
   document.getElementById("paneStory").classList.add("hidden");
 };
 document.getElementById("tabStory").onclick = () => {
   document.getElementById("tabStory").classList.add("active");
   document.getElementById("tabFilm").classList.remove("active");
   document.getElementById("paneStory").classList.remove("hidden");
+  document.getElementById("filmModeRow").classList.add("hidden");
   document.getElementById("paneFilm").classList.add("hidden");
 };
+document.getElementById("btnVidPrimary").onclick = () => { STATE.vidMode = "primary"; syncMechVideo(); };
+document.getElementById("btnVidClean").onclick = () => { STATE.vidMode = "clean"; syncMechVideo(); };
+document.getElementById("btnVidVo").onclick = () => { STATE.vidMode = "vo"; syncMechVideo(); };
 
-async function loadAudit() {
-  try {
-    const resp = await fetch("mechanistic_animation_master_audit.json");
-    const data = await resp.json();
-    const grid = document.getElementById("roadmapGrid");
-    grid.innerHTML = data.archetypes.map(a => `
-      <div class="arch-card">
-        <h4>${a.archetype}</h4>
-        ${a.candidates.map(c => {
-          const liveId = EP_TO_MECH[c.ep];
-          return `
-            <div class="mech-item">
-              <strong>${c.title}</strong>
-              <div class="mech-meta">
-                <span>Ep ${c.ep} (${c.duration_min}m)</span>
-                <span>Peak @ ${c.peak_timestamp_mmss}</span>
-                <span>PDB: ${c.pdbs.join(" + ")}</span>
-                ${liveId ? `<button class="live-chip" data-live="${liveId}">LIVE IN LAB ✓</button>` : `<span>${c.in_cinema ? "In Cinema ✓" : "Roadmap Candidate"}</span>`}
-              </div>
-              <div class="mech-quote">"${c.quote_excerpt.slice(0, 150)}…"</div>
-            </div>
-          `;
-        }).join("")}
-      </div>
-    `).join("");
-    grid.querySelectorAll(".live-chip").forEach(btn => {
-      btn.onclick = () => {
-        selectMechanism(btn.dataset.live, true);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      };
-    });
-  } catch (err) {
-    console.warn("Audit JSON load failed:", err);
-  }
-}
+document.getElementById("railSearch").oninput = e => {
+  STATE.searchQuery = e.target.value || "";
+  renderRail(false);
+};
 
+// Embed bridge
 function handleMechEmbedMessage(msg) {
   if (!msg || typeof msg !== "object") return;
   if (msg.type === "CRPCinemaLoad" && (msg.mechanism || msg.m)) {
     selectMechanism(String(msg.mechanism || msg.m), false);
-  } else if (msg.type === "CRPCinemaResize" && viewer) {
-    setTimeout(() => { try { viewer.resize(); viewer.render(); } catch (e) {} }, 60);
+  } else if (msg.type === "CRPCinemaResize" && STATE.viewer) {
+    setTimeout(() => { try { STATE.viewer.resize(); STATE.viewer.render(); } catch (e) {} }, 60);
   }
 }
 window.__resonanceReceiveMessage = handleMechEmbedMessage;
-if (MECH_EMBED_MODE) {
-  window.addEventListener("message", ev => handleMechEmbedMessage(ev && ev.data));
-}
+if (MECH_EMBED_MODE) window.addEventListener("message", ev => handleMechEmbedMessage(ev && ev.data));
 
-const initParams = MECH_URL_PARAMS;
-const initSlug = initParams.get("m") || window.location.hash.replace(/^#/, "") || "pol2_rna_sliding";
-selectMechanism(initSlug, false).then(() => {
-  notifyMechHost({ type: "CRPCinemaReady", mechanism: activeMech ? activeMech.id : initSlug, ep: activeMech ? activeMech.ep : 0 });
+// Boot from single-source-of-truth mechanisms.json
+async function boot() {
+  const resp = await fetch("mechanisms.json?v=" + Math.floor(Date.now() / 60000));
+  const data = await resp.json();
+  STATE.mechanisms = data.mechanisms || [];
+  const n = STATE.mechanisms.length;
+  const maxS = Math.max(...STATE.mechanisms.map(m => Number(m.season || 1)));
+  document.title = `Molecular Mechanism Lab · Seasons 1–${maxS} — ${n} Live Interactive 3D PDB Morphs | Deep-Dive Podcast Network`;
+  document.getElementById("labLivePill").textContent = `${n} / ${n} LIVE · SEASONS 1–${maxS} · ALL 6 ARCHETYPES`;
+
+  renderSeasonTabs();
+  renderArchFilters();
+  if (!MECH_EMBED_MODE) renderRoadmap();
+
+  const initSlug = MECH_URL_PARAMS.get("m") || window.location.hash.replace(/^#/, "") || "pol2_rna_sliding";
+  await selectMechanism(initSlug, false);
+  notifyMechHost({ type: "CRPCinemaReady", mechanism: STATE.active ? STATE.active.id : initSlug, ep: STATE.active ? STATE.active.ep : 0 });
+}
+boot().catch(err => {
+  console.error("Mechanism Lab boot failed:", err);
+  document.getElementById("mechTitle").textContent = "Failed to load mechanisms catalog.";
 });
-if (!MECH_EMBED_MODE) loadAudit();
 </script>
 </body>
 </html>

@@ -106,11 +106,11 @@
     '}',
     '.mc-suite-tab.active .mc-suite-cnt { background: rgba(5, 9, 20, 0.78); color: #fde68a; border-color: rgba(250, 204, 21, 0.45); }',
     /* Harmonize legacy portal headers cleanly without breaking local controls */
-    'body.mc-portal-action header.topbar, body.mc-portal-powers header.topbar {',
+    'body.mc-portal-action header.topbar, body.mc-portal-powers header.topbar, body.mc-portal-mechanism header.topbar {',
     '  position: static !important; padding: 7px 20px !important; background: rgba(8, 15, 30, 0.72) !important;',
     '}',
-    'body.mc-portal-action header.topbar .nav-links, body.mc-portal-powers header.topbar .nav-links { display: none !important; }',
-    'body.mc-portal-action aside.playlist-rail, body.mc-portal-powers aside.playlist-rail {',
+    'body.mc-portal-action header.topbar .nav-links, body.mc-portal-powers header.topbar .nav-links, body.mc-portal-mechanism header.topbar .nav-links { display: none !important; }',
+    'body.mc-portal-action aside.playlist-rail, body.mc-portal-powers aside.playlist-rail, body.mc-portal-mechanism aside.playlist-rail {',
     '  top: calc(var(--mc-nav-h) + 12px) !important; height: calc(100vh - var(--mc-nav-h) - 24px) !important;',
     '}',
     'body.mc-portal-mechanism > header {',
@@ -152,7 +152,7 @@
     var tabsHtml = tabs.map(function (t) {
       var isAct = t.key === portal;
       var cntHtml = t.cntKey
-        ? '<span class="mc-suite-cnt" data-mc-cnt="' + t.cntKey + '">' + (t.cntKey === 'mech' ? '26' : '&middot;') + '</span>'
+        ? '<span class="mc-suite-cnt" data-mc-cnt="' + t.cntKey + '">&middot;</span>'
         : '';
       return '<a class="mc-suite-tab ' + t.cls + (isAct ? ' active' : '') + '" href="' + t.href + '"' +
         (isAct ? ' aria-current="page"' : '') + '>' + t.icon + ' ' + t.label + cntHtml + '</a>';
@@ -185,7 +185,7 @@
       });
     }
 
-    var cacheKey = 'mc_suite_counts_v1';
+    var cacheKey = 'mc_suite_counts_v2';
     try {
       var raw = sessionStorage.getItem(cacheKey);
       if (raw) {
@@ -201,15 +201,17 @@
     Promise.all([
       fetch(cinemaRoot + 'action-cinema/films.json' + bust).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
       fetch(cinemaRoot + 'powers-of-ten/episodes.json' + bust).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-      fetch(cinemaRoot + 'cinema.json' + bust).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      fetch(cinemaRoot + 'cinema.json' + bust).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+      fetch(cinemaRoot + 'mechanism-lab/mechanisms.json' + bust).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
     ]).then(function (res) {
       var films = (res[0] && Array.isArray(res[0].films)) ? res[0].films : [];
       var eps = (res[1] && Array.isArray(res[1].episodes)) ? res[1].episodes : [];
       var heroes = (res[2] && Array.isArray(res[2].heroes)) ? res[2].heroes : [];
+      var mechs = (res[3] && Array.isArray(res[3].mechanisms)) ? res[3].mechanisms : [];
       var counts = {
         action: films.filter(function (f) { return f.status === 'live'; }).length || films.length || '',
         powers: eps.filter(function (e) { return e.status === 'live'; }).length || eps.length || '',
-        mech: 26,
+        mech: mechs.length || 80,
         '3d': heroes.length || ''
       };
       applyCounts(counts);
