@@ -465,8 +465,12 @@
   body.embed-mode header.topbar, body.embed-mode .roadmap-section { display: none !important; }
   body.embed-mode main.lab-shell { grid-template-columns: 1fr; padding: 10px 12px 18px; max-width: 100%; }
   body.embed-mode aside.playlist-rail { max-height: 260px; position: static; }
-  body.embed-mode #viewer3d { height: clamp(230px, 46vh, 380px); }
+  body.embed-mode #viewer3d { height: clamp(280px, 62vh, 660px); }
   body.embed-mode .pod-audio { display: none !important; }
+  @media (min-width: 1020px) {
+    body.embed-mode main.lab-shell { grid-template-columns: minmax(0, 1fr) 310px; gap: 14px; padding: 10px 14px 20px; }
+    body.embed-mode aside.playlist-rail { position: sticky; top: 10px; height: calc(100vh - 20px); max-height: none; }
+  }
 </style>
 <!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
 <script>

@@ -417,6 +417,10 @@
     .embed-pane { height: 480px; }
     .morph-pane { height: 360px; }
   }
+  body.embed-mode { --mc-nav-h: 0px; }
+  body.embed-mode #iframePortalWrap { height: calc(100vh - 46px); min-height: 440px; }
+  body.embed-mode main.studio-shell { padding: 10px 12px 24px; }
+  body.embed-mode aside.rail-col { top: 10px; height: calc(100vh - 64px); }
 </style>
 <!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
 <script>
@@ -509,6 +513,9 @@
 
 <script>
 (function () {
+  if (new URLSearchParams(location.search).get("embed") === "1") {
+    document.body.classList.add("embed-mode");
+  }
   const LIVE_MECH_IDS = new Set([
     "pol2_rna_sliding", "atp_synthase_rotary", "cftr_atp_gate", "snare_vesicle_fusion",
     "nav_inactivation_latch", "groel_anfinsen_cage", "crispr_base_editor", "serca_ca_pump",
