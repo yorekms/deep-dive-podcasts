@@ -3,6 +3,14 @@
   'use strict';
   if (window.__crpStandaloneAppLoaded_clampflow) return;
   window.__crpStandaloneAppLoaded_clampflow = true;
+  try {
+    if (!document.getElementById('crp-early-cloak')) {
+      var _ec = document.createElement('style');
+      _ec.id = 'crp-early-cloak';
+      _ec.textContent = 'body.is-loading::after{display:none!important}#text01,#text02,#text03,#text04,#text05,#text06,#text07,#text08,#divider01,#divider02,#divider03,#divider04,#divider05,#divider06,#buttons01,#buttons02,#buttons03,#buttons04,#buttons05{display:none!important}.site-main>.inner,#main>.inner{width:min(96vw,1560px)!important;max-width:1560px!important;opacity:1!important}';
+      (document.head || document.documentElement).appendChild(_ec);
+    }
+  } catch (e) {}
 
   var cfScriptEl = document.currentScript || document.querySelector('script[src*="clampflow-portal.js"]');
   var cfSiteRoot = (cfScriptEl && cfScriptEl.src) ? cfScriptEl.src.replace(/hub\/clampflow-portal\.js(\?.*)?$/, '') : 'https://yorekms.github.io/deep-dive-podcasts/';

@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#060B16" />
+<title>Science Lexicon &amp; 21M-Word Spoken Quote Finder — Deep Dive Podcast Network</title>
+<meta name="description" content="Search 21+ million spoken Whisper words across 2,413 long-form science, medicine &amp; history podcasts with exact MM:SS audio timestamp jumps, paired with an interactive A–Z Science Glossary of 7,000+ defined concepts." />
+<meta property="og:title" content="Science Lexicon &amp; 21M-Word Spoken Quote Finder — Deep Dive Network" />
+<meta property="og:description" content="Instant full-text search across 21M+ spoken science podcast words + interactive A–Z Glossary with 3D PDB links and direct MM:SS audio playback." />
+<meta property="og:image" content="https://yorekms.github.io/deep-dive-podcasts/covers/cover-master.png?v=20261214" />
+<link rel="icon" type="image/png" href="../covers/cover-master.png?v=20261214" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 18px 14px 128px 14px;
+    background:
+      radial-gradient(circle at 12% 7%, rgba(56,189,248,0.16), transparent 42%),
+      radial-gradient(circle at 88% 12%, rgba(251,191,36,0.11), transparent 40%),
+      radial-gradient(circle at 82% 84%, rgba(45,212,191,0.12), transparent 44%),
+      #060B16;
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1460px; margin: 0 auto; }
+
+  /* Author & Network Chrome */
+  .author-box {
+    margin: 0 auto 10px auto; padding: 8px 14px;
+    background: rgba(9,14,26,0.92); border: 1px solid rgba(255,255,255,0.15);
+    border-left: 3px solid #38BDF8; border-radius: 13px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+    backdrop-filter: blur(14px);
+  }
+  .cred-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+    border-radius: 999px; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .cred-pill:hover { transform: translateY(-1px); filter: brightness(1.12); }
+
+  .hub-bar {
+    margin: 0 auto 16px auto; padding: 9px 12px;
+    background: rgba(9,14,26,0.86); border: 1px solid rgba(56,189,248,0.32); border-radius: 15px;
+    display: flex; flex-wrap: wrap; gap: 5px; justify-content: center;
+  }
+  .hub-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px;
+    border-radius: 999px; font-size: 11px; font-weight: 600; text-decoration: none;
+    color: #E2E8F0; background: rgba(15,23,42,0.78); border: 1px solid rgba(255,255,255,0.14);
+    transition: all 0.15s ease;
+  }
+  .hub-pill:hover { border-color: #38BDF8; color: #FFFFFF; transform: translateY(-1px); }
+
+  /* Hero & Unified Search Box */
+  .hero {
+    background: linear-gradient(135deg, rgba(14,116,144,0.24) 0%, rgba(15,23,42,0.95) 55%, rgba(120,53,15,0.20) 100%);
+    border: 1px solid rgba(56,189,248,0.42);
+    border-radius: 22px;
+    padding: 22px 24px 20px 24px;
+    margin-bottom: 14px;
+    box-shadow: 0 20px 55px rgba(0,0,0,0.52);
+  }
+  .hero-kicker {
+    font-size: 10.8px; font-weight: 800; color: #7DD3FC;
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .hero h1 {
+    margin: 0 0 8px 0; font-size: clamp(22px, 3vw, 31px); font-weight: 900;
+    letter-spacing: -0.02em; line-height: 1.15; color: #FFFFFF;
+  }
+  .hero-sub {
+    margin: 0 0 16px 0; font-size: 13.8px; color: #CBD5E1; line-height: 1.5; max-width: 1040px;
+  }
+
+  .search-shell {
+    position: relative;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch;
+    margin-bottom: 10px;
+  }
+  .search-input-wrap {
+    position: relative; flex: 1 1 340px; min-width: 240px;
+  }
+  .search-input {
+    width: 100%; height: 48px; padding: 0 42px 0 42px;
+    border-radius: 13px; border: 1.5px solid rgba(56,189,248,0.52);
+    background: rgba(5,9,20,0.95); color: #FFFFFF;
+    font-size: 15px; font-weight: 600; font-family: inherit; outline: none;
+    box-shadow: 0 0 0 0 rgba(56,189,248,0.25); transition: border-color 0.16s, box-shadow 0.16s;
+  }
+  .search-input:focus {
+    border-color: #38BDF8;
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.22);
+  }
+  .search-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; pointer-events: none; opacity: 0.78;
+  }
+  .search-clear {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    background: rgba(30,41,59,0.9); border: 1px solid rgba(255,255,255,0.16);
+    color: #CBD5E1; border-radius: 8px; width: 26px; height: 26px;
+    font-size: 15px; line-height: 1; cursor: pointer; display: none;
+    align-items: center; justify-content: center;
+  }
+  .search-clear.visible { display: inline-flex; }
+  .search-hub-select {
+    height: 48px; padding: 0 12px; border-radius: 13px;
+    border: 1px solid rgba(255,255,255,0.20); background: rgba(15,23,42,0.94);
+    color: #F1F5F9; font-size: 13px; font-weight: 700; font-family: inherit;
+    cursor: pointer; outline: none; min-width: 195px;
+  }
+  .search-hub-select:focus { border-color: #38BDF8; }
+  .search-go-btn {
+    height: 48px; padding: 0 22px; border-radius: 13px; border: none;
+    background: linear-gradient(135deg, #38BDF8, #2DD4BF);
+    color: #04131C; font-size: 14px; font-weight: 900; font-family: inherit;
+    cursor: pointer; white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(56,189,248,0.32); transition: transform 0.14s, filter 0.14s;
+  }
+  .search-go-btn:hover { transform: translateY(-1px); filter: brightness(1.07); }
+
+  /* Autocomplete Dropdown */
+  .ac-box {
+    display: none; position: absolute; left: 0; right: 0; top: 53px; z-index: 200;
+    background: rgba(9,14,26,0.98); border: 1px solid rgba(56,189,248,0.55);
+    border-radius: 14px; padding: 6px; box-shadow: 0 22px 54px rgba(0,0,0,0.85);
+    max-height: 360px; overflow-y: auto; backdrop-filter: blur(18px);
+  }
+  .ac-box.open { display: block; }
+  .ac-item {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    padding: 8px 11px; border-radius: 10px; cursor: pointer; transition: background 0.12s;
+    border: none; background: transparent; width: 100%; text-align: left; font-family: inherit;
+  }
+  .ac-item:hover, .ac-item.active { background: rgba(56,189,248,0.16); }
+  .ac-term { font-size: 13.5px; font-weight: 800; color: #FDE68A; }
+  .ac-def { font-size: 11.5px; color: #CBD5E1; margin-top: 2px; line-height: 1.35; }
+  .ac-meta { font-size: 10.5px; font-weight: 800; color: #7DD3FC; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+
+  .sample-row {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px;
+  }
+  .sample-chip {
+    appearance: none; border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(15,23,42,0.84); color: #E2E8F0;
+    font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    cursor: pointer; font-family: inherit; transition: all 0.14s ease;
+  }
+  .sample-chip:hover { border-color: #38BDF8; color: #FFFFFF; background: rgba(14,116,144,0.34); }
+
+  .stat-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 9px; margin-top: 15px;
+  }
+  .stat-card {
+    background: rgba(9,14,26,0.78); border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 13px; padding: 10px 13px; cursor: pointer; transition: all 0.16s ease;
+  }
+  .stat-card:hover { border-color: #38BDF8; transform: translateY(-1px); }
+  .stat-num { font-size: 21px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat-lbl { font-size: 11px; color: #94A3B8; font-weight: 700; margin-top: 3px; }
+
+  /* Sticky Tab & Controls Bar */
+  .tab-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    background: rgba(9,14,26,0.90); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px; padding: 9px 13px; margin-bottom: 14px;
+    position: sticky; top: 8px; z-index: 80; backdrop-filter: blur(16px);
+  }
+  .tab-btn {
+    appearance: none; border: 1px solid rgba(255,255,255,0.16); background: rgba(15,23,42,0.85);
+    color: #CBD5E1; font-size: 12.5px; font-weight: 800; padding: 7px 14px; border-radius: 999px;
+    cursor: pointer; font-family: inherit; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { border-color: #38BDF8; color: #FFFFFF; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #38BDF8, #2DD4BF);
+    color: #04131C; border-color: #5EEAD4; box-shadow: 0 0 14px rgba(56,189,248,0.42);
+  }
+  .tab-btn.gold.active {
+    background: linear-gradient(135deg, #FBBF24, #FB923C);
+    color: #1C1003; border-color: #FDE68A; box-shadow: 0 0 14px rgba(251,191,36,0.42);
+  }
+
+  /* A-Z Bar & Sub-pills */
+  .az-bar {
+    display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+    background: rgba(9,14,26,0.74); border: 1px solid rgba(255,255,255,0.11);
+    border-radius: 13px; padding: 9px 11px; margin-bottom: 12px;
+  }
+  .az-btn {
+    appearance: none; min-width: 30px; height: 28px; padding: 0 7px;
+    border-radius: 8px; border: 1px solid rgba(255,255,255,0.13);
+    background: rgba(15,23,42,0.82); color: #CBD5E1;
+    font-size: 11.5px; font-weight: 800; cursor: pointer; font-family: inherit; transition: all 0.13s;
+  }
+  .az-btn:hover { border-color: #FBBF24; color: #FFFFFF; }
+  .az-btn.active { background: #FBBF24; color: #1C1003; border-color: #FDE68A; }
+
+  .sub-pill {
+    appearance: none; border: 1px solid rgba(255,255,255,0.15); background: rgba(15,23,42,0.78);
+    color: #CBD5E1; font-size: 11.2px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    cursor: pointer; font-family: inherit; transition: all 0.14s; display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none;
+  }
+  .sub-pill:hover { border-color: #38BDF8; color: #FFFFFF; }
+  .sub-pill.active { background: #38BDF8; color: #04131C; border-color: #38BDF8; font-weight: 800; }
+
+  /* Matched Glossary Spotlight Strip (inside Quote Search) */
+  .gloss-strip {
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, rgba(120,53,15,0.22), rgba(15,23,42,0.92));
+    border: 1px solid rgba(251,191,36,0.42);
+    border-radius: 16px; padding: 13px 15px;
+  }
+  .gloss-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 11px;
+  }
+  .gloss-card {
+    background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 14px; padding: 13px 15px; display: flex; flex-direction: column; gap: 7px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .gloss-card:hover { border-color: rgba(251,191,36,0.58); transform: translateY(-1px); }
+  .gloss-term-title {
+    font-size: 16px; font-weight: 900; color: #FDE68A; margin: 0; line-height: 1.25;
+  }
+  .gloss-def { font-size: 12.8px; color: #E2E8F0; line-height: 1.5; margin: 0; }
+  .rel-chip {
+    appearance: none; border: 1px solid rgba(167,139,250,0.42);
+    background: rgba(91,33,182,0.24); color: #DDD6FE;
+    font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    cursor: pointer; font-family: inherit; transition: all 0.13s;
+  }
+  .rel-chip:hover { background: #A78BFA; color: #090E1A; border-color: #C4B5FD; }
+
+  /* Quote Result Cards */
+  .ep-result-card {
+    background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px; padding: 15px 17px; margin-bottom: 12px;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.34);
+  }
+  .ep-result-head {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px;
+    margin-bottom: 8px;
+  }
+  .ep-result-title {
+    font-size: 15.5px; font-weight: 800; color: #FFFFFF; line-height: 1.32; text-decoration: none;
+  }
+  .ep-result-title:hover { color: #7DD3FC; }
+  .ep-tldr {
+    font-size: 12.2px; color: #CBD5E1; line-height: 1.45; margin: 0 0 10px 0;
+    padding: 7px 10px; border-radius: 9px; background: rgba(9,14,26,0.58);
+    border-left: 2.5px solid rgba(56,189,248,0.5);
+  }
+  .quote-block {
+    background: rgba(5,9,20,0.76); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 11px; padding: 10px 12px; margin-top: 8px;
+    transition: border-color 0.14s;
+  }
+  .quote-block:hover { border-color: rgba(56,189,248,0.48); }
+  .quote-meta {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+    margin-bottom: 6px;
+  }
+  .quote-text {
+    font-size: 13px; color: #F1F5F9; line-height: 1.56;
+  }
+  .quote-text mark {
+    background: rgba(251,191,36,0.28); color: #FEF3C7;
+    border-bottom: 1.5px solid #FBBF24; border-radius: 3px; padding: 0 2px; font-weight: 700;
+  }
+
+  .btn-play-ts {
+    appearance: none; border: 1px solid rgba(45,212,191,0.62);
+    background: linear-gradient(135deg, rgba(14,116,144,0.42), rgba(16,185,129,0.34));
+    color: #CCFBF1; font-size: 11.2px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.14s; text-decoration: none;
+  }
+  .btn-play-ts:hover {
+    background: linear-gradient(135deg, #38BDF8, #2DD4BF); color: #04131C; border-color: #5EEAD4;
+  }
+  .btn-link-ts {
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(15,23,42,0.88);
+    color: #CBD5E1; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 4px;
+    text-decoration: none; transition: all 0.14s;
+  }
+  .btn-link-ts:hover { border-color: #38BDF8; color: #FFFFFF; }
+  .pdb-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 800;
+    color: #5EEAD4; background: rgba(20,184,166,0.16); border: 1px solid rgba(45,212,191,0.44);
+    padding: 2px 7px; border-radius: 6px; text-decoration: none;
+  }
+  .pdb-pill:hover { background: #2DD4BF; color: #042F2E; }
+  .hub-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18); white-space: nowrap;
+  }
+
+  /* Term Inspector Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 900;
+    background: rgba(3,7,18,0.84); backdrop-filter: blur(10px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 860px; max-height: 88vh; overflow-y: auto;
+    background: #090E1A; border: 1px solid rgba(251,191,36,0.52);
+    border-radius: 20px; padding: 22px 24px; box-shadow: 0 28px 80px rgba(0,0,0,0.92);
+  }
+
+  /* Sticky Bottom Audio Preview Player */
+  #lx-mini-player {
+    display: none; position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+    width: min(96vw, 780px); z-index: 950;
+    background: rgba(9,14,26,0.97); border: 1px solid rgba(56,189,248,0.62);
+    border-radius: 17px; padding: 11px 15px;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.92), 0 0 32px rgba(56,189,248,0.25);
+    backdrop-filter: blur(20px);
+  }
+  #lx-mini-player.open { display: block; }
+  .mp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .mp-seek {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px;
+    background: #1E293B; outline: none; cursor: pointer; margin: 7px 0;
+  }
+  .mp-seek::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 13px; height: 13px; border-radius: 50%;
+    background: #38BDF8; border: 2px solid #FFFFFF; cursor: pointer;
+  }
+  .mp-btn {
+    appearance: none; border: 1px solid #334155; background: #131C31; color: #E2E8F0;
+    font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 8px;
+    cursor: pointer; font-family: inherit; transition: all 0.14s;
+  }
+  .mp-btn:hover { border-color: #38BDF8; color: #FFFFFF; }
+  .mp-btn.primary { background: #38BDF8; color: #04131C; border-color: #38BDF8; }
+
+  .status-banner {
+    padding: 13px 16px; border-radius: 13px; background: rgba(15,23,42,0.82);
+    border: 1px solid rgba(255,255,255,0.12); color: #CBD5E1; font-size: 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .load-more-btn {
+    display: block; margin: 16px auto 6px auto; padding: 10px 24px; border-radius: 999px;
+    border: 1px solid rgba(56,189,248,0.58); background: rgba(14,116,144,0.28);
+    color: #E0F2FE; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    transition: all 0.15s;
+  }
+  .load-more-btn:hover { background: #38BDF8; color: #04131C; }
+
+  @media (max-width: 720px) {
+    .hero { padding: 16px 15px; }
+    .gloss-grid { grid-template-columns: 1fr; }
+    .search-hub-select { width: 100%; }
+    .search-go-btn { width: 100%; }
+  }
+</style>
+<!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
+<script>
+(function () {
+  if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') return;
+  if (typeof window.gtag === 'function') return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  var gs = document.createElement('script');
+  gs.async = true;
+  gs.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PSHWV3TC';
+  (document.head || document.documentElement).appendChild(gs);
+  window.gtag('js', new Date());
+  window.gtag('config', 'G-EJ2SRH8M0G');
+})();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="author-box">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;">
+      <span style="font-size:13px;font-weight:800;color:#FFFFFF;">Matthew S. Yorek, M.S.</span>
+      <span style="font-size:11.5px;font-weight:600;color:#94A3B8;">&bull; Science Lexicon &amp; 21M-Word Spoken Quote Finder</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+      <a href="../" class="cred-pill" style="color:#E0F2FE;background:rgba(14,116,144,0.38);border:1px solid rgba(56,189,248,0.52);">&larr; All 15 Hubs</a>
+      <a href="../topics/" class="cred-pill" style="color:#F9A8D4;background:rgba(131,24,67,0.42);border:1px solid rgba(244,114,182,0.55);">&#128450;&#65039; Topic &amp; Drug Index</a>
+      <a href="../hub/cinema/studio/" class="cred-pill" style="color:#5EEAD4;background:rgba(14,116,144,0.38);border:1px solid rgba(45,212,191,0.55);">&#129516; 3D Molecular Cinema</a>
+      <a href="../resonance/?view=listen" class="cred-pill" style="color:#04131C;background:#38BDF8;font-weight:800;">&#9654; Resonance Player</a>
+      <a href="../estudia/" class="cred-pill" style="color:#FDE68A;background:rgba(120,53,15,0.46);border:1px solid rgba(251,191,36,0.55);">&#127891; Estudia! Flashcards</a>
+    </div>
+  </div>
+
+  <div class="hub-bar" id="hub-nav-bar"></div>
+
+  <section class="hero">
+    <div class="hero-kicker">Unified Cross-Network Discovery &bull; Full-Text Whisper Transcript Engine &bull; Interactive Science Encyclopedia</div>
+    <h1>Science Lexicon &amp; 21-Million-Word Spoken Quote Finder</h1>
+    <p class="hero-sub">
+      Search every mechanism, drug, gene, ion channel, clinical trial, or statistical concept spoken across all <strong>15 subject hubs</strong> and jump straight to the exact <strong>MM:SS audio moment</strong> — paired with an auto-linked <strong>A&ndash;Z Science Glossary</strong> of plain-English definitions, related concepts, and 3D RCSB PDB structures.
+    </p>
+
+    <form id="lx-search-form" class="search-shell" autocomplete="off">
+      <div class="search-input-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input id="lx-query" class="search-input" type="search" placeholder='Search 21M+ spoken words or glossary terms (e.g. lidocaine sodium channel, "fragility index", ferroptosis GPX4)...' aria-label="Search spoken transcripts and science glossary" />
+        <button id="lx-clear" class="search-clear" type="button" title="Clear search">&times;</button>
+        <div id="lx-ac" class="ac-box" role="listbox" aria-label="Glossary suggestions"></div>
+      </div>
+      <select id="lx-hub-select" class="search-hub-select" aria-label="Filter by subject hub">
+        <option value="all">All 15 Subject Hubs</option>
+      </select>
+      <button type="submit" class="search-go-btn">Search 21M Words &rarr;</button>
+    </form>
+
+    <div class="sample-row">
+      <span style="font-size:11px;font-weight:800;color:#94A3B8;">Try a live query:</span>
+      <button type="button" class="sample-chip" data-q="lidocaine sodium channel">lidocaine sodium channel</button>
+      <button type="button" class="sample-chip" data-q="ferroptosis GPX4">ferroptosis GPX4</button>
+      <button type="button" class="sample-chip" data-q='"fragility index"'>"fragility index"</button>
+      <button type="button" class="sample-chip" data-q="TRPM8 menthol">TRPM8 menthol</button>
+      <button type="button" class="sample-chip" data-q="Woodhull magnesium NMDA">Woodhull magnesium NMDA</button>
+      <button type="button" class="sample-chip" data-q="base editing SCN8A">base editing SCN8A</button>
+      <button type="button" class="sample-chip" data-q="cryo-EM selectivity filter">cryo-EM selectivity filter</button>
+      <button type="button" class="sample-chip" data-q="placebo active comparator">placebo active comparator</button>
+    </div>
+
+    <div class="stat-row" id="hero-stats">
+      <div class="stat-card" data-jump-tab="quotes"><div class="stat-num" id="st-words" style="color:#38BDF8;">21.0M+</div><div class="stat-lbl">Spoken Words Indexed</div></div>
+      <div class="stat-card" data-jump-tab="quotes"><div class="stat-num" id="st-eps" style="color:#5EEAD4;">2,413</div><div class="stat-lbl">Playable Episodes</div></div>
+      <div class="stat-card" data-jump-tab="quotes"><div class="stat-num" id="st-turns" style="color:#A78BFA;">231,000+</div><div class="stat-lbl">Timestamped Turns</div></div>
+      <div class="stat-card" data-jump-tab="glossary"><div class="stat-num" id="st-gloss" style="color:#FBBF24;">7,000+</div><div class="stat-lbl">Defined Science Terms</div></div>
+      <div class="stat-card" data-jump-tab="glossary-pdb"><div class="stat-num" id="st-tokens" style="color:#F472B6;">200K+</div><div class="stat-lbl">Unique Searchable Terms</div></div>
+    </div>
+  </section>
+
+  <div class="tab-bar">
+    <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
+      <button type="button" class="tab-btn active" data-tab="quotes">&#127908; 21M-Word Spoken Quote Finder</button>
+      <button type="button" class="tab-btn gold" data-tab="glossary">&#128214; Interactive A&ndash;Z Science Glossary <span id="tab-gloss-count" style="opacity:0.85;"></span></button>
+    </div>
+    <div id="tab-status-right" style="font-size:11.5px;font-weight:700;color:#94A3B8;">Loading index&hellip;</div>
+  </div>
+
+  <!-- TAB 1: 21M-Word Quote & Concept Finder -->
+  <main id="panel-quotes">
+    <div id="quote-hub-breakdown" style="display:none;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:12px;"></div>
+    <div id="quote-glossary-matches" style="display:none;"></div>
+    <div id="quote-results-root"></div>
+  </main>
+
+  <!-- TAB 2: Interactive A-Z Science Glossary -->
+  <section id="panel-glossary" style="display:none;">
+    <div class="az-bar" id="gloss-az-bar"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;" id="gloss-lens-bar">
+        <button type="button" class="sub-pill active" data-glens="popular">&#11088; Most Referenced</button>
+        <button type="button" class="sub-pill" data-glens="az">&#128292; A&ndash;Z Order</button>
+        <button type="button" class="sub-pill" data-glens="pdb">&#129516; Linked 3D PDBs</button>
+        <button type="button" class="sub-pill" data-glens="multi">&#127760; Cross-Hub Concepts</button>
+      </div>
+      <div id="gloss-count-lbl" style="font-size:12px;font-weight:700;color:#94A3B8;"></div>
+    </div>
+    <div id="gloss-grid-root" class="gloss-grid"></div>
+    <button id="gloss-more-btn" type="button" class="load-more-btn" style="display:none;">Show More Terms</button>
+  </section>
+</div>
+
+<!-- Term Detail Modal -->
+<div id="lx-term-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Science Glossary Term Inspector">
+  <div class="modal-box" id="lx-term-modal-box"></div>
+</div>
+
+<!-- Sticky Mini Audio Preview Player -->
+<div id="lx-mini-player" role="region" aria-label="Spoken Quote Audio Preview">
+  <div class="mp-row">
+    <div style="min-width:0;flex:1;">
+      <div style="font-size:10px;font-weight:800;color:#5EEAD4;text-transform:uppercase;letter-spacing:0.06em;" id="mp-kicker">Spoken Quote Preview</div>
+      <div style="font-size:13.5px;font-weight:800;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="mp-title">Select a quote to listen</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+      <a id="mp-open-hub" href="#" target="_blank" rel="noopener" class="btn-link-ts" style="border-color:rgba(56,189,248,0.52);color:#BAE6FD;">Open Full Hub &amp; 3D &#8599;</a>
+      <button type="button" id="mp-close" class="mp-btn" aria-label="Close audio preview" style="padding:3px 9px;font-size:15px;">&times;</button>
+    </div>
+  </div>
+  <input id="mp-seek" class="mp-seek" type="range" min="0" max="100" value="0" step="1" aria-label="Seek audio" />
+  <div class="mp-row">
+    <div style="display:flex;align-items:center;gap:5px;">
+      <button type="button" id="mp-play" class="mp-btn primary">&#9654; Play</button>
+      <button type="button" id="mp-rew" class="mp-btn">-15s</button>
+      <button type="button" id="mp-fwd" class="mp-btn">+15s</button>
+      <button type="button" id="mp-spd" class="mp-btn" title="Cycle playback speed">1.0&times;</button>
+    </div>
+    <div style="font-size:11.5px;font-family:ui-monospace,monospace;color:#94A3B8;font-variant-numeric:tabular-nums;">
+      <span id="mp-cur">0:00</span> / <span id="mp-tot">0:00</span>
+    </div>
+  </div>
+  <audio id="mp-audio" preload="none"></audio>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var LEX_BASE = '../hub/lexicon/';
+  var TR_BASE = '../hub/transcripts/';
+  var SHARD_COUNT = 256;
+  var IS_GH_HOST = (location.hostname === 'yorekms.github.io' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+
+  var SCI_2CHAR = {
+    ph:1,mv:1,na:1,ca:1,mg:1,cl:1,fe:1,cu:1,zn:1,ai:1,ig:1,nk:1,er:1,pk:1,pd:1,iv:1,po:1,ct:1,bp:1,hr:1,
+    ms:1,nm:1,um:1,mm:1,kd:1,ki:1,km:1,ec:1,ic:1,t1:1,t2:1,il:1,cd:1,nf:1,rx:1,hz:1,kv:1,uv:1,ir:1,rt:1,
+    rb:1,hb:1,lh:1,gh:1,ox:1,co:1,no:1,o2:1,h2:1,n2:1,k1:1,k2:1,b1:1,b2:1,b6:1,d3:1,c3:1,c5:1,a1:1,a2:1
+  };
+  var STOPWORDS = {
+    the:1,and:1,that:1,this:1,with:1,from:1,have:1,they:1,them:1,their:1,there:1,where:1,which:1,what:1,when:1,
+    who:1,why:1,how:1,will:1,would:1,could:1,should:1,might:1,must:1,can:1,you:1,your:1,our:1,his:1,her:1,
+    its:1,about:1,after:1,again:1,also:1,are:1,been:1,before:1,being:1,between:1,both:1,but:1,did:1,does:1,
+    doing:1,done:1,for:1,get:1,gets:1,got:1,had:1,has:1,here:1,into:1,just:1,like:1,more:1,most:1,not:1,
+    now:1,off:1,one:1,only:1,other:1,out:1,over:1,really:1,right:1,said:1,same:1,see:1,she:1,some:1,still:1,
+    such:1,than:1,then:1,these:1,thing:1,things:1,think:1,those:1,through:1,too:1,under:1,very:1,was:1,way:1,
+    well:1,were:1,while:1,yeah:1,yes:1,actually:1,basically:1
+  };
+
+  var state = {
+    manifest: null,
+    episodes: [],
+    glossary: [],
+    glossByKey: {},
+    shardCache: {},
+    trCache: {},
+    tab: 'quotes',
+    query: '',
+    hubFilter: 'all',
+    quoteHubSubFilter: 'all',
+    rankedHits: [],
+    renderedCount: 0,
+    searchSeq: 0,
+    glossLetter: 'ALL',
+    glossLens: 'popular',
+    glossShown: 48
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+  }
+  function stripAccents(s) {
+    try { return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); }
+    catch (e) { return String(s || ''); }
+  }
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    if (h > 0) return h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function fmtNum(n) {
+    return Number(n || 0).toLocaleString('en-US');
+  }
+  function fnv1aShard(tok) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < tok.length; i++) {
+      h ^= tok.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    var idx = h & (SHARD_COUNT - 1);
+    return (idx < 16 ? '0' : '') + idx.toString(16);
+  }
+  function parseQuery(raw) {
+    var phrases = [];
+    var cleaned = String(raw || '').replace(/"([^"]+)"/g, function (_, ph) {
+      var p = stripAccents(ph).toLowerCase().replace(/\s+/g, ' ').trim();
+      if (p.length >= 2) phrases.push(p);
+      return ' ' + ph + ' ';
+    });
+    var rawToks = stripAccents(cleaned).toLowerCase().match(/[a-z0-9]+/g) || [];
+    var toks = [];
+    var seen = {};
+    rawToks.forEach(function (t) {
+      if ((t.length >= 3 && !STOPWORDS[t]) || (t.length === 2 && SCI_2CHAR[t])) {
+        if (!seen[t]) { seen[t] = 1; toks.push(t); }
+      }
+    });
+    // If all tokens were filtered as stopwords, keep raw >=2-char tokens so user still gets feedback
+    if (!toks.length && rawToks.length) {
+      rawToks.forEach(function (t) {
+        if (t.length >= 2 && !seen[t]) { seen[t] = 1; toks.push(t); }
+      });
+    }
+    return { raw: String(raw || '').trim(), tokens: toks, phrases: phrases };
+  }
+  function tokenVariants(tok) {
+    var out = [tok];
+    if (tok.length > 4 && /ies$/.test(tok)) out.push(tok.slice(0, -3) + 'y');
+    else if (tok.length > 4 && /es$/.test(tok)) out.push(tok.slice(0, -2));
+    if (tok.length > 3 && /s$/.test(tok) && !/ss$/.test(tok)) out.push(tok.slice(0, -1));
+    if (tok.length > 5 && /ing$/.test(tok)) out.push(tok.slice(0, -3));
+    if (tok.length > 5 && /ed$/.test(tok)) out.push(tok.slice(0, -2));
+    // Also try plural for singular terms
+    if (tok.length >= 4 && !/s$/.test(tok)) out.push(tok + 's');
+    return out.filter(function (v, i, a) { return v.length >= 2 && a.indexOf(v) === i; });
+  }
+
+  function hubDeepLink(epRow, sec, queryStr) {
+    var hub = state.manifest.hubs[epRow[1]];
+    var base = IS_GH_HOST ? ('../' + hub.slug + '/') : (hub.url.replace(/\/+$/, '') + '/');
+    var u = base + '?ep=' + encodeURIComponent(epRow[0]);
+    if (sec && sec > 0) u += '&t=' + Math.floor(sec);
+    u += '&tr=1';
+    if (queryStr) u += '&q=' + encodeURIComponent(queryStr);
+    return u;
+  }
+
+  function fetchShard(hex) {
+    if (state.shardCache[hex]) return Promise.resolve(state.shardCache[hex]);
+    return fetch(LEX_BASE + 'idx/' + hex + '.json')
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { state.shardCache[hex] = d || {}; return state.shardCache[hex]; })
+      .catch(function () { state.shardCache[hex] = {}; return {}; });
+  }
+
+  function fetchTranscript(driveId) {
+    if (state.trCache[driveId]) return Promise.resolve(state.trCache[driveId]);
+    return fetch(TR_BASE + encodeURIComponent(driveId) + '.json')
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) { state.trCache[driveId] = d; return d; })
+      .catch(function () { return null; });
+  }
+
+  function highlightText(rawText, tokens, phrases) {
+    var clean = String(rawText || '').replace(/<[^>]+>|\|[^|]+\|/g, ' ').replace(/\s+/g, ' ').trim();
+    var terms = [];
+    (phrases || []).forEach(function (p) { if (p.length >= 2) terms.push(p); });
+    (tokens || []).forEach(function (t) {
+      tokenVariants(t).slice(0, 2).forEach(function (v) { if (v.length >= 2) terms.push(v); });
+    });
+    terms = terms.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return b.length - a.length; });
+    if (!terms.length) return esc(clean);
+    var reStr = terms.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|');
+    var re = new RegExp('(' + reStr + ')', 'gi');
+    // Match against raw text while escaping non-matched segments safely
+    var out = '';
+    var last = 0;
+    var m;
+    while ((m = re.exec(clean)) !== null) {
+      if (m.index > last) out += esc(clean.slice(last, m.index));
+      out += '<mark>' + esc(m[0]) + '</mark>';
+      last = m.index + m[0].length;
+      if (m[0].length === 0) re.lastIndex++;
+    }
+    if (last < clean.length) out += esc(clean.slice(last));
+    return out;
+  }
+
+  function extractSnippet(rawText, tokens, phrases) {
+    var clean = String(rawText || '').replace(/<[^>]+>|\|[^|]+\|/g, ' ').replace(/\s+/g, ' ').trim();
+    if (clean.length <= 390) return clean;
+    var low = stripAccents(clean).toLowerCase();
+    var firstHit = -1;
+    (phrases || []).concat(tokens || []).forEach(function (t) {
+      var idx = low.indexOf(t);
+      if (idx !== -1 && (firstHit === -1 || idx < firstHit)) firstHit = idx;
+    });
+    if (firstHit === -1) return clean.slice(0, 380) + '…';
+    var start = Math.max(0, firstHit - 120);
+    if (start > 0) {
+      var sp = clean.indexOf(' ', start);
+      if (sp !== -1 && sp < firstHit) start = sp + 1;
+    }
+    var end = Math.min(clean.length, start + 390);
+    if (end < clean.length) {
+      var sp2 = clean.lastIndexOf(' ', end);
+      if (sp2 > start + 220) end = sp2;
+    }
+    return (start > 0 ? '…' : '') + clean.slice(start, end).trim() + (end < clean.length ? '…' : '');
+  }
+
+  function findBestQuotesInTranscript(trDoc, pq, maxQuotes) {
+    var turns = (trDoc && Array.isArray(trDoc.transcript)) ? trDoc.transcript : [];
+    var scored = [];
+    var tokList = pq.tokens || [];
+    var phList = pq.phrases || [];
+    for (var i = 0; i < turns.length; i++) {
+      var turn = turns[i];
+      var txt = String(turn.text || '').replace(/<[^>]+>|\|[^|]+\|/g, ' ').trim();
+      if (!txt) continue;
+      var low = stripAccents(txt).toLowerCase();
+      var phraseMiss = false;
+      var score = 0;
+      for (var p = 0; p < phList.length; p++) {
+        if (low.indexOf(phList[p]) === -1) { phraseMiss = true; break; }
+        score += 30;
+      }
+      if (phraseMiss) continue;
+      var matchedDistinct = 0;
+      for (var k = 0; k < tokList.length; k++) {
+        var vars = tokenVariants(tokList[k]);
+        var hit = false;
+        for (var v = 0; v < vars.length; v++) {
+          var pos = low.indexOf(vars[v]);
+          if (pos !== -1) {
+            hit = true;
+            // count occurrences up to 5
+            var c = 1;
+            var p2 = pos + vars[v].length;
+            while (c < 5 && (p2 = low.indexOf(vars[v], p2)) !== -1) { c++; p2 += vars[v].length; }
+            score += (v === 0 ? 5 : 3) + Math.min(c, 4);
+            break;
+          }
+        }
+        if (hit) matchedDistinct++;
+      }
+      // Bonus if consecutive query words appear adjacent
+      if (tokList.length >= 2 && low.indexOf(tokList.join(' ')) !== -1) score += 22;
+      if (matchedDistinct > 0 || phList.length > 0) {
+        score += matchedDistinct * matchedDistinct * 4;
+        scored.push({ turn: turn, score: score, distinct: matchedDistinct, idx: i });
+      }
+    }
+    scored.sort(function (a, b) { return (b.score - a.score) || ((a.turn.startTime || 0) - (b.turn.startTime || 0)); });
+    // Keep diverse timestamps (at least 45s apart)
+    var picked = [];
+    for (var j = 0; j < scored.length && picked.length < (maxQuotes || 3); j++) {
+      var st = Number(scored[j].turn.startTime || 0);
+      var tooClose = picked.some(function (x) { return Math.abs(Number(x.turn.startTime || 0) - st) < 40; });
+      if (!tooClose) picked.push(scored[j]);
+    }
+    return picked;
+  }
+
+  // ---------- Mini Audio Preview Player ----------
+  var mpWrap = document.getElementById('lx-mini-player');
+  var mpAudio = document.getElementById('mp-audio');
+  var mpPlay = document.getElementById('mp-play');
+  var mpRew = document.getElementById('mp-rew');
+  var mpFwd = document.getElementById('mp-fwd');
+  var mpSpd = document.getElementById('mp-spd');
+  var mpSeek = document.getElementById('mp-seek');
+  var mpCur = document.getElementById('mp-cur');
+  var mpTot = document.getElementById('mp-tot');
+  var mpTitle = document.getElementById('mp-title');
+  var mpKicker = document.getElementById('mp-kicker');
+  var mpOpenHub = document.getElementById('mp-open-hub');
+  var mpClose = document.getElementById('mp-close');
+  var mpSpeeds = [1.0, 1.25, 1.5, 1.75, 2.0];
+  var mpSpeedIdx = 0;
+  var mpCurrentUrl = '';
+  var mpPendingSeek = null;
+
+  function playInlineQuote(epRow, startSec, queryStr) {
+    if (!epRow || !epRow[3]) {
+      window.open(hubDeepLink(epRow, startSec, queryStr), '_blank', 'noopener');
+      return;
+    }
+    var hub = state.manifest.hubs[epRow[1]];
+    mpWrap.classList.add('open');
+    mpKicker.textContent = hub.label + ' • Jumped to ' + fmtTime(startSec);
+    mpTitle.textContent = epRow[2];
+    mpOpenHub.href = hubDeepLink(epRow, startSec, queryStr);
+    if (mpCurrentUrl !== epRow[3]) {
+      mpCurrentUrl = epRow[3];
+      mpPendingSeek = Math.max(0, Number(startSec) || 0);
+      mpAudio.src = epRow[3];
+      mpAudio.playbackRate = mpSpeeds[mpSpeedIdx];
+      mpAudio.load();
+      mpAudio.play().catch(function () {});
+    } else {
+      mpAudio.currentTime = Math.max(0, Number(startSec) || 0);
+      mpAudio.play().catch(function () {});
+    }
+  }
+  mpAudio.addEventListener('loadedmetadata', function () {
+    if (mpPendingSeek !== null && isFinite(mpAudio.duration)) {
+      mpAudio.currentTime = Math.min(mpPendingSeek, Math.max(0, mpAudio.duration - 2));
+      mpPendingSeek = null;
+    }
+    mpTot.textContent = fmtTime(mpAudio.duration || 0);
+    mpSeek.max = Math.floor(mpAudio.duration || 100);
+  });
+  mpAudio.addEventListener('timeupdate', function () {
+    mpCur.textContent = fmtTime(mpAudio.currentTime || 0);
+    if (isFinite(mpAudio.duration) && mpAudio.duration > 0) {
+      mpSeek.max = Math.floor(mpAudio.duration);
+      mpSeek.value = Math.floor(mpAudio.currentTime || 0);
+    }
+  });
+  mpAudio.addEventListener('play', function () { mpPlay.innerHTML = '&#10074;&#10074; Pause'; });
+  mpAudio.addEventListener('pause', function () { mpPlay.innerHTML = '&#9654; Play'; });
+  mpPlay.addEventListener('click', function () {
+    if (mpAudio.paused) mpAudio.play().catch(function () {});
+    else mpAudio.pause();
+  });
+  mpRew.addEventListener('click', function () { mpAudio.currentTime = Math.max(0, (mpAudio.currentTime || 0) - 15); });
+  mpFwd.addEventListener('click', function () { mpAudio.currentTime = Math.min(mpAudio.duration || 99999, (mpAudio.currentTime || 0) + 15); });
+  mpSpd.addEventListener('click', function () {
+    mpSpeedIdx = (mpSpeedIdx + 1) % mpSpeeds.length;
+    mpAudio.playbackRate = mpSpeeds[mpSpeedIdx];
+    mpSpd.textContent = mpSpeeds[mpSpeedIdx].toFixed(mpSpeeds[mpSpeedIdx] % 1 === 0 ? 1 : 2) + '×';
+  });
+  mpSeek.addEventListener('input', function () { mpAudio.currentTime = Number(mpSeek.value) || 0; });
+  mpClose.addEventListener('click', function () { mpAudio.pause(); mpWrap.classList.remove('open'); });
+
+  // ---------- URL State Sync ----------
+  function syncUrl() {
+    try {
+      var sp = new URLSearchParams();
+      if (state.query) sp.set('q', state.query);
+      if (state.tab !== 'quotes') sp.set('tab', state.tab);
+      if (state.hubFilter !== 'all') sp.set('hub', state.hubFilter);
+      var qs = sp.toString();
+      var next = location.pathname + (qs ? '?' + qs : '');
+      history.replaceState(null, '', next);
+    } catch (e) {}
+  }
+
+  // ---------- Tab Switching ----------
+  function setTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+    });
+    document.getElementById('panel-quotes').style.display = (tab === 'quotes') ? 'block' : 'none';
+    document.getElementById('panel-glossary').style.display = (tab === 'glossary') ? 'block' : 'none';
+    if (tab === 'glossary') renderGlossary();
+    syncUrl();
+  }
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+  });
+
+  // ---------- Glossary Card & Modal ----------
+  function hubTagHtml(hIdx) {
+    var h = state.manifest.hubs[hIdx];
+    if (!h) return '';
+    return '<span class="hub-tag" style="color:' + esc(h.accent) + ';background:' + esc(h.accent) + '1A;border-color:' + esc(h.accent) + '55;">' + esc(h.label) + '</span>';
+  }
+
+  function glossaryCardHtml(entry, idxInAll, compact) {
+    var hubTags = (entry.h || []).slice(0, 3).map(hubTagHtml).join(' ');
+    var pdbs = (entry.p || []).slice(0, 3).map(function (pid) {
+      return '<a class="pdb-pill" href="https://www.rcsb.org/structure/' + esc(pid) + '" target="_blank" rel="noopener">PDB ' + esc(pid) + ' &#8599;</a>';
+    }).join(' ');
+    var rels = (entry.r || []).slice(0, compact ? 3 : 5).map(function (ri) {
+      var re = state.glossary[ri];
+      return re ? ('<button type="button" class="rel-chip" data-open-term="' + esc(re.k) + '">' + esc(re.t) + '</button>') : '';
+    }).join(' ');
+    var firstEp = (entry.e && entry.e[0]) ? state.episodes[entry.e[0][0]] : null;
+    var firstSec = (entry.e && entry.e[0]) ? entry.e[0][1] : 0;
+
+    return '<article class="gloss-card">' +
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">' +
+        '<h3 class="gloss-term-title"><button type="button" data-open-term="' + esc(entry.k) + '" style="appearance:none;background:none;border:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;">' + esc(entry.t) + '</button></h3>' +
+        '<span style="font-size:10.5px;font-weight:800;color:#7DD3FC;background:rgba(14,116,144,0.28);border:1px solid rgba(56,189,248,0.42);padding:2px 8px;border-radius:999px;white-space:nowrap;">' + fmtNum(entry.mc) + ' ep mentions</span>' +
+      '</div>' +
+      '<p class="gloss-def">' + esc(entry.m) + '</p>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">' + hubTags + (pdbs ? ' ' + pdbs : '') + '</div>' +
+      (rels ? '<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;"><span style="font-size:10px;font-weight:800;color:#94A3B8;margin-right:2px;">Related:</span>' + rels + '</div>' : '') +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">' +
+        '<button type="button" class="btn-play-ts" data-search-term="' + esc(entry.t) + '">&#127908; Spoken Quotes (' + fmtNum(entry.mc) + ')</button>' +
+        (firstEp ? '<button type="button" class="btn-link-ts" data-play-ep="' + entry.e[0][0] + '" data-play-sec="' + firstSec + '" data-play-q="' + esc(entry.t) + '">&#9654; Hear @ ' + fmtTime(firstSec) + '</button>' : '') +
+        '<button type="button" class="btn-link-ts" data-open-term="' + esc(entry.k) + '">Details &rarr;</button>' +
+      '</div>' +
+    '</article>';
+  }
+
+  var modalWrap = document.getElementById('lx-term-modal');
+  var modalBox = document.getElementById('lx-term-modal-box');
+
+  function openTermModal(normKey) {
+    var entry = state.glossByKey[normKey];
+    if (!entry) return;
+    var hubTags = (entry.h || []).map(hubTagHtml).join(' ');
+    var pdbs = (entry.p || []).map(function (pid) {
+      return '<a class="pdb-pill" href="https://www.rcsb.org/structure/' + esc(pid) + '" target="_blank" rel="noopener">PDB ' + esc(pid) + ' &#8599;</a>';
+    }).join(' ');
+    var rels = (entry.r || []).map(function (ri) {
+      var re = state.glossary[ri];
+      return re ? ('<button type="button" class="rel-chip" data-open-term="' + esc(re.k) + '">' + esc(re.t) + '</button>') : '';
+    }).join(' ');
+
+    var extraDefsHtml = '';
+    if (entry.d && entry.d.length) {
+      extraDefsHtml = '<div style="margin-top:10px;"><div style="font-size:10.5px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:5px;">Additional Perspectives Across Hubs</div>' +
+        entry.d.map(function (dRow) {
+          return '<div style="padding:8px 11px;border-radius:10px;background:rgba(15,23,42,0.85);border:1px solid rgba(255,255,255,0.09);margin-bottom:6px;font-size:12.5px;color:#E2E8F0;line-height:1.48;">' +
+            hubTagHtml(dRow[0]) + '<div style="margin-top:4px;">' + esc(dRow[1]) + '</div></div>';
+        }).join('') + '</div>';
+    }
+
+    var defEpsHtml = (entry.e || []).map(function (pair) {
+      var epRow = state.episodes[pair[0]];
+      if (!epRow) return '';
+      var sec = pair[1] || 0;
+      var hub = state.manifest.hubs[epRow[1]];
+      return '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.10);margin-bottom:6px;">' +
+        '<div style="flex:1;min-width:220px;">' +
+          '<div style="font-size:12.8px;font-weight:800;color:#FFFFFF;line-height:1.3;">' + esc(epRow[2]) + '</div>' +
+          '<div style="font-size:11px;color:#94A3B8;margin-top:2px;">' + esc(hub.label) + ' &bull; ' + fmtTime(epRow[4]) + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn-play-ts" data-play-ep="' + pair[0] + '" data-play-sec="' + sec + '" data-play-q="' + esc(entry.t) + '">&#9654; Hear @ ' + fmtTime(sec) + '</button>' +
+          '<a class="btn-link-ts" href="' + esc(hubDeepLink(epRow, sec, entry.t)) + '" target="_blank" rel="noopener">Open Hub &#8599;</a>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    modalBox.innerHTML =
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;">' +
+        '<div>' +
+          '<div style="font-size:10.5px;font-weight:800;color:#FBBF24;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Deep Dive Science Lexicon &bull; Defined in ' + entry.ec + ' ep' + (entry.ec === 1 ? '' : 's') + ' &bull; Spoken in ' + fmtNum(entry.mc) + ' eps</div>' +
+          '<h2 style="margin:0;font-size:24px;font-weight:900;color:#FFFFFF;">' + esc(entry.t) + '</h2>' +
+        '</div>' +
+        '<button type="button" id="lx-modal-close" style="background:#1E293B;border:1px solid #334155;color:#CBD5E1;border-radius:9px;padding:4px 11px;font-size:18px;cursor:pointer;">&times;</button>' +
+      '</div>' +
+      '<div style="padding:12px 14px;border-radius:12px;background:rgba(15,23,42,0.92);border:1px solid rgba(251,191,36,0.38);font-size:14px;color:#F8FAFC;line-height:1.56;">' + esc(entry.m) + '</div>' +
+      extraDefsHtml +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;">' + hubTags + (pdbs ? ' ' + pdbs : '') + '</div>' +
+      (rels ? '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:10px;"><span style="font-size:11px;font-weight:800;color:#94A3B8;">Related Concepts:</span>' + rels + '</div>' : '') +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">' +
+        '<button type="button" class="search-go-btn" style="height:38px;font-size:12.5px;padding:0 16px;" data-search-term="' + esc(entry.t) + '">&#127908; Search All ' + fmtNum(entry.mc) + ' Spoken Mentions Across 21M Words &rarr;</button>' +
+      '</div>' +
+      '<div style="margin-top:16px;"><div style="font-size:11px;font-weight:800;color:#7DD3FC;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:7px;">Episodes Teaching &amp; Defining This Term (' + entry.ec + ')</div>' + defEpsHtml + '</div>';
+
+    modalWrap.classList.add('open');
+    document.getElementById('lx-modal-close').addEventListener('click', closeTermModal);
+  }
+  function closeTermModal() { modalWrap.classList.remove('open'); }
+  modalWrap.addEventListener('click', function (ev) { if (ev.target === modalWrap) closeTermModal(); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeTermModal(); });
+
+  // ---------- Unified Event Delegation ----------
+  document.addEventListener('click', function (ev) {
+    var tBtn = ev.target.closest('[data-open-term]');
+    if (tBtn) {
+      openTermModal(tBtn.getAttribute('data-open-term'));
+      return;
+    }
+    var sBtn = ev.target.closest('[data-search-term]');
+    if (sBtn) {
+      var term = sBtn.getAttribute('data-search-term');
+      closeTermModal();
+      document.getElementById('lx-query').value = term;
+      updateClearBtn();
+      setTab('quotes');
+      runQuoteSearch(term);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    var pBtn = ev.target.closest('[data-play-ep]');
+    if (pBtn) {
+      var epIdx = parseInt(pBtn.getAttribute('data-play-ep'), 10);
+      var sec = parseFloat(pBtn.getAttribute('data-play-sec') || '0') || 0;
+      var qStr = pBtn.getAttribute('data-play-q') || state.query;
+      playInlineQuote(state.episodes[epIdx], sec, qStr);
+      return;
+    }
+    var cBtn = ev.target.closest('[data-copy-quote]');
+    if (cBtn) {
+      var payload = cBtn.getAttribute('data-copy-quote');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).catch(function () {});
+      }
+      var orig = cBtn.innerHTML;
+      cBtn.innerHTML = '&#10003; Copied';
+      setTimeout(function () { cBtn.innerHTML = orig; }, 1600);
+      return;
+    }
+    var jCard = ev.target.closest('[data-jump-tab]');
+    if (jCard) {
+      var jt = jCard.getAttribute('data-jump-tab');
+      if (jt === 'glossary-pdb') {
+        state.glossLens = 'pdb';
+        state.glossLetter = 'ALL';
+        setTab('glossary');
+        syncGlossLensButtons();
+      } else {
+        setTab(jt);
+      }
+    }
+  });
+
+  // ---------- 21M-Word Quote & Concept Search Engine ----------
+  function matchGlossaryForQuery(rawQ) {
+    var q = stripAccents(rawQ).toLowerCase().trim();
+    if (!q || q.length < 2) return [];
+    var pq = parseQuery(rawQ);
+    var scored = [];
+    for (var i = 0; i < state.glossary.length; i++) {
+      var g = state.glossary[i];
+      if (state.hubFilter !== 'all') {
+        var wantH = state.manifest.hubs.findIndex(function (h) { return h.slug === state.hubFilter; });
+        if (wantH !== -1 && (g.h || []).indexOf(wantH) === -1) continue;
+      }
+      var sc = 0;
+      if (g.k === q) sc = 1000;
+      else if (g.k.indexOf(q) === 0) sc = 500;
+      else if (g.k.indexOf(q) !== -1) sc = 280;
+      else if (pq.tokens.length) {
+        var hits = 0;
+        for (var k = 0; k < pq.tokens.length; k++) {
+          if (g.k.indexOf(pq.tokens[k]) !== -1) hits += 2;
+          else if (stripAccents(g.m).toLowerCase().indexOf(pq.tokens[k]) !== -1) hits += 1;
+        }
+        if (hits >= pq.tokens.length * 1.5) sc = 80 + hits * 18;
+      }
+      if (sc > 0) {
+        sc += Math.min(g.mc || 0, 80) * 0.4;
+        scored.push({ g: g, sc: sc, idx: i });
+      }
+    }
+    scored.sort(function (a, b) { return b.sc - a.sc; });
+    return scored.slice(0, 6);
+  }
+
+  function renderWelcomeState() {
+    document.getElementById('quote-hub-breakdown').style.display = 'none';
+    document.getElementById('quote-glossary-matches').style.display = 'none';
+    var root = document.getElementById('quote-results-root');
+    // Spotlight 6 high-impact cross-hub glossary concepts right on the landing view
+    var featured = state.glossary
+      .filter(function (g) { return g.p && g.p.length > 0 && g.mc >= 15 && g.t.length >= 5 && g.t.length <= 28; })
+      .sort(function (a, b) { return (b.ec * 5 + b.mc) - (a.ec * 5 + a.mc); })
+      .slice(0, 6);
+    root.innerHTML =
+      '<div class="status-banner">' +
+        '<div><strong>Type any scientific mechanism, drug, gene, ion channel, or clinical trial above</strong> to search all <strong>' + fmtNum(state.manifest.totalWords) + '</strong> spoken words across <strong>' + fmtNum(state.manifest.episodeCount) + '</strong> episodes and jump directly to the exact <code>MM:SS</code> quote.</div>' +
+        '<button type="button" class="sub-pill active" onclick="document.querySelector(\'.tab-btn[data-tab=glossary]\').click()">Browse All ' + fmtNum(state.glossary.length) + ' Glossary Terms &rarr;</button>' +
+      '</div>' +
+      '<div style="font-size:11.5px;font-weight:800;color:#FBBF24;text-transform:uppercase;letter-spacing:0.07em;margin:14px 0 9px 2px;">&#10024; Featured High-Reach Concepts with 3D PDB Structures (Click any card to search spoken quotes)</div>' +
+      '<div class="gloss-grid">' + featured.map(function (g, idx) { return glossaryCardHtml(g, idx, true); }).join('') + '</div>';
+  }
+
+  function runQuoteSearch(rawQ) {
+    state.query = String(rawQ || '').trim();
+    state.quoteHubSubFilter = 'all';
+    syncUrl();
+
+    if (!state.query) {
+      renderWelcomeState();
+      return;
+    }
+
+    var mySeq = ++state.searchSeq;
+    var pq = parseQuery(state.query);
+    var root = document.getElementById('quote-results-root');
+    var gStrip = document.getElementById('quote-glossary-matches');
+    var hBar = document.getElementById('quote-hub-breakdown');
+
+    // 1. Instant matching Glossary Cards
+    var gMatches = matchGlossaryForQuery(state.query);
+    if (gMatches.length) {
+      gStrip.style.display = 'block';
+      gStrip.innerHTML =
+        '<div class="gloss-strip">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px;">' +
+            '<div style="font-size:11.5px;font-weight:900;color:#FDE68A;text-transform:uppercase;letter-spacing:0.07em;">&#128214; Instant Glossary Definitions Matching &ldquo;' + esc(state.query) + '&rdquo;</div>' +
+            '<span style="font-size:11px;color:#CBD5E1;">' + gMatches.length + ' curated science concept' + (gMatches.length === 1 ? '' : 's') + '</span>' +
+          '</div>' +
+          '<div class="gloss-grid">' + gMatches.map(function (m) { return glossaryCardHtml(m.g, m.idx, true); }).join('') + '</div>' +
+        '</div>';
+    } else {
+      gStrip.style.display = 'none';
+      gStrip.innerHTML = '';
+    }
+
+    if (!pq.tokens.length) {
+      hBar.style.display = 'none';
+      root.innerHTML = '<div class="status-banner">Enter a keyword of at least 2 characters to search spoken transcripts.</div>';
+      return;
+    }
+
+    root.innerHTML = '<div class="status-banner"><span>&#9889; Scanning 21M-word sharded index for <strong>' + esc(state.query) + '</strong>&hellip;</span></div>';
+
+    // Collect needed shard hashes (primary tokens + stem fallback variants)
+    var tokenGroups = pq.tokens.slice(0, 6).map(function (t) { return tokenVariants(t).slice(0, 3); });
+    var shardSet = {};
+    tokenGroups.forEach(function (vars) {
+      vars.forEach(function (v) { shardSet[fnv1aShard(v)] = 1; });
+    });
+    var shardHexes = Object.keys(shardSet);
+
+    Promise.all(shardHexes.map(fetchShard)).then(function () {
+      if (mySeq !== state.searchSeq) return;
+
+      var totalEps = state.episodes.length || 2413;
+      var epScore = {};
+      var epMatchedToks = {};
+      var epBestSec = {};
+      var epTotalHits = {};
+
+      tokenGroups.forEach(function (vars, gi) {
+        // Merge postings across variants of this query token (primary gets full weight, stem fallback 0.72)
+        var seenInGroup = {};
+        vars.forEach(function (v, vi) {
+          var shard = state.shardCache[fnv1aShard(v)] || {};
+          var arr = shard[v];
+          if (!arr || arr.length < 3) return;
+          var df = arr[0] || 1;
+          var idf = Math.log(1 + (totalEps / (df + 1)));
+          var varWeight = (vi === 0) ? 1.0 : 0.72;
+          for (var p = 1; p < arr.length; p += 2) {
+            var epIdx = arr[p];
+            var cnt = arr[p + 1];
+            if (seenInGroup[epIdx]) continue;
+            seenInGroup[epIdx] = 1;
+            var tf = 1 + Math.log(1 + cnt);
+            epScore[epIdx] = (epScore[epIdx] || 0) + tf * idf * varWeight;
+            epMatchedToks[epIdx] = (epMatchedToks[epIdx] || 0) + 1;
+            epTotalHits[epIdx] = (epTotalHits[epIdx] || 0) + cnt;
+            if (epBestSec[epIdx] === undefined || cnt > epBestSec[epIdx].cnt) {
+              epBestSec[epIdx] = { sec: 0, cnt: cnt };
+            }
+          }
+        });
+      });
+
+      var wantHubIdx = -1;
+      if (state.hubFilter !== 'all') {
+        wantHubIdx = state.manifest.hubs.findIndex(function (h) { return h.slug === state.hubFilter; });
+      }
+
+      var reqToks = tokenGroups.length;
+      var hits = [];
+      Object.keys(epScore).forEach(function (k) {
+        var epIdx = parseInt(k, 10);
+        var epRow = state.episodes[epIdx];
+        if (!epRow) return;
+        if (wantHubIdx !== -1 && (epRow[7] || [epRow[1]]).indexOf(wantHubIdx) === -1) return;
+        var mCount = epMatchedToks[epIdx] || 0;
+        // Strongly prefer episodes matching ALL query tokens
+        var covBoost = (mCount === reqToks) ? (reqToks >= 2 ? 4.2 : 1.0) : (mCount / reqToks) * 0.45;
+        // Title match bonus
+        var titleLow = stripAccents(epRow[2]).toLowerCase();
+        var tBonus = 1.0;
+        if (titleLow.indexOf(stripAccents(state.query).toLowerCase()) !== -1) tBonus = 1.85;
+        hits.push({
+          epIdx: epIdx,
+          score: epScore[epIdx] * covBoost * tBonus,
+          matchedToks: mCount,
+          totalHits: epTotalHits[epIdx] || 1,
+          bestSec: (epBestSec[epIdx] && epBestSec[epIdx].sec) || 0
+        });
+      });
+
+      // If multi-word query has strict all-token matches, keep them at the top and filter low-coverage noise if plenty of exact hits exist
+      var exactHits = hits.filter(function (h) { return h.matchedToks === reqToks; });
+      if (reqToks >= 2 && exactHits.length >= 5) {
+        hits = exactHits;
+      }
+      hits.sort(function (a, b) { return b.score - a.score; });
+
+      state.rankedHits = hits;
+      state.renderedCount = 0;
+      renderQuoteHubBreakdown(hits);
+      renderMoreQuoteResults(pq, mySeq, true);
+    });
+  }
+
+  function renderQuoteHubBreakdown(hits) {
+    var hBar = document.getElementById('quote-hub-breakdown');
+    if (!hits.length) { hBar.style.display = 'none'; return; }
+    var counts = {};
+    hits.forEach(function (h) {
+      var pHub = state.episodes[h.epIdx][1];
+      counts[pHub] = (counts[pHub] || 0) + 1;
+    });
+    var entries = Object.keys(counts).map(function (k) { return [parseInt(k, 10), counts[k]]; })
+      .sort(function (a, b) { return b[1] - a[1]; });
+    hBar.style.display = 'flex';
+    hBar.innerHTML =
+      '<span style="font-size:11px;font-weight:800;color:#94A3B8;margin-right:3px;">Filter results by hub:</span>' +
+      '<button type="button" class="sub-pill' + (state.quoteHubSubFilter === 'all' ? ' active' : '') + '" data-qhub="all">All Matches (' + fmtNum(hits.length) + ')</button>' +
+      entries.map(function (pair) {
+        var hub = state.manifest.hubs[pair[0]];
+        var act = (state.quoteHubSubFilter === hub.slug);
+        return '<button type="button" class="sub-pill' + (act ? ' active' : '') + '" data-qhub="' + esc(hub.slug) + '">' + esc(hub.label) + ' (' + pair[1] + ')</button>';
+      }).join('');
+    hBar.querySelectorAll('[data-qhub]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.quoteHubSubFilter = b.getAttribute('data-qhub');
+        state.renderedCount = 0;
+        renderQuoteHubBreakdown(state.rankedHits);
+        renderMoreQuoteResults(parseQuery(state.query), state.searchSeq, true);
+      });
+    });
+  }
+
+  function getFilteredQuoteHits() {
+    if (state.quoteHubSubFilter === 'all') return state.rankedHits;
+    var hIdx = state.manifest.hubs.findIndex(function (h) { return h.slug === state.quoteHubSubFilter; });
+    if (hIdx === -1) return state.rankedHits;
+    return state.rankedHits.filter(function (h) {
+      var row = state.episodes[h.epIdx];
+      return row[1] === hIdx || (row[7] || []).indexOf(hIdx) !== -1;
+    });
+  }
+
+  function renderMoreQuoteResults(pq, seq, reset) {
+    var root = document.getElementById('quote-results-root');
+    var list = getFilteredQuoteHits();
+    if (!list.length) {
+      root.innerHTML =
+        '<div class="status-banner"><div>No spoken transcript matches found for <strong>' + esc(state.query) + '</strong>. Try shorter keywords or check the <strong>A&ndash;Z Science Glossary</strong> tab.</div></div>';
+      return;
+    }
+
+    var batchSize = 8;
+    var start = reset ? 0 : state.renderedCount;
+    var slice = list.slice(start, start + batchSize);
+    state.renderedCount = start + slice.length;
+
+    if (reset) {
+      root.innerHTML =
+        '<div class="status-banner" id="quote-summary-banner">' +
+          '<div>Found <strong>' + fmtNum(list.length) + '</strong> matching episode' + (list.length === 1 ? '' : 's') + ' across 21M+ spoken words for <strong>&ldquo;' + esc(state.query) + '&rdquo;</strong> &bull; Extracting verbatim timestamped quotes&hellip;</div>' +
+          '<span style="font-size:11px;color:#7DD3FC;font-weight:700;">Click &#9654; Hear @ MM:SS for instant inline playback</span>' +
+        '</div>' +
+        '<div id="quote-cards-list"></div>' +
+        '<div id="quote-more-wrap"></div>';
+    }
+
+    var cardsEl = document.getElementById('quote-cards-list');
+    var moreEl = document.getElementById('quote-more-wrap');
+    moreEl.innerHTML = '<div style="text-align:center;color:#94A3B8;font-size:12px;padding:10px;">Loading verbatim Whisper quotes&hellip;</div>';
+
+    Promise.all(slice.map(function (hit) {
+      var epRow = state.episodes[hit.epIdx];
+      return fetchTranscript(epRow[0]).then(function (trDoc) {
+        return { hit: hit, epRow: epRow, trDoc: trDoc };
+      });
+    })).then(function (items) {
+      if (seq !== state.searchSeq) return;
+      var sb = document.getElementById('quote-summary-banner');
+      if (sb) {
+        sb.firstElementChild.innerHTML =
+          'Showing <strong>' + state.renderedCount + '</strong> of <strong>' + fmtNum(list.length) + '</strong> matching episode' + (list.length === 1 ? '' : 's') + ' for <strong>&ldquo;' + esc(state.query) + '&rdquo;</strong>';
+      }
+
+      var frag = '';
+      var visibleRendered = 0;
+      items.forEach(function (it) {
+        var epRow = it.epRow;
+        var hub = state.manifest.hubs[epRow[1]];
+        var quotes = it.trDoc ? findBestQuotesInTranscript(it.trDoc, pq, 3) : [];
+        // If user used an exact quoted phrase and this episode lacked the exact phrase, demote/skip unless nothing matched
+        if (pq.phrases.length && !quotes.length) return;
+        visibleRendered++;
+
+        var pdbs = epRow[5] ? epRow[5].split(',').filter(Boolean).slice(0, 4).map(function (pid) {
+          return '<a class="pdb-pill" href="https://www.rcsb.org/structure/' + esc(pid) + '" target="_blank" rel="noopener">PDB ' + esc(pid) + ' &#8599;</a>';
+        }).join(' ') : '';
+
+        var firstSec = quotes.length ? Math.floor(quotes[0].turn.startTime || 0) : (it.hit.bestSec || 0);
+        var quotesHtml = '';
+        if (quotes.length) {
+          quotesHtml = quotes.map(function (qObj) {
+            var t = qObj.turn;
+            var sec = Math.floor(t.startTime || 0);
+            var snip = extractSnippet(t.text, pq.tokens, pq.phrases);
+            var deepUrl = hubDeepLink(epRow, sec, state.query);
+            var copyStr = '"' + snip + '"\n— ' + epRow[2] + ' [' + fmtTime(sec) + ']\n' + new URL(deepUrl, location.href).href;
+            return '<div class="quote-block">' +
+              '<div class="quote-meta">' +
+                '<div style="display:flex;align-items:center;gap:7px;">' +
+                  '<span style="font-size:11px;font-weight:800;color:' + esc(hub.accent) + ';">' + esc(t.speaker || 'Host') + '</span>' +
+                  '<span style="font-size:11px;font-family:ui-monospace,monospace;color:#94A3B8;background:rgba(30,41,59,0.85);padding:1px 7px;border-radius:6px;">[' + fmtTime(sec) + ']</span>' +
+                '</div>' +
+                '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+                  '<button type="button" class="btn-play-ts" data-play-ep="' + it.hit.epIdx + '" data-play-sec="' + sec + '" data-play-q="' + esc(state.query) + '">&#9654; Hear @ ' + fmtTime(sec) + '</button>' +
+                  '<a class="btn-link-ts" href="' + esc(deepUrl) + '" target="_blank" rel="noopener">&#128214; Open Hub @ ' + fmtTime(sec) + ' &#8599;</a>' +
+                  '<button type="button" class="btn-link-ts" data-copy-quote="' + esc(copyStr) + '">&#128203; Copy</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="quote-text">' + highlightText(snip, pq.tokens, pq.phrases) + '</div>' +
+            '</div>';
+          }).join('');
+        } else {
+          quotesHtml = '<div class="quote-block"><div class="quote-meta">' +
+            '<span style="font-size:11.5px;color:#94A3B8;">Matched in episode overview / terminology (~' + it.hit.totalHits + ' occurrences)</span>' +
+            '<div style="display:flex;gap:5px;">' +
+              '<button type="button" class="btn-play-ts" data-play-ep="' + it.hit.epIdx + '" data-play-sec="' + firstSec + '" data-play-q="' + esc(state.query) + '">&#9654; Hear @ ' + fmtTime(firstSec) + '</button>' +
+              '<a class="btn-link-ts" href="' + esc(hubDeepLink(epRow, firstSec, state.query)) + '" target="_blank" rel="noopener">Open Hub &#8599;</a>' +
+            '</div></div></div>';
+        }
+
+        frag += '<article class="ep-result-card">' +
+          '<div class="ep-result-head">' +
+            '<div style="flex:1;min-width:240px;">' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:5px;">' +
+                hubTagHtml(epRow[1]) +
+                '<span style="font-size:11px;font-weight:700;color:#94A3B8;">' + fmtTime(epRow[4]) + ' &bull; ' + it.hit.totalHits + ' mention' + (it.hit.totalHits === 1 ? '' : 's') + '</span>' +
+                pdbs +
+              '</div>' +
+              '<a class="ep-result-title" href="' + esc(hubDeepLink(epRow, firstSec, state.query)) + '" target="_blank" rel="noopener">' + highlightText(epRow[2], pq.tokens, pq.phrases) + '</a>' +
+            '</div>' +
+          '</div>' +
+          (epRow[6] ? '<p class="ep-tldr">' + esc(epRow[6]) + '</p>' : '') +
+          quotesHtml +
+        '</article>';
+      });
+
+      if (frag) {
+        cardsEl.insertAdjacentHTML('beforeend', frag);
+      } else if (reset && pq.phrases.length && state.renderedCount < list.length) {
+        // Automatically scan next batch if exact phrase wasn't in the first 8 candidates
+        renderMoreQuoteResults(pq, seq, false);
+        return;
+      } else if (reset && !visibleRendered) {
+        cardsEl.innerHTML = '<div class="status-banner">No verbatim turns matched the exact quoted phrase <strong>' + esc(state.query) + '</strong> in the top candidates. Try removing quotes for flexible multi-word search.</div>';
+      }
+
+      if (state.renderedCount < list.length) {
+        moreEl.innerHTML = '<button type="button" id="lx-load-more-quotes" class="load-more-btn">Load Next ' + Math.min(batchSize, list.length - state.renderedCount) + ' Matching Episodes (' + fmtNum(list.length - state.renderedCount) + ' remaining)</button>';
+        document.getElementById('lx-load-more-quotes').addEventListener('click', function () {
+          renderMoreQuoteResults(pq, seq, false);
+        });
+      } else {
+        moreEl.innerHTML = '';
+      }
+    });
+  }
+
+  // ---------- Interactive A-Z Science Glossary ----------
+  function buildAZBar() {
+    var bar = document.getElementById('gloss-az-bar');
+    var letters = ['ALL', '#'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
+    bar.innerHTML = letters.map(function (L) {
+      return '<button type="button" class="az-btn' + (state.glossLetter === L ? ' active' : '') + '" data-az="' + L + '">' + L + '</button>';
+    }).join('');
+    bar.querySelectorAll('[data-az]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.glossLetter = b.getAttribute('data-az');
+        state.glossShown = 48;
+        bar.querySelectorAll('[data-az]').forEach(function (x) { x.classList.toggle('active', x === b); });
+        renderGlossary();
+      });
+    });
+  }
+
+  function syncGlossLensButtons() {
+    document.querySelectorAll('#gloss-lens-bar [data-glens]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-glens') === state.glossLens);
+    });
+  }
+  document.querySelectorAll('#gloss-lens-bar [data-glens]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.glossLens = b.getAttribute('data-glens');
+      state.glossShown = 48;
+      syncGlossLensButtons();
+      renderGlossary();
+    });
+  });
+
+  function renderGlossary() {
+    var qLow = stripAccents(state.query).toLowerCase().trim();
+    var wantHubIdx = -1;
+    if (state.hubFilter !== 'all') {
+      wantHubIdx = state.manifest.hubs.findIndex(function (h) { return h.slug === state.hubFilter; });
+    }
+    var list = state.glossary.filter(function (g) {
+      if (wantHubIdx !== -1 && (g.h || []).indexOf(wantHubIdx) === -1) return false;
+      if (state.glossLens === 'pdb' && !(g.p && g.p.length)) return false;
+      if (state.glossLens === 'multi' && !(g.h && g.h.length >= 2)) return false;
+      if (state.glossLetter !== 'ALL') {
+        var ch = (g.k[0] || '').toUpperCase();
+        if (state.glossLetter === '#') { if (ch >= 'A' && ch <= 'Z') return false; }
+        else if (ch !== state.glossLetter) return false;
+      }
+      if (qLow) {
+        if (g.k.indexOf(qLow) === -1 && stripAccents(g.m).toLowerCase().indexOf(qLow) === -1) return false;
+      }
+      return true;
+    });
+
+    if (state.glossLens === 'popular' || state.glossLens === 'multi') {
+      list.sort(function (a, b) { return (b.ec * 10 + (b.mc || 0)) - (a.ec * 10 + (a.mc || 0)); });
+    } else if (state.glossLens === 'pdb') {
+      list.sort(function (a, b) { return ((b.p || []).length * 20 + (b.mc || 0)) - ((a.p || []).length * 20 + (a.mc || 0)); });
+    } else {
+      list.sort(function (a, b) { return a.k.localeCompare(b.k); });
+    }
+
+    document.getElementById('gloss-count-lbl').textContent = fmtNum(list.length) + ' matching term' + (list.length === 1 ? '' : 's');
+    var slice = list.slice(0, state.glossShown);
+    var grid = document.getElementById('gloss-grid-root');
+    if (!slice.length) {
+      grid.innerHTML = '<div class="status-banner" style="grid-column:1/-1;">No glossary terms matched your current filters. Try clearing the letter or hub filter.</div>';
+    } else {
+      grid.innerHTML = slice.map(function (g, idx) { return glossaryCardHtml(g, idx, false); }).join('');
+    }
+    var moreBtn = document.getElementById('gloss-more-btn');
+    if (list.length > state.glossShown) {
+      moreBtn.style.display = 'block';
+      moreBtn.textContent = 'Show 48 More Terms (' + fmtNum(list.length - state.glossShown) + ' remaining)';
+    } else {
+      moreBtn.style.display = 'none';
+    }
+  }
+  document.getElementById('gloss-more-btn').addEventListener('click', function () {
+    state.glossShown += 48;
+    renderGlossary();
+  });
+
+  // ---------- Search Input, Autocomplete & Sample Queries ----------
+  var qInput = document.getElementById('lx-query');
+  var clearBtn = document.getElementById('lx-clear');
+  var acBox = document.getElementById('lx-ac');
+  var hubSel = document.getElementById('lx-hub-select');
+
+  function updateClearBtn() {
+    clearBtn.classList.toggle('visible', qInput.value.trim().length > 0);
+  }
+  function closeAC() { acBox.classList.remove('open'); }
+
+  var acTimer = null;
+  qInput.addEventListener('input', function () {
+    updateClearBtn();
+    var val = qInput.value.trim();
+    if (state.tab === 'glossary') {
+      state.query = val;
+      state.glossShown = 48;
+      renderGlossary();
+    }
+    clearTimeout(acTimer);
+    if (val.length < 2 || !state.glossary.length) { closeAC(); return; }
+    acTimer = setTimeout(function () {
+      var low = stripAccents(val).toLowerCase();
+      var matches = [];
+      for (var i = 0; i < state.glossary.length; i++) {
+        var g = state.glossary[i];
+        var pos = g.k.indexOf(low);
+        if (pos !== -1) {
+          matches.push({ g: g, rank: (pos === 0 ? 1000 : 200) + Math.min(g.mc || 0, 120) });
+        }
+      }
+      matches.sort(function (a, b) { return b.rank - a.rank; });
+      matches = matches.slice(0, 7);
+      if (!matches.length) { closeAC(); return; }
+      acBox.innerHTML = matches.map(function (m) {
+        return '<button type="button" class="ac-item" data-ac-val="' + esc(m.g.t) + '">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div class="ac-term">' + esc(m.g.t) + '</div>' +
+            '<div class="ac-def">' + esc(m.g.m.slice(0, 115)) + (m.g.m.length > 115 ? '…' : '') + '</div>' +
+          '</div>' +
+          '<div class="ac-meta">' + fmtNum(m.g.mc) + ' eps</div>' +
+        '</button>';
+      }).join('');
+      acBox.classList.add('open');
+      acBox.querySelectorAll('.ac-item').forEach(function (item) {
+        item.addEventListener('mousedown', function (ev) {
+          ev.preventDefault();
+          var v = item.getAttribute('data-ac-val');
+          qInput.value = v;
+          updateClearBtn();
+          closeAC();
+          if (state.tab === 'glossary') { state.query = v; renderGlossary(); }
+          else runQuoteSearch(v);
+        });
+      });
+    }, 90);
+  });
+  qInput.addEventListener('blur', function () { setTimeout(closeAC, 140); });
+
+  clearBtn.addEventListener('click', function () {
+    qInput.value = '';
+    updateClearBtn();
+    closeAC();
+    state.query = '';
+    if (state.tab === 'glossary') renderGlossary();
+    else renderWelcomeState();
+    syncUrl();
+    qInput.focus();
+  });
+
+  document.getElementById('lx-search-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    closeAC();
+    var q = qInput.value.trim();
+    if (state.tab === 'glossary') {
+      state.query = q;
+      renderGlossary();
+      syncUrl();
+    } else {
+      runQuoteSearch(q);
+    }
+  });
+
+  hubSel.addEventListener('change', function () {
+    state.hubFilter = hubSel.value;
+    if (state.tab === 'glossary') { state.glossShown = 48; renderGlossary(); }
+    else if (state.query) runQuoteSearch(state.query);
+    syncUrl();
+  });
+
+  document.querySelectorAll('.sample-chip[data-q]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var q = b.getAttribute('data-q');
+      qInput.value = q;
+      updateClearBtn();
+      setTab('quotes');
+      runQuoteSearch(q);
+    });
+  });
+
+  // ---------- Boot ----------
+  Promise.all([
+    fetch(LEX_BASE + 'manifest.json').then(function (r) { return r.json(); }),
+    fetch(LEX_BASE + 'episodes.json').then(function (r) { return r.json(); }),
+    fetch(LEX_BASE + 'glossary.json').then(function (r) { return r.json(); }),
+    fetch('../hub/network.json').then(function (r) { return r.json(); }).catch(function () { return {}; })
+  ]).then(function (res) {
+    state.manifest = res[0];
+    state.episodes = res[1] || [];
+    state.glossary = res[2] || [];
+    var net = res[3] || {};
+
+    state.glossary.forEach(function (g) { state.glossByKey[g.k] = g; });
+
+    // Populate Hero Stats
+    document.getElementById('st-words').textContent = (state.manifest.totalWords / 1e6).toFixed(2) + 'M';
+    document.getElementById('st-eps').textContent = fmtNum(state.manifest.episodeCount);
+    document.getElementById('st-turns').textContent = fmtNum(state.manifest.turnCount);
+    document.getElementById('st-gloss').textContent = fmtNum(state.glossary.length);
+    document.getElementById('st-tokens').textContent = fmtNum(state.manifest.uniqueTokens);
+    document.getElementById('tab-gloss-count').textContent = '(' + fmtNum(state.glossary.length) + ')';
+    document.getElementById('tab-status-right').textContent =
+      'Index ready • ' + fmtNum(state.manifest.episodeCount) + ' eps • ' + state.manifest.shardCount + ' instant shards';
+
+    // Populate Hub Filter Dropdown
+    (state.manifest.hubs || []).forEach(function (h) {
+      var opt = document.createElement('option');
+      opt.value = h.slug;
+      opt.textContent = h.label + ' (' + h.count + ')';
+      hubSel.appendChild(opt);
+    });
+
+    // Populate Network Bar
+    var navBar = document.getElementById('hub-nav-bar');
+    (net.sites || []).forEach(function (s) {
+      var a = document.createElement('a');
+      a.className = 'hub-pill';
+      a.href = IS_GH_HOST ? (s.gh_url || s.url) : s.url;
+      a.textContent = s.label;
+      navBar.appendChild(a);
+    });
+
+    buildAZBar();
+
+    // Parse initial URL params (?q=..., ?term=..., ?tab=..., ?hub=...)
+    var sp = new URLSearchParams(location.search);
+    var initHub = (sp.get('hub') || '').trim();
+    if (initHub && state.manifest.hubs.some(function (h) { return h.slug === initHub; })) {
+      state.hubFilter = initHub;
+      hubSel.value = initHub;
+    }
+    var initTerm = (sp.get('term') || '').trim();
+    var initQ = (sp.get('q') || '').trim();
+    var initTab = (sp.get('tab') || '').trim();
+
+    if (initTerm) {
+      var nk = stripAccents(initTerm).toLowerCase().replace(/[^a-z0-9\-\s/]+/g, ' ').replace(/\s+/g, ' ').trim();
+      qInput.value = initTerm;
+      updateClearBtn();
+      setTab('quotes');
+      runQuoteSearch(initTerm);
+      if (state.glossByKey[nk]) openTermModal(nk);
+    } else if (initQ) {
+      qInput.value = initQ;
+      updateClearBtn();
+      if (initTab === 'glossary') {
+        state.query = initQ;
+        setTab('glossary');
+      } else {
+        setTab('quotes');
+        runQuoteSearch(initQ);
+      }
+    } else if (initTab === 'glossary') {
+      setTab('glossary');
+    } else {
+      renderWelcomeState();
+    }
+  }).catch(function (err) {
+    document.getElementById('quote-results-root').innerHTML =
+      '<div class="status-banner" style="border-color:#EF4444;color:#FECACA;">Could not load the Lexicon &amp; 21M-Word Index right now. Please refresh in a moment.</div>';
+    if (window.console) console.error('[lexicon]', err);
+  });
+})();
+</script>
+</body>
+</html>
