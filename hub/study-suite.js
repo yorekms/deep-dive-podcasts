@@ -112,8 +112,11 @@
       '.crp-mm-link{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.12);color:#E2E8F0;font-size:11.5px;font-weight:700;text-decoration:none;transition:all 0.14s}',
       '.crp-mm-link:hover{border-color:' + A + ';color:#FFFFFF;background:#1E293B;transform:translateY(-1px)}',
       '.crp-mm-link.active{background:' + A + '28;border-color:' + A + ';color:#FFFFFF;font-weight:900}',
-      '.crp-turn-qc-btn{appearance:none;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.82);color:#94A3B8;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;cursor:pointer;font-family:inherit;transition:all 0.13s}',
+      '.crp-turn-qc-btn,.crp-turn-bm-btn{appearance:none;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.82);color:#94A3B8;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;cursor:pointer;font-family:inherit;transition:all 0.13s}',
       '.crp-turn-qc-btn:hover{border-color:' + A + ';color:#FFFFFF;background:#1E293B}',
+      '.crp-turn-bm-btn:hover{border-color:#FBBF24;color:#FEF3C7;background:#1E293B}',
+      '.crp-bm-pin{position:absolute;top:1px;width:8px;height:14px;margin-left:-4px;border-radius:3px;background:#FBBF24;border:1.5px solid #090E1A;box-shadow:0 0 8px rgba(251,191,36,0.85);cursor:pointer;pointer-events:auto;transition:transform 0.12s ease;padding:0}',
+      '.crp-bm-pin:hover{transform:scale(1.35);background:#FEF08A}',
       'html.crp-theme-journal #crp-focus-bar{background:rgba(255,255,255,0.96) !important;border:1px solid #D8E0EA !important;border-left:3px solid #132642 !important;color:#132642 !important;box-shadow:0 4px 16px rgba(19,38,66,0.08) !important}',
       'html.crp-theme-journal .crp-fb-btn{background:#F8FAFC !important;border-color:#CBD5E1 !important;color:#132642 !important}',
       'html.crp-theme-journal .crp-fb-btn:hover{background:#EDF2F8 !important;border-color:#1D4E89 !important;color:#1D4E89 !important}',
@@ -1138,6 +1141,8 @@
         '<a href="' + esc(lexHref) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-fb-btn">&#128214; Lexicon &amp; 21M</a>' +
         '<a href="' + esc(topHref) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-fb-btn">&#128450;&#65039; Topics</a>' +
         '<a href="' + esc(cinHref) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-fb-btn">&#10024; 3D Studio</a>' +
+        '<button type="button" id="crp-fb-passport" class="crp-fb-btn" title="Open your Personal Learning Passport &amp; Timestamped Bookmarks">&#128706; Passport</button>' +
+        '<button type="button" id="crp-fb-phone" class="crp-fb-btn" title="Listen on Phone: scan instant QR code">&#128241; Phone</button>' +
         '<button type="button" id="crp-fb-rss" class="crp-fb-btn">&#128225; RSS</button>' +
         '<button type="button" id="crp-fb-classic" class="crp-fb-btn" title="Expand full classic pill navigation bars">&#9638; Full Bar</button>' +
       '</div>';
@@ -1145,9 +1150,20 @@
     var parent = navEl.parentNode;
     if (parent) parent.insertBefore(bar, auEl || navEl);
 
-    // Also add a compact "Focus Mode" toggle pill inside the classic author box so users can switch back easily!
+    // Also add compact "Passport" + "Focus Mode" toggle pills inside the classic author box!
     if (auEl && !document.getElementById('crp-classic-focus-btn')) {
       var rightRow = auEl.children[1] || auEl;
+      var ppPill = document.createElement('button');
+      ppPill.id = 'crp-classic-passport-btn';
+      ppPill.type = 'button';
+      ppPill.className = 'crp-fb-btn';
+      ppPill.style.padding = '3px 9px';
+      ppPill.style.borderRadius = '999px';
+      ppPill.innerHTML = '&#128706; Passport';
+      ppPill.title = 'Open your Personal Learning Passport & Timestamped Bookmarks';
+      ppPill.addEventListener('click', function () { openPassportModal('overview'); });
+      rightRow.appendChild(ppPill);
+
       var fPill = document.createElement('button');
       fPill.id = 'crp-classic-focus-btn';
       fPill.type = 'button';
@@ -1210,6 +1226,11 @@
       var origRss = document.getElementById('crp-open-rss-modal-btn');
       if (origRss) origRss.click();
     });
+    var fbPass = document.getElementById('crp-fb-passport');
+    if (fbPass) fbPass.addEventListener('click', function () { openPassportModal('overview'); });
+    var fbPhone = document.getElementById('crp-fb-phone');
+    if (fbPhone) fbPhone.addEventListener('click', function () { openCurrentPhoneQR(); });
+    syncBookmarkUI();
     document.addEventListener('click', function (ev) {
       if (mm.classList.contains('open') && !mm.contains(ev.target) && ev.target !== mmToggle) toggleMM(false);
     });
@@ -1220,10 +1241,173 @@
     setFocusMode(focusModeOn);
   }
 
+  // ========================================================================
+  // 6. PERSONAL LEARNING PASSPORT, BOOKMARKS & INSTANT PHONE QR (LAZY-LOADED)
+  // ========================================================================
+  function ensurePassportQR(cb) {
+    if (window.CRPPassportQR) { cb(); return; }
+    var existing = document.getElementById('crp-passport-qr-js');
+    if (existing) {
+      existing.addEventListener('load', cb, { once: true });
+      return;
+    }
+    var s = document.createElement('script');
+    s.id = 'crp-passport-qr-js';
+    s.src = BASE + 'passport-qr.js?v=1.0.0';
+    s.onload = function () {
+      if (window.CRPPassportQR && typeof window.CRPPassportQR.onChange === 'function') {
+        window.CRPPassportQR.onChange(syncBookmarkUI);
+      }
+      cb();
+    };
+    (document.body || document.head || document.documentElement).appendChild(s);
+  }
+
+  function readLocalBookmarks() {
+    try {
+      var raw = JSON.parse(localStorage.getItem('crp_bookmarks_v1') || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+
+  function recordQuickStudyActivity() {
+    try {
+      var d = new Date();
+      var k = d.getFullYear() + '-' + (d.getMonth() + 1 < 10 ? '0' : '') + (d.getMonth() + 1) + '-' + (d.getDate() < 10 ? '0' : '') + d.getDate();
+      var days = JSON.parse(localStorage.getItem('crp_study_days_v1') || '{}') || {};
+      days[k] = (days[k] || 0) + 1;
+      localStorage.setItem('crp_study_days_v1', JSON.stringify(days));
+      var meta = JSON.parse(localStorage.getItem('crp_passport_meta_v1') || '{}') || {};
+      if (!Array.isArray(meta.hubsVisited)) meta.hubsVisited = [];
+      if (meta.hubsVisited.indexOf(HUB) === -1) meta.hubsVisited.push(HUB);
+      meta.lastHub = HUB;
+      localStorage.setItem('crp_passport_meta_v1', JSON.stringify(meta));
+    } catch (e) {}
+  }
+
+  function syncBookmarkUI() {
+    var allBm = readLocalBookmarks();
+    var fbPass = document.getElementById('crp-fb-passport');
+    if (fbPass) {
+      fbPass.innerHTML = allBm.length ? ('&#128706; Passport (' + allBm.length + ')') : '&#128706; Passport';
+    }
+    var ctx = B.getCurrentEpisodeContext();
+    var did = ctx && ctx.driveId;
+    var epBms = did ? allBm.filter(function (b) { return b.driveId === did && b.kind !== 'glossary'; }) : [];
+    var bmBtn = document.getElementById('crp-bm-btn');
+    if (bmBtn) {
+      bmBtn.innerHTML = epBms.length ? ('&#128278; ' + epBms.length) : '&#128278;';
+    }
+    var markersEl = document.getElementById('crp-bm-markers');
+    if (!markersEl) return;
+    var dur = (typeof B.getDuration === 'function') ? B.getDuration() : 0;
+    if (!did || !epBms.length || !isFinite(dur) || dur <= 0) {
+      markersEl.innerHTML = '';
+      return;
+    }
+    markersEl.innerHTML = epBms.map(function (b) {
+      var pct = Math.max(1, Math.min(99, ((b.sec || 0) / dur) * 100));
+      var tip = fmtTime(b.sec || 0) + ' • ' + (b.note || b.text || b.tag || 'Bookmark').slice(0, 80);
+      return '<button type="button" class="crp-bm-pin" style="left:' + pct.toFixed(2) + '%;" data-pin-sec="' + (b.sec || 0) + '" title="' + esc(tip) + '" aria-label="Jump to bookmark at ' + esc(fmtTime(b.sec || 0)) + '"></button>';
+    }).join('');
+    markersEl.querySelectorAll('.crp-bm-pin').forEach(function (pin) {
+      pin.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var sVal = parseFloat(pin.getAttribute('data-pin-sec') || '0') || 0;
+        if (typeof B.seekTo === 'function') B.seekTo(sVal);
+      });
+    });
+  }
+
+  function findActiveTurnExcerpt(trDoc, sec) {
+    var turns = (trDoc && Array.isArray(trDoc.transcript)) ? trDoc.transcript : [];
+    for (var i = 0; i < turns.length; i++) {
+      if (sec >= (turns[i].startTime || 0) && sec < (turns[i].endTime || 999999)) {
+        return {
+          speaker: turns[i].speaker || ('Host ' + ((i % 2) + 1)),
+          text: String(turns[i].text || '').replace(/<[^>]+>|\|[^|]+\|/g, ' ').replace(/\s+/g, ' ').trim()
+        };
+      }
+    }
+    return { speaker: '', text: '' };
+  }
+
+  function openCurrentBookmark(instant) {
+    var ctx = B.getCurrentEpisodeContext();
+    if (!ctx || !ctx.driveId) { openPassportModal('bookmarks'); return; }
+    var curSec = Math.floor((typeof B.getCurrentTime === 'function') ? B.getCurrentTime() : 0);
+    var ex = findActiveTurnExcerpt(ctx.trDoc, curSec);
+    var opts = {
+      kind: 'moment',
+      driveId: ctx.driveId,
+      hub: HUB,
+      hubTitle: B.cfg.title || HUB,
+      epTitle: ctx.title || 'Deep Dive Episode',
+      sec: curSec,
+      speaker: ex.speaker,
+      text: ex.text,
+      url: epUrlFor(ctx.driveId, curSec),
+      accent: A,
+      onSaved: syncBookmarkUI
+    };
+    ensurePassportQR(function () {
+      if (!window.CRPPassportQR) return;
+      if (instant) {
+        window.CRPPassportQR.saveInstantBookmark(opts);
+        syncBookmarkUI();
+      } else {
+        window.CRPPassportQR.openQuickBookmark(opts);
+      }
+    });
+  }
+
+  function bookmarkTurn(bmOpts, openModal) {
+    ensurePassportQR(function () {
+      if (!window.CRPPassportQR) return;
+      bmOpts.accent = A;
+      bmOpts.onSaved = syncBookmarkUI;
+      if (openModal) window.CRPPassportQR.openQuickBookmark(bmOpts);
+      else {
+        window.CRPPassportQR.saveInstantBookmark(bmOpts);
+        syncBookmarkUI();
+      }
+    });
+  }
+
+  function openCurrentPhoneQR() {
+    var ctx = B.getCurrentEpisodeContext();
+    var audioEl = (typeof B.getAudioEl === 'function') ? B.getAudioEl() : document.getElementById('crp-audio-el');
+    var curSec = Math.floor((audioEl && audioEl.currentTime) || 0);
+    ensurePassportQR(function () {
+      if (!window.CRPPassportQR) return;
+      window.CRPPassportQR.openPhoneQR({
+        tab: 'resume',
+        driveId: (ctx && ctx.driveId) || '',
+        title: (ctx && ctx.title) || (B.cfg.title || HUB),
+        hubTitle: B.cfg.title || HUB,
+        sec: curSec,
+        audioEl: audioEl,
+        rss: B.cfg.rss || '',
+        accent: A
+      });
+    });
+  }
+
+  function openPassportModal(tab) {
+    ensurePassportQR(function () {
+      if (window.CRPPassportQR) window.CRPPassportQR.openPassport({ tab: tab || 'overview', accent: A });
+    });
+  }
+
+  // Auto-load passport-qr.js immediately ONLY if user arrived via a Phone QR transfer hash (#crp_pb=...)
+  if (location.hash && location.hash.indexOf('crp_pb=') !== -1) {
+    ensurePassportQR(function () { syncBookmarkUI(); });
+  }
+
   // ---------- Wire Everything into player.js Bridge ----------
   injectStyles();
 
-  // Wire Study Drawer action buttons (Study Sheet, Anki, Quote Card, Cite)
+  // Wire Study Drawer & Player Bar action buttons
   var shBtn = document.getElementById('crp-tr-sheet-btn');
   if (shBtn) shBtn.addEventListener('click', openEpisodeStudySheet);
   var akBtn = document.getElementById('crp-tr-anki-btn');
@@ -1232,6 +1416,15 @@
   if (qcBtn) qcBtn.addEventListener('click', openCurrentEpisodeQuoteCard);
   var ctBtn = document.getElementById('crp-tr-cite-btn');
   if (ctBtn) ctBtn.addEventListener('click', openCiteAssignModal);
+  var bmBtnEl = document.getElementById('crp-bm-btn');
+  if (bmBtnEl) bmBtnEl.addEventListener('click', function (ev) { openCurrentBookmark(!!(ev && ev.shiftKey)); });
+  var qrBtnEl = document.getElementById('crp-phone-qr-btn');
+  if (qrBtnEl) qrBtnEl.addEventListener('click', openCurrentPhoneQR);
+  var audElHook = (typeof B.getAudioEl === 'function') ? B.getAudioEl() : document.getElementById('crp-audio-el');
+  if (audElHook) {
+    audElHook.addEventListener('loadedmetadata', syncBookmarkUI);
+    audElHook.addEventListener('durationchange', syncBookmarkUI);
+  }
 
   // Register callbacks on bridge
   B.registerStudySuite({
@@ -1241,8 +1434,19 @@
     exportEpisodeAnkiTSV: exportEpisodeAnkiTSV,
     openCiteAssignModal: openCiteAssignModal,
     openQuoteCard: openQuoteCard,
-    onEpisodeChanged: function () { ensureWorkedCalcs().then(syncMathTabBadge); },
-    onDoneStateChanged: function () { renderTracksShelf(); }
+    openCurrentBookmark: openCurrentBookmark,
+    bookmarkTurn: bookmarkTurn,
+    openPhoneQR: openCurrentPhoneQR,
+    openPassport: openPassportModal,
+    onEpisodeChanged: function () {
+      recordQuickStudyActivity();
+      syncBookmarkUI();
+      ensureWorkedCalcs().then(syncMathTabBadge);
+    },
+    onDoneStateChanged: function () {
+      recordQuickStudyActivity();
+      renderTracksShelf();
+    }
   });
 
   // Boot Guided Tracks shelf & Focus Mode Mega-Menu safely once player UI has mounted

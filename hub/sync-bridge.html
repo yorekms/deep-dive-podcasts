@@ -3,6 +3,49 @@
 (function () {
   'use strict';
   var KEY = 'crp_bridge_state_v1';
+  var PP_KEY = 'crp_bridge_passport_v1';
+  function loadPassport() {
+    try {
+      var raw = localStorage.getItem(PP_KEY);
+      return raw ? (JSON.parse(raw) || {}) : {};
+    } catch (e) { return {}; }
+  }
+  function savePassport(p) {
+    try { localStorage.setItem(PP_KEY, JSON.stringify(p)); } catch (e) {}
+  }
+  function mergePassport(base, inc) {
+    if (!inc || typeof inc !== 'object') return base;
+    var out = {
+      bookmarks: Array.isArray(base.bookmarks) ? base.bookmarks.slice() : [],
+      studyDays: Object.assign({}, base.studyDays || {}),
+      meta: Object.assign({}, base.meta || {})
+    };
+    if (Array.isArray(inc.bookmarks)) {
+      var seen = {};
+      out.bookmarks.forEach(function (b) { seen[(b.driveId || b.term || '') + '|' + (b.sec || 0) + '|' + String(b.text || '').slice(0, 40)] = 1; });
+      inc.bookmarks.forEach(function (b) {
+        if (!b || typeof b !== 'object') return;
+        var k = (b.driveId || b.term || '') + '|' + (b.sec || 0) + '|' + String(b.text || '').slice(0, 40);
+        if (!seen[k]) { seen[k] = 1; out.bookmarks.push(b); }
+      });
+      out.bookmarks.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+      if (out.bookmarks.length > 300) out.bookmarks = out.bookmarks.slice(0, 300);
+    }
+    if (inc.studyDays && typeof inc.studyDays === 'object') {
+      for (var dk in inc.studyDays) {
+        if (Object.prototype.hasOwnProperty.call(inc.studyDays, dk)) {
+          out.studyDays[dk] = Math.max(out.studyDays[dk] || 0, parseInt(inc.studyDays[dk], 10) || 0);
+        }
+      }
+    }
+    if (inc.meta && typeof inc.meta === 'object') {
+      if (inc.meta.learnerName && !out.meta.learnerName) out.meta.learnerName = inc.meta.learnerName;
+      var hubs = Array.isArray(out.meta.hubsVisited) ? out.meta.hubsVisited.slice() : [];
+      (inc.meta.hubsVisited || []).forEach(function (h) { if (h && hubs.indexOf(h) === -1) hubs.push(h); });
+      out.meta.hubsVisited = hubs;
+    }
+    return out;
+  }
   function isAllowedOrigin(origin) {
     if (!origin) return false;
     return /^https:\/\/([a-z0-9-]+\.carrd\.co|yorekms\.github\.io)$/i.test(origin);
@@ -55,6 +98,13 @@
       cur2[d.id] = normVal(d.val);
       saveMap(cur2);
       sendState(ev.source, ev.origin);
+    } else if (d.type === 'CRPPassportInit') {
+      var merged = mergePassport(loadPassport(), d.payload);
+      savePassport(merged);
+      try { ev.source.postMessage({ type: 'CRPPassportState', payload: merged }, ev.origin || '*'); } catch (e) {}
+    } else if (d.type === 'CRPPassportSave' && d.payload) {
+      var merged2 = mergePassport(loadPassport(), d.payload);
+      savePassport(merged2);
     }
   });
   window.addEventListener('storage', function (ev) {
