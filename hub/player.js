@@ -194,8 +194,8 @@
           '#divider04,#divider01,#divider02,#divider03,#divider05,#divider06,#text04,#text06,#text07,#text03,#text01,#buttons03,#buttons04,#buttons05,#buttons02,#buttons01{display:none !important}' +
           '.site-main,.site-main>.inner,#main>.inner{opacity:1 !important;transform:none !important;filter:none !important}' +
           '.site-main>.inner,#main>.inner{width:min(96vw,' + maxW + ') !important;max-width:' + maxW + ' !important;padding:28px 24px 145px 24px !important}' +
-          '#text02{font-size:34px !important;margin-bottom:6px !important;letter-spacing:-0.02em !important;line-height:1.15 !important}' +
-          '#text08{font-size:15px !important;opacity:0.88 !important;margin-bottom:14px !important;line-height:1.48 !important}' +
+          '#text02{visibility:visible !important;font-size:34px !important;margin-bottom:6px !important;letter-spacing:-0.02em !important;line-height:1.15 !important}' +
+          '#text08{visibility:visible !important;font-size:15px !important;opacity:0.88 !important;margin-bottom:14px !important;line-height:1.48 !important}' +
           '@keyframes crpSkelPulse{0%,100%{opacity:0.42}50%{opacity:0.82}}' +
           '#crp-early-skeleton{clear:both;width:100%;font-family:' + FONT + ';margin:10px 0 24px 0;box-sizing:border-box}' +
           '.crp-skel-bar{height:42px;border-radius:12px;margin-bottom:12px;background:' + (isJournal ? '#E7EDF4' : 'rgba(15,23,42,0.78)') + ';border:1px solid ' + (isJournal ? '#D8E0EA' : (accent + '33')) + ';animation:crpSkelPulse 1.35s ease-in-out infinite}' +
@@ -1800,6 +1800,7 @@
     var styleEl = document.createElement('style');
     styleEl.id = 'crp-hub-style';
     styleEl.textContent = tpl(CSS_TPL) +
+      ' #text02,#text08{visibility:visible !important}' +
       ' .crp-gloss-term{border-bottom:1.5px dotted rgba(251,191,36,0.78);color:#FEF3C7;cursor:help;border-radius:3px;padding:0 1px;transition:background 0.14s ease}' +
       ' .crp-gloss-term:hover,.crp-gloss-term:focus{background:rgba(251,191,36,0.22);outline:none}' +
       ' .crp-dl-mark{background:rgba(56,189,248,0.28);color:#E0F2FE;border-bottom:1.5px solid #38BDF8;border-radius:3px;padding:0 2px;font-weight:700}' +
