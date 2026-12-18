@@ -115,7 +115,7 @@ struct SettingsSheetView: View {
                             .foregroundStyle(.secondary)
                     }
                 } footer: {
-                    Text("Deep Dive Podcast Network · Live 3D Molecular Cinema (131 Heroes & 80 nm Showcases, 1,604-PDB Atlas & 6 Animated Mechanisms), synchronized transcripts, primary literature citations, and Clinical Trials Atlas.")
+                    Text("Deep Dive Podcast Network · Native 1080p Molecular Action Cinema (100 Films) & Powers of Ten (87 Zooms), Live 3D Molecular Cinema (168 Heroes & 80 nm Showcases, 100 Animated Mechanisms, 1,604-PDB Atlas), synchronized transcripts, primary literature citations, and Clinical Trials Atlas.")
                 }
             }
             .scrollContentBackground(.hidden)

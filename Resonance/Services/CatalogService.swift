@@ -64,6 +64,18 @@ private struct RawTmMembranesJSON: Decodable, Sendable {
     let planes: [String: PlaneStub]?
 }
 
+private struct RawActionFilmsJSON: Decodable, Sendable {
+    let films: [ActionCinemaFilm]?
+}
+
+private struct RawPowersOfTenJSON: Decodable, Sendable {
+    let episodes: [PowersOfTenEpisode]?
+}
+
+private struct RawMechanismsJSON: Decodable, Sendable {
+    let mechanisms: [MechanismLabRig]?
+}
+
 @MainActor
 final class CatalogService: ObservableObject {
     static let shared = CatalogService()
@@ -96,6 +108,9 @@ final class CatalogService: ObservableObject {
     @Published private(set) var workedCalculationsByDriveId: [String: [WorkedCalculation]] = [:]
     @Published private(set) var cinemaHeroes: [MolecularCinemaHero] = []
     @Published private(set) var tmMembranePdbs: Set<String> = []
+    @Published private(set) var actionFilms: [ActionCinemaFilm] = []
+    @Published private(set) var powersOfTenEpisodes: [PowersOfTenEpisode] = []
+    @Published private(set) var mechanismRigs: [MechanismLabRig] = MechanismLabRig.fallbackRigs
     @Published private(set) var isSyncing: Bool = false
     @Published private(set) var lastSyncError: String?
 
@@ -103,11 +118,23 @@ final class CatalogService: ObservableObject {
     private var cinemaByDriveId: [String: [MolecularCinemaHero]] = [:]
     private var cinemaByEp: [Int: [MolecularCinemaHero]] = [:]
     private var cinemaByPdb: [String: [MolecularCinemaHero]] = [:]
+    private var actionByEp: [Int: [ActionCinemaFilm]] = [:]
+    private var actionByMech: [String: [ActionCinemaFilm]] = [:]
+    private var actionBySlug: [String: [ActionCinemaFilm]] = [:]
+    private var actionByPdb: [String: [ActionCinemaFilm]] = [:]
+    private var actionById: [String: ActionCinemaFilm] = [:]
+    private var powersByPdb: [String: [PowersOfTenEpisode]] = [:]
+    private var powersById: [String: PowersOfTenEpisode] = [:]
+    private var mechByEp: [Int: MechanismLabRig] = [:]
+    private var mechById: [String: MechanismLabRig] = [:]
     private var lastSavedAt: Date?
     private let cacheFileURL: URL
     private let workedCalcCacheURL: URL
     private let cinemaCacheURL: URL
     private let tmMembranesCacheURL: URL
+    private let actionFilmsCacheURL: URL
+    private let powersOfTenCacheURL: URL
+    private let mechanismRigsCacheURL: URL
 
     /// True if cached catalog snapshot is less than 6 hours old (avoids re-downloading 23 MB on every launch; manual ↻ always refreshes!).
     var isCacheFresh: Bool {
@@ -152,14 +179,97 @@ final class CatalogService: ObservableObject {
     }
 
     func mechanismRig(for ep: PodcastEpisode) -> MechanismLabRig? {
-        MechanismLabRig.rig(forEpisode: ep.epNumber)
+        guard let epNum = ep.epNumber, epNum > 0 else { return nil }
+        return mechByEp[epNum] ?? MechanismLabRig.rig(forEpisode: epNum)
+    }
+
+    func mechanismRig(forId id: String) -> MechanismLabRig? {
+        mechById[id] ?? MechanismLabRig.rig(forId: id)
+    }
+
+    func actionFilm(forId id: String) -> ActionCinemaFilm? {
+        actionById[id]
+    }
+
+    func powersOfTenEpisode(forId id: String) -> PowersOfTenEpisode? {
+        powersById[id]
+    }
+
+    func actionFilms(for ep: PodcastEpisode) -> [ActionCinemaFilm] {
+        var seen = Set<String>()
+        var result: [ActionCinemaFilm] = []
+        func push(_ f: ActionCinemaFilm) {
+            if !f.id.isEmpty, !f.videos.isEmpty, seen.insert(f.id).inserted {
+                result.append(f)
+            }
+        }
+        if let epNum = ep.epNumber, let exact = actionByEp[epNum] {
+            exact.forEach(push)
+        }
+        if let mech = mechanismRig(for: ep) {
+            if let fid = mech.actionFilmId, let f = actionById[fid] { push(f) }
+            if let byM = actionByMech[mech.id] { byM.forEach(push) }
+        }
+        let heroes = cinemaHeroes(for: ep)
+        for h in heroes {
+            if let byS = actionBySlug[h.slug] { byS.forEach(push) }
+        }
+        if result.isEmpty {
+            let allPdbs = collectAllPdbs(for: ep, heroes: heroes)
+            for pid in allPdbs {
+                if let matches = actionByPdb[pid] {
+                    for f in matches {
+                        push(f)
+                        if result.count >= 2 { return result }
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    func powersOfTen(for ep: PodcastEpisode) -> [PowersOfTenEpisode] {
+        let heroes = cinemaHeroes(for: ep)
+        let allPdbs = collectAllPdbs(for: ep, heroes: heroes)
+        guard !allPdbs.isEmpty else { return [] }
+        var seen = Set<String>()
+        var result: [PowersOfTenEpisode] = []
+        for pid in allPdbs {
+            if let matches = powersByPdb[pid] {
+                for pot in matches where seen.insert(pot.id).inserted {
+                    result.append(pot)
+                    if result.count >= 2 { return result }
+                }
+            }
+        }
+        return result
+    }
+
+    private func collectAllPdbs(for ep: PodcastEpisode, heroes: [MolecularCinemaHero]) -> [String] {
+        var seen = Set<String>()
+        var ordered: [String] = []
+        for p in ep.pdbs {
+            let up = p.id.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            if up.count == 4, seen.insert(up).inserted { ordered.append(up) }
+        }
+        for h in heroes {
+            for pid in h.pdbs where pid.count == 4 {
+                if seen.insert(pid).inserted { ordered.append(pid) }
+            }
+        }
+        return ordered
     }
 
     func hasBilayer(pdbId: String) -> Bool {
         tmMembranePdbs.contains(pdbId.trimmingCharacters(in: .whitespacesAndNewlines).uppercased())
     }
 
+    func hasVideo(for ep: PodcastEpisode) -> Bool {
+        !actionFilms(for: ep).isEmpty || !powersOfTen(for: ep).isEmpty
+    }
+
     func hasCurated3D(for ep: PodcastEpisode) -> Bool {
+        if hasVideo(for: ep) { return true }
         if mechanismRig(for: ep) != nil { return true }
         if !(cinemaByDriveId[ep.driveId]?.isEmpty ?? true) { return true }
         if let epNum = ep.epNumber, !(cinemaByEp[epNum]?.isEmpty ?? true) { return true }
@@ -167,6 +277,12 @@ final class CatalogService: ObservableObject {
     }
 
     func defaultMolecularTarget(for ep: PodcastEpisode) -> MolecularViewerTarget {
+        if let film = actionFilms(for: ep).first {
+            return MolecularViewerTarget(kind: .actionFilm(film), driveId: ep.driveId, epNumber: ep.epNumber)
+        }
+        if let pot = powersOfTen(for: ep).first {
+            return MolecularViewerTarget(kind: .powersOfTen(pot), driveId: ep.driveId, epNumber: ep.epNumber)
+        }
         if let mech = mechanismRig(for: ep) {
             return MolecularViewerTarget(kind: .mechanism(mech), driveId: ep.driveId, epNumber: ep.epNumber)
         }
@@ -184,7 +300,61 @@ final class CatalogService: ObservableObject {
                 epNumber: ep.epNumber
             )
         }
-        return MolecularViewerTarget(kind: .cinemaLibrary, driveId: ep.driveId, epNumber: ep.epNumber)
+        return MolecularViewerTarget(kind: .videoCatalog(tab: .action), driveId: ep.driveId, epNumber: ep.epNumber)
+    }
+
+    private func rebuildActionIndex(for films: [ActionCinemaFilm]) {
+        var byEp: [Int: [ActionCinemaFilm]] = [:]
+        var byMech: [String: [ActionCinemaFilm]] = [:]
+        var bySlug: [String: [ActionCinemaFilm]] = [:]
+        var byPdb: [String: [ActionCinemaFilm]] = [:]
+        var byId: [String: ActionCinemaFilm] = [:]
+        for f in films where !f.id.isEmpty && f.status == "live" && !f.videos.isEmpty {
+            byId[f.id] = f
+            if let epNum = f.podcast?.ep, epNum > 0 {
+                byEp[epNum, default: []].append(f)
+            }
+            if let mid = f.mechId, !mid.isEmpty {
+                byMech[mid, default: []].append(f)
+            }
+            if let slug = f.cinemaSlug, !slug.isEmpty {
+                bySlug[slug, default: []].append(f)
+            }
+            for pid in f.pdbs where pid.count == 4 {
+                byPdb[pid, default: []].append(f)
+            }
+        }
+        self.actionByEp = byEp
+        self.actionByMech = byMech
+        self.actionBySlug = bySlug
+        self.actionByPdb = byPdb
+        self.actionById = byId
+    }
+
+    private func rebuildPowersIndex(for episodes: [PowersOfTenEpisode]) {
+        var byPdb: [String: [PowersOfTenEpisode]] = [:]
+        var byId: [String: PowersOfTenEpisode] = [:]
+        for pot in episodes where !pot.id.isEmpty && pot.status == "live" && !pot.videos.isEmpty {
+            byId[pot.id] = pot
+            for pid in pot.extractedPdbs where pid.count == 4 {
+                byPdb[pid, default: []].append(pot)
+            }
+        }
+        self.powersByPdb = byPdb
+        self.powersById = byId
+    }
+
+    private func rebuildMechanismIndex(for rigs: [MechanismLabRig]) {
+        var byEp: [Int: MechanismLabRig] = [:]
+        var byId: [String: MechanismLabRig] = [:]
+        for r in rigs where !r.id.isEmpty {
+            byId[r.id] = r
+            if r.ep > 0 {
+                byEp[r.ep] = r
+            }
+        }
+        self.mechByEp = byEp
+        self.mechById = byId
     }
 
     private func rebuildCinemaIndex(for heroes: [MolecularCinemaHero]) {
@@ -243,6 +413,10 @@ final class CatalogService: ObservableObject {
         self.workedCalcCacheURL = dir.appendingPathComponent("worked_calculations_v1.json")
         self.cinemaCacheURL = dir.appendingPathComponent("cinema_heroes_v1.json")
         self.tmMembranesCacheURL = dir.appendingPathComponent("tm_membranes_v1.json")
+        self.actionFilmsCacheURL = dir.appendingPathComponent("action_cinema_films_v1.json")
+        self.powersOfTenCacheURL = dir.appendingPathComponent("powers_of_ten_v1.json")
+        self.mechanismRigsCacheURL = dir.appendingPathComponent("mechanism_rigs_v1.json")
+        rebuildMechanismIndex(for: MechanismLabRig.fallbackRigs)
         // Clean up legacy v1 cache if present so upgraded installs immediately populate forensic_warts
         let legacyV1 = dir.appendingPathComponent("catalog_snapshot_v1.json")
         if !FileManager.default.fileExists(atPath: cacheFileURL.path),
@@ -450,44 +624,79 @@ final class CatalogService: ObservableObject {
     }
 
     func ensureCinemaCatalogLoaded() async {
-        guard cinemaHeroes.isEmpty || tmMembranePdbs.isEmpty else { return }
+        guard cinemaHeroes.isEmpty
+            || tmMembranePdbs.isEmpty
+            || actionFilms.isEmpty
+            || powersOfTenEpisodes.isEmpty
+            || mechanismRigs.count <= MechanismLabRig.fallbackRigs.count else { return }
         let bust = Int(Date().timeIntervalSince1970 / 300)
         await refreshCinemaCatalog(bust: bust)
     }
 
     private func refreshCinemaCatalog(bust: Int) async {
-        if let cinemaURL = URL(string: "\(Self.baseURL)/hub/cinema/cinema.json?v=\(bust)") {
-            do {
-                let (data, resp) = try await URLSession.shared.data(from: cinemaURL)
-                if let http = resp as? HTTPURLResponse, http.statusCode == 200,
-                   let decoded = try? JSONDecoder().decode(RawCinemaJSON.self, from: data),
-                   let list = decoded.heroes, !list.isEmpty {
-                    self.cinemaHeroes = list
-                    rebuildCinemaIndex(for: list)
-                    if let encoded = try? JSONEncoder().encode(list) {
-                        try? encoded.write(to: cinemaCacheURL, options: .atomic)
-                    }
-                }
-            } catch {
-                // Keep cached cinema heroes when offline
+        let base = Self.baseURL
+        async let cinemaData: Data? = fetchOptionalData("\(base)/hub/cinema/cinema.json?v=\(bust)")
+        async let tmData: Data? = fetchOptionalData("\(base)/hub/cinema/tm-membranes.json?v=\(bust)")
+        async let actionData: Data? = fetchOptionalData("\(base)/hub/cinema/action-cinema/films.json?v=\(bust)")
+        async let powersData: Data? = fetchOptionalData("\(base)/hub/cinema/powers-of-ten/episodes.json?v=\(bust)")
+        async let mechData: Data? = fetchOptionalData("\(base)/hub/cinema/mechanism-lab/mechanisms.json?v=\(bust)")
+
+        let (cRaw, tmRaw, actRaw, potRaw, mRaw) = await (cinemaData, tmData, actionData, powersData, mechData)
+
+        if let data = cRaw,
+           let decoded = try? JSONDecoder().decode(RawCinemaJSON.self, from: data),
+           let list = decoded.heroes, !list.isEmpty {
+            self.cinemaHeroes = list
+            rebuildCinemaIndex(for: list)
+            if let encoded = try? JSONEncoder().encode(list) {
+                try? encoded.write(to: cinemaCacheURL, options: .atomic)
             }
         }
-        if let tmURL = URL(string: "\(Self.baseURL)/hub/cinema/tm-membranes.json?v=\(bust)") {
-            do {
-                let (data, resp) = try await URLSession.shared.data(from: tmURL)
-                if let http = resp as? HTTPURLResponse, http.statusCode == 200,
-                   let decoded = try? JSONDecoder().decode(RawTmMembranesJSON.self, from: data),
-                   let planes = decoded.planes, !planes.isEmpty {
-                    let ids = Set(planes.keys.map { $0.uppercased() })
-                    self.tmMembranePdbs = ids
-                    if let encoded = try? JSONEncoder().encode(Array(ids)) {
-                        try? encoded.write(to: tmMembranesCacheURL, options: .atomic)
-                    }
-                }
-            } catch {
-                // Keep cached membrane PDBs when offline
+        if let data = tmRaw,
+           let decoded = try? JSONDecoder().decode(RawTmMembranesJSON.self, from: data),
+           let planes = decoded.planes, !planes.isEmpty {
+            let ids = Set(planes.keys.map { $0.uppercased() })
+            self.tmMembranePdbs = ids
+            if let encoded = try? JSONEncoder().encode(Array(ids)) {
+                try? encoded.write(to: tmMembranesCacheURL, options: .atomic)
             }
         }
+        if let data = actRaw,
+           let decoded = try? JSONDecoder().decode(RawActionFilmsJSON.self, from: data),
+           let list = decoded.films?.filter({ $0.status == "live" && !$0.videos.isEmpty }), !list.isEmpty {
+            self.actionFilms = list
+            rebuildActionIndex(for: list)
+            if let encoded = try? JSONEncoder().encode(list) {
+                try? encoded.write(to: actionFilmsCacheURL, options: .atomic)
+            }
+        }
+        if let data = potRaw,
+           let decoded = try? JSONDecoder().decode(RawPowersOfTenJSON.self, from: data),
+           let list = decoded.episodes?.filter({ $0.status == "live" && !$0.videos.isEmpty }), !list.isEmpty {
+            self.powersOfTenEpisodes = list
+            rebuildPowersIndex(for: list)
+            if let encoded = try? JSONEncoder().encode(list) {
+                try? encoded.write(to: powersOfTenCacheURL, options: .atomic)
+            }
+        }
+        if let data = mRaw,
+           let decoded = try? JSONDecoder().decode(RawMechanismsJSON.self, from: data),
+           let list = decoded.mechanisms?.filter({ !$0.id.isEmpty }), !list.isEmpty {
+            self.mechanismRigs = list
+            rebuildMechanismIndex(for: list)
+            if let encoded = try? JSONEncoder().encode(list) {
+                try? encoded.write(to: mechanismRigsCacheURL, options: .atomic)
+            }
+        }
+    }
+
+    private func fetchOptionalData(_ urlString: String) async -> Data? {
+        guard let url = URL(string: urlString) else { return nil }
+        guard let (data, resp) = try? await URLSession.shared.data(from: url),
+              let http = resp as? HTTPURLResponse, http.statusCode == 200 else {
+            return nil
+        }
+        return data
     }
 
     private func loadCachedCinemaData() {
@@ -501,6 +710,24 @@ final class CatalogService: ObservableObject {
            let decoded = try? JSONDecoder().decode([String].self, from: tmData),
            !decoded.isEmpty {
             self.tmMembranePdbs = Set(decoded)
+        }
+        if let actData = try? Data(contentsOf: actionFilmsCacheURL),
+           let decoded = try? JSONDecoder().decode([ActionCinemaFilm].self, from: actData),
+           !decoded.isEmpty {
+            self.actionFilms = decoded
+            rebuildActionIndex(for: decoded)
+        }
+        if let potData = try? Data(contentsOf: powersOfTenCacheURL),
+           let decoded = try? JSONDecoder().decode([PowersOfTenEpisode].self, from: potData),
+           !decoded.isEmpty {
+            self.powersOfTenEpisodes = decoded
+            rebuildPowersIndex(for: decoded)
+        }
+        if let mechData = try? Data(contentsOf: mechanismRigsCacheURL),
+           let decoded = try? JSONDecoder().decode([MechanismLabRig].self, from: mechData),
+           !decoded.isEmpty {
+            self.mechanismRigs = decoded
+            rebuildMechanismIndex(for: decoded)
         }
     }
 

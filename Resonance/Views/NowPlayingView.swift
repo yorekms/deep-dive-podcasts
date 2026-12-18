@@ -569,10 +569,135 @@ struct NowPlayingView: View {
                         )
                     }
 
-                    // 1-Tap 3D Molecular Hero / 80 nm Organelle Showcase / Animated Mechanism Companion Card
+                    // 1-Tap 1080p Molecular Video / Animated Mechanism / 3D Hero Companion Card
+                    let epActionFilms = catalog.actionFilms(for: ep)
+                    let epPowersZooms = catalog.powersOfTen(for: ep)
                     let epHeroes = catalog.cinemaHeroes(for: ep)
                     let epMech = catalog.mechanismRig(for: ep)
-                    if let mech = epMech {
+                    if let film = epActionFilms.first {
+                        let extraNote: String = {
+                            var bits: [String] = []
+                            if !film.pdbs.isEmpty { bits.append(film.pdbs.prefix(3).joined(separator: " / ")) }
+                            if epMech != nil { bits.append("36f 3D Rig") }
+                            if !epPowersZooms.isEmpty { bits.append("Powers of Ten") }
+                            return bits.joined(separator: " · ")
+                        }()
+                        Button {
+                            Haptics.medium()
+                            openMolecularViewer(MolecularViewerTarget(kind: .actionFilm(film), driveId: ep.driveId, epNumber: ep.epNumber))
+                        } label: {
+                            HStack(spacing: 10) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(Color.black)
+                                        .frame(width: 76, height: 44)
+                                        .overlay {
+                                            if let u = film.posterURL {
+                                                AsyncImage(url: u) { phase in
+                                                    if case .success(let img) = phase {
+                                                        img.resizable().scaledToFill()
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    Image(systemName: "play.fill")
+                                        .font(.system(size: 11, weight: .black))
+                                        .foregroundStyle(.white)
+                                        .padding(6)
+                                        .background(Color(hex: "#F43F5E").opacity(0.88))
+                                        .clipShape(Circle())
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("🎬 1080p MOLECULAR ACTION FILM · S\(film.season)")
+                                        .font(.system(size: 10, weight: .heavy))
+                                        .foregroundStyle(Color(hex: "#FB7185"))
+                                        .lineLimit(1)
+                                    Text(film.shortTitle)
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                    if !extraNote.isEmpty {
+                                        Text(extraNote)
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                }
+                                Spacer(minLength: 4)
+                                Text("Watch")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(Color(hex: "#F43F5E"))
+                                    .foregroundStyle(.white)
+                                    .clipShape(Capsule())
+                            }
+                            .padding(10)
+                            .background(ResonancePalette.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .stroke(Color(hex: "#F43F5E").opacity(0.48), lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    } else if let pot = epPowersZooms.first {
+                        Button {
+                            Haptics.medium()
+                            openMolecularViewer(MolecularViewerTarget(kind: .powersOfTen(pot), driveId: ep.driveId, epNumber: ep.epNumber))
+                        } label: {
+                            HStack(spacing: 10) {
+                                ZStack {
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(Color.black)
+                                        .frame(width: 76, height: 44)
+                                        .overlay {
+                                            if let u = pot.posterURL {
+                                                AsyncImage(url: u) { phase in
+                                                    if case .success(let img) = phase {
+                                                        img.resizable().scaledToFill()
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    Image(systemName: "play.fill")
+                                        .font(.system(size: 11, weight: .black))
+                                        .foregroundStyle(.white)
+                                        .padding(6)
+                                        .background(ResonancePalette.purple.opacity(0.9))
+                                        .clipShape(Circle())
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("🔭 1080p POWERS OF TEN · \(pot.span)")
+                                        .font(.system(size: 10, weight: .heavy))
+                                        .foregroundStyle(ResonancePalette.purple)
+                                        .lineLimit(1)
+                                    Text("\(pot.organ) — \(pot.title)")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                }
+                                Spacer(minLength: 4)
+                                Text("Watch")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(ResonancePalette.purple)
+                                    .foregroundStyle(.white)
+                                    .clipShape(Capsule())
+                            }
+                            .padding(10)
+                            .background(ResonancePalette.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .stroke(ResonancePalette.purple.opacity(0.48), lineWidth: 1)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    } else if let mech = epMech {
                         Button {
                             Haptics.medium()
                             openMolecularViewer(MolecularViewerTarget(kind: .mechanism(mech), driveId: ep.driveId, epNumber: ep.epNumber))
@@ -644,10 +769,12 @@ struct NowPlayingView: View {
                         .buttonStyle(.plain)
                     }
 
-                    // Companion Research Drawers — wrapped via FlowLayout so Math, 3D Stage, Recap & Vocab, Quiz, Moments, etc. are always visible
+                    // Companion Research Drawers — wrapped via FlowLayout so Video & 3D, Math, Recap & Vocab, Quiz, Moments, etc. are always visible
                     let calcs = catalog.workedCalculations(for: ep.driveId)
                     let epMoments = player.moments(for: ep.driveId)
                     let stagePillLabel: String = {
+                        if !epActionFilms.isEmpty { return "Video & 3D" }
+                        if !epPowersZooms.isEmpty { return "Zoom & 3D" }
                         if epMech != nil { return "3D Mechanism" }
                         if let firstHero = epHeroes.first {
                             let prefix = firstHero.isShowcase ? "3D 80nm" : "3D Hero"
@@ -656,16 +783,28 @@ struct NowPlayingView: View {
                         if !ep.pdbs.isEmpty {
                             return ep.pdbs.count > 1 ? "3D PDB (\(ep.pdbs.count))" : "3D PDB"
                         }
-                        return "3D Cinema (\(max(131, catalog.cinemaHeroes.count)))"
+                        return "Video & 3D Studio"
                     }()
-                    let stageTint: Color = epMech != nil ? ResonancePalette.amber : ((!epHeroes.isEmpty || !ep.pdbs.isEmpty) ? ResonancePalette.emerald : ResonancePalette.cyan)
+                    let stageIcon: String = {
+                        if !epActionFilms.isEmpty { return "film.fill" }
+                        if !epPowersZooms.isEmpty { return "sparkles.tv.fill" }
+                        if epMech != nil || !epHeroes.isEmpty || !ep.pdbs.isEmpty { return "cube.transparent.fill" }
+                        return "film.stack.fill"
+                    }()
+                    let stageTint: Color = {
+                        if !epActionFilms.isEmpty { return Color(hex: "#FB7185") }
+                        if !epPowersZooms.isEmpty { return ResonancePalette.purple }
+                        if epMech != nil { return ResonancePalette.amber }
+                        if !epHeroes.isEmpty || !ep.pdbs.isEmpty { return ResonancePalette.emerald }
+                        return ResonancePalette.cyan
+                    }()
 
                     FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
                         Button {
                             Haptics.medium()
                             openMolecularViewer(catalog.defaultMolecularTarget(for: ep))
                         } label: {
-                            Label(stagePillLabel, systemImage: "cube.transparent.fill")
+                            Label(stagePillLabel, systemImage: stageIcon)
                                 .font(.caption.weight(.bold))
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 8)
@@ -1163,18 +1302,52 @@ struct NowPlayingView: View {
     }
 
     private func sourcesAndPdbDrawer(for ep: PodcastEpisode) -> some View {
+        let epActionFilms = catalog.actionFilms(for: ep)
+        let epPowersZooms = catalog.powersOfTen(for: ep)
         let epHeroes = catalog.cinemaHeroes(for: ep)
         let epMech = catalog.mechanismRig(for: ep)
         let allPdbIds = ep.pdbs.map(\.id)
 
         return VStack(alignment: .leading, spacing: 12) {
-            if epMech != nil || !epHeroes.isEmpty {
+            if !epActionFilms.isEmpty || !epPowersZooms.isEmpty || epMech != nil || !epHeroes.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("3D MOLECULAR HEROES & ANIMATED MECHANISMS")
+                    Text("1080p MOLECULAR VIDEOS, 3D HEROES & ANIMATED MECHANISMS")
                         .font(.caption2.weight(.heavy))
                         .foregroundStyle(ResonancePalette.cyan)
 
                     FlowLayout(horizontalSpacing: 7, verticalSpacing: 7) {
+                        ForEach(epActionFilms) { film in
+                            Button {
+                                Haptics.medium()
+                                openMolecularViewer(MolecularViewerTarget(kind: .actionFilm(film), driveId: ep.driveId, epNumber: ep.epNumber))
+                            } label: {
+                                Text("🎬 1080p: \(film.compactChipTitle)")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(Color(hex: "#F43F5E").opacity(0.22))
+                                    .foregroundStyle(Color(hex: "#FB7185"))
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(Color(hex: "#F43F5E").opacity(0.55), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        ForEach(epPowersZooms) { pot in
+                            Button {
+                                Haptics.medium()
+                                openMolecularViewer(MolecularViewerTarget(kind: .powersOfTen(pot), driveId: ep.driveId, epNumber: ep.epNumber))
+                            } label: {
+                                Text("🔭 1080p: \(pot.organ)")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(ResonancePalette.purple.opacity(0.22))
+                                    .foregroundStyle(ResonancePalette.purple)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(ResonancePalette.purple.opacity(0.55), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
                         if let mech = epMech {
                             Button {
                                 Haptics.medium()

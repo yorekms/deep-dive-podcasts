@@ -731,8 +731,10 @@ struct MolecularCinemaHero: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
-struct MechanismLabRig: Hashable, Identifiable, Sendable {
+struct MechanismLabRig: Codable, Hashable, Identifiable, Sendable {
     let id: String
+    let num: Int
+    let season: Int
     let ep: Int
     let shortName: String
     let archetype: String
@@ -740,82 +742,469 @@ struct MechanismLabRig: Hashable, Identifiable, Sendable {
     let peakSec: Double
     let peakMmss: String
     let cinemaSlug: String?
+    let actionFilmId: String?
 
-    static let allRigs: [MechanismLabRig] = [
+    enum CodingKeys: String, CodingKey {
+        case id, num, season, ep, shortName, archetype, pdbs, peakSec, peakMmss, cinemaSlug, actionFilmId
+    }
+
+    init(
+        id: String,
+        num: Int = 0,
+        season: Int = 1,
+        ep: Int,
+        shortName: String,
+        archetype: String,
+        pdbs: [String],
+        peakSec: Double,
+        peakMmss: String,
+        cinemaSlug: String?,
+        actionFilmId: String? = nil
+    ) {
+        self.id = id
+        self.num = num
+        self.season = season
+        self.ep = ep
+        self.shortName = shortName
+        self.archetype = archetype
+        self.pdbs = pdbs
+        self.peakSec = peakSec
+        self.peakMmss = peakMmss
+        self.cinemaSlug = cinemaSlug
+        self.actionFilmId = actionFilmId
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = (try? c.decode(String.self, forKey: .id)) ?? ""
+        self.num = (try? c.decode(Int.self, forKey: .num)) ?? 0
+        self.season = (try? c.decode(Int.self, forKey: .season)) ?? 1
+        self.ep = (try? c.decode(Int.self, forKey: .ep)) ?? 0
+        self.shortName = (try? c.decode(String.self, forKey: .shortName)) ?? self.id
+        self.archetype = (try? c.decode(String.self, forKey: .archetype)) ?? "36-Frame Atomic Rig"
+        if let arr = try? c.decode([String].self, forKey: .pdbs) {
+            self.pdbs = arr.map { $0.uppercased() }.filter { $0.count == 4 }
+        } else if let str = try? c.decode(String.self, forKey: .pdbs) {
+            self.pdbs = MolecularPdbExtractor.extractCodes(from: str)
+        } else {
+            self.pdbs = []
+        }
+        self.peakSec = (try? c.decode(Double.self, forKey: .peakSec)) ?? 0
+        self.peakMmss = (try? c.decode(String.self, forKey: .peakMmss)) ?? ""
+        let rawSlug = (try? c.decode(String.self, forKey: .cinemaSlug))?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.cinemaSlug = (rawSlug?.isEmpty == false) ? rawSlug : nil
+        let rawFilm = (try? c.decode(String.self, forKey: .actionFilmId))?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.actionFilmId = (rawFilm?.isEmpty == false) ? rawFilm : nil
+    }
+
+    static let fallbackRigs: [MechanismLabRig] = [
         MechanismLabRig(
             id: "pol2_rna_sliding",
+            num: 1,
+            season: 1,
             ep: 2228,
             shortName: "RNA Pol II Slide (36f)",
             archetype: "Helical Translocation",
             pdbs: ["2E2H", "2E2I"],
             peakSec: 3192,
             peakMmss: "53:12",
-            cinemaSlug: nil
+            cinemaSlug: nil,
+            actionFilmId: "film03_pol2"
         ),
         MechanismLabRig(
             id: "atp_synthase_rotary",
+            num: 2,
+            season: 1,
             ep: 3748,
             shortName: "ATP Synthase Rotor (36f)",
             archetype: "Rotary Motor",
             pdbs: ["5ARA", "6TT7"],
             peakSec: 1537,
             peakMmss: "25:37",
-            cinemaSlug: "ep3748"
+            cinemaSlug: "ep3748",
+            actionFilmId: "film04_atp_synthase"
         ),
         MechanismLabRig(
             id: "cftr_atp_gate",
+            num: 3,
+            season: 1,
             ep: 2671,
             shortName: "CFTR ATP Gate (36f)",
             archetype: "Alternating-Access Gate",
             pdbs: ["5UAK", "6MSM", "8EIQ"],
             peakSec: 2007,
             peakMmss: "33:27",
-            cinemaSlug: "showcase_cftr_airway_80nm"
+            cinemaSlug: "showcase_cftr_airway_80nm",
+            actionFilmId: "film01_cftr"
         ),
         MechanismLabRig(
             id: "snare_vesicle_fusion",
+            num: 4,
+            season: 1,
             ep: 1584,
             shortName: "SNARE Zipper (36f)",
             archetype: "Membrane Zipper",
             pdbs: ["5CCG", "1SFC"],
             peakSec: 1708,
             peakMmss: "28:28",
-            cinemaSlug: "showcase_snare_vesicle_fusion_80nm"
+            cinemaSlug: "showcase_snare_vesicle_fusion_80nm",
+            actionFilmId: "film02_snare"
         ),
         MechanismLabRig(
             id: "nav_inactivation_latch",
+            num: 5,
+            season: 1,
             ep: 1593,
             shortName: "Nav1.6 IFM Latch (36f)",
             archetype: "Voltage-Sensor Latch",
             pdbs: ["8FHD", "6KZO", "6KZP"],
             peakSec: 579,
             peakMmss: "09:39",
-            cinemaSlug: nil
+            cinemaSlug: nil,
+            actionFilmId: "film07_nav16"
         ),
         MechanismLabRig(
             id: "groel_anfinsen_cage",
+            num: 6,
+            season: 1,
             ep: 4318,
             shortName: "GroEL–GroES Cage (36f)",
             archetype: "Allosteric Folding Cage",
             pdbs: ["1OEL", "1AON"],
             peakSec: 1433,
             peakMmss: "23:53",
-            cinemaSlug: "showcase_groel_hsp70_hsp90_chaperones_80nm"
+            cinemaSlug: "showcase_groel_hsp70_hsp90_chaperones_80nm",
+            actionFilmId: "film05_groel"
         )
     ]
 
     static func rig(forEpisode epNumber: Int?) -> MechanismLabRig? {
         guard let epNumber, epNumber > 0 else { return nil }
-        return allRigs.first { $0.ep == epNumber }
+        return fallbackRigs.first { $0.ep == epNumber }
     }
 
     static func rig(forId id: String) -> MechanismLabRig? {
-        allRigs.first { $0.id == id }
+        fallbackRigs.first { $0.id == id }
     }
+}
+
+// MARK: - 1080p Molecular Action Cinema & Powers-of-Ten Multiscale Zooms
+
+enum MolecularPdbExtractor {
+    private static let pdbRegex = try? NSRegularExpression(pattern: #"\b[0-9][A-Z0-9]{3}\b"#)
+    private static let yearRegex = try? NSRegularExpression(pattern: #"^(19|20)\d\d$"#)
+    private static let allDigitsRegex = try? NSRegularExpression(pattern: #"^\d{4}$"#)
+
+    static func extractCodes(from text: String) -> [String] {
+        guard let pdbRegex, !text.isEmpty else { return [] }
+        let upper = text.uppercased()
+        let matches = pdbRegex.matches(in: upper, range: NSRange(upper.startIndex..., in: upper))
+        var seen = Set<String>()
+        var out: [String] = []
+        for m in matches {
+            guard let range = Range(m.range, in: upper) else { continue }
+            let code = String(upper[range])
+            let r = NSRange(code.startIndex..., in: code)
+            if let yearRegex, yearRegex.firstMatch(in: code, range: r) != nil { continue }
+            if let allDigitsRegex, allDigitsRegex.firstMatch(in: code, range: r) != nil { continue }
+            if seen.insert(code).inserted {
+                out.append(code)
+            }
+        }
+        return out
+    }
+}
+
+struct MolecularLegendItem: Codable, Hashable, Identifiable, Sendable {
+    var id: String { "\(hex)-\(label)" }
+    let hex: String
+    let label: String
+}
+
+struct ActionFilmPodcastRef: Codable, Hashable, Sendable {
+    let ep: Int?
+    let title: String?
+    let peakSec: Double?
+    let peakMmss: String?
+
+    enum CodingKeys: String, CodingKey {
+        case ep, title
+        case peakSec = "peak_sec"
+        case peakMmss = "peak_mmss"
+    }
+}
+
+struct ActionFilmShot: Codable, Hashable, Identifiable, Sendable {
+    var id: Int { shotNum }
+    let shotNum: Int
+    let startSec: Double
+    let durationSec: Double
+    let act: String
+    let scale: String
+    let badge: String
+    let caption: String
+    let curiousNote: String
+    let expertNote: String
+
+    enum CodingKeys: String, CodingKey {
+        case shotNum = "shot_num"
+        case startSec = "start_sec"
+        case durationSec = "duration_sec"
+        case act, scale, badge, caption
+        case curiousNote = "curious_note"
+        case expertNote = "expert_note"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.shotNum = (try? c.decode(Int.self, forKey: .shotNum)) ?? 1
+        self.startSec = (try? c.decode(Double.self, forKey: .startSec)) ?? 0
+        self.durationSec = (try? c.decode(Double.self, forKey: .durationSec)) ?? 10
+        self.act = (try? c.decode(String.self, forKey: .act)) ?? "Shot \(self.shotNum)"
+        self.scale = (try? c.decode(String.self, forKey: .scale)) ?? ""
+        self.badge = (try? c.decode(String.self, forKey: .badge)) ?? ""
+        self.caption = (try? c.decode(String.self, forKey: .caption)) ?? ""
+        self.curiousNote = (try? c.decode(String.self, forKey: .curiousNote)) ?? self.caption
+        self.expertNote = (try? c.decode(String.self, forKey: .expertNote)) ?? ""
+    }
+}
+
+struct ActionCinemaFilm: Codable, Hashable, Identifiable, Sendable {
+    static let baseURL = "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/action-cinema/"
+
+    enum Cut: String, CaseIterable, Identifiable, Sendable {
+        case hudOpenAI = "hud_openai"
+        case cleanOpenAI = "clean_openai"
+        case hudNLM = "hud_nlm"
+        case cleanNLM = "clean_nlm"
+
+        var id: String { rawValue }
+        var shortLabel: String {
+            switch self {
+            case .hudOpenAI: return "🔬 HUD · Doc VO"
+            case .cleanOpenAI: return "🎬 Clean · Doc VO"
+            case .hudNLM: return "🔬 HUD · Podcast"
+            case .cleanNLM: return "🎬 Clean · Podcast"
+            }
+        }
+    }
+
+    let id: String
+    let season: Int
+    let seasonNum: Int
+    let status: String
+    let icon: String
+    let shortTitle: String
+    let title: String
+    let subtitle: String
+    let archetype: String
+    let durationSec: Double
+    let tierBadge: String
+    let pdbs: [String]
+    let mechId: String?
+    let cinemaSlug: String?
+    let podcast: ActionFilmPodcastRef?
+    let poster: String?
+    let captionsVtt: String?
+    let videos: [String: String]
+    let legend: [MolecularLegendItem]
+    let shots: [ActionFilmShot]
+
+    enum CodingKeys: String, CodingKey {
+        case id, season, status, icon, title, subtitle, archetype, pdbs, podcast, poster, videos, legend, shots
+        case seasonNum = "season_num"
+        case shortTitle = "short_title"
+        case durationSec = "duration_sec"
+        case tierBadge = "tier_badge"
+        case mechId = "mech_id"
+        case cinemaSlug = "cinema_slug"
+        case captionsVtt = "captions_vtt"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = (try? c.decode(String.self, forKey: .id)) ?? ""
+        self.season = (try? c.decode(Int.self, forKey: .season)) ?? 1
+        self.seasonNum = (try? c.decode(Int.self, forKey: .seasonNum)) ?? 0
+        self.status = (try? c.decode(String.self, forKey: .status)) ?? "live"
+        self.icon = (try? c.decode(String.self, forKey: .icon)) ?? "🎬"
+        let rawTitle = (try? c.decode(String.self, forKey: .title)) ?? self.id
+        self.title = rawTitle
+        self.shortTitle = (try? c.decode(String.self, forKey: .shortTitle)) ?? rawTitle
+        self.subtitle = (try? c.decode(String.self, forKey: .subtitle)) ?? ""
+        self.archetype = (try? c.decode(String.self, forKey: .archetype)) ?? ""
+        self.durationSec = (try? c.decode(Double.self, forKey: .durationSec)) ?? 60
+        self.tierBadge = (try? c.decode(String.self, forKey: .tierBadge)) ?? "1080p IMAX"
+        let rawPdbs = (try? c.decode([String].self, forKey: .pdbs)) ?? []
+        self.pdbs = rawPdbs.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() }.filter { $0.count == 4 }
+        let rawMech = (try? c.decode(String.self, forKey: .mechId))?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.mechId = (rawMech?.isEmpty == false) ? rawMech : nil
+        let rawSlug = (try? c.decode(String.self, forKey: .cinemaSlug))?.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.cinemaSlug = (rawSlug?.isEmpty == false) ? rawSlug : nil
+        self.podcast = try? c.decode(ActionFilmPodcastRef.self, forKey: .podcast)
+        self.poster = try? c.decode(String.self, forKey: .poster)
+        self.captionsVtt = try? c.decode(String.self, forKey: .captionsVtt)
+        self.videos = (try? c.decode([String: String].self, forKey: .videos)) ?? [:]
+        if let structured = try? c.decode([MolecularLegendItem].self, forKey: .legend) {
+            self.legend = structured
+        } else if let pairs = try? c.decode([[String]].self, forKey: .legend) {
+            self.legend = pairs.compactMap { arr in
+                guard arr.count >= 2 else { return nil }
+                return MolecularLegendItem(hex: arr[0], label: arr[1])
+            }
+        } else {
+            self.legend = []
+        }
+        self.shots = (try? c.decode([ActionFilmShot].self, forKey: .shots)) ?? []
+    }
+
+    var compactChipTitle: String {
+        let head = shortTitle.components(separatedBy: ":").first?.trimmingCharacters(in: .whitespacesAndNewlines) ?? shortTitle
+        if head.count > 26 { return String(head.prefix(24)) + "…" }
+        return head
+    }
+
+    var availableCuts: [Cut] {
+        Cut.allCases.filter { !(videos[$0.rawValue]?.isEmpty ?? true) }
+    }
+
+    func videoURL(for cut: Cut) -> URL? {
+        if let str = videos[cut.rawValue], !str.isEmpty, let u = URL(string: str) { return u }
+        for fallback in Cut.allCases {
+            if let str = videos[fallback.rawValue], !str.isEmpty, let u = URL(string: str) { return u }
+        }
+        return nil
+    }
+
+    var posterURL: URL? {
+        guard let poster, !poster.isEmpty else { return nil }
+        if poster.hasPrefix("http") { return URL(string: poster) }
+        return URL(string: Self.baseURL + poster)
+    }
+
+    var captionsURL: URL? {
+        guard let captionsVtt, !captionsVtt.isEmpty else { return nil }
+        if captionsVtt.hasPrefix("http") { return URL(string: captionsVtt) }
+        return URL(string: Self.baseURL + captionsVtt)
+    }
+}
+
+struct PowersOfTenShot: Codable, Hashable, Identifiable, Sendable {
+    var id: String { "\(t)-\(title)" }
+    let t: Double
+    let rung: String
+    let title: String
+
+    enum CodingKeys: String, CodingKey {
+        case t, rung, title
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.t = (try? c.decode(Double.self, forKey: .t)) ?? 0
+        self.rung = (try? c.decode(String.self, forKey: .rung)) ?? ""
+        self.title = (try? c.decode(String.self, forKey: .title)) ?? ""
+    }
+}
+
+struct PowersOfTenEpisode: Codable, Hashable, Identifiable, Sendable {
+    static let baseURL = "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/powers-of-ten/"
+
+    enum Cut: String, CaseIterable, Identifiable, Sendable {
+        case hud = "hud"
+        case clean = "clean"
+
+        var id: String { rawValue }
+        var shortLabel: String {
+            switch self {
+            case .hud: return "🔬 HUD + Log Scale"
+            case .clean: return "🎬 Clean Master"
+            }
+        }
+    }
+
+    let id: String
+    let num: Int
+    let organ: String
+    let icon: String
+    let title: String
+    let subtitle: String
+    let span: String
+    let durationSec: Double
+    let status: String
+    let poster: String?
+    let captionsVtt: String?
+    let dataSources: [String]
+    let shots: [PowersOfTenShot]
+    let videos: [String: String]
+
+    enum CodingKeys: String, CodingKey {
+        case id, num, organ, icon, title, subtitle, span, status, poster, shots, videos
+        case durationSec = "duration_sec"
+        case captionsVtt = "captions_vtt"
+        case dataSources = "data_sources"
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = (try? c.decode(String.self, forKey: .id)) ?? ""
+        self.num = (try? c.decode(Int.self, forKey: .num)) ?? 0
+        self.organ = (try? c.decode(String.self, forKey: .organ)) ?? "Powers of Ten"
+        self.icon = (try? c.decode(String.self, forKey: .icon)) ?? "🔭"
+        self.title = (try? c.decode(String.self, forKey: .title)) ?? self.organ
+        self.subtitle = (try? c.decode(String.self, forKey: .subtitle)) ?? ""
+        self.span = (try? c.decode(String.self, forKey: .span)) ?? "100 μm → 1 Å"
+        self.durationSec = (try? c.decode(Double.self, forKey: .durationSec)) ?? 75
+        self.status = (try? c.decode(String.self, forKey: .status)) ?? "live"
+        self.poster = try? c.decode(String.self, forKey: .poster)
+        self.captionsVtt = try? c.decode(String.self, forKey: .captionsVtt)
+        self.dataSources = (try? c.decode([String].self, forKey: .dataSources)) ?? []
+        self.shots = (try? c.decode([PowersOfTenShot].self, forKey: .shots)) ?? []
+        self.videos = (try? c.decode([String: String].self, forKey: .videos)) ?? [:]
+    }
+
+    var extractedPdbs: [String] {
+        let blob = (dataSources + shots.map { "\($0.title) \($0.rung)" } + [subtitle]).joined(separator: " ")
+        return MolecularPdbExtractor.extractCodes(from: blob)
+    }
+
+    var availableCuts: [Cut] {
+        Cut.allCases.filter { !(videos[$0.rawValue]?.isEmpty ?? true) }
+    }
+
+    func videoURL(for cut: Cut) -> URL? {
+        if let str = videos[cut.rawValue], !str.isEmpty, let u = URL(string: str) { return u }
+        for fallback in Cut.allCases {
+            if let str = videos[fallback.rawValue], !str.isEmpty, let u = URL(string: str) { return u }
+        }
+        return nil
+    }
+
+    var posterURL: URL? {
+        guard let poster, !poster.isEmpty else { return nil }
+        if poster.hasPrefix("http") { return URL(string: poster) }
+        return URL(string: Self.baseURL + poster)
+    }
+
+    var captionsURL: URL? {
+        guard let captionsVtt, !captionsVtt.isEmpty else { return nil }
+        if captionsVtt.hasPrefix("http") { return URL(string: captionsVtt) }
+        return URL(string: Self.baseURL + captionsVtt)
+    }
+}
+
+enum VideoCatalogTab: String, CaseIterable, Identifiable, Hashable, Sendable {
+    case action = "Action Cinema"
+    case powers = "Powers of Ten"
+    var id: String { rawValue }
 }
 
 struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
     enum Kind: Hashable, Sendable {
+        case actionFilm(ActionCinemaFilm)
+        case powersOfTen(PowersOfTenEpisode)
+        case videoCatalog(tab: VideoCatalogTab)
+        case studio(tab: String?, m: String?)
         case hero(slug: String, label: String, isShowcase: Bool)
         case mechanism(MechanismLabRig)
         case pdb(id: String, allPdbs: [String], title: String)
@@ -829,6 +1218,10 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
 
     var id: String {
         switch kind {
+        case .actionFilm(let film): return "action:\(film.id)|\(driveId ?? "")"
+        case .powersOfTen(let pot): return "powers:\(pot.id)|\(driveId ?? "")"
+        case .videoCatalog(let tab): return "videoCatalog:\(tab.rawValue)|\(driveId ?? "")"
+        case .studio(let tab, let m): return "studio:\(tab ?? ""):\(m ?? "")|\(driveId ?? "")"
         case .hero(let slug, _, _): return "hero:\(slug)|\(driveId ?? "")"
         case .mechanism(let rig): return "mech:\(rig.id)|\(driveId ?? "")"
         case .pdb(let pdbId, _, _): return "pdb:\(pdbId)|\(driveId ?? "")"
@@ -842,8 +1235,33 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
         return false
     }
 
+    var isStudio: Bool {
+        if case .studio = kind { return true }
+        return false
+    }
+
+    var isNativeVideo: Bool {
+        switch kind {
+        case .actionFilm, .powersOfTen: return true
+        default: return false
+        }
+    }
+
+    var isVideoCatalog: Bool {
+        if case .videoCatalog = kind { return true }
+        return false
+    }
+
     var displayTitle: String {
         switch kind {
+        case .actionFilm(let film):
+            return "\(film.icon) \(film.compactChipTitle)"
+        case .powersOfTen(let pot):
+            return "\(pot.icon) \(pot.organ)"
+        case .videoCatalog(let tab):
+            return tab == .action ? "🎬 Action Cinema (100)" : "🔭 Powers of Ten (87)"
+        case .studio:
+            return "✨ Molecular Studio"
         case .hero(_, let label, let isShowcase):
             return isShowcase ? "🧱 \(label)" : "⚛️ \(label)"
         case .mechanism(let rig):
@@ -851,7 +1269,7 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
         case .pdb(let pdbId, _, _):
             return "🧬 PDB \(pdbId)"
         case .cinemaLibrary:
-            return "🎬 Molecular Cinema"
+            return "🌌 Molecular Cinema"
         case .atlasLibrary:
             return "📖 1,604-PDB Atlas"
         }
@@ -859,6 +1277,32 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
 
     var embedURL: URL {
         switch kind {
+        case .actionFilm(let film):
+            var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/studio/")!
+            comps.queryItems = [
+                URLQueryItem(name: "embed", value: "1"),
+                URLQueryItem(name: "m", value: film.id),
+                URLQueryItem(name: "mode", value: "action")
+            ]
+            return comps.url!
+        case .powersOfTen(let pot):
+            var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/powers-of-ten/")!
+            comps.queryItems = [URLQueryItem(name: "ep", value: pot.id)]
+            return comps.url!
+        case .videoCatalog(let tab):
+            var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/studio/")!
+            comps.queryItems = [
+                URLQueryItem(name: "embed", value: "1"),
+                URLQueryItem(name: "tab", value: tab == .action ? "action" : "powers")
+            ]
+            return comps.url!
+        case .studio(let tab, let m):
+            var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/studio/")!
+            var items = [URLQueryItem(name: "embed", value: "1")]
+            if let tab, !tab.isEmpty { items.append(URLQueryItem(name: "tab", value: tab)) }
+            if let m, !m.isEmpty { items.append(URLQueryItem(name: "m", value: m)) }
+            comps.queryItems = items
+            return comps.url!
         case .mechanism(let rig):
             var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/mechanism-lab/")!
             comps.queryItems = [
@@ -918,6 +1362,23 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
 
     var standaloneURL: URL {
         switch kind {
+        case .actionFilm(let film):
+            let enc = film.id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? film.id
+            return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/studio/?m=\(enc)&mode=action")!
+        case .powersOfTen(let pot):
+            let enc = pot.id.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? pot.id
+            return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/powers-of-ten/?ep=\(enc)")!
+        case .videoCatalog(let tab):
+            return URL(string: tab == .action
+                ? "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/action-cinema/"
+                : "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/powers-of-ten/")!
+        case .studio(let tab, let m):
+            var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/studio/")!
+            var items: [URLQueryItem] = []
+            if let tab, !tab.isEmpty { items.append(URLQueryItem(name: "tab", value: tab)) }
+            if let m, !m.isEmpty { items.append(URLQueryItem(name: "m", value: m)) }
+            if !items.isEmpty { comps.queryItems = items }
+            return comps.url!
         case .mechanism(let rig):
             return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/mechanism-lab/?m=\(rig.id)")!
         case .hero(let slug, _, _):

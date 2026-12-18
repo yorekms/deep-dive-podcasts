@@ -43,7 +43,25 @@ struct RootContentView: View {
             uniquingKeysWith: { first, _ in first }
         )
         let ep = player.activeEpisode
-        if path.contains("/mechanism-lab"), let mId = q["m"], let rig = MechanismLabRig.rig(forId: mId) {
+        if path.contains("/action-cinema") {
+            if let fid = q["film"], let film = catalog.actionFilm(forId: fid) {
+                return MolecularViewerTarget(kind: .actionFilm(film), driveId: ep?.driveId, epNumber: ep?.epNumber)
+            }
+            return MolecularViewerTarget(kind: .videoCatalog(tab: .action), driveId: ep?.driveId, epNumber: ep?.epNumber)
+        }
+        if path.contains("/powers-of-ten") {
+            if let pid = q["ep"], let pot = catalog.powersOfTenEpisode(forId: pid) {
+                return MolecularViewerTarget(kind: .powersOfTen(pot), driveId: ep?.driveId, epNumber: ep?.epNumber)
+            }
+            return MolecularViewerTarget(kind: .videoCatalog(tab: .powers), driveId: ep?.driveId, epNumber: ep?.epNumber)
+        }
+        if path.contains("/studio") {
+            if let m = q["m"], let film = catalog.actionFilm(forId: m) {
+                return MolecularViewerTarget(kind: .actionFilm(film), driveId: ep?.driveId, epNumber: ep?.epNumber)
+            }
+            return MolecularViewerTarget(kind: .studio(tab: q["tab"], m: q["m"]), driveId: ep?.driveId, epNumber: ep?.epNumber)
+        }
+        if path.contains("/mechanism-lab"), let mId = q["m"], let rig = catalog.mechanismRig(forId: mId) {
             return MolecularViewerTarget(kind: .mechanism(rig), driveId: ep?.driveId, epNumber: ep?.epNumber)
         }
         if let slug = q["slug"] ?? q["scene"] {

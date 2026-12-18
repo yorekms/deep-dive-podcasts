@@ -61,6 +61,8 @@ struct CatalogAndTrialsView: View {
                 if player.isListened(ep.driveId) { return false }
             } else if effectiveHub == "played" {
                 if !player.isListened(ep.driveId) { return false }
+            } else if effectiveHub == "cinema-video" {
+                if !catalog.hasVideo(for: ep) { return false }
             } else if effectiveHub == "cinema-3d" {
                 if !catalog.hasCurated3D(for: ep) { return false }
             } else if effectiveHub != "all" {
@@ -221,14 +223,18 @@ struct CatalogAndTrialsView: View {
                 if !lockedToClinicalTrials {
                     let unplayedCount = catalog.episodes.filter { !player.isListened($0.driveId) }.count
                     let playedCount = catalog.episodes.count - unplayedCount
+                    let videoCount = catalog.episodes.filter { catalog.hasVideo(for: $0) }.count
                     let hero3dCount = catalog.episodes.filter { catalog.hasCurated3D(for: $0) }.count
 
                     // Quick Status Filter Pills
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 7) {
                             statusQuickChip("all", "All (\(catalog.episodes.count))")
+                            if videoCount > 0 {
+                                statusQuickChip("cinema-video", "🎬 1080p Videos (\(videoCount))")
+                            }
                             if hero3dCount > 0 {
-                                statusQuickChip("cinema-3d", "🧬 3D Heroes (\(hero3dCount))")
+                                statusQuickChip("cinema-3d", "🧬 Video & 3D (\(hero3dCount))")
                             }
                             statusQuickChip("unplayed", "Unplayed (\(unplayedCount))")
                             statusQuickChip("played", "Listened (\(playedCount))")
@@ -392,17 +398,17 @@ struct CatalogAndTrialsView: View {
                 Button {
                     Haptics.medium()
                     openMolecularViewer(MolecularViewerTarget(
-                        kind: .cinemaLibrary,
+                        kind: .videoCatalog(tab: .action),
                         driveId: player.activeEpisode?.driveId,
                         epNumber: player.activeEpisode?.epNumber
                     ))
                 } label: {
-                    Label("3D", systemImage: "cube.transparent")
+                    Label("Cinema", systemImage: "film.stack")
                         .labelStyle(.titleAndIcon)
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(ResonancePalette.emerald)
+                        .foregroundStyle(Color(hex: "#FB7185"))
                 }
-                .accessibilityLabel("Open 3D Molecular Cinema")
+                .accessibilityLabel("Open 1080p Molecular Cinema & 3D Studio")
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -465,7 +471,8 @@ struct CatalogAndTrialsView: View {
         }
         if effectiveHub == "unplayed" { return "Unplayed Episodes" }
         if effectiveHub == "played" { return "Listened Episodes" }
-        if effectiveHub == "cinema-3d" { return "3D Molecular Heroes" }
+        if effectiveHub == "cinema-video" { return "1080p Molecular Videos" }
+        if effectiveHub == "cinema-3d" { return "Molecular Video & 3D Heroes" }
         return selectedChannel?.label ?? "All Episodes"
     }
 
@@ -866,10 +873,22 @@ struct CatalogAndTrialsView: View {
                         }
 
                         if catalog.hasCurated3D(for: ep) {
+                            let hasAction = !catalog.actionFilms(for: ep).isEmpty
+                            let hasPowers = !catalog.powersOfTen(for: ep).isEmpty
                             let mech = catalog.mechanismRig(for: ep)
                             let topHero = catalog.cinemaHeroes(for: ep).first
-                            let badgeText = mech != nil ? "🧪 3D Rig" : (topHero?.isShowcase == true ? "🧱 3D 80nm" : "🧬 3D Hero")
-                            let badgeTint: Color = mech != nil ? ResonancePalette.amber : ResonancePalette.cyan
+                            let badgeText: String = {
+                                if hasAction { return "🎬 Video+3D" }
+                                if hasPowers { return "🔭 Zoom+3D" }
+                                if mech != nil { return "🧪 3D Rig" }
+                                return topHero?.isShowcase == true ? "🧱 3D 80nm" : "🧬 3D Hero"
+                            }()
+                            let badgeTint: Color = {
+                                if hasAction { return Color(hex: "#FB7185") }
+                                if hasPowers { return ResonancePalette.purple }
+                                if mech != nil { return ResonancePalette.amber }
+                                return ResonancePalette.cyan
+                            }()
                             Button {
                                 Haptics.medium()
                                 onSelectEpisodeToPlay(ep, list)
