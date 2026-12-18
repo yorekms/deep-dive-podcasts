@@ -96,7 +96,32 @@
       'html.crp-theme-journal .crp-track-prog{background:#E2E8F0 !important}',
       'html.crp-theme-journal .crp-ts-btn{background:#FFFFFF !important;color:#132642 !important;border-color:#CBD5E1 !important}',
       'html.crp-theme-journal .crp-ts-btn.primary{background:#132642 !important;color:#FFFFFF !important;border-color:#132642 !important}',
-      'html.crp-theme-journal .crp-wiz-box{background:#F1F5F9 !important;border-color:#CBD5E1 !important;color:#132642 !important}'
+      'html.crp-theme-journal .crp-wiz-box{background:#F1F5F9 !important;border-color:#CBD5E1 !important;color:#132642 !important}',
+      /* Focus Mode & Collapsible 44px Network Mega-Menu */
+      'html.crp-focus-on #crp-author-cred-box, html.crp-focus-on #crp-top-hub-nav{display:none !important}',
+      '#crp-focus-bar{position:sticky;top:8px;z-index:220;width:100%;max-width:1510px;margin:0 auto 14px auto;min-height:44px;padding:6px 12px;border-radius:13px;background:rgba(9,14,26,0.92);border:1px solid ' + A + '55;box-shadow:0 10px 28px rgba(0,0,0,0.44);backdrop-filter:blur(16px);display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;box-sizing:border-box;font-family:' + FONT + ';color:#F1F5F9;text-align:left}',
+      'html.crp-focus-on #crp-focus-bar{display:flex}',
+      '.crp-fb-btn{appearance:none;border:1px solid rgba(255,255,255,0.16);background:rgba(15,23,42,0.88);color:#E2E8F0;font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:9px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px;text-decoration:none;white-space:nowrap;transition:all 0.14s}',
+      '.crp-fb-btn:hover{border-color:' + A + ';color:#FFFFFF;background:#1E293B}',
+      '.crp-fb-btn.accent{background:' + A + '24;border-color:' + A + '77;color:#FFFFFF}',
+      '#crp-mega-menu{display:none;position:fixed;top:62px;left:50%;transform:translateX(-50%);width:min(95vw,1040px);max-height:80vh;overflow-y:auto;z-index:1000004;background:rgba(9,14,26,0.98);border:1px solid ' + A + '77;border-radius:18px;padding:16px 18px;box-shadow:0 26px 74px rgba(0,0,0,0.92);backdrop-filter:blur(20px);color:#F8FAFC;font-family:' + FONT + ';text-align:left;box-sizing:border-box}',
+      '#crp-mega-menu.open{display:block}',
+      '.crp-mm-cols{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}',
+      '@media(max-width:780px){.crp-mm-cols{grid-template-columns:1fr}}',
+      '.crp-mm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px}',
+      '.crp-mm-link{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;background:rgba(15,23,42,0.86);border:1px solid rgba(255,255,255,0.12);color:#E2E8F0;font-size:11.5px;font-weight:700;text-decoration:none;transition:all 0.14s}',
+      '.crp-mm-link:hover{border-color:' + A + ';color:#FFFFFF;background:#1E293B;transform:translateY(-1px)}',
+      '.crp-mm-link.active{background:' + A + '28;border-color:' + A + ';color:#FFFFFF;font-weight:900}',
+      '.crp-turn-qc-btn{appearance:none;border:1px solid rgba(255,255,255,0.14);background:rgba(15,23,42,0.82);color:#94A3B8;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;cursor:pointer;font-family:inherit;transition:all 0.13s}',
+      '.crp-turn-qc-btn:hover{border-color:' + A + ';color:#FFFFFF;background:#1E293B}',
+      'html.crp-theme-journal #crp-focus-bar{background:rgba(255,255,255,0.96) !important;border:1px solid #D8E0EA !important;border-left:3px solid #132642 !important;color:#132642 !important;box-shadow:0 4px 16px rgba(19,38,66,0.08) !important}',
+      'html.crp-theme-journal .crp-fb-btn{background:#F8FAFC !important;border-color:#CBD5E1 !important;color:#132642 !important}',
+      'html.crp-theme-journal .crp-fb-btn:hover{background:#EDF2F8 !important;border-color:#1D4E89 !important;color:#1D4E89 !important}',
+      'html.crp-theme-journal .crp-fb-btn.accent{background:#132642 !important;border-color:#132642 !important;color:#FFFFFF !important}',
+      'html.crp-theme-journal #crp-mega-menu{background:#FFFFFF !important;border-color:#CBD5E1 !important;color:#132642 !important;box-shadow:0 22px 60px rgba(19,38,66,0.22) !important}',
+      'html.crp-theme-journal .crp-mm-link{background:#F8FAFC !important;border-color:#D8E0EA !important;color:#1F2937 !important}',
+      'html.crp-theme-journal .crp-mm-link:hover{background:#EDF2F8 !important;border-color:#1D4E89 !important;color:#132642 !important}',
+      'html.crp-theme-journal .crp-mm-link.active{background:#132642 !important;border-color:#132642 !important;color:#FFFFFF !important}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -992,14 +1017,219 @@
     el.classList.add('open');
   }
 
+  // ========================================================================
+  // 4. SHAREABLE QUOTE CARD PNG LAUNCHER (LAZILY LOADS hub/quote-card.js)
+  // ========================================================================
+  function ensureQuoteCardScript(cb) {
+    if (window.CRPQuoteCard) { cb(); return; }
+    var existing = document.getElementById('crp-quote-card-js');
+    if (existing) {
+      existing.addEventListener('load', cb, { once: true });
+      return;
+    }
+    var s = document.createElement('script');
+    s.id = 'crp-quote-card-js';
+    s.src = BASE + 'quote-card.js?v=1.0.0';
+    s.onload = cb;
+    (document.body || document.head || document.documentElement).appendChild(s);
+  }
+
+  function openQuoteCard(opts) {
+    ensureQuoteCardScript(function () {
+      if (window.CRPQuoteCard) window.CRPQuoteCard.open(opts);
+    });
+  }
+
+  function openCurrentEpisodeQuoteCard() {
+    var ctx = B.getCurrentEpisodeContext();
+    if (!ctx || !ctx.driveId) { alert('Select an episode first to generate a shareable Quote Card PNG.'); return; }
+    ensureFullTrDoc(ctx).then(function (doc) {
+      var epMeta = (B.epMetaById && B.epMetaById[ctx.driveId]) ? B.epMetaById[ctx.driveId].ep : {};
+      var audioEl = document.getElementById('crp-audio-el');
+      var curT = (audioEl && audioEl.currentTime) || 0;
+      var turns = Array.isArray(doc.transcript) ? doc.transcript : [];
+      var chosen = null;
+      if (curT > 2 && turns.length) {
+        for (var i = 0; i < turns.length; i++) {
+          if (curT >= (turns[i].startTime || 0) && curT < (turns[i].endTime || 999999)) { chosen = turns[i]; break; }
+        }
+      }
+      var quoteTxt = chosen
+        ? String(chosen.text || '').replace(/<[^>]+>|\|[^|]+\|/g, ' ').replace(/\s+/g, ' ').trim()
+        : ((doc.teenKit && (doc.teenKit.tldr || (doc.teenKit.keyTakeaways && doc.teenKit.keyTakeaways[0]))) || ctx.title);
+      var sec = chosen ? Math.floor(chosen.startTime || 0) : 0;
+      var pdbs = Array.isArray(epMeta.pdbs) ? epMeta.pdbs.map(function (p) { return (p && p.id) || p; }).filter(Boolean) : [];
+      openQuoteCard({
+        kind: 'quote',
+        quote: quoteTxt,
+        title: ctx.title || epMeta.label || 'Deep Dive Audio Treatise',
+        hubLabel: B.cfg.title || HUB,
+        accent: A,
+        speaker: chosen ? (chosen.speaker || 'Host') : 'Episode Key Insight',
+        timeLabel: chosen ? fmtTime(sec) : '',
+        pdbs: pdbs,
+        url: epUrlFor(ctx.driveId, sec)
+      });
+    });
+  }
+
+  // ========================================================================
+  // 5. FOCUS MODE & COLLAPSIBLE 44PX NETWORK MEGA-MENU
+  // ========================================================================
+  var focusModeOn = true;
+  try {
+    var savedF = localStorage.getItem('crp_focus_mode_v1');
+    focusModeOn = (savedF === null) ? true : (savedF === '1');
+  } catch (e) { focusModeOn = true; }
+
+  function setFocusMode(on) {
+    focusModeOn = !!on;
+    document.documentElement.classList.toggle('crp-focus-on', focusModeOn);
+    try { localStorage.setItem('crp_focus_mode_v1', focusModeOn ? '1' : '0'); } catch (e) {}
+    var mm = document.getElementById('crp-mega-menu');
+    if (mm) mm.classList.remove('open');
+  }
+
+  function mountFocusBarAndMegaMenu() {
+    var navEl = document.getElementById('crp-top-hub-nav');
+    var auEl = document.getElementById('crp-author-cred-box');
+    if (!navEl || document.getElementById('crp-focus-bar')) return;
+
+    // Harvest already-resolved links from the existing Carrd/GH nav so URLs stay 100% synced
+    var hubLinks = [];
+    var portalLinks = [];
+    var row1 = navEl.children[0];
+    var row2 = navEl.children[1];
+    if (row1) {
+      row1.querySelectorAll('a[href]').forEach(function (a) {
+        hubLinks.push({
+          href: a.getAttribute('href'),
+          text: a.textContent.trim(),
+          target: a.getAttribute('target') || '',
+          active: a.getAttribute('data-nav-target') === HUB
+        });
+      });
+    }
+    if (row2) {
+      row2.querySelectorAll('a[href]').forEach(function (a) {
+        portalLinks.push({
+          href: a.getAttribute('href'),
+          text: a.textContent.trim(),
+          target: a.getAttribute('target') || '_blank'
+        });
+      });
+    }
+
+    var isGh = (location.hostname === 'yorekms.github.io' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+    var siteRoot = BASE.replace(/hub\/$/, '');
+    var lexHref = isGh ? (siteRoot + 'lexicon/?hub=' + encodeURIComponent(HUB)) : ('https://yorekms.github.io/deep-dive-podcasts/lexicon/?hub=' + encodeURIComponent(HUB));
+    var topHref = isGh ? (siteRoot + 'topics/?hub=' + encodeURIComponent(HUB)) : ('https://yorekms.github.io/deep-dive-podcasts/topics/?hub=' + encodeURIComponent(HUB));
+    var cinHref = BASE + 'cinema/studio/';
+    var curHubLabel = (hubLinks.find(function (l) { return l.active; }) || { text: B.cfg.title || HUB }).text;
+
+    var bar = document.createElement('div');
+    bar.id = 'crp-focus-bar';
+    bar.innerHTML =
+      '<div style="display:flex;align-items:center;gap:8px;min-width:0;">' +
+        '<button type="button" id="crp-mm-toggle" class="crp-fb-btn accent" aria-expanded="false" aria-controls="crp-mega-menu">&#9776; All 15 Hubs &amp; Studios &#9662;</button>' +
+        '<span style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px;opacity:0.92;">' + esc(curHubLabel) + '</span>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
+        '<a href="' + esc(lexHref) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-fb-btn">&#128214; Lexicon &amp; 21M</a>' +
+        '<a href="' + esc(topHref) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-fb-btn">&#128450;&#65039; Topics</a>' +
+        '<a href="' + esc(cinHref) + '" target="_blank" rel="noopener" data-no-player="true" class="crp-fb-btn">&#10024; 3D Studio</a>' +
+        '<button type="button" id="crp-fb-rss" class="crp-fb-btn">&#128225; RSS</button>' +
+        '<button type="button" id="crp-fb-classic" class="crp-fb-btn" title="Expand full classic pill navigation bars">&#9638; Full Bar</button>' +
+      '</div>';
+
+    var parent = navEl.parentNode;
+    if (parent) parent.insertBefore(bar, auEl || navEl);
+
+    // Also add a compact "Focus Mode" toggle pill inside the classic author box so users can switch back easily!
+    if (auEl && !document.getElementById('crp-classic-focus-btn')) {
+      var rightRow = auEl.children[1] || auEl;
+      var fPill = document.createElement('button');
+      fPill.id = 'crp-classic-focus-btn';
+      fPill.type = 'button';
+      fPill.className = 'crp-fb-btn accent';
+      fPill.style.padding = '3px 9px';
+      fPill.style.borderRadius = '999px';
+      fPill.innerHTML = '&#127919; Focus Mode';
+      fPill.title = 'Collapse top network bars into a sleek 44px sticky Focus Header';
+      fPill.addEventListener('click', function () { setFocusMode(true); });
+      rightRow.appendChild(fPill);
+    }
+
+    // Build 2-column Mega-Menu Popover
+    var mm = document.createElement('div');
+    mm.id = 'crp-mega-menu';
+    mm.setAttribute('role', 'dialog');
+    mm.setAttribute('aria-label', 'Deep Dive Network Hubs & Studios');
+    mm.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid rgba(148,163,184,0.22);">' +
+        '<div>' +
+          '<div style="font-size:10px;font-weight:900;color:' + A + ';text-transform:uppercase;letter-spacing:0.08em;">Matthew S. Yorek, M.S. &bull; Scientist &amp; Biomedical Researcher</div>' +
+          '<div style="font-size:15.5px;font-weight:900;">Deep Dive Audio Treatise Network &amp; Research Studios</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;align-items:center;">' +
+          '<button type="button" id="crp-mm-classic-btn" class="crp-fb-btn">&#9638; Switch to Classic Pill Bar</button>' +
+          '<button type="button" id="crp-mm-close" class="crp-fb-btn" style="font-size:16px;padding:2px 10px;">&times;</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="crp-mm-cols">' +
+        '<div>' +
+          '<div style="font-size:10.5px;font-weight:900;opacity:0.72;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:7px;">Subject Podcast Hubs &amp; Core Portals</div>' +
+          '<div class="crp-mm-grid">' +
+            hubLinks.map(function (l) {
+              return '<a class="crp-mm-link' + (l.active ? ' active' : '') + '" href="' + esc(l.href) + '"' + (l.target ? ' target="' + esc(l.target) + '" rel="noopener"' : '') + ' data-no-player="true">' + esc(l.text) + '</a>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        '<div>' +
+          '<div style="font-size:10.5px;font-weight:900;opacity:0.72;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:7px;">Interactive Studios, 3D Cinema &amp; Preprints</div>' +
+          '<div style="display:flex;flex-direction:column;gap:6px;">' +
+            portalLinks.map(function (l) {
+              return '<a class="crp-mm-link" href="' + esc(l.href) + '" target="_blank" rel="noopener" data-no-player="true">' + esc(l.text) + ' &#8599;</a>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mm);
+
+    var mmToggle = document.getElementById('crp-mm-toggle');
+    function toggleMM(force) {
+      var next = (typeof force === 'boolean') ? force : !mm.classList.contains('open');
+      mm.classList.toggle('open', next);
+      if (mmToggle) mmToggle.setAttribute('aria-expanded', next ? 'true' : 'false');
+    }
+    if (mmToggle) mmToggle.addEventListener('click', function (ev) { ev.stopPropagation(); toggleMM(); });
+    document.getElementById('crp-mm-close').addEventListener('click', function () { toggleMM(false); });
+    document.getElementById('crp-mm-classic-btn').addEventListener('click', function () { setFocusMode(false); });
+    document.getElementById('crp-fb-classic').addEventListener('click', function () { setFocusMode(false); });
+    document.getElementById('crp-fb-rss').addEventListener('click', function () {
+      var origRss = document.getElementById('crp-open-rss-modal-btn');
+      if (origRss) origRss.click();
+    });
+    document.addEventListener('click', function (ev) {
+      if (mm.classList.contains('open') && !mm.contains(ev.target) && ev.target !== mmToggle) toggleMM(false);
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && mm.classList.contains('open')) toggleMM(false);
+    });
+
+    setFocusMode(focusModeOn);
+  }
+
   // ---------- Wire Everything into player.js Bridge ----------
   injectStyles();
 
-  // Wire Study Drawer action buttons (Study Sheet, Anki, Cite)
+  // Wire Study Drawer action buttons (Study Sheet, Anki, Quote Card, Cite)
   var shBtn = document.getElementById('crp-tr-sheet-btn');
   if (shBtn) shBtn.addEventListener('click', openEpisodeStudySheet);
   var akBtn = document.getElementById('crp-tr-anki-btn');
   if (akBtn) akBtn.addEventListener('click', function () { exportEpisodeAnkiTSV(akBtn); });
+  var qcBtn = document.getElementById('crp-tr-card-btn');
+  if (qcBtn) qcBtn.addEventListener('click', openCurrentEpisodeQuoteCard);
   var ctBtn = document.getElementById('crp-tr-cite-btn');
   if (ctBtn) ctBtn.addEventListener('click', openCiteAssignModal);
 
@@ -1010,17 +1240,21 @@
     openEpisodeStudySheet: openEpisodeStudySheet,
     exportEpisodeAnkiTSV: exportEpisodeAnkiTSV,
     openCiteAssignModal: openCiteAssignModal,
+    openQuoteCard: openQuoteCard,
     onEpisodeChanged: function () { ensureWorkedCalcs().then(syncMathTabBadge); },
     onDoneStateChanged: function () { renderTracksShelf(); }
   });
 
-  // Boot Guided Tracks shelf safely even if DOMContentLoaded / injectHubUI runs slightly later
-  function mountTracksWhenReady(attempt) {
-    if (document.getElementById('crp-tracks-mount')) {
-      renderTracksShelf();
-    } else if ((attempt || 0) < 25) {
-      setTimeout(function () { mountTracksWhenReady((attempt || 0) + 1); }, 150);
+  // Boot Guided Tracks shelf & Focus Mode Mega-Menu safely once player UI has mounted
+  function mountWhenReady(attempt) {
+    var readyTracks = !!document.getElementById('crp-tracks-mount');
+    var readyNav = !!document.getElementById('crp-top-hub-nav');
+    if (readyTracks) renderTracksShelf();
+    if (readyNav) mountFocusBarAndMegaMenu();
+    if ((!readyTracks || !readyNav) && (attempt || 0) < 25) {
+      setTimeout(function () { mountWhenReady((attempt || 0) + 1); }, 150);
     }
   }
-  ensureTracks().then(function () { mountTracksWhenReady(0); });
+  ensureTracks().then(function () { mountWhenReady(0); });
+  setTimeout(function () { mountFocusBarAndMegaMenu(); }, 80);
 })();

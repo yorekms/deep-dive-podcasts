@@ -365,7 +365,43 @@
     .search-hub-select { width: 100%; }
     .search-go-btn { width: 100%; }
   }
+  /* Focus Mode & 44px Collapsible Network Mega-Menu */
+  html.crp-focus-on .author-box, html.crp-focus-on .hub-bar { display: none !important; }
+  #lx-focus-bar {
+    display: none; position: sticky; top: 8px; z-index: 120;
+    min-height: 44px; padding: 6px 12px; margin: 0 auto 12px auto;
+    border-radius: 13px; background: rgba(9,14,26,0.94); border: 1px solid rgba(56,189,248,0.48);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45); backdrop-filter: blur(16px);
+    align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  html.crp-focus-on #lx-focus-bar { display: flex; }
+  .lx-fb-btn {
+    appearance: none; border: 1px solid rgba(255,255,255,0.16); background: rgba(15,23,42,0.88);
+    color: #E2E8F0; font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 9px;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; white-space: nowrap; transition: all 0.14s;
+  }
+  .lx-fb-btn:hover { border-color: #38BDF8; color: #FFFFFF; background: #1E293B; }
+  .lx-fb-btn.accent { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.62); color: #E0F2FE; }
+  #lx-mega-menu {
+    display: none; position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
+    width: min(95vw, 1040px); max-height: 80vh; overflow-y: auto; z-index: 940;
+    background: rgba(9,14,26,0.98); border: 1px solid rgba(56,189,248,0.62);
+    border-radius: 18px; padding: 16px 18px; box-shadow: 0 26px 74px rgba(0,0,0,0.92);
+    backdrop-filter: blur(20px); color: #F8FAFC;
+  }
+  #lx-mega-menu.open { display: block; }
+  .lx-mm-cols { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+  @media (max-width: 780px) { .lx-mm-cols { grid-template-columns: 1fr; } }
+  .lx-mm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 6px; }
+  .lx-mm-link {
+    display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 9px;
+    background: rgba(15,23,42,0.86); border: 1px solid rgba(255,255,255,0.12);
+    color: #E2E8F0; font-size: 11.5px; font-weight: 700; text-decoration: none; transition: all 0.14s;
+  }
+  .lx-mm-link:hover { border-color: #38BDF8; color: #FFFFFF; background: #1E293B; transform: translateY(-1px); }
 </style>
+<script src="../hub/quote-card.js?v=1.0.0" defer></script>
 <!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
 <script>
 (function () {
@@ -384,6 +420,21 @@
 </head>
 <body>
 <div class="wrap">
+  <div id="lx-focus-bar">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+      <button type="button" id="lx-mm-toggle" class="lx-fb-btn accent" aria-expanded="false" aria-controls="lx-mega-menu">&#9776; All 15 Hubs &amp; Studios &#9662;</button>
+      <span style="font-size:12px;font-weight:800;color:#FDE68A;white-space:nowrap;">&#128214; Science Lexicon &amp; 21M-Word Search</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+      <a href="../" class="lx-fb-btn">&#127968; All Hubs</a>
+      <a href="../topics/" class="lx-fb-btn">&#128450;&#65039; Topics</a>
+      <a href="../hub/cinema/studio/" class="lx-fb-btn">&#10024; 3D Studio</a>
+      <a href="../resonance/?view=listen" class="lx-fb-btn">&#9654; Player</a>
+      <button type="button" id="lx-fb-classic" class="lx-fb-btn" title="Expand full classic pill navigation bars">&#9638; Full Bar</button>
+    </div>
+  </div>
+  <div id="lx-mega-menu" role="dialog" aria-label="Deep Dive Network Hubs and Studios"></div>
+
   <div class="author-box">
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;">
       <span style="font-size:13px;font-weight:800;color:#FFFFFF;">Matthew S. Yorek, M.S.</span>
@@ -395,6 +446,7 @@
       <a href="../hub/cinema/studio/" class="cred-pill" style="color:#5EEAD4;background:rgba(14,116,144,0.38);border:1px solid rgba(45,212,191,0.55);">&#129516; 3D Molecular Cinema</a>
       <a href="../resonance/?view=listen" class="cred-pill" style="color:#04131C;background:#38BDF8;font-weight:800;">&#9654; Resonance Player</a>
       <a href="../estudia/" class="cred-pill" style="color:#FDE68A;background:rgba(120,53,15,0.46);border:1px solid rgba(251,191,36,0.55);">&#127891; Estudia! Flashcards</a>
+      <button type="button" id="lx-classic-focus-btn" class="lx-fb-btn accent" style="padding:3px 9px;border-radius:999px;">&#127919; Focus Mode</button>
     </div>
   </div>
 
@@ -869,6 +921,7 @@
       '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">' +
         '<button type="button" class="btn-play-ts" data-search-term="' + esc(entry.t) + '">&#127908; Spoken Quotes (' + fmtNum(entry.mc) + ')</button>' +
         (firstEp ? '<button type="button" class="btn-link-ts" data-play-ep="' + entry.e[0][0] + '" data-play-sec="' + firstSec + '" data-play-q="' + esc(entry.t) + '">&#9654; Hear @ ' + fmtTime(firstSec) + '</button>' : '') +
+        '<button type="button" class="btn-link-ts" data-def-card="' + esc(entry.k) + '" title="Export 1200x675 shareable Science Definition Card PNG">&#128444;&#65039; Card</button>' +
         '<button type="button" class="btn-link-ts" data-open-term="' + esc(entry.k) + '">Details &rarr;</button>' +
       '</div>' +
     '</article>';
@@ -929,6 +982,7 @@
       (rels ? '<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:10px;"><span style="font-size:11px;font-weight:800;color:#94A3B8;">Related Concepts:</span>' + rels + '</div>' : '') +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">' +
         '<button type="button" class="search-go-btn" style="height:38px;font-size:12.5px;padding:0 16px;" data-search-term="' + esc(entry.t) + '">&#127908; Search All ' + fmtNum(entry.mc) + ' Spoken Mentions Across 21M Words &rarr;</button>' +
+        '<button type="button" class="btn-link-ts" style="height:38px;padding:0 14px;border-color:rgba(251,191,36,0.55);color:#FDE68A;" data-def-card="' + esc(entry.k) + '">&#128444;&#65039; Share Definition Card PNG</button>' +
       '</div>' +
       '<div style="margin-top:16px;"><div style="font-size:11px;font-weight:800;color:#7DD3FC;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:7px;">Episodes Teaching &amp; Defining This Term (' + entry.ec + ')</div>' + defEpsHtml + '</div>';
 
@@ -963,6 +1017,33 @@
       var sec = parseFloat(pBtn.getAttribute('data-play-sec') || '0') || 0;
       var qStr = pBtn.getAttribute('data-play-q') || state.query;
       playInlineQuote(state.episodes[epIdx], sec, qStr);
+      return;
+    }
+    var dcBtn = ev.target.closest('[data-def-card]');
+    if (dcBtn && window.CRPQuoteCard) {
+      var entry = state.glossByKey[dcBtn.getAttribute('data-def-card')];
+      if (entry) {
+        var h0 = (entry.h && entry.h.length && state.manifest.hubs[entry.h[0]]) ? state.manifest.hubs[entry.h[0]] : null;
+        window.CRPQuoteCard.open({
+          kind: 'definition',
+          termTitle: entry.t,
+          quote: entry.m,
+          hubLabel: h0 ? h0.label : 'Deep Dive Science Lexicon',
+          accent: (h0 && h0.accent) ? h0.accent : '#FBBF24',
+          metaPill: 'SPOKEN IN ' + fmtNum(entry.mc) + ' EPS',
+          pdbs: entry.p || [],
+          title: 'Deep Dive Science Lexicon — ' + fmtNum(state.glossary.length) + ' Curated Biomedical & Scientific Concepts',
+          url: 'https://yorekms.github.io/deep-dive-podcasts/lexicon/?term=' + encodeURIComponent(entry.t)
+        });
+      }
+      return;
+    }
+    var qcBtn = ev.target.closest('[data-quote-card]');
+    if (qcBtn && window.CRPQuoteCard) {
+      try {
+        var qPayload = JSON.parse(qcBtn.getAttribute('data-quote-card'));
+        window.CRPQuoteCard.open(qPayload);
+      } catch (e) {}
       return;
     }
     var cBtn = ev.target.closest('[data-copy-quote]');
@@ -1269,7 +1350,19 @@
             var sec = Math.floor(t.startTime || 0);
             var snip = extractSnippet(t.text, pq.tokens, pq.phrases);
             var deepUrl = hubDeepLink(epRow, sec, state.query);
-            var copyStr = '"' + snip + '"\n— ' + epRow[2] + ' [' + fmtTime(sec) + ']\n' + new URL(deepUrl, location.href).href;
+            var fullDeepHref = new URL(deepUrl, location.href).href;
+            var copyStr = '"' + snip + '"\n— ' + epRow[2] + ' [' + fmtTime(sec) + ']\n' + fullDeepHref;
+            var qcData = JSON.stringify({
+              kind: 'quote',
+              quote: snip,
+              title: epRow[2],
+              hubLabel: hub.label,
+              accent: hub.accent,
+              speaker: t.speaker || 'Host',
+              timeLabel: fmtTime(sec),
+              pdbs: epRow[5] ? epRow[5].split(',').filter(Boolean).slice(0, 4) : [],
+              url: fullDeepHref
+            });
             return '<div class="quote-block">' +
               '<div class="quote-meta">' +
                 '<div style="display:flex;align-items:center;gap:7px;">' +
@@ -1279,6 +1372,7 @@
                 '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">' +
                   '<button type="button" class="btn-play-ts" data-play-ep="' + it.hit.epIdx + '" data-play-sec="' + sec + '" data-play-q="' + esc(state.query) + '">&#9654; Hear @ ' + fmtTime(sec) + '</button>' +
                   '<a class="btn-link-ts" href="' + esc(deepUrl) + '" target="_blank" rel="noopener">&#128214; Open Hub @ ' + fmtTime(sec) + ' &#8599;</a>' +
+                  '<button type="button" class="btn-link-ts" style="border-color:rgba(251,191,36,0.48);color:#FDE68A;" data-quote-card="' + esc(qcData) + '" title="Create 1200x675 shareable Quote Card PNG">&#128444;&#65039; Quote Card</button>' +
                   '<button type="button" class="btn-link-ts" data-copy-quote="' + esc(copyStr) + '">&#128203; Copy</button>' +
                 '</div>' +
               '</div>' +
@@ -1545,7 +1639,7 @@
       hubSel.appendChild(opt);
     });
 
-    // Populate Network Bar
+    // Populate Network Bar + Focus Mode Mega-Menu
     var navBar = document.getElementById('hub-nav-bar');
     (net.sites || []).forEach(function (s) {
       var a = document.createElement('a');
@@ -1554,6 +1648,61 @@
       a.textContent = s.label;
       navBar.appendChild(a);
     });
+
+    (function initFocusMegaMenu() {
+      var mm = document.getElementById('lx-mega-menu');
+      var mmToggle = document.getElementById('lx-mm-toggle');
+      var focusOn = true;
+      try {
+        var sf = localStorage.getItem('crp_focus_mode_v1');
+        focusOn = (sf === null) ? true : (sf === '1');
+      } catch (e) {}
+      function setFocus(on) {
+        focusOn = !!on;
+        document.documentElement.classList.toggle('crp-focus-on', focusOn);
+        try { localStorage.setItem('crp_focus_mode_v1', focusOn ? '1' : '0'); } catch (e) {}
+        if (mm) mm.classList.remove('open');
+      }
+      if (mm) {
+        mm.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid rgba(148,163,184,0.22);">' +
+            '<div><div style="font-size:10px;font-weight:900;color:#38BDF8;text-transform:uppercase;letter-spacing:0.08em;">Matthew S. Yorek, M.S. &bull; Deep Dive Network</div>' +
+            '<div style="font-size:15.5px;font-weight:900;">All 15 Subject Hubs &amp; Interactive Studios</div></div>' +
+            '<div style="display:flex;gap:6px;"><button type="button" id="lx-mm-classic" class="lx-fb-btn">&#9638; Switch to Classic Pill Bar</button><button type="button" id="lx-mm-close" class="lx-fb-btn" style="font-size:16px;padding:2px 10px;">&times;</button></div>' +
+          '</div>' +
+          '<div class="lx-mm-cols">' +
+            '<div><div style="font-size:10.5px;font-weight:900;color:#94A3B8;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:7px;">Subject Podcast Hubs &amp; Core Portals</div>' +
+            '<div class="lx-mm-grid">' +
+              (net.sites || []).map(function (s) {
+                return '<a class="lx-mm-link" href="' + esc(IS_GH_HOST ? (s.gh_url || s.url) : s.url) + '">' + esc(s.label) + '</a>';
+              }).join('') +
+            '</div></div>' +
+            '<div><div style="font-size:10.5px;font-weight:900;color:#94A3B8;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:7px;">Interactive Studios, 3D Cinema &amp; Preprints</div>' +
+            '<div style="display:flex;flex-direction:column;gap:6px;">' +
+              (net.portals || []).map(function (p) {
+                return '<a class="lx-mm-link" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.label) + ' &#8599;</a>';
+              }).join('') +
+            '</div></div>' +
+          '</div>';
+        document.getElementById('lx-mm-close').addEventListener('click', function () { mm.classList.remove('open'); });
+        document.getElementById('lx-mm-classic').addEventListener('click', function () { setFocus(false); });
+      }
+      if (mmToggle && mm) {
+        mmToggle.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var open = mm.classList.toggle('open');
+          mmToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.addEventListener('click', function (ev) {
+          if (mm.classList.contains('open') && !mm.contains(ev.target) && ev.target !== mmToggle) mm.classList.remove('open');
+        });
+      }
+      var fc = document.getElementById('lx-fb-classic');
+      if (fc) fc.addEventListener('click', function () { setFocus(false); });
+      var cf = document.getElementById('lx-classic-focus-btn');
+      if (cf) cf.addEventListener('click', function () { setFocus(true); });
+      setFocus(focusOn);
+    })();
 
     buildAZBar();
 

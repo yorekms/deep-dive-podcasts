@@ -106,6 +106,39 @@
     .ep-grid { grid-template-columns: 1fr; }
     .search-in { width: 100%; }
   }
+  /* Focus Mode & 44px Collapsible Network Mega-Menu */
+  html.crp-focus-on #crp-author-cred-box, html.crp-focus-on #hub-nav-bar { display: none !important; }
+  #tp-focus-bar {
+    display: none; position: sticky; top: 8px; z-index: 120;
+    min-height: 44px; padding: 6px 12px; margin: 0 auto 12px auto;
+    border-radius: 13px; background: rgba(9,14,26,0.94); border: 1px solid rgba(244,114,182,0.48);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45); backdrop-filter: blur(16px);
+    align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  html.crp-focus-on #tp-focus-bar { display: flex; }
+  .tp-fb-btn {
+    appearance: none; border: 1px solid rgba(255,255,255,0.16); background: rgba(15,23,42,0.88);
+    color: #E2E8F0; font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 9px;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; white-space: nowrap; transition: all 0.14s;
+  }
+  .tp-fb-btn:hover { border-color: #F472B6; color: #FFFFFF; background: #1E293B; }
+  .tp-fb-btn.accent { background: rgba(244,114,182,0.20); border-color: rgba(244,114,182,0.62); color: #FCE7F3; }
+  #tp-mega-menu {
+    display: none; position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
+    width: min(95vw, 1040px); max-height: 80vh; overflow-y: auto; z-index: 940;
+    background: rgba(9,14,26,0.98); border: 1px solid rgba(244,114,182,0.62);
+    border-radius: 18px; padding: 16px 18px; box-shadow: 0 26px 74px rgba(0,0,0,0.92);
+    backdrop-filter: blur(20px); color: #F8FAFC;
+  }
+  #tp-mega-menu.open { display: block; }
+  .tp-mm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 7px; }
+  .tp-mm-link {
+    display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 9px;
+    background: rgba(15,23,42,0.86); border: 1px solid rgba(255,255,255,0.12);
+    color: #E2E8F0; font-size: 11.5px; font-weight: 700; text-decoration: none; transition: all 0.14s;
+  }
+  .tp-mm-link:hover { border-color: #F472B6; color: #FFFFFF; background: #1E293B; transform: translateY(-1px); }
 </style>
 <!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
 <script>
@@ -125,6 +158,21 @@
 </head>
 <body>
 <div class="wrap">
+  <div id="tp-focus-bar">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+      <button type="button" id="tp-mm-toggle" class="tp-fb-btn accent" aria-expanded="false" aria-controls="tp-mega-menu">&#9776; All 15 Hubs &amp; Studios &#9662;</button>
+      <span style="font-size:12px;font-weight:800;color:#F9A8D4;white-space:nowrap;">&#128450;&#65039; Master Topic, Drug &amp; PDB Index</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+      <a href="../" class="tp-fb-btn">&#127968; All Hubs</a>
+      <a href="../lexicon/" class="tp-fb-btn" style="border-color:rgba(251,191,36,0.52);color:#FDE68A;">&#128214; Lexicon &amp; 21M</a>
+      <a href="../hub/cinema/studio/" class="tp-fb-btn">&#10024; 3D Studio</a>
+      <a href="../resonance/?view=listen" class="tp-fb-btn">&#9654; Player</a>
+      <button type="button" id="tp-fb-classic" class="tp-fb-btn" title="Expand full classic pill navigation bars">&#9638; Full Bar</button>
+    </div>
+  </div>
+  <div id="tp-mega-menu" role="dialog" aria-label="Deep Dive Network Hubs and Studios"></div>
+
   <div class="author-box" id="crp-author-cred-box">
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;">
       <span style="font-size:13px;font-weight:800;color:#FFFFFF;">Matthew S. Yorek</span>
@@ -137,6 +185,7 @@
       <a href="../resonance/?view=listen" class="cred-pill" style="color:#F9A8D4;background:rgba(131,24,67,0.42);border:1px solid rgba(244,114,182,0.55);">&#9654; Web Transcript Player</a>
       <a href="https://github.com/sponsors/yorekms" target="_blank" rel="noopener" class="cred-pill" style="color:#FBCFE8;background:rgba(131,24,67,0.42);border:1px solid rgba(244,114,182,0.58);">&#9825; Sponsor on GitHub &#8599;</a>
       <a href="https://ko-fi.com/yorekms" target="_blank" rel="noopener" class="cred-pill" style="color:#FFEDD5;background:rgba(154,52,18,0.46);border:1px solid rgba(251,146,60,0.62);">&#9749; Support on Ko-fi &#8599;</a>
+      <button type="button" id="tp-classic-focus-btn" class="tp-fb-btn accent" style="padding:3px 9px;border-radius:999px;">&#127919; Focus Mode</button>
     </div>
   </div>
 
@@ -246,9 +295,62 @@
   function initUI() {
     var st = DATA.stats || {};
     var nav = document.getElementById('hub-nav-bar');
+    var isGh = (location.hostname === 'yorekms.github.io' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
     nav.innerHTML = (DATA.hubs || []).map(function (h) {
-      return '<a class="hub-pill" href="' + esc(h.url) + '?lens=one-angstrom-giants" target="_blank" rel="noopener" title="Open ' + esc(h.label) + ' Carrd Hub">' + esc(h.label) + '</a>';
+      var href = isGh ? ('../' + h.slug + '/') : h.url;
+      return '<a class="hub-pill" href="' + esc(href) + '?lens=one-angstrom-giants" target="_blank" rel="noopener" title="Open ' + esc(h.label) + ' Hub">' + esc(h.label) + '</a>';
     }).join('');
+
+    (function initTopicsFocusMenu() {
+      var mm = document.getElementById('tp-mega-menu');
+      var mmToggle = document.getElementById('tp-mm-toggle');
+      var focusOn = true;
+      try {
+        var sf = localStorage.getItem('crp_focus_mode_v1');
+        focusOn = (sf === null) ? true : (sf === '1');
+      } catch (e) {}
+      function setFocus(on) {
+        focusOn = !!on;
+        document.documentElement.classList.toggle('crp-focus-on', focusOn);
+        try { localStorage.setItem('crp_focus_mode_v1', focusOn ? '1' : '0'); } catch (e) {}
+        if (mm) mm.classList.remove('open');
+      }
+      if (mm) {
+        mm.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid rgba(148,163,184,0.22);">' +
+            '<div><div style="font-size:10px;font-weight:900;color:#F9A8D4;text-transform:uppercase;letter-spacing:0.08em;">Matthew S. Yorek, M.S. &bull; Deep Dive Network</div>' +
+            '<div style="font-size:15.5px;font-weight:900;">Jump to Any Subject Hub or Companion Studio</div></div>' +
+            '<div style="display:flex;gap:6px;"><button type="button" id="tp-mm-classic" class="tp-fb-btn">&#9638; Switch to Classic Pill Bar</button><button type="button" id="tp-mm-close" class="tp-fb-btn" style="font-size:16px;padding:2px 10px;">&times;</button></div>' +
+          '</div>' +
+          '<div class="tp-mm-grid">' +
+            (DATA.hubs || []).map(function (h) {
+              var href = isGh ? ('../' + h.slug + '/') : h.url;
+              return '<a class="tp-mm-link" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(h.label) + '</a>';
+            }).join('') +
+            '<a class="tp-mm-link" href="../lexicon/" style="border-color:rgba(251,191,36,0.52);color:#FDE68A;">&#128214; Science Lexicon &amp; 21M Search</a>' +
+            '<a class="tp-mm-link" href="../hub/cinema/studio/" style="border-color:rgba(45,212,191,0.52);color:#5EEAD4;">&#10024; 3D Molecular Cinema Studio</a>' +
+            '<a class="tp-mm-link" href="../estudia/" style="border-color:rgba(56,189,248,0.52);color:#BAE6FD;">&#127891; Estudia! Flashcards</a>' +
+            '<a class="tp-mm-link" href="../resonance/?view=listen" style="border-color:rgba(129,140,248,0.52);color:#C7D2FE;">&#9654; Resonance Web Player</a>' +
+          '</div>';
+        document.getElementById('tp-mm-close').addEventListener('click', function () { mm.classList.remove('open'); });
+        document.getElementById('tp-mm-classic').addEventListener('click', function () { setFocus(false); });
+      }
+      if (mmToggle && mm) {
+        mmToggle.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var open = mm.classList.toggle('open');
+          mmToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.addEventListener('click', function (ev) {
+          if (mm.classList.contains('open') && !mm.contains(ev.target) && ev.target !== mmToggle) mm.classList.remove('open');
+        });
+      }
+      var fc = document.getElementById('tp-fb-classic');
+      if (fc) fc.addEventListener('click', function () { setFocus(false); });
+      var cf = document.getElementById('tp-classic-focus-btn');
+      if (cf) cf.addEventListener('click', function () { setFocus(true); });
+      setFocus(focusOn);
+    })();
 
     var hs = document.getElementById('hero-stats');
     var cards = [
