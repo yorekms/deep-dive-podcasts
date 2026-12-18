@@ -402,7 +402,7 @@
   .lx-mm-link:hover { border-color: #38BDF8; color: #FFFFFF; background: #1E293B; transform: translateY(-1px); }
 </style>
 <script src="../hub/quote-card.js?v=1.0.0" defer></script>
-<script src="../hub/passport-qr.js?v=1.0.0" defer></script>
+<script src="../hub/passport-qr.js?v=1.1.0" defer></script>
 <!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
 <script>
 (function () {
@@ -431,8 +431,6 @@
       <a href="../topics/" class="lx-fb-btn">&#128450;&#65039; Topics</a>
       <a href="../hub/cinema/studio/" class="lx-fb-btn">&#10024; 3D Studio</a>
       <a href="../resonance/?view=listen" class="lx-fb-btn">&#9654; Player</a>
-      <button type="button" id="lx-fb-passport" class="lx-fb-btn" title="Open your Personal Learning Passport &amp; Saved Quotes/Glossary">&#128706; Passport</button>
-      <button type="button" id="lx-fb-phone" class="lx-fb-btn" title="Scan instant QR code to open this search or quote on Phone">&#128241; Phone</button>
       <button type="button" id="lx-fb-classic" class="lx-fb-btn" title="Expand full classic pill navigation bars">&#9638; Full Bar</button>
     </div>
   </div>
@@ -449,7 +447,6 @@
       <a href="../hub/cinema/studio/" class="cred-pill" style="color:#5EEAD4;background:rgba(14,116,144,0.38);border:1px solid rgba(45,212,191,0.55);">&#129516; 3D Molecular Cinema</a>
       <a href="../resonance/?view=listen" class="cred-pill" style="color:#04131C;background:#38BDF8;font-weight:800;">&#9654; Resonance Player</a>
       <a href="../estudia/" class="cred-pill" style="color:#FDE68A;background:rgba(120,53,15,0.46);border:1px solid rgba(251,191,36,0.55);">&#127891; Estudia! Flashcards</a>
-      <button type="button" id="lx-classic-passport-btn" class="lx-fb-btn" style="padding:3px 9px;border-radius:999px;">&#128706; Passport</button>
       <button type="button" id="lx-classic-focus-btn" class="lx-fb-btn accent" style="padding:3px 9px;border-radius:999px;">&#127919; Focus Mode</button>
     </div>
   </div>
@@ -948,7 +945,6 @@
         '<button type="button" class="btn-play-ts" data-search-term="' + esc(entry.t) + '">&#127908; Spoken Quotes (' + fmtNum(entry.mc) + ')</button>' +
         (firstEp ? '<button type="button" class="btn-link-ts" data-play-ep="' + entry.e[0][0] + '" data-play-sec="' + firstSec + '" data-play-q="' + esc(entry.t) + '">&#9654; Hear @ ' + fmtTime(firstSec) + '</button>' : '') +
         '<button type="button" class="btn-link-ts" data-def-card="' + esc(entry.k) + '" title="Export 1200x675 shareable Science Definition Card PNG">&#128444;&#65039; Card</button>' +
-        '<button type="button" class="btn-link-ts" data-save-term="' + esc(entry.k) + '" title="Save definition to your Personal Learning Passport">&#128278; Save</button>' +
         '<button type="button" class="btn-link-ts" data-open-term="' + esc(entry.k) + '">Details &rarr;</button>' +
       '</div>' +
     '</article>';
@@ -1010,7 +1006,6 @@
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">' +
         '<button type="button" class="search-go-btn" style="height:38px;font-size:12.5px;padding:0 16px;" data-search-term="' + esc(entry.t) + '">&#127908; Search All ' + fmtNum(entry.mc) + ' Spoken Mentions Across 21M Words &rarr;</button>' +
         '<button type="button" class="btn-link-ts" style="height:38px;padding:0 14px;border-color:rgba(251,191,36,0.55);color:#FDE68A;" data-def-card="' + esc(entry.k) + '">&#128444;&#65039; Share Definition Card PNG</button>' +
-        '<button type="button" class="btn-link-ts" style="height:38px;padding:0 14px;" data-save-term="' + esc(entry.k) + '">&#128278; Save to Learning Passport</button>' +
       '</div>' +
       '<div style="margin-top:16px;"><div style="font-size:11px;font-weight:800;color:#7DD3FC;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:7px;">Episodes Teaching &amp; Defining This Term (' + entry.ec + ')</div>' + defEpsHtml + '</div>';
 
@@ -1071,47 +1066,6 @@
       try {
         var qPayload = JSON.parse(qcBtn.getAttribute('data-quote-card'));
         window.CRPQuoteCard.open(qPayload);
-      } catch (e) {}
-      return;
-    }
-    var stBtn = ev.target.closest('[data-save-term]');
-    if (stBtn && window.CRPPassportQR) {
-      var entry2 = state.glossByKey[stBtn.getAttribute('data-save-term')];
-      if (entry2) {
-        var h1 = (entry2.h && entry2.h.length && state.manifest.hubs[entry2.h[0]]) ? state.manifest.hubs[entry2.h[0]] : null;
-        window.CRPPassportQR.saveInstantBookmark({
-          kind: 'glossary',
-          term: entry2.t,
-          epTitle: entry2.t,
-          hub: h1 ? h1.slug : 'lexicon',
-          hubTitle: h1 ? h1.label : 'Science Lexicon',
-          text: entry2.m,
-          tag: 'Glossary',
-          url: 'https://yorekms.github.io/deep-dive-podcasts/lexicon/?term=' + encodeURIComponent(entry2.t)
-        });
-        var origS = stBtn.innerHTML;
-        stBtn.innerHTML = '&#10003; Saved';
-        setTimeout(function () { stBtn.innerHTML = origS; }, 1600);
-      }
-      return;
-    }
-    var sqBtn = ev.target.closest('[data-save-quote]');
-    if (sqBtn && window.CRPPassportQR) {
-      try {
-        var bPayload = JSON.parse(sqBtn.getAttribute('data-save-quote'));
-        if (ev.shiftKey) window.CRPPassportQR.openQuickBookmark(bPayload);
-        else window.CRPPassportQR.saveInstantBookmark(bPayload);
-        var origSq = sqBtn.innerHTML;
-        sqBtn.innerHTML = '&#10003; Saved';
-        setTimeout(function () { sqBtn.innerHTML = origSq; }, 1600);
-      } catch (e) {}
-      return;
-    }
-    var qrBtn = ev.target.closest('[data-qr-quote]');
-    if (qrBtn && window.CRPPassportQR) {
-      try {
-        var qrP = JSON.parse(qrBtn.getAttribute('data-qr-quote'));
-        window.CRPPassportQR.openPhoneQR(qrP);
       } catch (e) {}
       return;
     }
@@ -1432,27 +1386,6 @@
               pdbs: epRow[5] ? epRow[5].split(',').filter(Boolean).slice(0, 4) : [],
               url: fullDeepHref
             });
-            var bmData = JSON.stringify({
-              kind: 'quote',
-              driveId: epRow[0],
-              hub: hub.slug,
-              hubTitle: hub.label,
-              epTitle: epRow[2],
-              sec: sec,
-              speaker: t.speaker || 'Host',
-              text: snip,
-              tag: 'Key Concept',
-              url: fullDeepHref
-            });
-            var qrData = JSON.stringify({
-              tab: 'resume',
-              driveId: epRow[0],
-              title: epRow[2],
-              hubTitle: hub.label,
-              sec: sec,
-              url: fullDeepHref,
-              accent: hub.accent
-            });
             return '<div class="quote-block">' +
               '<div class="quote-meta">' +
                 '<div style="display:flex;align-items:center;gap:7px;">' +
@@ -1463,8 +1396,6 @@
                   '<button type="button" class="btn-play-ts" data-play-ep="' + it.hit.epIdx + '" data-play-sec="' + sec + '" data-play-q="' + esc(state.query) + '">&#9654; Hear @ ' + fmtTime(sec) + '</button>' +
                   '<a class="btn-link-ts" href="' + esc(deepUrl) + '" target="_blank" rel="noopener">&#128214; Open Hub @ ' + fmtTime(sec) + ' &#8599;</a>' +
                   '<button type="button" class="btn-link-ts" style="border-color:rgba(251,191,36,0.48);color:#FDE68A;" data-quote-card="' + esc(qcData) + '" title="Create 1200x675 shareable Quote Card PNG">&#128444;&#65039; Quote Card</button>' +
-                  '<button type="button" class="btn-link-ts" data-save-quote="' + esc(bmData) + '" title="Save spoken quote to Learning Passport (Shift+Click to add a note)">&#128278; Save</button>' +
-                  '<button type="button" class="btn-link-ts" data-qr-quote="' + esc(qrData) + '" title="Scan QR to hear this exact spoken moment on Phone">&#128241; QR</button>' +
                   '<button type="button" class="btn-link-ts" data-copy-quote="' + esc(copyStr) + '">&#128203; Copy</button>' +
                 '</div>' +
               '</div>' +
@@ -1793,33 +1724,6 @@
       if (fc) fc.addEventListener('click', function () { setFocus(false); });
       var cf = document.getElementById('lx-classic-focus-btn');
       if (cf) cf.addEventListener('click', function () { setFocus(true); });
-      function syncLxPassportBadge() {
-        var cnt = 0;
-        try { cnt = (JSON.parse(localStorage.getItem('crp_bookmarks_v1') || '[]') || []).length; } catch (e) {}
-        var fp = document.getElementById('lx-fb-passport');
-        if (fp) fp.innerHTML = cnt ? ('&#128706; Passport (' + cnt + ')') : '&#128706; Passport';
-      }
-      ['lx-fb-passport', 'lx-classic-passport-btn'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.addEventListener('click', function () {
-          if (window.CRPPassportQR) window.CRPPassportQR.openPassport({ tab: 'overview', accent: '#38BDF8' });
-        });
-      });
-      var fpQr = document.getElementById('lx-fb-phone');
-      if (fpQr) fpQr.addEventListener('click', function () {
-        if (!window.CRPPassportQR) return;
-        window.CRPPassportQR.openPhoneQR({
-          tab: 'resume',
-          title: state.query ? ('Lexicon Search: ' + state.query) : 'Science Lexicon & 21M-Word Finder',
-          hubTitle: 'Deep Dive Science Lexicon',
-          url: location.href.split('#')[0],
-          accent: '#38BDF8'
-        });
-      });
-      syncLxPassportBadge();
-      if (window.CRPPassportQR && typeof window.CRPPassportQR.onChange === 'function') {
-        window.CRPPassportQR.onChange(syncLxPassportBadge);
-      }
       setFocus(focusOn);
     })();
 

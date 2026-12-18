@@ -155,7 +155,6 @@
   window.gtag('config', 'G-EJ2SRH8M0G');
 })();
 </script>
-<script src="../hub/passport-qr.js?v=1.0.0" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -169,8 +168,6 @@
       <a href="../lexicon/" class="tp-fb-btn" style="border-color:rgba(251,191,36,0.52);color:#FDE68A;">&#128214; Lexicon &amp; 21M</a>
       <a href="../hub/cinema/studio/" class="tp-fb-btn">&#10024; 3D Studio</a>
       <a href="../resonance/?view=listen" class="tp-fb-btn">&#9654; Player</a>
-      <button type="button" id="tp-fb-passport" class="tp-fb-btn" title="Open your Personal Learning Passport &amp; Bookmarks">&#128706; Passport</button>
-      <button type="button" id="tp-fb-phone" class="tp-fb-btn" title="Scan QR to open this Topic view on Phone">&#128241; Phone</button>
       <button type="button" id="tp-fb-classic" class="tp-fb-btn" title="Expand full classic pill navigation bars">&#9638; Full Bar</button>
     </div>
   </div>
@@ -188,7 +185,6 @@
       <a href="../resonance/?view=listen" class="cred-pill" style="color:#F9A8D4;background:rgba(131,24,67,0.42);border:1px solid rgba(244,114,182,0.55);">&#9654; Web Transcript Player</a>
       <a href="https://github.com/sponsors/yorekms" target="_blank" rel="noopener" class="cred-pill" style="color:#FBCFE8;background:rgba(131,24,67,0.42);border:1px solid rgba(244,114,182,0.58);">&#9825; Sponsor on GitHub &#8599;</a>
       <a href="https://ko-fi.com/yorekms" target="_blank" rel="noopener" class="cred-pill" style="color:#FFEDD5;background:rgba(154,52,18,0.46);border:1px solid rgba(251,146,60,0.62);">&#9749; Support on Ko-fi &#8599;</a>
-      <button type="button" id="tp-classic-passport-btn" class="tp-fb-btn" style="padding:3px 9px;border-radius:999px;">&#128706; Passport</button>
       <button type="button" id="tp-classic-focus-btn" class="tp-fb-btn accent" style="padding:3px 9px;border-radius:999px;">&#127919; Focus Mode</button>
     </div>
   </div>
@@ -353,33 +349,6 @@
       if (fc) fc.addEventListener('click', function () { setFocus(false); });
       var cf = document.getElementById('tp-classic-focus-btn');
       if (cf) cf.addEventListener('click', function () { setFocus(true); });
-      function syncTpPassportBadge() {
-        var cnt = 0;
-        try { cnt = (JSON.parse(localStorage.getItem('crp_bookmarks_v1') || '[]') || []).length; } catch (e) {}
-        var fp = document.getElementById('tp-fb-passport');
-        if (fp) fp.innerHTML = cnt ? ('&#128706; Passport (' + cnt + ')') : '&#128706; Passport';
-      }
-      ['tp-fb-passport', 'tp-classic-passport-btn'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.addEventListener('click', function () {
-          if (window.CRPPassportQR) window.CRPPassportQR.openPassport({ tab: 'overview', accent: '#F472B6' });
-        });
-      });
-      var tpPhone = document.getElementById('tp-fb-phone');
-      if (tpPhone) tpPhone.addEventListener('click', function () {
-        if (!window.CRPPassportQR) return;
-        window.CRPPassportQR.openPhoneQR({
-          tab: 'resume',
-          title: 'Master Topic, Drug & One-Ångström Giants Index',
-          hubTitle: 'Deep Dive Podcast Network',
-          url: location.href.split('#')[0],
-          accent: '#F472B6'
-        });
-      });
-      syncTpPassportBadge();
-      if (window.CRPPassportQR && typeof window.CRPPassportQR.onChange === 'function') {
-        window.CRPPassportQR.onChange(syncTpPassportBadge);
-      }
       setFocus(focusOn);
     })();
 
