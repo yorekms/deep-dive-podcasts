@@ -401,7 +401,7 @@
   }
   .lx-mm-link:hover { border-color: #38BDF8; color: #FFFFFF; background: #1E293B; transform: translateY(-1px); }
 </style>
-<script src="../hub/quote-card.js?v=1.0.0" defer></script>
+<script src="../hub/quote-card.js?v=1.1.0" defer></script>
 <script src="../hub/passport-qr.js?v=1.1.0" defer></script>
 <!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
 <script>
@@ -692,8 +692,13 @@
       .catch(function () { return null; });
   }
 
+  var TRANSCRIPT_MARKUP_RE = /<\|[^|>]+\|>|<(?:laugh|laughter|sigh|chuckle|gasp|cough|clears?\s+throat|short\s+pause|long\s+pause|pause|music|applause|whisper|giggle|groan|inaudible|crosstalk)>|<\/?(?:b|i|u|em|strong|span|br|p|div|a|sup|sub|mark|code|small|s|del|ins)\b[^>]*>/gi;
+  function cleanTranscriptText(raw) {
+    return String(raw || '').replace(TRANSCRIPT_MARKUP_RE, ' ').replace(/\s+/g, ' ').trim();
+  }
+
   function highlightText(rawText, tokens, phrases) {
-    var clean = String(rawText || '').replace(/<[^>]+>|\|[^|]+\|/g, ' ').replace(/\s+/g, ' ').trim();
+    var clean = cleanTranscriptText(rawText);
     var terms = [];
     (phrases || []).forEach(function (p) { if (p.length >= 2) terms.push(p); });
     (tokens || []).forEach(function (t) {
@@ -718,7 +723,7 @@
   }
 
   function extractSnippet(rawText, tokens, phrases) {
-    var clean = String(rawText || '').replace(/<[^>]+>|\|[^|]+\|/g, ' ').replace(/\s+/g, ' ').trim();
+    var clean = cleanTranscriptText(rawText);
     if (clean.length <= 390) return clean;
     var low = stripAccents(clean).toLowerCase();
     var firstHit = -1;
@@ -747,7 +752,7 @@
     var phList = pq.phrases || [];
     for (var i = 0; i < turns.length; i++) {
       var turn = turns[i];
-      var txt = String(turn.text || '').replace(/<[^>]+>|\|[^|]+\|/g, ' ').trim();
+      var txt = cleanTranscriptText(turn.text);
       if (!txt) continue;
       var low = stripAccents(txt).toLowerCase();
       var phraseMiss = false;

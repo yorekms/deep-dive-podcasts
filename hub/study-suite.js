@@ -1029,9 +1029,14 @@
     }
     var s = document.createElement('script');
     s.id = 'crp-quote-card-js';
-    s.src = BASE + 'quote-card.js?v=1.0.0';
+    s.src = BASE + 'quote-card.js?v=1.1.0';
     s.onload = cb;
     (document.body || document.head || document.documentElement).appendChild(s);
+  }
+
+  var TRANSCRIPT_MARKUP_RE = /<\|[^|>]+\|>|<(?:laugh|laughter|sigh|chuckle|gasp|cough|clears?\s+throat|short\s+pause|long\s+pause|pause|music|applause|whisper|giggle|groan|inaudible|crosstalk)>|<\/?(?:b|i|u|em|strong|span|br|p|div|a|sup|sub|mark|code|small|s|del|ins)\b[^>]*>/gi;
+  function cleanTranscriptText(raw) {
+    return String(raw || '').replace(TRANSCRIPT_MARKUP_RE, ' ').replace(/\s+/g, ' ').trim();
   }
 
   function openQuoteCard(opts) {
@@ -1054,22 +1059,41 @@
           if (curT >= (turns[i].startTime || 0) && curT < (turns[i].endTime || 999999)) { chosen = turns[i]; break; }
         }
       }
-      var quoteTxt = chosen
-        ? String(chosen.text || '').replace(/<[^>]+>|\|[^|]+\|/g, ' ').replace(/\s+/g, ' ').trim()
-        : ((doc.teenKit && (doc.teenKit.tldr || (doc.teenKit.keyTakeaways && doc.teenKit.keyTakeaways[0]))) || ctx.title);
-      var sec = chosen ? Math.floor(chosen.startTime || 0) : 0;
       var pdbs = Array.isArray(epMeta.pdbs) ? epMeta.pdbs.map(function (p) { return (p && p.id) || p; }).filter(Boolean) : [];
-      openQuoteCard({
-        kind: 'quote',
-        quote: quoteTxt,
-        title: ctx.title || epMeta.label || 'Deep Dive Audio Treatise',
-        hubLabel: B.cfg.title || HUB,
-        accent: A,
-        speaker: chosen ? (chosen.speaker || 'Host') : 'Episode Key Insight',
-        timeLabel: chosen ? fmtTime(sec) : '',
-        pdbs: pdbs,
-        url: epUrlFor(ctx.driveId, sec)
-      });
+      if (chosen) {
+        var sec = Math.floor(chosen.startTime || 0);
+        openQuoteCard({
+          kind: 'quote',
+          quote: cleanTranscriptText(chosen.text),
+          title: ctx.title || epMeta.label || 'Deep Dive Audio Treatise',
+          hubLabel: B.cfg.title || HUB,
+          accent: A,
+          speaker: chosen.speaker || 'Host',
+          timeLabel: fmtTime(sec),
+          pdbs: pdbs,
+          url: epUrlFor(ctx.driveId, sec)
+        });
+      } else {
+        var tk = doc.teenKit || {};
+        var hasTldr = !!(tk.tldr && String(tk.tldr).trim());
+        var hasTakeaway = !!(Array.isArray(tk.keyTakeaways) && tk.keyTakeaways[0] && String(tk.keyTakeaways[0]).trim());
+        var summaryTxt = hasTldr
+          ? cleanTranscriptText(tk.tldr)
+          : (hasTakeaway ? cleanTranscriptText(tk.keyTakeaways[0]) : (ctx.title || epMeta.label || 'Deep Dive Audio Treatise'));
+        var summaryLabel = hasTldr ? 'EPISODE SUMMARY' : (hasTakeaway ? 'KEY TAKEAWAY' : 'EPISODE OVERVIEW');
+        openQuoteCard({
+          kind: 'summary',
+          summaryLabel: summaryLabel,
+          quote: summaryTxt,
+          title: ctx.title || epMeta.label || 'Deep Dive Audio Treatise',
+          hubLabel: B.cfg.title || HUB,
+          accent: A,
+          speaker: '',
+          timeLabel: '',
+          pdbs: pdbs,
+          url: epUrlFor(ctx.driveId, 0)
+        });
+      }
     });
   }
 
