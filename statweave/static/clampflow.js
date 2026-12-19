@@ -244,7 +244,13 @@
       }
       if (study.result) prompt('Explain this');
     } else if (!study.problem) prompt('Confirm assignments');
-    else prompt('What’s missing?', 'Which recordings are unassigned?');
+    else {
+      prompt('Check protocols', 'Which protocols did I use?');
+      if (study.available.some(item => item.key === 'Rheobase_pA')) {
+        prompt('Check rheobase', 'Which files have no rheobase?');
+      }
+      prompt('What’s missing?', 'Which recordings are unassigned?');
+    }
     prompt('Why count mice?');
     by('input').placeholder = study.confirmed ? 'Ask about a measure, comparison or result…' : '1–5 came from mouse M1, control…';
   }

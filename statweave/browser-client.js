@@ -10,7 +10,7 @@
   var memVerifiedModel = '';
   var origFetch = window.fetch.bind(window);
 
-  var worker = new Worker('./pyodide-worker.js?v=107');
+  var worker = new Worker('./pyodide-worker.js?v=108');
   var seq = 1;
   var pending = new Map();
   var engineReady = false;
@@ -242,7 +242,7 @@
     }
     if (method === 'GET' && cleanPath === '/api/r_datasets' && !engineReady) {
       try {
-        var idxResp = await origFetch('./r_datasets_index.json?v=107');
+        var idxResp = await origFetch('./r_datasets_index.json?v=108');
         if (idxResp.ok) return idxResp;
       } catch (e) {}
     }
