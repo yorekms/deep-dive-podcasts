@@ -4771,7 +4771,7 @@
       var oa = explicitOag || OA_TEXT_RE.test(blob) || OA_PAREN_PDB_RE.test(lbl + ' ' + notes);
       var enh = (epNum >= 1997 && epNum <= 2002) || ENH_RE.test(blob);
       var vice = (epNum >= 2212 && epNum <= 2215) || epNum === 2186 || VICE_RE.test(blob);
-      var rfw = !!(ep && (ep.rated_for_worse || ep.series === 'rated-for-worse')) || RFW_RE.test(blob);
+      var rfw = !!(ep && (ep.rated_for_worse || ep.series === 'rated-for-worse' || ep.series === 'human-spec-sheet')) || (epNum >= 4506 && epNum <= 4526) || (epNum >= 4536 && epNum <= 4567) || RFW_RE.test(blob);
       return { sog: !!sog, oa: !!oa, oag: !!(explicitOag || (sog && oa)), enh: !!enh, vice: !!vice, rfw: !!rfw };
     }
 
@@ -4799,7 +4799,7 @@
       }
       if (lenses.rfw && kind !== 'debate' && kind !== 'one-medicine' && kind !== 'clinical-cluster') {
         kind = 'rated-for-worse';
-        raw = 'Rated for Worse' + durSuf;
+        raw = 'The Human Spec Sheet' + durSuf;
       } else if (kind === 'deep-dive') {
         if (/biology,\s*humor\s*(?:&|and)\s*vice/i.test(raw)) {
           kind = 'vice';
@@ -4965,7 +4965,7 @@
         : '';
       var searchParts = [];
       if (ln.rfw) {
-        searchParts.push('rated for worse human hardware endurance survival');
+        searchParts.push('the human spec sheet human spec sheet rated for worse human hardware endurance survival');
       }
       if (ep && ep.pairedTitle) {
         searchParts.push(ep.pairedTitle);
@@ -5110,7 +5110,7 @@
         html += '<button type="button" class="crp-fmt-pill" data-fmt-filter="vice" title="Biology, Humor &amp; Vice: Barstool, casino &amp; street-economy myths unpacked at 1 \u00c5ngstr\u00f6m with PK/PD &amp; biostatistics"><span class="crp-fmt-dot" style="background:#A3E635;"></span>&#127922; Biology, Humor &amp; Vice (' + lensCounts.vice + ')</button>';
       }
       if (lensCounts.rfw > 0) {
-        html += '<button type="button" class="crp-fmt-pill" data-fmt-filter="rated-for-worse" title="Rated for Worse: Primary-source historical endurance, extreme physiology, 2026 clinical counterfactuals &amp; Shulgin warts-and-all audits"><span class="crp-fmt-dot" style="background:#F97316;"></span>&#128737;&#65039; Rated for Worse (' + lensCounts.rfw + ')</button>';
+        html += '<button type="button" class="crp-fmt-pill" data-fmt-filter="rated-for-worse" title="The Human Spec Sheet: Historical Stress Tests of the Human Body (1403\u20132003) \u2014 Primary-source endurance, extreme physiology, 2026 clinical counterfactuals &amp; Shulgin warts-and-all audits"><span class="crp-fmt-dot" style="background:#F97316;"></span>&#128737;&#65039; The Human Spec Sheet (' + lensCounts.rfw + ')</button>';
       }
       if (kindCounts['one-medicine'] > 0) {
         html += '<button type="button" class="crp-fmt-pill" data-fmt-filter="one-medicine" title="One Medicine: 60\u201390m comparative human &amp; veterinary physiology, real cases &amp; lab statistics"><span class="crp-fmt-dot" style="background:#38BDF8;"></span>One Medicine \u2014 Human + Vet Comparative (' + kindCounts['one-medicine'] + ')</button>';
@@ -5266,7 +5266,7 @@
             if ((query || '').trim().toLowerCase() !== qStr) return;
             var matches = allOther.filter(function (item) {
               var pdbStr = Array.isArray(item.ep.pdbs) ? item.ep.pdbs.map(function (p) { return p.id || ''; }).join(' ') : '';
-              var rfwStr = (item.ep.rated_for_worse || /rated\s+for\s+worse/i.test((item.ep.tag || '') + ' ' + (item.ep.notes || ''))) ? ' rated for worse human hardware endurance' : '';
+              var rfwStr = (item.ep.rated_for_worse || /rated\s+for\s+worse|human\s+spec\s+sheet/i.test((item.ep.tag || '') + ' ' + (item.ep.notes || ''))) ? ' the human spec sheet human spec sheet rated for worse human hardware endurance' : '';
               var hay = (item.ep.label + ' ' + (item.ep.tag || '') + ' ' + (item.ep.notes || '') + ' ' + pdbStr + ' ' + item.sec + ' ' + item.hubLabel + rfwStr).toLowerCase();
               return hay.indexOf(qStr) !== -1;
             });
@@ -5676,7 +5676,7 @@
               var urlQ = sp.get('q') || sp.get('s') || sp.get('search') || sp.get('query') || sp.get('keyword') || '';
               var urlLens = (sp.get('lens') || sp.get('fmt') || sp.get('format') || '').trim().toLowerCase();
               if (urlLens === 'enh' || urlLens === 'no-free-lunch') urlLens = 'enhancement';
-              if (urlLens === 'rfw' || urlLens === 'hardware' || urlLens === 'ratedforworse') urlLens = 'rated-for-worse';
+              if (urlLens === 'rfw' || urlLens === 'hardware' || urlLens === 'ratedforworse' || urlLens === 'human-spec-sheet' || urlLens === 'the-human-spec-sheet' || urlLens === 'spec-sheet' || urlLens === 'hss') urlLens = 'rated-for-worse';
               if (urlLens) {
                 var targetPill = hubEl.querySelector('.crp-fmt-pill[data-fmt-filter="' + urlLens.replace(/[^a-z0-9-]/g, '') + '"]');
                 if (targetPill) {

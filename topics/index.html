@@ -246,7 +246,7 @@
     if (sp.get('tab')) state.tab = sp.get('tab');
     if (sp.get('lens')) {
       var lRaw = sp.get('lens').trim().toLowerCase();
-      var lMap = { 'double-jeopardy': 'dj', 'warts-and-all': 'waa', 'warts': 'waa', 'one-angstrom-giants': 'oag', 'shoulders-of-giants': 'sog', 'one-angstrom': 'oa', 'enhancement': 'enh', 'rated-for-worse': 'rfw', 'ratedforworse': 'rfw', 'hardware': 'rfw' };
+      var lMap = { 'double-jeopardy': 'dj', 'warts-and-all': 'waa', 'warts': 'waa', 'one-angstrom-giants': 'oag', 'shoulders-of-giants': 'sog', 'one-angstrom': 'oa', 'enhancement': 'enh', 'rated-for-worse': 'rfw', 'ratedforworse': 'rfw', 'hardware': 'rfw', 'human-spec-sheet': 'rfw', 'the-human-spec-sheet': 'rfw', 'spec-sheet': 'rfw', 'hss': 'rfw' };
       state.lens = lMap[lRaw] || lRaw;
     }
     if (sp.get('hub')) state.hub = sp.get('hub');
@@ -277,7 +277,7 @@
     if (ep.lenses.indexOf('oa') !== -1 && ep.lenses.indexOf('oag') === -1) badges += '<span class="badge badge-oa">&#128300; One Ångström</span>';
     if (ep.lenses.indexOf('om') !== -1) badges += '<span class="badge badge-om">&#129658; One Medicine</span>';
     if (ep.lenses.indexOf('enh') !== -1) badges += '<span class="badge badge-enh">&#9889; No Free Lunch</span>';
-    if (ep.lenses.indexOf('rfw') !== -1) badges += '<span class="badge badge-rfw">&#128737;&#65039; Rated for Worse</span>';
+    if (ep.lenses.indexOf('rfw') !== -1) badges += '<span class="badge badge-rfw">&#128737;&#65039; The Human Spec Sheet</span>';
     var pdbChips = (ep.pdbs || []).slice(0, 4).map(function (p) {
       return '<span style="font-family:monospace;font-size:10px;color:#5EEAD4;background:rgba(20,184,166,0.14);border:1px solid rgba(20,184,166,0.4);padding:1px 6px;border-radius:5px;">PDB ' + esc(p) + '</span>';
     }).join(' ');
@@ -413,7 +413,7 @@
 
     if (state.tab === 'lenses') {
       var lensDefs = [
-        { id: 'rfw', lbl: '🛡️ Rated for Worse (' + (st.rfw || 0) + ')', desc: 'Primary-source historical endurance, extreme physiology, 2026 clinical counterfactuals & Shulgin warts-and-all audits.' },
+        { id: 'rfw', lbl: '🛡️ The Human Spec Sheet (' + (st.rfw || 0) + ')', desc: 'Historical Stress Tests of the Human Body (1403–2003): primary-source endurance, extreme physiology, 2026 clinical counterfactuals & Shulgin warts-and-all audits.' },
         { id: 'oag', lbl: '⚛️ One-Ångström Giants (' + st.oag + ')', desc: 'Flagship synthesis uniting a scientific pioneer’s historical discovery directly with 1-Ångström X-ray/cryo-EM PDB coordinates.' },
         { id: 'dj',  lbl: '🎯 Double Jeopardy (' + (st.dj || 0) + ')', desc: 'High-novelty, need-to-know scientific, historical, and clinical breakthroughs curated for maximum intellectual surprise.' },
         { id: 'waa', lbl: '🩺 Warts & All (' + (st.waa || 0) + ')', desc: 'Unfiltered failures, retractions, safety trade-offs, patient sagas, and candid scientific reckonings.' },
@@ -431,8 +431,11 @@
         (DATA.hubs || []).map(function (h) {
           return '<option value="' + esc(h.slug) + '"' + (state.hub === h.slug ? ' selected' : '') + '>' + esc(h.label) + '</option>';
         }).join('') + '</select>';
+      if (state.lens === 'rfw') {
+        hHtml += '<a class="sub-pill" style="border-color:#FB923C;color:#FDBA74;background:rgba(124,45,18,0.36);" href="../human-spec-sheet/">&#128737;&#65039; Open 3-Volume Trilogy Portal (All 53) &#8599;</a>';
+      }
       if (state.hub && HUB_BY_SLUG[state.hub] && (state.lens === 'rfw' || state.lens === 'oag' || state.lens === 'sog' || state.lens === 'oa' || state.lens === 'dj' || state.lens === 'waa')) {
-        var lensParamMap = { rfw: 'rated-for-worse', oag: 'one-angstrom-giants', sog: 'shoulders-of-giants', oa: 'one-angstrom', dj: 'double-jeopardy', waa: 'warts-and-all' };
+        var lensParamMap = { rfw: 'human-spec-sheet', oag: 'one-angstrom-giants', sog: 'shoulders-of-giants', oa: 'one-angstrom', dj: 'double-jeopardy', waa: 'warts-and-all' };
         var lensParam = lensParamMap[state.lens] || state.lens;
         hHtml += '<a class="sub-pill" style="border-color:#F472B6;color:#F9A8D4;" target="_blank" rel="noopener" href="' + esc(HUB_BY_SLUG[state.hub].url) + '/?lens=' + lensParam + '">Open Filtered Tab on Carrd Hub &#8599;</a>';
       }
@@ -446,7 +449,7 @@
       var eps = (DATA.episodes || []).filter(function (e) {
         var lOk = state.lens === 'all' || e.lenses.indexOf(state.lens) !== -1;
         var hOk = !state.hub || e.hubs.indexOf(state.hub) !== -1;
-        var qOk = matchesQuery(e.title + ' ' + e.sub + ' ' + (e.pdbs || []).join(' ') + ' ' + e.hubs.join(' ') + (e.lenses.indexOf('rfw') !== -1 ? ' rated for worse human hardware endurance' : ''));
+        var qOk = matchesQuery(e.title + ' ' + e.sub + ' ' + (e.pdbs || []).join(' ') + ' ' + e.hubs.join(' ') + (e.lenses.indexOf('rfw') !== -1 ? ' the human spec sheet human spec sheet rated for worse human hardware endurance' : ''));
         return lOk && hOk && qOk;
       });
       root.innerHTML = '<div style="margin-bottom:10px;padding:9px 13px;border-radius:11px;background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.1);font-size:12.5px;color:#CBD5E1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">' +
