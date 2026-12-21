@@ -118,7 +118,7 @@ $('#start').onclick=async()=>{
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(digest!=='a1152080dc73a74b5169c2e4747f9d2e36f73e6f4a52458eef304c646ec9c873')throw Error('This ZIP has changed. Download the original practice kit again.');
   replay=new Worker('replay.js');
-  engine=new Worker('engine.js?v=2');
+  engine=new Worker('engine.js?v=3');
   const [{files}]=await Promise.all([
    call(replay,{bytes},label('#rp'),[bytes]).then(r=>{replay.terminate();label('#rp')('✓ Replayed 39 recordings and 14 annotation files');return r}),
    call(engine,{action:'init'},label('#ep')).then(()=>label('#ep')('Statistics engine loaded'))
