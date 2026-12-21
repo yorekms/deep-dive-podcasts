@@ -10,7 +10,7 @@
   var memVerifiedModel = '';
   var origFetch = window.fetch.bind(window);
 
-  var worker = new Worker('./pyodide-worker.js?v=108');
+  var worker = new Worker('./pyodide-worker.js?v=109');
   var seq = 1;
   var pending = new Map();
   var engineReady = false;

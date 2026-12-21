@@ -143,8 +143,8 @@
   function buildEmbedUrls(clean) {
     if (isWasmWorkbenchUrl(clean)) {
       return {
-        appUrl: clean + '/?embedded=1&v=108',
-        fullUrl: clean + '/?v=108'
+        appUrl: clean + '/?embedded=1&v=109',
+        fullUrl: clean + '/?v=109'
       };
     }
     return {
@@ -246,6 +246,7 @@
             '<span class="sw-step-chip"><strong style="color:#38BDF8;">Step &#9313;:</strong> Explore Candidate Plots, AP&ndash;AHP Phase-Planes &amp; 4PL/Boltzmann Curves</span>' +
             '<span class="sw-step-chip"><strong style="color:#F59E0B;">Step &#9314;:</strong> Add Verified Post-Hoc / RM-ANOVA Stars &#8594; Export SVG/PDF/Session ZIP</span>' +
           '</div>' +
+          '<p style="font-size:14px;line-height:1.5;color:#d6edee;margin:0 0 10px;">Have the <strong>practice ZIP</strong>? Choose <strong>Recording Lab</strong> for Qwen. For exported workbooks, choose <strong>Full-Screen Workbench</strong> and then <strong>ClampFlow folder</strong>.</p>' +
           '<div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">' +
             '<a id="sw-recording-lab" href="' + DEFAULT_WASM_WORKBENCH + '/recording-lab/" target="_blank" rel="noopener noreferrer" class="sw-btn-primary">Open Recording Lab &middot; Qwen + Practice ZIP &#8599;</a>' +
             '<a id="sw-open-full-btn" href="' + initUrls.fullUrl + '" target="_blank" rel="noopener" class="sw-btn-primary">&#128640; Open Full-Screen Workbench &#8599;</a>' +

@@ -38,6 +38,16 @@ async function initEngine() {
       pyodide.FS.mkdirTree('/opt/statweave_pkg');
       pyodide.unpackArchive(bundleBuf, 'zip', { extractDir: '/opt/statweave_pkg' });
 
+      // This workbench uses the newer workbook conversation modules.
+      // Recording Lab shares the unmodified version 108 science bundle.
+      const dialogue = await fetch('./clampflow-dialogue-109.zip');
+      if (!dialogue.ok) throw new Error('Could not load the ClampFlow conversation tools. Refresh StatWeave and try again.');
+      const dialogueBytes = await dialogue.arrayBuffer();
+      const dialogueHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', dialogueBytes)),
+        b => b.toString(16).padStart(2, '0')).join('');
+      if (dialogueHash !== '89e7801c1ca028db5bc14739547b085bf10210a073d94646244ebaa8c2a11ece') throw new Error('Unexpected version of the conversation tools. Refresh StatWeave and try again.');
+      pyodide.unpackArchive(dialogueBytes, 'zip', { extractDir: '/opt/statweave_pkg' });
+
       await pyodide.runPythonAsync(`
 import sys
 if '/opt/statweave_pkg' not in sys.path:
