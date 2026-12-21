@@ -1,0 +1,4260 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>ClampFlow · Pulse review</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f6f7;color:#133246;font:16px/1.5 system-ui,sans-serif;margin:0}
+main{max-width:1170px;padding:0 23px 28px;margin:auto}
+header,.row,.bar,nav{display:flex;gap:11px;align-items:center;flex-wrap:wrap}
+header,.bar{justify-content:space-between}header{padding:20px 0}
+.brand{font-size:22px;font-weight:750;letter-spacing:-.6px}.brand svg{vertical-align:middle;margin-right:10px}
+.brand span{font-weight:450;color:#476573}a,summary{color:#006b61;text-underline-offset:4px;font-weight:670;cursor:pointer}
+header a,footer{font-size:14px}
+.card{background:white;padding:23px 27px;border:1px solid #d5e1e5;border-radius:13px;margin:0 0 14px}
+h1,h2,p{margin:0 0 10px}h1{font:38px/1.17 Georgia,serif;letter-spacing:-.8px}
+h2{font-size:18px}.hero{padding:34px;color:#fff;background:#11394a;border-radius:15px;margin-bottom:16px}
+.hero p{color:#e2f2f3;max-width:780px;margin-bottom:0}
+.kicker{font-size:12px;color:#00695f;letter-spacing:1.5px;text-transform:uppercase;font-weight:750;margin:0 0 8px}.hero .kicker{color:#9ee9d5}
+[hidden]{display:none!important}button,select,input{font:inherit;font-size:14px;color:#173d50;background:white;border:1px solid #aec8cc;border-radius:7px;padding:9px 13px;max-width:100%}
+input{min-width:0}button,select{cursor:pointer;font-weight:630}
+.primary,nav button[aria-pressed=true]{background:#006a62;color:white;border-color:#006a62}
+button:hover,select:hover{box-shadow:0 0 0 2px #68c3b5}
+button:disabled{opacity:.5;cursor:default}
+#file{max-width:min(35vw,330px)}
+.tag{background:#e3f5ec;color:#005e54;padding:5px 11px;border-radius:6px;font-size:14px;font-weight:680}
+.muted,small,footer{color:#496479}small{font-size:14px}
+#status,.note{padding:12px 16px;margin-bottom:14px;background:#fff1dc;border-left:3px solid #c46c25;border-radius:7px;color:#74390a}
+.note{margin:14px 0 0;border-color:#27827b;color:#174d4e;background:#e7f5f3}
+#chart{max-width:920px;margin:2px auto}#chart svg{display:block;width:100%;height:auto}
+#chart.drag svg{cursor:crosshair;touch-action:none}
+.controls{background:#eff5f6;border-radius:9px;padding:14px 16px}
+.controls .row{align-items:flex-end;gap:9px}
+label{display:flex;flex-direction:column;font-size:13px;font-weight:640;gap:4px}
+input[type=number]{width:113px}#reasonBox{flex:1;min-width:155px}
+#metrics{display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px;padding:10px 0 16px;font-variant-numeric:tabular-nums}
+#metrics strong{font-size:21px;display:block}#feedback{margin:8px 0 0;color:#99411c;font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#buttons{margin-top:15px}
+details{margin-top:14px}ol{padding-left:24px}li{margin:5px 0}
+#drop.over{background:#d9f3ed}
+#windowInfo{font-size:14px;margin-top:8px}#history{max-height:220px;overflow:auto}
+@media(max-width:790px){.grid{grid-template-columns:1fr;gap:0}.card,.hero{padding:17px}main{padding:0 10px}h1{font-size:29px}.row{gap:6px}header{padding:13px 0}#file{max-width:90%}}
+</style></head><body><main>
+<header><div class="brand"><svg width="40" height="30" viewBox="0 0 40 30" fill="none" stroke="#006a62" stroke-width="2.7" stroke-linejoin="round"><path d="M1 18H12L15 4L20 28L24 10L27 18H39"/></svg>ClampFlow <span> / Pulse review</span></div>
+<div class="row"><a href="./index.html" target="_blank" rel="noopener">Main pipeline ↗</a><a id="statweave" href="https://yorekms.github.io/deep-dive-podcasts/statweave/?study=clampflow&amp;v=108" target="_blank" rel="noopener">Open StatWeave ↗</a></div></header>
+<div class="hero" id="hero"><div class="kicker">Current clamp &nbsp; / &nbsp; recording review</div><h1>Check the pulse before you count spikes.</h1><p>Inspect the current and voltage traces together. Adjust the interval for one sweep or a recording, then export measurements and a record of your choices.</p></div>
+<section class="card bar" id="drop"><div><h2 id="title">Open one study at a time</h2><small id="subtitle">Choose current-step ABFs or the teaching study’s 14 ABF and 14 .mini files together. Files stay in this tab.</small></div>
+<div class="row"><input id="input" type="file" accept=".abf,.mini" multiple hidden><button id="pick" class="primary">Choose files</button><button id="reset" hidden>Reset study</button></div></section>
+<div id="status" role="status" hidden></div>
+<section id="desk" hidden class="card">
+<div class="bar"><div class="row"><select aria-label="Recording" id="file"></select><select aria-label="Sweep" id="sweep"></select></div>
+<nav><button id="trace">Voltage trace</button><button id="curves">Firing curves</button><button id="rebound">Rebound</button><button id="nested" hidden>Cells by mouse</button><button id="zoom">Zoom to pulse end</button></nav></div>
+<div id="chart"></div><div id="metrics"></div>
+<section class="controls" id="controls">
+<div class="bar"><span id="timing" class="tag"></span><small>Drag across the trace or type times below. Apply to recalculate.</small></div>
+<div class="row" style="margin-top:11px">
+<label>Start (ms)<input type="number" min="0" step="any" id="start"></label>
+<label>End (ms)<input type="number" min="0" step="any" id="end"></label>
+<label>Scope<select id="scope"><option value="one">This sweep</option><option value="all">This recording</option></select></label>
+<label id="reasonBox">Reason for change<input id="reason" placeholder="e.g. Onset artifact" maxlength="160"></label>
+<button id="apply" class="primary">Apply</button><button id="undo">Restore automatic</button>
+</div><div id="windowInfo"></div><p role="alert" id="feedback"></p></section>
+<div id="caption" class="note"></div>
+<div id="buttons" class="bar"><button id="svg">Save SVG</button><button class="primary" id="export">Export study</button></div>
+<details><summary>Processing history</summary><ol id="history"></ol></details>
+</section>
+<div class="grid" id="intro">
+<div class="card"><div class="kicker">01 &nbsp; / &nbsp; Import</div><h2>Check your protocol</h2>For current steps use two-channel files with voltage in mV and current in pA or nA. For the inhibitory teaching study choose Cells by mouse to inspect the annotated rates.</div>
+<div class="card"><div class="kicker">02 &nbsp; / &nbsp; Review</div><h2>Choose the interval</h2>Drag or type the times in ms. Select one sweep or a whole recording. Record a reason for each change. The step detector counts complete excursions reaching 0 mV at least 2 ms apart.</div>
+<div class="card"><div class="kicker">03 &nbsp; / &nbsp; Export</div><h2>Keep the history</h2>Export the study before leaving. Extract the ZIP, keep Processing.json and open the workbooks in StatWeave. Keep manually adjusted recordings separate.</div>
+</div>
+<footer>ClampFlow 2.1 · Files stay in this tab. Export before closing or resetting. Original recordings remain untouched. <span id="credit"></span></footer></main>
+<script>(() => {
+  // src/utils/pulse.ts
+  function abf1Epochs(view, samples, sweeps) {
+    if (view.byteLength < 6144 || view.getInt16(8, true) !== 5 || view.getFloat32(4, true) < 1.6 || view.getInt32(40, true) < 12)
+      return {};
+    const dac = view.getInt16(1440, true);
+    if (dac < 0 || dac > 1 || view.getInt16(2296 + 2 * dac, true) !== 1 || view.getInt16(2300 + 2 * dac, true) !== 1)
+      return {};
+    let start = Math.floor(samples / 64);
+    const choices = [];
+    for (let i = dac * 10;i < (dac + 1) * 10; i++) {
+      const type = view.getInt16(2308 + i * 2, true);
+      if (type === 0)
+        continue;
+      const length = view.getInt32(2508 + i * 4, true), delta = view.getInt32(2588 + i * 4, true);
+      const level = view.getFloat32(2348 + i * 4, true), inc = view.getFloat32(2428 + i * 4, true);
+      if (length < 0 || delta !== 0 || start + length > samples || !Number.isFinite(level + inc))
+        return {};
+      if (type === 1 && length >= 3 && (level !== 0 || inc !== 0))
+        choices.push({ level, inc, window: [start, start + length] });
+      start += length;
+    }
+    const changing = choices.filter((c) => c.inc !== 0);
+    const set = changing.length ? changing : choices;
+    if (set.length !== 1)
+      return {};
+    const c = set[0];
+    const units = new TextDecoder().decode(new Uint8Array(view.buffer, 1346 + 8 * dac, 8)).replaceAll("\x00", "").trim().toLowerCase();
+    const mult = units === "pa" ? 1 : units === "na" ? 1000 : 0;
+    return { epochStepWindow: c.window, epochPa: mult ? Array.from({ length: sweeps }, (_, s) => (c.level + s * c.inc) * mult) : undefined };
+  }
+  function bounds(win, dt, length) {
+    const { start, end } = win;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || end > length * dt + 0.00000001)
+      throw Error("Enter a start and a later end inside the sweep, in milliseconds.");
+    const a = Math.ceil(start / dt - 0.00000001), b = Math.ceil(end / dt - 0.00000001);
+    if (b - a < 3)
+      throw Error("Select at least three samples.");
+    return [a, b];
+  }
+  function avg(x, a, b) {
+    let sum = 0;
+    for (let i = a;i < b; i++)
+      sum += x[i];
+    return sum / (b - a);
+  }
+  function median(x) {
+    if (!x.length)
+      return NaN;
+    const v = x.slice().sort((a, b) => a - b);
+    return (v[Math.floor(v.length / 2)] + v[Math.floor((v.length - 1) / 2)]) / 2;
+  }
+  function monitorWindow(x, dt) {
+    const k = Math.max(5, Math.min(Math.floor(x.length / 30), Math.round(1 / dt)));
+    if (x.length < k * 12)
+      return null;
+    const coarse = [];
+    for (let i = 0;i + k <= x.length; i += k)
+      coarse.push(median(x.slice(i, i + k)));
+    const bins = coarse.map((_, j) => median(coarse.slice(Math.max(0, j - 3), j + 4)));
+    const base = median(bins.slice(0, 3)), noise = median(bins.slice(0, 3).map((v) => Math.abs(v - base)));
+    let largest = 0;
+    const sorted = bins.map((v) => v - base).sort((a, b) => a - b), tail = Math.floor(0.03 * sorted.length);
+    for (const v of [sorted[tail], sorted[sorted.length - 1 - tail]])
+      if (Math.abs(v) > Math.abs(largest))
+        largest = v;
+    if (Math.abs(largest) < Math.max(2, 10 * noise))
+      return null;
+    const high = (v) => (v - base) / largest > 0.5;
+    let runs = [], a = -1;
+    for (let j = 0;j < bins.length; j++) {
+      if (high(bins[j]) && a === -1)
+        a = j;
+      if (!high(bins[j]) && a >= 0) {
+        if (j - a >= 4)
+          runs.push([a, j]);
+        a = -1;
+      }
+    }
+    if (runs.length !== 1 || a >= 0)
+      return null;
+    const [on, off] = runs[0];
+    if (on < 2 || off > bins.length - 2)
+      return null;
+    const edge = (j, rising) => {
+      for (let i = (j - 1) * k;i < (j + 1) * k; i++)
+        if (high(x[i]) === rising && high(x[i + 1]) === rising)
+          return i;
+      return j * k;
+    };
+    return [edge(on, true), edge(off, false)];
+  }
+  function resolveWindows(r, dt, manual, single, useHeader = true) {
+    const h = r.header;
+    if (!Number.isFinite(dt) || dt <= 0 || !["mv", "v"].includes(h.channelUnits[0]?.toLowerCase()))
+      throw Error("A calibrated membrane voltage channel is required.");
+    const ix = h.channelUnits.findIndex((u, i) => i > 0 && /^(pa|na)$/i.test(u));
+    const factor = ix >= 0 && h.channelUnits[ix].toLowerCase() === "na" ? 1000 : 1;
+    const cmds = Array.from({ length: h.nSweeps }, (_, s) => ix < 0 ? null : r.channels[ix][s].map((v) => v * factor));
+    const raw = cmds.map((c) => c && monitorWindow(c, dt)), ok = raw.filter((t) => !!t);
+    const tol = Math.max(2, Math.ceil(1 / dt));
+    const agree = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= tol);
+    const consensus = [0, 1].map((i) => Math.round(median(ok.map((t) => t[i]))));
+    const support = ok.filter((t) => agree(t, consensus)).length;
+    const shared = support >= Math.max(1, Math.ceil(h.nSweeps * 0.5)) && support >= 0.85 * ok.length;
+    const epoch = useHeader ? h.epochStepWindow : undefined;
+    const trusted = epoch && epoch[0] > 0 && epoch[0] < epoch[1] - 2 && epoch[1] <= h.nSamp && !h.variableEpoch;
+    return cmds.map((cmd, s) => {
+      const edit = single?.[s] ?? manual;
+      let pulse, timing;
+      if (trusted && (!shared || agree(epoch, consensus))) {
+        pulse = epoch;
+        timing = h.abfVersion + " epoch";
+      } else if (shared && !epoch && !h.variableEpoch && ok.length === support) {
+        pulse = consensus;
+        timing = "monitor consensus";
+      } else if (edit) {
+        pulse = bounds(edit, dt, h.nSamp);
+        timing = "manual stimulus (unresolved timing)";
+      } else
+        throw Error("Uncertain pulse timing or conflicting epochs. Inspect the current trace and enter a manual window.");
+      const analysis = edit ? bounds(edit, dt, h.nSamp) : pulse;
+      const baseline = cmd && pulse[0] > 0 ? avg(cmd, 0, pulse[0]) : NaN;
+      const plateau = cmd ? avg(cmd, pulse[0], pulse[1]) : NaN;
+      const nominal = useHeader ? h.epochPa?.[s] ?? r.protocolCurrentsPa?.[s] : undefined;
+      const current = nominal ?? Number((plateau - baseline).toFixed(4));
+      if (!Number.isFinite(current))
+        throw Error("No verified current or pre-step baseline. Check the channel units and protocol.");
+      return { pulse, analysis, timing, manual: !!edit, current, baseline, plateau, cmd, currentSource: nominal === undefined ? "monitor change" : "protocol pA" };
+    });
+  }
+  function excursion(v, a, b, threshold, distance) {
+    const out = [];
+    let last = -Infinity;
+    for (let i = a;i < b; i++) {
+      if (v[i] < threshold)
+        continue;
+      let start = i, peak = i;
+      while (++i < b && v[i] >= threshold)
+        if (v[i] > v[peak])
+          peak = i;
+      if (start > a && i < b && start - last >= distance) {
+        out.push(peak);
+        last = start;
+      }
+    }
+    return out;
+  }
+
+  // src/utils/abfEngine.ts
+  var DEFAULT_GLOBAL_SETTINGS = {
+    samplingMultiplier: 0.5,
+    voltageScaling: 1,
+    ccivStartPa: -40,
+    ccivStepPa: 20,
+    useHeaderEpochs: true,
+    pulseStartPa: 100,
+    pulseStepPa: 5,
+    rampStartPa: 0,
+    rampMaxPa: 220,
+    minPeakHeightMv: -20,
+    minPeakProminenceMv: 20,
+    minPeakDistMs: 2
+  };
+  function computeMean(values) {
+    const finite = values.filter((v) => Number.isFinite(v));
+    if (finite.length === 0)
+      return NaN;
+    let s = 0;
+    for (let i = 0;i < finite.length; i++)
+      s += finite[i];
+    return s / finite.length;
+  }
+  function computeMedian(values) {
+    const finite = values.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+    if (finite.length === 0)
+      return NaN;
+    const mid = Math.floor(finite.length / 2);
+    return finite.length % 2 !== 0 ? finite[mid] : 0.5 * (finite[mid - 1] + finite[mid]);
+  }
+  function computeStdDev(values, meanVal) {
+    const finite = values.filter((v) => Number.isFinite(v));
+    if (finite.length <= 1)
+      return 0;
+    const m = meanVal !== undefined && Number.isFinite(meanVal) ? meanVal : computeMean(finite);
+    let sumSq = 0;
+    for (let i = 0;i < finite.length; i++) {
+      const d = finite[i] - m;
+      sumSq += d * d;
+    }
+    return Math.sqrt(sumSq / (finite.length - 1));
+  }
+  function computeLinearRegressionSlope(xs, ys) {
+    const n = Math.min(xs.length, ys.length);
+    const validX = [];
+    const validY = [];
+    for (let i = 0;i < n; i++) {
+      if (Number.isFinite(xs[i]) && Number.isFinite(ys[i])) {
+        validX.push(xs[i]);
+        validY.push(ys[i]);
+      }
+    }
+    if (validX.length < 2)
+      return NaN;
+    const meanX = computeMean(validX);
+    const meanY = computeMean(validY);
+    let num = 0;
+    let den = 0;
+    for (let i = 0;i < validX.length; i++) {
+      const dx = validX[i] - meanX;
+      num += dx * (validY[i] - meanY);
+      den += dx * dx;
+    }
+    return den === 0 ? NaN : num / den;
+  }
+  function ensureMv(x) {
+    let maxAbs = 0;
+    for (let i = 0;i < x.length; i++) {
+      const a = Math.abs(x[i]);
+      if (Number.isFinite(a) && a > maxAbs)
+        maxAbs = a;
+    }
+    if (maxAbs > 0 && maxAbs < 1.5) {
+      return x.map((v) => v * 1000);
+    }
+    return x;
+  }
+  function ensurePaScalar(iRaw) {
+    const a = Math.abs(iRaw);
+    if (a === 0 || !Number.isFinite(a))
+      return iRaw;
+    if (a < 0.000001)
+      return iRaw * 1000000000000;
+    if (a < 1)
+      return iRaw * 1000;
+    return iRaw;
+  }
+  function ensurePaArray(arr) {
+    let maxAbs = 0;
+    for (let i = 0;i < arr.length; i++) {
+      const a = Math.abs(arr[i]);
+      if (Number.isFinite(a) && a > maxAbs)
+        maxAbs = a;
+    }
+    if (maxAbs === 0 || !Number.isFinite(maxAbs))
+      return arr;
+    if (maxAbs < 0.000001)
+      return arr.map((v) => v * 1000000000000);
+    if (maxAbs < 1)
+      return arr.map((v) => v * 1000);
+    return arr;
+  }
+  function smoothMatlab(y, span) {
+    const n = y.length;
+    if (n === 0 || span <= 1)
+      return y.slice();
+    const oddSpan = span % 2 === 0 ? span + 1 : span;
+    const half = Math.floor(oddSpan / 2);
+    const out = new Array(n);
+    for (let i = 0;i < n; i++) {
+      const maxHalf = Math.min(half, i, n - 1 - i);
+      let sum = 0;
+      for (let k = i - maxHalf;k <= i + maxHalf; k++) {
+        sum += y[k];
+      }
+      out[i] = sum / (2 * maxHalf + 1);
+    }
+    return out;
+  }
+  function gradientMatlab(v, dtMs) {
+    const n = v.length;
+    if (n === 0)
+      return [];
+    if (n === 1)
+      return [0];
+    const out = new Array(n);
+    out[0] = (v[1] - v[0]) / dtMs;
+    for (let i = 1;i < n - 1; i++) {
+      out[i] = (v[i + 1] - v[i - 1]) / (2 * dtMs);
+    }
+    out[n - 1] = (v[n - 1] - v[n - 2]) / dtMs;
+    return out;
+  }
+  function findpeaksMatlab(z, minDistSamp, minPromMv, minHeightMv) {
+    const n = z.length;
+    if (n < 3)
+      return { pks: [], locs: [] };
+    const candLocs = [];
+    for (let i = 1;i < n - 1; i++) {
+      const val = z[i];
+      if (val < minHeightMv || !Number.isFinite(val))
+        continue;
+      if (val > z[i - 1] && val >= z[i + 1]) {
+        candLocs.push(i);
+      }
+    }
+    if (candLocs.length === 0)
+      return { pks: [], locs: [] };
+    const promLocs = [];
+    const lookLimit = Math.min(n, 6000);
+    for (let c = 0;c < candLocs.length; c++) {
+      const idx = candLocs[c];
+      const pkVal = z[idx];
+      let leftMin = pkVal;
+      const leftStop = Math.max(0, idx - lookLimit);
+      for (let l = idx - 1;l >= leftStop; l--) {
+        if (z[l] > pkVal)
+          break;
+        if (z[l] < leftMin)
+          leftMin = z[l];
+      }
+      let rightMin = pkVal;
+      const rightStop = Math.min(n - 1, idx + lookLimit);
+      for (let r = idx + 1;r <= rightStop; r++) {
+        if (z[r] > pkVal)
+          break;
+        if (z[r] < rightMin)
+          rightMin = z[r];
+      }
+      const refBase = Math.max(leftMin, rightMin);
+      const prominence = pkVal - refBase;
+      if (prominence >= minPromMv) {
+        promLocs.push(idx);
+      } else {
+        const maxDrop = pkVal - Math.min(leftMin, rightMin);
+        const minDrop = pkVal - Math.max(leftMin, rightMin);
+        if (maxDrop >= minPromMv && minDrop >= Math.min(8, minPromMv * 0.4)) {
+          promLocs.push(idx);
+        }
+      }
+    }
+    if (promLocs.length === 0)
+      return { pks: [], locs: [] };
+    const sortedByHeight = promLocs.slice().sort((a, b) => z[b] - z[a]);
+    const kept = [];
+    for (let i = 0;i < sortedByHeight.length; i++) {
+      const candidate = sortedByHeight[i];
+      let tooClose = false;
+      for (let j = 0;j < kept.length; j++) {
+        if (Math.abs(candidate - kept[j]) < minDistSamp) {
+          tooClose = true;
+          break;
+        }
+      }
+      if (!tooClose) {
+        kept.push(candidate);
+      }
+    }
+    kept.sort((a, b) => a - b);
+    return {
+      locs: kept,
+      pks: kept.map((idx) => z[idx])
+    };
+  }
+  function detectStepFromCommand(cmd, dtMs) {
+    const n = cmd.length;
+    if (n < 6)
+      return { pOn: NaN, pOff: NaN, dIPa: NaN };
+    const initLen = Math.max(4, Math.min(Math.floor(n * 0.05), Math.round(25 / dtMs)));
+    const iBaseInit = computeMedian(cmd.slice(0, initLen));
+    let maxAbsDefl = 0;
+    for (let i = 0;i < n; i++) {
+      const dev = Math.abs(cmd[i] - iBaseInit);
+      if (dev > maxAbsDefl)
+        maxAbsDefl = dev;
+    }
+    const minStepSamp = Math.max(1, Math.round(0.25 / dtMs));
+    if (maxAbsDefl > 0.000001) {
+      const activeThr = 0.08 * maxAbsDefl;
+      const intervals = [];
+      let curStart = -1;
+      let sumAbs = 0;
+      let sumSigned = 0;
+      for (let i = 0;i < n; i++) {
+        const delta = cmd[i] - iBaseInit;
+        if (Math.abs(delta) >= activeThr) {
+          if (curStart === -1) {
+            curStart = i;
+            sumAbs = 0;
+            sumSigned = 0;
+          }
+          sumAbs += Math.abs(delta);
+          sumSigned += delta;
+        } else if (curStart !== -1) {
+          const dur = i - curStart;
+          if (dur >= minStepSamp) {
+            intervals.push({
+              start: curStart,
+              end: i - 1,
+              score: sumAbs,
+              meanDelta: sumSigned / dur
+            });
+          }
+          curStart = -1;
+        }
+      }
+      if (curStart !== -1) {
+        const dur = n - curStart;
+        if (dur >= minStepSamp) {
+          intervals.push({
+            start: curStart,
+            end: n - 1,
+            score: sumAbs,
+            meanDelta: sumSigned / dur
+          });
+        }
+      }
+      if (intervals.length > 0) {
+        intervals.sort((a, b) => b.score - a.score);
+        const best = intervals[0];
+        const pOn = best.start;
+        const pOff = Math.min(n - 1, best.end + 1);
+        const b1 = Math.max(0, pOn - Math.round(20 / dtMs));
+        const b2 = Math.max(0, pOn - Math.max(1, Math.round(2 / dtMs)));
+        const pulseLen = pOff - pOn;
+        let s1;
+        let s2;
+        if (pulseLen < Math.round(60 / dtMs)) {
+          s1 = Math.min(pOff - 1, pOn + Math.floor(0.15 * pulseLen));
+          s2 = Math.max(s1, pOff - Math.ceil(0.15 * pulseLen));
+        } else {
+          s1 = Math.max(pOn + 1, pOff - Math.round(55 / dtMs));
+          s2 = Math.max(s1, pOff - Math.round(5 / dtMs));
+        }
+        const iBase = b2 >= b1 ? computeMedian(cmd.slice(b1, b2 + 1)) : iBaseInit;
+        const iStep = computeMedian(cmd.slice(s1, Math.max(s1 + 1, s2 + 1)));
+        const dIPa = ensurePaScalar(iStep - iBase);
+        return { pOn, pOff, dIPa };
+      }
+    }
+    const dcmd = new Array(n);
+    dcmd[0] = 0;
+    let maxDcmd = 0;
+    for (let i = 1;i < n; i++) {
+      const d = Math.abs(cmd[i] - cmd[i - 1]);
+      dcmd[i] = d;
+      if (d > maxDcmd)
+        maxDcmd = d;
+    }
+    if (maxDcmd <= 0)
+      return { pOn: NaN, pOff: NaN, dIPa: NaN };
+    const thr = 0.25 * maxDcmd;
+    let pOn = -1;
+    let pOff = -1;
+    for (let i = 1;i < n; i++) {
+      if (dcmd[i] >= thr) {
+        if (pOn === -1) {
+          pOn = i;
+        } else if (i >= pOn + minStepSamp) {
+          const edgeOn = cmd[pOn] - cmd[pOn - 1];
+          const edgeNow = cmd[i] - cmd[i - 1];
+          if (edgeOn * edgeNow < 0 || i >= pOn + Math.max(5, Math.round(5 / dtMs))) {
+            pOff = i;
+            break;
+          }
+        }
+      }
+    }
+    if (pOn === -1 || pOff <= pOn) {
+      return { pOn: NaN, pOff: NaN, dIPa: NaN };
+    }
+    const b1 = Math.max(0, pOn - Math.round(20 / dtMs));
+    const b2 = Math.max(0, pOn - Math.max(1, Math.round(2 / dtMs)));
+    const pulseLen = pOff - pOn;
+    let s1;
+    let s2;
+    if (pulseLen < Math.round(60 / dtMs)) {
+      s1 = Math.min(pOff - 1, pOn + Math.floor(0.15 * pulseLen));
+      s2 = Math.max(s1, pOff - Math.ceil(0.15 * pulseLen));
+    } else {
+      s1 = Math.max(pOn + 1, pOff - Math.round(55 / dtMs));
+      s2 = Math.max(s1, pOff - Math.round(5 / dtMs));
+    }
+    const iBase = computeMedian(cmd.slice(b1, Math.max(b1 + 1, b2 + 1)));
+    const iStep = computeMedian(cmd.slice(s1, Math.max(s1 + 1, s2 + 1)));
+    const dIPa = ensurePaScalar(iStep - iBase);
+    return { pOn, pOff, dIPa };
+  }
+  function dvFromWindows(vMv, pOn, pOff, dtMs) {
+    if (!Number.isFinite(pOn) || !Number.isFinite(pOff) || pOff <= pOn) {
+      return { dvMv: NaN, vBase: NaN, vSs: NaN };
+    }
+    const b1 = Math.max(0, pOn - Math.round(30 / dtMs));
+    const b2 = Math.max(0, pOn - Math.max(1, Math.round(2 / dtMs)));
+    const stepLen = pOff - pOn;
+    let s1;
+    let s2;
+    if (stepLen < Math.round(60 / dtMs)) {
+      s1 = Math.min(pOff - 1, pOn + Math.floor(0.2 * stepLen));
+      s2 = Math.max(s1, pOff - Math.ceil(0.1 * stepLen));
+    } else {
+      s1 = Math.max(0, pOff - Math.round(55 / dtMs));
+      s2 = Math.max(0, pOff - Math.round(5 / dtMs));
+    }
+    const vBase = computeMedian(vMv.slice(b1, Math.max(b1 + 1, b2 + 1)));
+    const vSs = computeMedian(vMv.slice(s1, Math.max(s1 + 1, s2 + 1)));
+    return {
+      dvMv: vSs - vBase,
+      vBase,
+      vSs
+    };
+  }
+  function kineticsFromPeak(vMv, dvdtVs, peakIdx, dtMs, nextPeakIdx) {
+    const n = vMv.length;
+    const pre = Math.max(0, peakIdx - Math.round(5 / dtMs));
+    let post = Math.min(n - 1, peakIdx + Math.round(5 / dtMs));
+    if (nextPeakIdx !== undefined && Number.isFinite(nextPeakIdx) && nextPeakIdx > peakIdx) {
+      post = Math.min(post, Math.max(peakIdx + 1, nextPeakIdx - Math.round(1.5 / dtMs)));
+    }
+    let upVs = -Infinity;
+    let upSlopeIdx = peakIdx;
+    for (let i = pre;i <= peakIdx; i++) {
+      if (dvdtVs[i] > upVs) {
+        upVs = dvdtVs[i];
+        upSlopeIdx = i;
+      }
+    }
+    let downVs = Infinity;
+    let downSlopeIdx = peakIdx;
+    const minDownGuard = Math.round(0.25 / dtMs);
+    for (let i = peakIdx;i <= post; i++) {
+      if (dvdtVs[i] < downVs) {
+        downVs = dvdtVs[i];
+        downSlopeIdx = i;
+      }
+      if (i > peakIdx + minDownGuard && downVs < -5 && dvdtVs[i] > 2) {
+        break;
+      }
+    }
+    const b1 = Math.max(0, peakIdx - Math.round(20 / dtMs));
+    const b2 = Math.max(0, peakIdx - Math.round(5 / dtMs));
+    const vBase = computeMedian(vMv.slice(b1, Math.max(b1 + 1, b2 + 1)));
+    const vPeak = vMv[peakIdx];
+    const vHalf = vBase + 0.5 * (vPeak - vBase);
+    let upHalfIdx = -1;
+    for (let i = b1;i <= peakIdx; i++) {
+      if (vMv[i] >= vHalf) {
+        upHalfIdx = i;
+        break;
+      }
+    }
+    let downHalfIdx = -1;
+    const fallSearchEnd = nextPeakIdx !== undefined && Number.isFinite(nextPeakIdx) && nextPeakIdx > peakIdx ? Math.min(n - 1, nextPeakIdx - 1) : n - 1;
+    for (let i = peakIdx;i <= fallSearchEnd; i++) {
+      if (vMv[i] <= vHalf) {
+        downHalfIdx = i;
+        break;
+      }
+    }
+    const apd50Ms = upHalfIdx !== -1 && downHalfIdx !== -1 && downHalfIdx > upHalfIdx ? (downHalfIdx - upHalfIdx) * dtMs : NaN;
+    return {
+      apd50Ms,
+      upVs: Number.isFinite(upVs) ? upVs : NaN,
+      downVs: Number.isFinite(downVs) ? downVs : NaN,
+      upIdx: upSlopeIdx,
+      downIdx: downSlopeIdx
+    };
+  }
+  function apd50SingleSpike(Vm, peakIdx, dtMs) {
+    const n = Vm.length;
+    if (n === 0 || !Number.isFinite(peakIdx) || peakIdx < 0 || peakIdx >= n) {
+      return NaN;
+    }
+    const preSamp = Math.max(1, Math.round(5 / dtMs));
+    const postSamp = Math.max(1, Math.round(20 / dtMs));
+    const i0 = Math.max(0, peakIdx - preSamp);
+    const i1 = Math.min(n - 1, peakIdx + postSamp);
+    let Vpk = -Infinity;
+    let pk = peakIdx;
+    for (let i = i0;i <= i1; i++) {
+      if (Vm[i] > Vpk) {
+        Vpk = Vm[i];
+        pk = i;
+      }
+    }
+    const rmpSamp = Math.max(5, Math.round(2 / dtMs));
+    const r0 = Math.max(0, pk - rmpSamp);
+    const r1 = Math.max(0, pk - 1);
+    if (r1 <= r0)
+      return NaN;
+    const RMP = computeMedian(Vm.slice(r0, r1 + 1));
+    const amp = Vpk - RMP;
+    if (!Number.isFinite(amp) || amp <= 20)
+      return NaN;
+    const Vhalf = RMP + 0.5 * amp;
+    let rise = -1;
+    for (let i = i0;i <= pk; i++) {
+      if (Vm[i] >= Vhalf) {
+        rise = i;
+        break;
+      }
+    }
+    let fall = -1;
+    for (let i = pk;i <= i1; i++) {
+      if (Vm[i] <= Vhalf) {
+        fall = i;
+        break;
+      }
+    }
+    if (rise === -1 || fall === -1)
+      return NaN;
+    const apd50Ms = (fall - rise) * dtMs;
+    return apd50Ms > 15 ? NaN : apd50Ms;
+  }
+  function computeInterpolatedWidthMs(vFilt, pIdx, riseSearchStart, fallSearchEnd, targetV, dtMs) {
+    let i1b = -1;
+    for (let i = pIdx;i >= riseSearchStart; i--) {
+      if (vFilt[i] <= targetV) {
+        i1b = i;
+        break;
+      }
+    }
+    let t1 = NaN;
+    if (i1b !== -1 && i1b < pIdx) {
+      const i1a = i1b + 1;
+      const y0 = vFilt[i1b];
+      const y1 = vFilt[i1a];
+      t1 = y1 !== y0 ? i1b + (targetV - y0) / (y1 - y0) : i1b;
+    }
+    let i2a = -1;
+    for (let i = pIdx;i <= fallSearchEnd; i++) {
+      if (vFilt[i] <= targetV) {
+        i2a = i;
+        break;
+      }
+    }
+    let t2 = NaN;
+    if (i2a !== -1 && i2a > pIdx) {
+      const i2b = i2a - 1;
+      const y0 = vFilt[i2b];
+      const y1 = vFilt[i2a];
+      t2 = y1 !== y0 ? i2b + (targetV - y0) / (y1 - y0) : i2a;
+    }
+    return Number.isFinite(t1) && Number.isFinite(t2) && t2 > t1 ? (t2 - t1) * dtMs : NaN;
+  }
+  function detectApFeaturesSub(sweepData, RMP, fs, firstPeakHintIdx, nextPeakHintIdx) {
+    const empty = {
+      AP_thresh: NaN,
+      AP_peak: NaN,
+      APD20: NaN,
+      APD50: NaN,
+      APD80: NaN,
+      up_v: NaN,
+      down_v: NaN,
+      up_down_ratio: NaN,
+      amp: NaN,
+      amp_from_thresh: NaN,
+      ahp: NaN,
+      overshoot: NaN,
+      ahp_depth: NaN,
+      fahp_from_thresh: NaN,
+      rise_time_ms: NaN,
+      peak_to_trough_ms: NaN,
+      peak_to_rmp_ms: NaN,
+      peak_idx: -1,
+      thr_idx: -1,
+      up_idx: -1,
+      down_idx: -1,
+      ahp_idx: -1
+    };
+    const n = sweepData.length;
+    if (n < 5)
+      return empty;
+    const dtMs = 1000 / fs;
+    const vRaw = sweepData;
+    const vFilt = smoothMatlab(vRaw, 2);
+    let hintIdx = firstPeakHintIdx;
+    let secondPeakIdx = nextPeakHintIdx;
+    if (hintIdx === undefined || hintIdx < 0 || hintIdx >= n) {
+      const autoPeaks = findpeaksMatlab(vFilt, Math.max(1, Math.round(2 / dtMs)), 20, -20);
+      if (autoPeaks.locs.length > 0) {
+        hintIdx = autoPeaks.locs[0];
+        if (secondPeakIdx === undefined && autoPeaks.locs.length > 1) {
+          secondPeakIdx = autoPeaks.locs[1];
+        }
+      }
+    }
+    let pIdx = -1;
+    let apPeak = -Infinity;
+    if (hintIdx !== undefined && hintIdx >= 0 && hintIdx < n) {
+      const wPre = Math.max(0, hintIdx - Math.round(1.5 / dtMs));
+      let wPost = Math.min(n - 1, hintIdx + Math.round(1.5 / dtMs));
+      if (secondPeakIdx !== undefined && Number.isFinite(secondPeakIdx) && secondPeakIdx > hintIdx) {
+        wPost = Math.min(wPost, Math.max(hintIdx, secondPeakIdx - Math.round(1.5 / dtMs)));
+      }
+      for (let i = wPre;i <= wPost; i++) {
+        if (vRaw[i] > apPeak) {
+          apPeak = vRaw[i];
+          pIdx = i;
+        }
+      }
+    } else {
+      for (let i = 0;i < n; i++) {
+        if (vRaw[i] > apPeak) {
+          apPeak = vRaw[i];
+          pIdx = i;
+        }
+      }
+    }
+    if (pIdx < 2 || !Number.isFinite(apPeak))
+      return empty;
+    const amp = apPeak - RMP;
+    const overshoot = apPeak;
+    const vDv = smoothMatlab(vRaw, 2);
+    const dvdtVs = gradientMatlab(vDv, dtMs);
+    const searchEnd = pIdx;
+    const searchStart = Math.max(0, pIdx - Math.round(12 / dtMs));
+    const baseEnd = Math.max(1, searchStart - 1);
+    const baseStart = Math.max(0, baseEnd - Math.round(8 / dtMs));
+    const dvBase = dvdtVs.slice(baseStart, baseEnd + 1);
+    const vBase = vFilt.slice(baseStart, baseEnd + 1);
+    const dvMu = computeMean(dvBase);
+    const dvSd = computeStdDev(dvBase, dvMu);
+    const vSd = computeStdDev(vBase);
+    let dvdtThrVs = Math.max(20, (Number.isFinite(dvMu) ? dvMu : 0) + 6 * (Number.isFinite(dvSd) ? dvSd : 0));
+    dvdtThrVs = Math.min(dvdtThrVs, 120);
+    const vGuardMv = Math.max(6, 6 * (Number.isFinite(vSd) ? vSd : 0));
+    const sustainSamp = Math.max(1, Math.round(0.3 / dtMs));
+    let thrIdx = -1;
+    for (let i = searchStart;i <= searchEnd; i++) {
+      if (dvdtVs[i] >= dvdtThrVs && vFilt[i] >= RMP + vGuardMv) {
+        const jj = Math.min(searchEnd, i + sustainSamp - 1);
+        let sustained = true;
+        for (let k = i;k <= jj; k++) {
+          if (dvdtVs[k] < dvdtThrVs) {
+            sustained = false;
+            break;
+          }
+        }
+        if (sustained) {
+          thrIdx = i;
+          break;
+        }
+      }
+    }
+    let apThresh = NaN;
+    if (thrIdx !== -1) {
+      apThresh = vRaw[thrIdx];
+    } else if (Number.isFinite(amp) && amp > 8) {
+      for (let i = searchStart;i <= searchEnd; i++) {
+        if (vFilt[i] > RMP + 0.1 * amp) {
+          thrIdx = i;
+          apThresh = vRaw[i];
+          break;
+        }
+      }
+    }
+    const upSearchStart = Math.max(0, thrIdx >= 0 ? thrIdx - Math.round(1.5 / dtMs) : pIdx - Math.round(5 / dtMs));
+    let upV = -Infinity;
+    let upIdx = pIdx;
+    for (let i = upSearchStart;i <= pIdx; i++) {
+      if (dvdtVs[i] > upV) {
+        upV = dvdtVs[i];
+        upIdx = i;
+      }
+    }
+    let downSearchEnd = Math.min(n - 1, pIdx + Math.round(5 / dtMs));
+    if (secondPeakIdx !== undefined && Number.isFinite(secondPeakIdx) && secondPeakIdx > pIdx) {
+      downSearchEnd = Math.min(downSearchEnd, Math.max(pIdx + 1, secondPeakIdx - Math.round(1.5 / dtMs)));
+    }
+    let downV = Infinity;
+    let downIdx = pIdx;
+    const minDownGuardSamp = Math.max(1, Math.round(0.25 / dtMs));
+    for (let i = pIdx;i <= downSearchEnd; i++) {
+      if (dvdtVs[i] < downV) {
+        downV = dvdtVs[i];
+        downIdx = i;
+      }
+      if (i > pIdx + minDownGuardSamp && downV < -5 && dvdtVs[i] > 2) {
+        break;
+      }
+    }
+    let ahpEnd = Math.min(n - 1, pIdx + Math.round(30 / dtMs));
+    if (secondPeakIdx !== undefined && Number.isFinite(secondPeakIdx) && secondPeakIdx > pIdx) {
+      ahpEnd = Math.min(ahpEnd, Math.max(pIdx + 1, secondPeakIdx - Math.round(1.5 / dtMs)));
+    }
+    let ahp = Infinity;
+    let ahpIdx = pIdx;
+    const repolRef = Number.isFinite(apThresh) ? apThresh : RMP + 10;
+    for (let i = pIdx;i <= ahpEnd; i++) {
+      if (vRaw[i] < ahp) {
+        ahp = vRaw[i];
+        ahpIdx = i;
+      }
+      if (i > downIdx && ahp < repolRef && vRaw[i] > ahp + 3.5) {
+        break;
+      }
+    }
+    const ahpDepth = RMP - ahp;
+    const peakToTroughMs = (ahpIdx - pIdx) * dtMs;
+    const riseTimeMs = thrIdx >= 0 && pIdx >= thrIdx ? (pIdx - thrIdx) * dtMs : NaN;
+    let peakToRmpMs = NaN;
+    const rmpSearchEnd = secondPeakIdx !== undefined && Number.isFinite(secondPeakIdx) && secondPeakIdx > pIdx ? Math.min(n - 1, secondPeakIdx - 1) : Math.min(n - 1, pIdx + Math.round(100 / dtMs));
+    for (let i = pIdx + 1;i <= rmpSearchEnd; i++) {
+      if (vRaw[i] <= RMP) {
+        const y0 = vRaw[i - 1];
+        const y1 = vRaw[i];
+        const frac = y1 !== y0 ? (RMP - y0) / (y1 - y0) : 0;
+        peakToRmpMs = (i - 1 + Math.max(0, Math.min(1, frac)) - pIdx) * dtMs;
+        break;
+      }
+    }
+    if (!Number.isFinite(peakToRmpMs) && pIdx < n - 1) {
+      const repolTarget = Number.isFinite(ahp) && ahp < apPeak - 5 ? Math.max(ahp + 0.05 * (apPeak - ahp), Number.isFinite(apThresh) ? Math.min(apThresh, ahp + 2) : ahp) : Number.isFinite(apThresh) ? apThresh : RMP;
+      for (let i = pIdx + 1;i <= Math.max(ahpIdx, downSearchEnd); i++) {
+        if (vRaw[i] <= repolTarget) {
+          const y0 = vRaw[i - 1];
+          const y1 = vRaw[i];
+          const frac = y1 !== y0 ? (repolTarget - y0) / (y1 - y0) : 0;
+          peakToRmpMs = (i - 1 + Math.max(0, Math.min(1, frac)) - pIdx) * dtMs;
+          break;
+        }
+      }
+      if (!Number.isFinite(peakToRmpMs) && Number.isFinite(peakToTroughMs) && peakToTroughMs > 0) {
+        peakToRmpMs = peakToTroughMs;
+      }
+    }
+    let apd20 = NaN;
+    let apd50 = NaN;
+    let apd80 = NaN;
+    if (Number.isFinite(amp) && amp > 8 && pIdx > 2) {
+      const baseLevel = Number.isFinite(apThresh) ? apThresh : RMP;
+      const span = apPeak - baseLevel;
+      const fallEnd = Math.max(ahpIdx, downSearchEnd);
+      if (span > 5) {
+        apd20 = computeInterpolatedWidthMs(vFilt, pIdx, searchStart, fallEnd, baseLevel + 0.8 * span, dtMs);
+        apd50 = computeInterpolatedWidthMs(vFilt, pIdx, searchStart, fallEnd, baseLevel + 0.5 * span, dtMs);
+        apd80 = computeInterpolatedWidthMs(vFilt, pIdx, searchStart, fallEnd, baseLevel + 0.2 * span, dtMs);
+      }
+    }
+    const upDownRatio = Number.isFinite(upV) && Number.isFinite(downV) && downV < 0 ? Math.abs(upV / downV) : NaN;
+    const ampFromThresh = Number.isFinite(apThresh) ? apPeak - apThresh : NaN;
+    const fahpFromThresh = Number.isFinite(apThresh) && Number.isFinite(ahp) ? apThresh - ahp : NaN;
+    return {
+      AP_thresh: apThresh,
+      AP_peak: apPeak,
+      APD20: apd20,
+      APD50: apd50,
+      APD80: apd80,
+      up_v: upV,
+      down_v: downV,
+      up_down_ratio: upDownRatio,
+      amp,
+      amp_from_thresh: ampFromThresh,
+      ahp,
+      overshoot,
+      ahp_depth: ahpDepth,
+      fahp_from_thresh: fahpFromThresh,
+      rise_time_ms: riseTimeMs,
+      peak_to_trough_ms: peakToTroughMs,
+      peak_to_rmp_ms: peakToRmpMs,
+      peak_idx: pIdx,
+      thr_idx: thrIdx,
+      up_idx: upIdx,
+      down_idx: downIdx,
+      ahp_idx: ahpIdx
+    };
+  }
+  function calculateTauMatlab(z, pStart, pEnd, dtMs) {
+    const n = z.length;
+    if (!Number.isFinite(pStart) || !Number.isFinite(pEnd) || pEnd <= pStart || pStart < 2 || pEnd >= n) {
+      return NaN;
+    }
+    const b1 = Math.max(0, pStart - Math.round(30 / dtMs));
+    const b2 = Math.max(0, pStart - Math.round(5 / dtMs));
+    if (b2 <= b1)
+      return NaN;
+    const vBase = computeMedian(z.slice(b1, b2 + 1));
+    const e1 = pStart + Math.round(40 / dtMs);
+    const e2 = pStart + Math.round(60 / dtMs);
+    let vInf = NaN;
+    if (e1 < pEnd - 5 && e2 < pEnd - 5) {
+      vInf = computeMedian(z.slice(e1, e2 + 1));
+    } else {
+      const s1 = Math.max(pStart + 5, pEnd - Math.round(25 / dtMs));
+      const s2 = Math.max(s1 + 1, pEnd - Math.round(5 / dtMs));
+      if (s2 <= s1 || s2 >= n)
+        return NaN;
+      vInf = computeMedian(z.slice(s1, s2 + 1));
+    }
+    const dv = vInf - vBase;
+    if (!Number.isFinite(dv) || dv >= 0 || Math.abs(dv) < 1) {
+      return NaN;
+    }
+    const vTarget = vBase + (1 - Math.exp(-1)) * dv;
+    const s0 = pStart + Math.max(1, Math.round(2 / dtMs));
+    const sN = Math.min(pEnd - 1, pStart + Math.round(80 / dtMs));
+    if (sN <= s0 + 3)
+      return NaN;
+    for (let i = s0 + 1;i <= sN; i++) {
+      if (z[i] <= vTarget) {
+        const v0 = z[i - 1];
+        const v1 = z[i];
+        const t0 = (i - 1 - pStart) * dtMs;
+        const t1 = (i - pStart) * dtMs;
+        const frac = v1 !== v0 ? (vTarget - v0) / (v1 - v0) : 0;
+        return t0 + frac * (t1 - t0);
+      }
+    }
+    const fitEnd = Math.min(pEnd - Math.round(10 / dtMs), pStart + Math.round(50 / dtMs));
+    if (fitEnd <= s0 + 6)
+      return NaN;
+    const y0 = vBase - vInf;
+    if (!Number.isFinite(y0) || y0 <= 0)
+      return NaN;
+    const ts = [];
+    const logYs = [];
+    for (let i = s0;i <= fitEnd; i++) {
+      const yn = (z[i] - vInf) / y0;
+      if (yn > 0.15 && yn < 0.92) {
+        ts.push((i - pStart) * dtMs);
+        logYs.push(Math.log(yn));
+      }
+    }
+    if (ts.length < 6)
+      return NaN;
+    const slope = computeLinearRegressionSlope(ts, logYs);
+    if (!Number.isFinite(slope) || slope >= 0)
+      return NaN;
+    return -1 / slope;
+  }
+  function decimatePreservePeaks(y, dtMs, mandatoryIndices = [], maxBuckets = 900, decimals = 2) {
+    const n = y.length;
+    if (n === 0)
+      return [];
+    if (n <= maxBuckets * 2) {
+      return y.map((val, idx) => [Number((idx * dtMs).toFixed(3)), Number(val.toFixed(decimals))]);
+    }
+    const mandatorySet = new Set(mandatoryIndices);
+    const bucketSize = Math.ceil(n / maxBuckets);
+    const chosenIndices = new Set([0, n - 1]);
+    for (let b = 0;b < n; b += bucketSize) {
+      const end = Math.min(n, b + bucketSize);
+      let minIdx = b;
+      let maxIdx = b;
+      for (let i = b;i < end; i++) {
+        const v = y[i];
+        if (v < y[minIdx])
+          minIdx = i;
+        if (v > y[maxIdx])
+          maxIdx = i;
+        if (mandatorySet.has(i))
+          chosenIndices.add(i);
+      }
+      chosenIndices.add(minIdx);
+      chosenIndices.add(maxIdx);
+    }
+    const sorted = Array.from(chosenIndices).sort((a, b) => a - b);
+    return sorted.map((idx) => [
+      Number((idx * dtMs).toFixed(3)),
+      Number(y[idx].toFixed(decimals))
+    ]);
+  }
+  function parseAbfBinary(buffer, fileName, overrides) {
+    const view = new DataView(buffer);
+    const uint8 = new Uint8Array(buffer);
+    const sig = buffer.byteLength >= 4 ? String.fromCharCode(uint8[0], uint8[1], uint8[2], uint8[3]) : "";
+    if (sig === "ABF2" && buffer.byteLength >= 512 && view.getUint32(40, true) === 1464616515) {
+      const sweepCount = Math.max(1, view.getUint32(12, true));
+      const rawSiUs = view.getFloat32(44, true) || 100;
+      const numSamples = view.getUint32(48, true);
+      const metaLength = view.getUint32(52, true);
+      const dataOffset = view.getUint32(56, true);
+      const decoder = new TextDecoder;
+      const metaBytes = uint8.slice(516, 516 + metaLength);
+      const parsedMeta = JSON.parse(decoder.decode(metaBytes));
+      const nCh = parsedMeta.header?.nCh || 2;
+      const channels = Array.from({ length: nCh }, () => Array.from({ length: sweepCount }, () => new Array(numSamples)));
+      let ptr = dataOffset;
+      for (let s = 0;s < sweepCount; s++) {
+        for (let c = 0;c < nCh; c++) {
+          const arr = channels[c][s];
+          for (let i = 0;i < numSamples; i++) {
+            arr[i] = ptr + 4 <= buffer.byteLength ? view.getFloat32(ptr, true) : 0;
+            ptr += 4;
+          }
+        }
+      }
+      return {
+        metadata: {
+          ...parsedMeta.metadata,
+          fileName,
+          ...overrides
+        },
+        header: parsedMeta.header || {
+          abfVersion: "ABF2",
+          operationMode: sweepCount > 1 ? 5 : 3,
+          rawSiUs,
+          nSamp: numSamples,
+          nCh,
+          nSweeps: sweepCount,
+          channelNames: ["IN 0", "Cmd 0"],
+          channelUnits: ["mV", "pA"],
+          fEpochInitLevel: [0, parsedMeta.protocolCurrentsPa?.[0] ?? -40],
+          fEpochLevelInc: [
+            0,
+            parsedMeta.protocolCurrentsPa && parsedMeta.protocolCurrentsPa.length > 1 ? parsedMeta.protocolCurrentsPa[1] - parsedMeta.protocolCurrentsPa[0] : 20
+          ]
+        },
+        channels,
+        protocolCurrentsPa: parsedMeta.protocolCurrentsPa,
+        recommendedMode: parsedMeta.recommendedMode || (sweepCount > 1 ? "CCIV Standard" : "Current Clamp Ramp")
+      };
+    }
+    if (sig === "ABF2" && buffer.byteLength >= 512) {
+      const BLOCKSIZE = 512;
+      const uActualEpisodes = view.getUint32(12, true);
+      const dataFormat = view.getUint16(30, true);
+      const readSection = (sectionIndex) => {
+        const offset = 76 + sectionIndex * 16;
+        if (offset + 16 > buffer.byteLength) {
+          return { uBlockIndex: 0, uBytes: 0, llNumEntries: 0 };
+        }
+        return {
+          uBlockIndex: view.getUint32(offset, true),
+          uBytes: view.getUint32(offset + 4, true),
+          llNumEntries: view.getInt32(offset + 8, true)
+        };
+      };
+      const protocolSec = readSection(0);
+      const adcSec = readSection(1);
+      const dacSec = readSection(2);
+      const epochPerDacSec = readSection(5);
+      const stringsSec = readSection(9);
+      const dataSec = readSection(10);
+      const indexedStrings = [];
+      if (stringsSec.uBlockIndex > 0 && stringsSec.uBytes > 0) {
+        const sStart = stringsSec.uBlockIndex * BLOCKSIZE;
+        const sEnd = Math.min(buffer.byteLength, sStart + stringsSec.uBytes);
+        if (sEnd > sStart) {
+          let tableStart = sStart;
+          for (let i = sStart;i < sEnd - 4; i++) {
+            const c0 = uint8[i] | 32;
+            const c1 = uint8[i + 1] | 32;
+            const c2 = uint8[i + 2] | 32;
+            const c3 = uint8[i + 3] | 32;
+            if (c0 === 99 && c1 === 108 && c2 === 97 && c3 === 109 || c0 === 97 && c1 === 120 && c2 === 111 && c3 === 115) {
+              let k = i;
+              while (k > sStart && uint8[k - 1] !== 0)
+                k--;
+              tableStart = k;
+              break;
+            }
+          }
+          let cur = "";
+          for (let i = tableStart;i < sEnd; i++) {
+            const b = uint8[i];
+            if (b === 0) {
+              if (cur.length > 0 || indexedStrings.length > 0) {
+                indexedStrings.push(cur.trim());
+              }
+              cur = "";
+            } else if (b >= 32 && b <= 126) {
+              cur += String.fromCharCode(b);
+            } else if (b === 181 || b === 230) {
+              cur += "u";
+            }
+          }
+        }
+      }
+      const resolveAbfString = (idx1Based, fallback) => {
+        if (idx1Based > 0 && idx1Based <= indexedStrings.length) {
+          const s = indexedStrings[idx1Based - 1];
+          if (s && s.length > 0)
+            return s;
+        }
+        if (idx1Based >= 0 && idx1Based < indexedStrings.length) {
+          const s = indexedStrings[idx1Based];
+          if (s && s.length > 0)
+            return s;
+        }
+        return fallback;
+      };
+      let nOperationMode = 5;
+      let fADCSequenceInterval = 50;
+      let lNumSamplesPerEpisode = 0;
+      let fADCRange = 10;
+      let lADCResolution = 32768;
+      if (protocolSec.uBlockIndex > 0) {
+        const pPos = protocolSec.uBlockIndex * BLOCKSIZE;
+        if (pPos + 126 <= buffer.byteLength) {
+          nOperationMode = view.getInt16(pPos + 0, true);
+          const rawInterval = view.getFloat32(pPos + 2, true);
+          if (Number.isFinite(rawInterval) && rawInterval > 0) {
+            fADCSequenceInterval = rawInterval;
+          }
+          lNumSamplesPerEpisode = view.getInt32(pPos + 22, true);
+          const adcRange110 = view.getFloat32(pPos + 110, true);
+          if (Number.isFinite(adcRange110) && adcRange110 > 0 && adcRange110 < 1e5) {
+            fADCRange = adcRange110;
+          } else if (pPos + 248 <= buffer.byteLength) {
+            const adcRangeLegacy = view.getFloat32(pPos + 244, true);
+            if (Number.isFinite(adcRangeLegacy) && adcRangeLegacy > 0 && adcRangeLegacy < 1e5) {
+              fADCRange = adcRangeLegacy;
+            }
+          }
+          const adcRes118 = view.getInt32(pPos + 118, true);
+          if (adcRes118 > 0 && adcRes118 < 1e8) {
+            lADCResolution = adcRes118;
+          } else if (pPos + 256 <= buffer.byteLength) {
+            const adcResLegacy = view.getInt32(pPos + 252, true);
+            if (adcResLegacy > 0 && adcResLegacy < 1e8) {
+              lADCResolution = adcResLegacy;
+            }
+          }
+        }
+      }
+      const rawNCh = Math.max(1, Math.min(16, adcSec.llNumEntries || 1));
+      const channelScales = new Array(rawNCh).fill(1);
+      const channelOffsets = new Array(rawNCh).fill(0);
+      const channelNames = [];
+      const channelUnits = [];
+      if (adcSec.uBlockIndex > 0 && adcSec.uBytes > 0) {
+        const aPos = adcSec.uBlockIndex * BLOCKSIZE;
+        for (let c = 0;c < rawNCh; c++) {
+          const cPos = aPos + c * adcSec.uBytes;
+          if (cPos + 56 <= buffer.byteLength) {
+            const adcNum = view.getInt16(cPos + 0, true);
+            const nTelegraphEnable = view.getInt16(cPos + 2, true);
+            const fTelegraphAdditGain = view.getFloat32(cPos + 6, true);
+            const fADCProgrammableGain = view.getFloat32(cPos + 28, true);
+            const fInstrumentScaleFactor = view.getFloat32(cPos + 40, true);
+            const fInstrumentOffset = view.getFloat32(cPos + 44, true);
+            const fSignalGain = view.getFloat32(cPos + 48, true);
+            const fSignalOffset = view.getFloat32(cPos + 52, true);
+            const nameIdx = cPos + 82 <= buffer.byteLength ? view.getInt32(cPos + 74, true) : 0;
+            const unitIdx = cPos + 82 <= buffer.byteLength ? view.getInt32(cPos + 78, true) : 0;
+            const addGain = nTelegraphEnable !== 0 && Number.isFinite(fTelegraphAdditGain) && fTelegraphAdditGain !== 0 ? fTelegraphAdditGain : 1;
+            const progGain = Number.isFinite(fADCProgrammableGain) && fADCProgrammableGain !== 0 ? fADCProgrammableGain : 1;
+            const instScale = Number.isFinite(fInstrumentScaleFactor) && fInstrumentScaleFactor !== 0 ? fInstrumentScaleFactor : 1;
+            const sigGain = Number.isFinite(fSignalGain) && fSignalGain !== 0 ? fSignalGain : 1;
+            const denom = lADCResolution * instScale * sigGain * progGain * addGain;
+            channelScales[c] = denom !== 0 ? fADCRange / denom : 10 / 32768;
+            channelOffsets[c] = (Number.isFinite(fInstrumentOffset) ? fInstrumentOffset : 0) - (Number.isFinite(fSignalOffset) ? fSignalOffset : 0);
+            channelNames.push(resolveAbfString(nameIdx, `IN ${adcNum}`));
+            channelUnits.push(resolveAbfString(unitIdx, c === 0 ? "mV" : "pA"));
+          } else {
+            channelNames.push(`Ch ${c + 1}`);
+            channelUnits.push(c === 0 ? "mV" : "pA");
+          }
+        }
+      } else {
+        for (let c = 0;c < rawNCh; c++) {
+          channelNames.push(`Ch ${c + 1}`);
+          channelUnits.push(c === 0 ? "mV" : "pA");
+        }
+      }
+      const dacHoldingByNum = new Map;
+      if (dacSec.uBlockIndex > 0 && dacSec.uBytes >= 22) {
+        const dPos = dacSec.uBlockIndex * BLOCKSIZE;
+        for (let d = 0;d < dacSec.llNumEntries; d++) {
+          const dp = dPos + d * dacSec.uBytes;
+          if (dp + 22 <= buffer.byteLength) {
+            const dacNum = view.getInt16(dp + 0, true);
+            const holding = view.getFloat32(dp + 18, true);
+            if (Number.isFinite(holding)) {
+              dacHoldingByNum.set(dacNum, holding);
+            }
+          }
+        }
+      }
+      const allEpochs = [];
+      if (epochPerDacSec.uBlockIndex > 0 && epochPerDacSec.uBytes >= 22) {
+        const ePos = epochPerDacSec.uBlockIndex * BLOCKSIZE;
+        for (let e = 0;e < epochPerDacSec.llNumEntries; e++) {
+          const ep = ePos + e * epochPerDacSec.uBytes;
+          if (ep + 22 <= buffer.byteLength) {
+            allEpochs.push({
+              epochNum: view.getInt16(ep + 0, true),
+              dacNum: view.getInt16(ep + 2, true),
+              epochType: view.getInt16(ep + 4, true),
+              initLevel: view.getFloat32(ep + 6, true),
+              levelInc: view.getFloat32(ep + 10, true),
+              initDuration: view.getInt32(ep + 14, true),
+              durationInc: view.getInt32(ep + 18, true)
+            });
+          }
+        }
+      }
+      let activeDacEpochs = [];
+      if (allEpochs.length > 0) {
+        const byDac = new Map;
+        for (const ep of allEpochs) {
+          const list = byDac.get(ep.dacNum) || [];
+          list.push(ep);
+          byDac.set(ep.dacNum, list);
+        }
+        let bestScore = -1;
+        for (const [, list] of byDac.entries()) {
+          list.sort((a, b) => a.epochNum - b.epochNum);
+          const score = list.reduce((acc, ep) => acc + (ep.levelInc !== 0 ? 1000 : 0) + (ep.initLevel !== 0 ? 100 : 0) + (ep.initDuration > 0 ? 10 : 0), 0);
+          if (score > bestScore) {
+            bestScore = score;
+            activeDacEpochs = list;
+          }
+        }
+      }
+      const dataByteOffset = dataSec.uBlockIndex * BLOCKSIZE;
+      const bytesPerSample = dataFormat === 1 ? 4 : 2;
+      const availableDataBytes = Math.max(0, buffer.byteLength - dataByteOffset);
+      if (dataSec.llNumEntries <= 0 || dataByteOffset < 512 || dataSec.llNumEntries > Math.floor(availableDataBytes / bytesPerSample)) {
+        throw Error("Truncated ABF2 recording. Verify the original file.");
+      }
+      const totalPointsInFile = dataSec.llNumEntries;
+      let nSweeps = 1;
+      let nSamp = Math.floor(totalPointsInFile / rawNCh);
+      if (nOperationMode !== 3 && uActualEpisodes > 1) {
+        nSweeps = uActualEpisodes;
+        nSamp = Math.floor(totalPointsInFile / (rawNCh * nSweeps));
+      } else if (nOperationMode !== 3 && uActualEpisodes === 0 && lNumSamplesPerEpisode > 0 && totalPointsInFile >= lNumSamplesPerEpisode * 2) {
+        nSweeps = Math.floor(totalPointsInFile / lNumSamplesPerEpisode);
+        nSamp = Math.floor(lNumSamplesPerEpisode / rawNCh);
+      }
+      if (nSamp > 0 && dataByteOffset < buffer.byteLength) {
+        const channels = Array.from({ length: rawNCh }, () => Array.from({ length: nSweeps }, () => new Array(nSamp)));
+        let ptr = dataByteOffset;
+        for (let s = 0;s < nSweeps; s++) {
+          for (let i = 0;i < nSamp; i++) {
+            for (let c = 0;c < rawNCh; c++) {
+              let val = 0;
+              if (ptr + bytesPerSample <= buffer.byteLength) {
+                if (dataFormat === 1) {
+                  val = view.getFloat32(ptr, true);
+                } else {
+                  const rawInt = view.getInt16(ptr, true);
+                  val = rawInt * channelScales[c] + channelOffsets[c];
+                }
+              }
+              channels[c][s][i] = val;
+              ptr += bytesPerSample;
+            }
+          }
+        }
+        if (rawNCh >= 2) {
+          const u0 = (channelUnits[0] || "").toLowerCase();
+          const u1 = (channelUnits[1] || "").toLowerCase();
+          const ch0IsCurrent = u0.includes("pa") || u0.includes("na");
+          const ch1IsVoltage = u1.includes("mv") || u1 === "v";
+          if (ch0IsCurrent && ch1IsVoltage) {
+            const tmpCh = channels[0];
+            channels[0] = channels[1];
+            channels[1] = tmpCh;
+            const tmpName = channelNames[0];
+            channelNames[0] = channelNames[1];
+            channelNames[1] = tmpName;
+            const tmpUnit = channelUnits[0];
+            channelUnits[0] = channelUnits[1];
+            channelUnits[1] = tmpUnit;
+          }
+        }
+        const u0AfterSwap = (channelUnits[0] || "").toLowerCase();
+        const isCh0CurrentUnit = u0AfterSwap.includes("pa") || u0AfterSwap.includes("na");
+        if (!isCh0CurrentUnit) {
+          for (let s = 0;s < nSweeps; s++) {
+            if (channelUnits[0]?.toLowerCase() === "v")
+              channels[0][s] = channels[0][s].map((v) => v * 1000);
+          }
+        }
+        const fEpochInitLevel = activeDacEpochs.map((ep) => ep.initLevel);
+        const fEpochLevelInc = activeDacEpochs.map((ep) => ep.levelInc);
+        let epochStepWindow;
+        let hasRampEpoch = false;
+        let protocolCurrentsPa;
+        if (activeDacEpochs.length > 0) {
+          const firstHolding = Math.floor(8 * nSamp / 512);
+          let primaryEpochIdx = activeDacEpochs.findIndex((ep) => ep.levelInc !== 0 && ep.initDuration > 0);
+          if (primaryEpochIdx === -1) {
+            primaryEpochIdx = activeDacEpochs.findIndex((ep) => ep.epochType === 2 && ep.initDuration > 0);
+          }
+          if (primaryEpochIdx === -1) {
+            let bestAmp = -1;
+            for (let idx = 0;idx < activeDacEpochs.length; idx++) {
+              const ep = activeDacEpochs[idx];
+              if (ep.initDuration > 0 && Math.abs(ep.initLevel) > bestAmp) {
+                bestAmp = Math.abs(ep.initLevel);
+                primaryEpochIdx = idx;
+              }
+            }
+          }
+          if (primaryEpochIdx === -1)
+            primaryEpochIdx = 0;
+          const primaryEp = activeDacEpochs[primaryEpochIdx];
+          if (primaryEp.epochType === 2)
+            hasRampEpoch = true;
+          if (fEpochInitLevel.length === 1) {
+            fEpochInitLevel.unshift(0);
+            fEpochLevelInc.unshift(0);
+          } else if (primaryEpochIdx !== 1) {
+            fEpochInitLevel[1] = primaryEp.initLevel;
+            fEpochLevelInc[1] = primaryEp.levelInc;
+          }
+          if (primaryEp.initLevel !== 0 || primaryEp.levelInc !== 0) {
+            protocolCurrentsPa = Array.from({ length: nSweeps }, (_, s) => {
+              const rawLvl = primaryEp.initLevel + s * primaryEp.levelInc;
+              return isCh0CurrentUnit ? rawLvl : ensurePaScalar(rawLvl);
+            });
+          }
+          let cursor = firstHolding;
+          for (let idx = 0;idx < activeDacEpochs.length; idx++) {
+            const ep = activeDacEpochs[idx];
+            const dur = Math.max(0, ep.initDuration);
+            if (idx === primaryEpochIdx && dur > 0) {
+              const eStart = Math.max(0, Math.min(nSamp - 2, cursor));
+              const eEnd = Math.max(eStart + 1, Math.min(nSamp - 1, cursor + dur));
+              epochStepWindow = [eStart, eEnd];
+              break;
+            }
+            cursor += dur;
+          }
+          if (channels.length === 1) {
+            const rawHold = dacHoldingByNum.get(primaryEp.dacNum) ?? 0;
+            const holdingLevel = isCh0CurrentUnit ? rawHold : ensurePaScalar(rawHold);
+            const dacWaveforms = Array.from({ length: nSweeps }, (_, s) => {
+              const arr = new Array(nSamp).fill(holdingLevel);
+              let pos = firstHolding;
+              let prevLevel = holdingLevel;
+              for (const ep of activeDacEpochs) {
+                const dur = Math.max(0, ep.initDuration + s * ep.durationInc);
+                const rawTarget = ep.initLevel + s * ep.levelInc;
+                const targetLevel = isCh0CurrentUnit ? rawTarget : ensurePaScalar(rawTarget);
+                const endPos = Math.min(nSamp, pos + dur);
+                if (ep.epochType === 2 && dur > 1) {
+                  for (let k = pos;k < endPos; k++) {
+                    const frac = (k - pos) / (dur - 1);
+                    arr[k] = prevLevel + frac * (targetLevel - prevLevel);
+                  }
+                } else {
+                  for (let k = pos;k < endPos; k++) {
+                    arr[k] = targetLevel;
+                  }
+                }
+                prevLevel = targetLevel;
+                pos = endPos;
+              }
+              return arr;
+            });
+            channels.push(dacWaveforms);
+            channelNames.push(`DAC ${primaryEp.dacNum} (Epoch Cmd)`);
+            channelUnits.push(isCh0CurrentUnit ? "mV" : "pA");
+          }
+        }
+        const finalNCh = channels.length;
+        const rawSiUs = fADCSequenceInterval * 2;
+        const lowerName = fileName.toLowerCase();
+        const recommendedMode = lowerName.includes("ramp") || hasRampEpoch ? "Current Clamp Ramp" : lowerName.includes("gap") ? "Current Clamp Gapfree" : lowerName.includes("pulse") ? "Current Pulse" : nOperationMode === 3 ? "Current Clamp Gapfree" : nSweeps === 1 ? "Current Clamp Ramp" : "CCIV Standard";
+        return {
+          metadata: {
+            recordId: `ABF-${Date.now().toString().slice(-5)}`,
+            fileName,
+            abfVersion: "ABF2",
+            recordedDateIso: new Date().toISOString().slice(0, 16).replace("T", " "),
+            studentId: overrides?.studentId ?? "",
+            studentName: overrides?.studentName ?? "",
+            rigId: overrides?.rigId ?? "Rig-A: MultiClamp 700B",
+            rawVoltageChannel: `${channelNames[0] || "IN 0"} (${channelUnits[0] || "mV"})`,
+            rawCommandChannel: `${channelNames[1] || "Cmd 0"} (${channelUnits[1] || "pA"})`,
+            cellType: overrides?.cellType ?? "Recorded Neuron",
+            brainRegion: overrides?.brainRegion ?? "Slice Recording",
+            internalSolution: "K-Gluconate",
+            protocolName: recommendedMode,
+            sampleRateHz: Math.round(1e6 / fADCSequenceInterval),
+            sweepDurationMs: Number((nSamp * fADCSequenceInterval / 1000).toFixed(1)),
+            notes: overrides?.notes ?? `Loaded ABF2 (${nSweeps} sweeps, ${rawNCh} ADC ch, ${nSamp} pts/sweep)`
+          },
+          header: {
+            abfVersion: "ABF2",
+            operationMode: nOperationMode,
+            rawSiUs,
+            nSamp,
+            nCh: finalNCh,
+            nSweeps,
+            channelNames,
+            channelUnits,
+            fEpochInitLevel,
+            fEpochLevelInc,
+            epochStepWindow,
+            variableEpoch: activeDacEpochs.some((ep) => ep.durationInc !== 0)
+          },
+          channels,
+          protocolCurrentsPa,
+          recommendedMode
+        };
+      }
+    }
+    if (sig === "ABF " && buffer.byteLength >= 2048) {
+      const BLOCKSIZE = 512;
+      const nOperationMode = view.getInt16(8, true);
+      const lActualAcqLength = view.getInt32(10, true);
+      const nNumPointsIgnored = view.getInt16(14, true);
+      const lActualEpisodes = view.getInt32(16, true);
+      const lDataSectionPtr = view.getInt32(40, true);
+      const nDataFormat = view.getInt16(100, true);
+      const nADCNumChannels = Math.max(1, Math.min(16, view.getInt16(120, true) || 1));
+      const fADCSampleInterval = view.getFloat32(122, true) || 50;
+      const fADCRange = view.getFloat32(244, true) || 10;
+      const lADCResolution = view.getInt32(252, true) || 32768;
+      const channelScales = new Array(nADCNumChannels).fill(1);
+      const channelOffsets = new Array(nADCNumChannels).fill(0);
+      const channelNames = [];
+      const channelUnits = [];
+      const readFixedAscii = (offset, len) => {
+        let s = "";
+        for (let i = 0;i < len && offset + i < buffer.byteLength; i++) {
+          const b = uint8[offset + i];
+          if (b === 0)
+            break;
+          if (b >= 32 && b <= 126)
+            s += String.fromCharCode(b);
+        }
+        return s.trim();
+      };
+      for (let c = 0;c < nADCNumChannels; c++) {
+        const sampSeq = view.getInt16(410 + c * 2, true);
+        const chSlot = sampSeq >= 0 && sampSeq < 16 ? sampSeq : c;
+        const fADCProgrammableGain = view.getFloat32(730 + chSlot * 4, true) || 1;
+        const fInstrumentScaleFactor = view.getFloat32(922 + chSlot * 4, true) || 1;
+        const fInstrumentOffset = view.getFloat32(986 + chSlot * 4, true) || 0;
+        const fSignalGain = view.getFloat32(1050 + chSlot * 4, true) || 1;
+        const fSignalOffset = view.getFloat32(1114 + chSlot * 4, true) || 0;
+        let addGain = 1;
+        if (buffer.byteLength >= 4640) {
+          const tgEnable = view.getInt16(4512 + chSlot * 2, true);
+          const tgGain = view.getFloat32(4576 + chSlot * 4, true);
+          if (tgEnable !== 0 && Number.isFinite(tgGain) && tgGain !== 0)
+            addGain = tgGain;
+        }
+        const denom = lADCResolution * fInstrumentScaleFactor * fSignalGain * fADCProgrammableGain * addGain;
+        channelScales[c] = denom !== 0 ? fADCRange / denom : 1;
+        channelOffsets[c] = fInstrumentOffset - fSignalOffset;
+        channelNames.push(readFixedAscii(442 + chSlot * 10, 10) || `IN ${chSlot}`);
+        channelUnits.push(readFixedAscii(602 + chSlot * 8, 8) || (c === 0 ? "mV" : "pA"));
+      }
+      const bytesPerSample = nDataFormat === 1 ? 4 : 2;
+      const dataByteOffset = lDataSectionPtr * BLOCKSIZE + nNumPointsIgnored * bytesPerSample;
+      if (lActualAcqLength <= 0 || dataByteOffset < 512 || dataByteOffset + lActualAcqLength * bytesPerSample > buffer.byteLength)
+        throw Error("Truncated ABF1 recording. Verify the original file.");
+      const availablePoints = Math.min(lActualAcqLength > 0 ? lActualAcqLength : Infinity, Math.floor(Math.max(0, buffer.byteLength - dataByteOffset) / bytesPerSample));
+      const nSweeps = nOperationMode === 3 ? 1 : Math.max(1, lActualEpisodes || 1);
+      if (availablePoints % (nADCNumChannels * nSweeps))
+        throw Error("Incomplete ABF1 sweep.");
+      const nSamp = Math.floor(availablePoints / (nADCNumChannels * nSweeps));
+      if (nSamp > 0 && dataByteOffset < buffer.byteLength) {
+        const channels = Array.from({ length: nADCNumChannels }, () => Array.from({ length: nSweeps }, () => new Array(nSamp)));
+        let ptr = dataByteOffset;
+        for (let s = 0;s < nSweeps; s++) {
+          for (let i = 0;i < nSamp; i++) {
+            for (let c = 0;c < nADCNumChannels; c++) {
+              let val = 0;
+              if (ptr + bytesPerSample <= buffer.byteLength) {
+                if (nDataFormat === 1) {
+                  val = view.getFloat32(ptr, true);
+                } else {
+                  val = view.getInt16(ptr, true) * channelScales[c] + channelOffsets[c];
+                }
+              }
+              channels[c][s][i] = val;
+              ptr += bytesPerSample;
+            }
+          }
+        }
+        if (nADCNumChannels >= 2) {
+          const u0 = (channelUnits[0] || "").toLowerCase();
+          const u1 = (channelUnits[1] || "").toLowerCase();
+          if ((u0.includes("pa") || u0.includes("na")) && (u1.includes("mv") || u1 === "v")) {
+            const tmpCh = channels[0];
+            channels[0] = channels[1];
+            channels[1] = tmpCh;
+            const tmpName = channelNames[0];
+            channelNames[0] = channelNames[1];
+            channelNames[1] = tmpName;
+            const tmpUnit = channelUnits[0];
+            channelUnits[0] = channelUnits[1];
+            channelUnits[1] = tmpUnit;
+          }
+        }
+        const u0Abf1 = (channelUnits[0] || "").toLowerCase();
+        if (!u0Abf1.includes("pa") && !u0Abf1.includes("na")) {
+          for (let s = 0;s < nSweeps; s++) {
+            if (channelUnits[0]?.toLowerCase() === "v")
+              channels[0][s] = channels[0][s].map((v) => v * 1000);
+          }
+        }
+        const rawSiUs = fADCSampleInterval * nADCNumChannels * 2;
+        const recommendedMode = nOperationMode === 3 ? "Current Clamp Gapfree" : nSweeps === 1 ? "Current Clamp Ramp" : "CCIV Standard";
+        return {
+          metadata: {
+            recordId: `ABF1-${Date.now().toString().slice(-5)}`,
+            fileName,
+            abfVersion: "ABF1",
+            recordedDateIso: new Date().toISOString().slice(0, 16).replace("T", " "),
+            studentId: overrides?.studentId ?? "",
+            studentName: overrides?.studentName ?? "",
+            rigId: overrides?.rigId ?? "Rig-A: MultiClamp 700B",
+            rawVoltageChannel: channelNames[0] || "IN 0",
+            rawCommandChannel: channelNames[1] || "Cmd 0",
+            cellType: overrides?.cellType ?? "Recorded Neuron",
+            brainRegion: overrides?.brainRegion ?? "Slice Recording",
+            internalSolution: "K-Gluconate",
+            protocolName: recommendedMode,
+            sampleRateHz: Math.round(1e6 / (rawSiUs * 0.5)),
+            sweepDurationMs: Number((nSamp * rawSiUs * 0.5 / 1000).toFixed(1)),
+            notes: overrides?.notes ?? `Loaded ABF1 (${nSweeps} sweeps, ${nADCNumChannels} ch)`
+          },
+          header: {
+            abfVersion: "ABF1",
+            operationMode: nOperationMode,
+            rawSiUs,
+            nSamp,
+            nCh: nADCNumChannels,
+            nSweeps,
+            channelNames,
+            channelUnits,
+            ...abf1Epochs(view, nSamp, nSweeps),
+            fEpochInitLevel: [],
+            fEpochLevelInc: []
+          },
+          channels,
+          recommendedMode
+        };
+      }
+    }
+    throw Error("Unsupported ABF data. No example recording was substituted.");
+  }
+  function analyzeAbfRecording(recording, settings = DEFAULT_GLOBAL_SETTINGS, modeOverride) {
+    const mode = modeOverride || recording.recommendedMode || "CCIV Standard";
+    const rawSiUs = recording.header.rawSiUs || 100;
+    const actualSiUs = rawSiUs * (settings.samplingMultiplier || 0.5);
+    const dtMs = actualSiUs / 1000;
+    const fs = 1000 / dtMs;
+    const nSamp = recording.header.nSamp;
+    const nCh = recording.header.nCh;
+    const nSweeps = recording.header.nSweeps;
+    const durationMs = nSamp * dtMs;
+    const vScale = settings.voltageScaling || 1;
+    let currStart = mode === "Current Pulse" ? settings.pulseStartPa : settings.ccivStartPa;
+    let currStep = mode === "Current Pulse" ? settings.pulseStepPa : settings.ccivStepPa;
+    if (settings.useHeaderEpochs && recording.header.fEpochInitLevel.length >= 2 && (recording.header.fEpochLevelInc[1] !== 0 || recording.header.fEpochInitLevel[1] !== 0)) {
+      currStart = recording.header.fEpochInitLevel[1];
+      currStep = recording.header.fEpochLevelInc[1];
+    } else if (recording.protocolCurrentsPa && recording.protocolCurrentsPa.length >= 2) {
+      currStart = recording.protocolCurrentsPa[0];
+      currStep = recording.protocolCurrentsPa[1] - recording.protocolCurrentsPa[0];
+    } else if (recording.protocolCurrentsPa && recording.protocolCurrentsPa.length === 1 && recording.protocolCurrentsPa[0] !== 0) {
+      currStart = recording.protocolCurrentsPa[0];
+    }
+    const minDistSamp = Math.max(1, Math.round(settings.minPeakDistMs / dtMs));
+    const minPromMv = settings.minPeakProminenceMv;
+    const minHeightMv = settings.minPeakHeightMv;
+    const sweepMetrics = [];
+    const displaySweeps = [];
+    const deltaVVec = [];
+    const iStepVec = [];
+    let rheobase = NaN;
+    let tauMs = NaN;
+    let capacitancePfMain = NaN;
+    let sagAmplitudeMvMain = NaN;
+    let sagRatioMain = NaN;
+    let apd50Main = NaN;
+    let apd20Main = NaN;
+    let apd80Main = NaN;
+    let upVMain = NaN;
+    let downVMain = NaN;
+    let upDownRatioMain = NaN;
+    let thresholdMain = NaN;
+    let aucMain = NaN;
+    let rmpMvMain = NaN;
+    let vmMeanMvMain = NaN;
+    let peakMvMain = NaN;
+    let overshootMvMain = NaN;
+    let undershootMvMain = NaN;
+    let ahpDepthMvMain = NaN;
+    let fahpFromThreshMvMain = NaN;
+    let amplitudeMvMain = NaN;
+    let ampFromThreshMvMain = NaN;
+    let riseTimeMsMain = NaN;
+    let peakToTroughMsMain = NaN;
+    let peakToRmpMsMain = NaN;
+    let totalSpikesMain = 0;
+    let spikesAtRheobaseMain = NaN;
+    let maxFiringRateHzMain = NaN;
+    let maxStepFiringRateHzMain = NaN;
+    let sweepAtMaxFrMain = NaN;
+    let currentAtMaxFrPaMain = NaN;
+    let fiSlopeHzPer100PaMain = NaN;
+    let firstSpikeLatencyMsMain = NaN;
+    let firstSpikeLatencyFromStepMsMain = NaN;
+    let meanIsiMsMain = NaN;
+    let medianIsiMsMain = NaN;
+    let firstIsiMsMain = NaN;
+    let lastIsiMsMain = NaN;
+    let isiCvMain = NaN;
+    let adaptationIndexMain = NaN;
+    let vMinPlot = Infinity;
+    let vMaxPlot = -Infinity;
+    let iMinPlot = Infinity;
+    let iMaxPlot = -Infinity;
+    const extractFirstApPhaseLoop = (vSmoothed, dvdtArr, firstPkIdx, thrIdx, ahpIdx, currentPaVal) => {
+      const startIdx = Math.max(0, (thrIdx >= 0 ? thrIdx : firstPkIdx) - Math.round(3 / dtMs));
+      const endIdx = Math.min(nSamp - 1, (ahpIdx > firstPkIdx ? ahpIdx : firstPkIdx + Math.round(5 / dtMs)) + Math.round(2 / dtMs));
+      const pts = [];
+      for (let i = startIdx;i <= endIdx; i++) {
+        pts.push({
+          timeMs: Number((i * dtMs).toFixed(3)),
+          vMv: Number(vSmoothed[i].toFixed(2)),
+          dvdtVs: Number(dvdtArr[i].toFixed(1)),
+          currentPa: currentPaVal
+        });
+      }
+      return pts;
+    };
+    const computeSingleSpikeAuc = (vArr, refV, thrIdx, pkIdx, ahpIdx) => {
+      const i0 = Math.max(0, thrIdx >= 0 ? thrIdx : pkIdx - Math.round(2 / dtMs));
+      const i1 = Math.min(vArr.length - 1, ahpIdx > pkIdx ? ahpIdx : pkIdx + Math.round(4 / dtMs));
+      if (i1 <= i0)
+        return NaN;
+      let area = 0;
+      for (let i = i0;i < i1; i++) {
+        const y0 = Math.max(0, vArr[i] - refV);
+        const y1 = Math.max(0, vArr[i + 1] - refV);
+        area += 0.5 * (y0 + y1) * dtMs;
+      }
+      return area;
+    };
+    if (mode === "CCIV Standard" || mode === "Current Pulse") {
+      const windows = resolveWindows(recording, dtMs, settings.analysisWindowMs, settings.sweepWindowsMs, settings.useHeaderEpochs);
+      const cutoff = settings.completeThresholdMv;
+      if (cutoff !== undefined && !Number.isFinite(cutoff))
+        throw Error("Invalid detection threshold.");
+      for (let s = 0;s < nSweeps; s++) {
+        const rawSweepV = recording.channels[0][s].map((v) => v * vScale);
+        const vRaw = rawSweepV;
+        if (vRaw.some((v) => !Number.isFinite(v)))
+          throw Error("Nonfinite voltage in sweep " + (s + 1));
+        const z = smoothMatlab(vRaw, 2);
+        const vForDv = smoothMatlab(vRaw, 5);
+        const dvdt = new Array(nSamp);
+        dvdt[0] = 0;
+        for (let i = 1;i < nSamp; i++) {
+          dvdt[i] = (vForDv[i] - vForDv[i - 1]) / dtMs;
+        }
+        const { pulse, analysis, timing, current: currentPa, cmd: bestCmdArr, manual, baseline, plateau, currentSource } = windows[s];
+        const [pStart, pEnd] = pulse, [start, stop] = analysis;
+        const iForRin = currentPa;
+        let vBase = NaN, vSs = NaN, dv = NaN;
+        const winRes = dvFromWindows(z, pStart, pEnd, dtMs);
+        vBase = Number.isFinite(winRes.vBase) ? winRes.vBase : computeMean(z.slice(0, Math.max(5, Math.min(pStart - 2, Math.floor(0.1 * nSamp)))));
+        vSs = Number.isFinite(winRes.vSs) ? winRes.vSs : computeMean(z.slice(Math.max(0, pEnd - 20), pEnd));
+        dv = vSs - vBase;
+        const detect = (lo, hi) => cutoff !== undefined ? excursion(vRaw, lo, hi, cutoff, Math.max(1, Math.ceil(settings.minPeakDistMs / dtMs - 0.00000001))) : findpeaksMatlab(vRaw.slice(lo, hi), minDistSamp, minPromMv, minHeightMv).locs.map((x) => x + lo);
+        const locs = detect(0, nSamp);
+        const effectiveStepLocs = detect(start, stop);
+        const spikeCountStep = effectiveStepLocs.length;
+        const spikeCountTotal = locs.length;
+        totalSpikesMain += spikeCountTotal;
+        let swSagAmp = NaN;
+        let swSagRatio = NaN;
+        if (spikeCountStep === 0 && Number.isFinite(dv) && dv < -1.5 && pEnd > pStart + 10) {
+          let vMinStep = Infinity;
+          for (let i = pStart;i < pEnd; i++) {
+            if (z[i] < vMinStep)
+              vMinStep = z[i];
+          }
+          if (Number.isFinite(vMinStep) && vMinStep < vSs) {
+            swSagAmp = vSs - vMinStep;
+            const peakDefl = vMinStep - vBase;
+            swSagRatio = peakDefl < -1 ? (vSs - vBase) / peakDefl : NaN;
+          }
+        }
+        if (spikeCountStep === 0 && Number.isFinite(dv) && Number.isFinite(iForRin) && Math.abs(dv) <= 75) {
+          deltaVVec.push(dv);
+          iStepVec.push(currentPa);
+        }
+        let swThresh = NaN;
+        let swFirstApPeak = NaN;
+        let swFirstApAmp = NaN;
+        let swFirstApAhpDepth = NaN;
+        let swApd50 = NaN;
+        let swUp = NaN;
+        let swDown = NaN;
+        let swUpDownRatio = NaN;
+        let swRiseTime = NaN;
+        let swPeakToTrough = NaN;
+        let thrPoint;
+        let upstrokePoint;
+        let downstrokePoint;
+        let ahpPoint;
+        let firstApPhasePoints = [];
+        const primaryPeakLocs = effectiveStepLocs;
+        if (primaryPeakLocs.length > 0) {
+          const firstPkIdx = primaryPeakLocs[0];
+          const secondPkIdx = primaryPeakLocs.length > 1 ? primaryPeakLocs[1] : undefined;
+          const preSpikeEnd = Math.max(2, Math.min(pStart > 2 ? pStart - 2 : firstPkIdx - Math.round(5 / dtMs), firstPkIdx - Math.round(3 / dtMs)));
+          const preSpikeStart = Math.max(0, preSpikeEnd - Math.round(25 / dtMs));
+          const rmpForAp = Number.isFinite(vBase) && vBase < vRaw[firstPkIdx] - 15 ? vBase : computeMedian(vRaw.slice(preSpikeStart, preSpikeEnd + 1));
+          const kin = kineticsFromPeak(vRaw, dvdt, firstPkIdx, dtMs, secondPkIdx);
+          const featSw = detectApFeaturesSub(vRaw, rmpForAp, fs, firstPkIdx, secondPkIdx);
+          swThresh = Number.isFinite(featSw.AP_thresh) ? featSw.AP_thresh : NaN;
+          swFirstApPeak = featSw.AP_peak;
+          swFirstApAmp = featSw.amp;
+          swFirstApAhpDepth = featSw.ahp_depth;
+          swApd50 = Number.isFinite(featSw.APD50) ? featSw.APD50 : kin.apd50Ms;
+          swUp = Number.isFinite(featSw.up_v) ? featSw.up_v : kin.upVs;
+          swDown = Number.isFinite(featSw.down_v) ? featSw.down_v : kin.downVs;
+          swUpDownRatio = Number.isFinite(swUp) && Number.isFinite(swDown) && swDown < 0 ? Math.abs(swUp / swDown) : featSw.up_down_ratio;
+          swRiseTime = featSw.rise_time_ms;
+          swPeakToTrough = featSw.peak_to_trough_ms;
+          if (!Number.isFinite(swThresh)) {
+            const pre = Math.max(0, firstPkIdx - Math.round(5 / dtMs));
+            for (let k = pre;k <= firstPkIdx; k++) {
+              if (dvdt[k] >= 20) {
+                swThresh = z[k];
+                thrPoint = {
+                  timeMs: Number((k * dtMs).toFixed(3)),
+                  voltageMv: Number(vRaw[k].toFixed(2)),
+                  dvdtVs: Number(dvdt[k].toFixed(1))
+                };
+                break;
+              }
+            }
+          } else if (featSw.thr_idx >= 0) {
+            thrPoint = {
+              timeMs: Number((featSw.thr_idx * dtMs).toFixed(3)),
+              voltageMv: Number(vRaw[featSw.thr_idx].toFixed(2)),
+              dvdtVs: Number(dvdt[featSw.thr_idx].toFixed(1))
+            };
+          }
+          const upIdxUse = featSw.up_idx >= 0 ? featSw.up_idx : kin.upIdx;
+          if (upIdxUse >= 0 && Number.isFinite(swUp)) {
+            upstrokePoint = {
+              timeMs: Number((upIdxUse * dtMs).toFixed(3)),
+              voltageMv: Number(vRaw[upIdxUse].toFixed(2)),
+              dvdtVs: Number(swUp.toFixed(1))
+            };
+          }
+          const downIdxUse = featSw.down_idx >= 0 ? featSw.down_idx : kin.downIdx;
+          if (downIdxUse >= 0 && Number.isFinite(swDown)) {
+            downstrokePoint = {
+              timeMs: Number((downIdxUse * dtMs).toFixed(3)),
+              voltageMv: Number(vRaw[downIdxUse].toFixed(2)),
+              dvdtVs: Number(swDown.toFixed(1))
+            };
+          }
+          if (featSw.ahp_idx >= 0) {
+            ahpPoint = {
+              timeMs: Number((featSw.ahp_idx * dtMs).toFixed(3)),
+              voltageMv: Number(vRaw[featSw.ahp_idx].toFixed(2))
+            };
+          }
+          firstApPhasePoints = extractFirstApPhaseLoop(z, dvdt, featSw.peak_idx >= 0 ? featSw.peak_idx : firstPkIdx, featSw.thr_idx, featSw.ahp_idx, currentPa);
+          if (spikeCountStep > 0 && currentPa >= 0 && (!Number.isFinite(rheobase) || currentPa < rheobase)) {
+            rheobase = currentPa;
+            spikesAtRheobaseMain = spikeCountStep > 0 ? spikeCountStep : spikeCountTotal;
+            const rmp0 = rmpForAp;
+            const firstEvokedIdx = primaryPeakLocs[0];
+            const secondEvokedIdx = primaryPeakLocs.length > 1 ? primaryPeakLocs[1] : undefined;
+            const feat = detectApFeaturesSub(vRaw, rmp0, fs, firstEvokedIdx, secondEvokedIdx);
+            apd50Main = Number.isFinite(feat.APD50) ? feat.APD50 : swApd50;
+            apd20Main = feat.APD20;
+            apd80Main = feat.APD80;
+            upVMain = Number.isFinite(feat.up_v) ? feat.up_v : swUp;
+            downVMain = Number.isFinite(feat.down_v) ? feat.down_v : swDown;
+            upDownRatioMain = Number.isFinite(upVMain) && Number.isFinite(downVMain) && downVMain < 0 ? Math.abs(upVMain / downVMain) : feat.up_down_ratio;
+            thresholdMain = Number.isFinite(feat.AP_thresh) ? feat.AP_thresh : swThresh;
+            rmpMvMain = rmp0;
+            peakMvMain = feat.AP_peak;
+            overshootMvMain = feat.overshoot;
+            undershootMvMain = feat.ahp;
+            ahpDepthMvMain = feat.ahp_depth;
+            fahpFromThreshMvMain = feat.fahp_from_thresh;
+            amplitudeMvMain = feat.amp;
+            ampFromThreshMvMain = feat.amp_from_thresh;
+            riseTimeMsMain = feat.rise_time_ms;
+            peakToTroughMsMain = feat.peak_to_trough_ms;
+            peakToRmpMsMain = feat.peak_to_rmp_ms;
+            aucMain = computeSingleSpikeAuc(vRaw, rmp0, feat.thr_idx, feat.peak_idx >= 0 ? feat.peak_idx : firstEvokedIdx, feat.ahp_idx);
+          }
+        }
+        let tauCand = NaN;
+        if (spikeCountStep === 0 && Number.isFinite(dv) && dv < -1) {
+          tauCand = calculateTauMatlab(vRaw, pStart, pEnd, dtMs);
+        }
+        const sweepDurSec = Math.max(0.000001, nSamp * dtMs / 1000);
+        const stepDurSec = (stop - start) * dtMs / 1000;
+        const firingRateHz = spikeCountTotal / sweepDurSec;
+        const stepFiringRateHz = spikeCountStep / stepDurSec;
+        const spikeTimesMs = locs.map((idx) => Number((idx * dtMs).toFixed(3)));
+        const isiMs = [];
+        for (let k = 1;k < effectiveStepLocs.length; k++) {
+          isiMs.push(Number(((effectiveStepLocs[k] - effectiveStepLocs[k - 1]) * dtMs).toFixed(3)));
+        }
+        const firstLatencyMs = spikeTimesMs.length > 0 ? spikeTimesMs[0] : NaN;
+        const firstLatencyFromStepMs = primaryPeakLocs.length > 0 && Number.isFinite(pStart) ? Number(Math.max(0, (primaryPeakLocs[0] - pStart) * dtMs).toFixed(3)) : NaN;
+        const swMeanIsi = isiMs.length > 0 ? computeMean(isiMs) : NaN;
+        const swMedianIsi = isiMs.length > 0 ? computeMedian(isiMs) : NaN;
+        const swFirstIsi = isiMs.length > 0 ? isiMs[0] : NaN;
+        const swLastIsi = isiMs.length > 0 ? isiMs[isiMs.length - 1] : NaN;
+        const swIsiSd = isiMs.length > 1 ? computeStdDev(isiMs, swMeanIsi) : isiMs.length === 1 ? 0 : NaN;
+        const swIsiCv = Number.isFinite(swIsiSd) && Number.isFinite(swMeanIsi) && swMeanIsi > 0 ? swIsiSd / swMeanIsi : isiMs.length === 1 ? 0 : NaN;
+        const swAdaptIdx = isiMs.length >= 2 && swFirstIsi > 0 ? swLastIsi / swFirstIsi : isiMs.length === 1 ? 1 : NaN;
+        sweepMetrics.push({
+          sweepIndex: s,
+          sweepNumber: s + 1,
+          currentPa,
+          pulse: {
+            start: pStart,
+            end: pEnd,
+            method: timing,
+            manual,
+            baseline,
+            plateau,
+            currentSource,
+            indices: effectiveStepLocs,
+            pre: detect(0, pStart).length,
+            post: detect(pEnd, nSamp).length
+          },
+          pStartIdx: start,
+          pEndIdx: stop,
+          pStartMs: start * dtMs,
+          pEndMs: stop * dtMs,
+          vBaseMv: vBase,
+          vSteadyMv: vSs,
+          deltaVMv: dv,
+          sagAmplitudeMv: swSagAmp,
+          sagRatio: swSagRatio,
+          tauCandidateMs: tauCand,
+          spikeCountStep,
+          spikeCountTotal,
+          firingRateHz,
+          stepFiringRateHz,
+          firstSpikeLatencyMs: firstLatencyMs,
+          firstSpikeLatencyFromStepMs: firstLatencyFromStepMs,
+          meanIsiMs: swMeanIsi,
+          medianIsiMs: swMedianIsi,
+          firstIsiMs: swFirstIsi,
+          lastIsiMs: swLastIsi,
+          isiCv: swIsiCv,
+          adaptationIndex: swAdaptIdx,
+          isiListMs: isiMs,
+          isiListStr: isiMs.join(";"),
+          spikeTimesMs,
+          spikeTimesStr: spikeTimesMs.join(";"),
+          peakIndices: locs,
+          peakVoltagesMv: locs.map((idx) => vRaw[idx]),
+          thresholdMv: swThresh,
+          firstApPeakMv: swFirstApPeak,
+          firstApAmpMv: swFirstApAmp,
+          firstApAhpDepthMv: swFirstApAhpDepth,
+          apd50Ms: swApd50,
+          upstrokeVs: swUp,
+          downstrokeVs: swDown,
+          upDownRatio: swUpDownRatio,
+          riseTimeMs: swRiseTime,
+          peakToTroughMs: swPeakToTrough
+        });
+        const tracePoints = decimatePreservePeaks(vRaw, dtMs, locs, 800);
+        const syntheticCmd = bestCmdArr || Array.from({ length: nSamp }, (_, idx) => idx >= pStart && idx < pEnd ? currentPa : 0);
+        const cmdEdges = [
+          Math.max(0, pStart - 1),
+          pStart,
+          pEnd,
+          Math.min(nSamp - 1, pEnd + 1)
+        ];
+        for (let k = 1;k < nSamp; k++) {
+          if (Math.abs(syntheticCmd[k] - syntheticCmd[k - 1]) > 0.01) {
+            cmdEdges.push(k - 1, k);
+          }
+        }
+        const cmdPoints = decimatePreservePeaks(syntheticCmd, dtMs, cmdEdges, 300);
+        const phaseDecim = Math.max(1, Math.floor(nSamp / 900));
+        const phasePoints = [];
+        for (let i = 0;i < nSamp - 1; i += phaseDecim) {
+          phasePoints.push({
+            timeMs: Number((i * dtMs).toFixed(2)),
+            vMv: Number(z[i].toFixed(2)),
+            dvdtVs: Number(dvdt[i].toFixed(1)),
+            currentPa
+          });
+        }
+        for (let i = 0;i < vRaw.length; i += 2) {
+          if (vRaw[i] < vMinPlot)
+            vMinPlot = vRaw[i];
+          if (vRaw[i] > vMaxPlot)
+            vMaxPlot = vRaw[i];
+        }
+        if (currentPa < iMinPlot)
+          iMinPlot = currentPa;
+        if (currentPa > iMaxPlot)
+          iMaxPlot = currentPa;
+        displaySweeps.push({
+          sweepIndex: s,
+          currentPa,
+          tracePoints,
+          cmdPoints,
+          phasePoints,
+          firstApPhasePoints,
+          peaks: locs.map((idx) => ({
+            timeMs: Number((idx * dtMs).toFixed(3)),
+            voltageMv: Number(vRaw[idx].toFixed(2)),
+            index: idx
+          })),
+          thresholdPoint: thrPoint,
+          upstrokePoint,
+          downstrokePoint,
+          ahpPoint,
+          pStartMs: start * dtMs,
+          pEndMs: stop * dtMs,
+          vBaseMv: vBase,
+          vSteadyMv: vSs
+        });
+      }
+      const tauCandidates = sweepMetrics.filter((m) => Number.isFinite(m.tauCandidateMs) && m.spikeCountStep === 0);
+      if (tauCandidates.length > 0) {
+        tauCandidates.sort((a, b) => a.currentPa - b.currentPa);
+        tauMs = tauCandidates[0].tauCandidateMs;
+      }
+      const sagCandidates = sweepMetrics.filter((m) => Number.isFinite(m.sagAmplitudeMv) && m.spikeCountStep === 0);
+      if (sagCandidates.length > 0) {
+        sagCandidates.sort((a, b) => a.currentPa - b.currentPa);
+        sagAmplitudeMvMain = sagCandidates[0].sagAmplitudeMv;
+        sagRatioMain = sagCandidates[0].sagRatio;
+      }
+      let rinMOhms = NaN;
+      if (iStepVec.length >= 2) {
+        const slope = computeLinearRegressionSlope(iStepVec, deltaVVec);
+        if (Number.isFinite(slope))
+          rinMOhms = Math.abs(slope * 1000);
+      }
+      if (Number.isFinite(tauMs) && Number.isFinite(rinMOhms) && rinMOhms > 0) {
+        capacitancePfMain = tauMs / rinMOhms * 1000;
+      }
+      let maxFr = -Infinity;
+      let maxStepFr = -Infinity;
+      for (const m of sweepMetrics) {
+        if (m.firingRateHz > maxFr) {
+          maxFr = m.firingRateHz;
+          maxFiringRateHzMain = m.firingRateHz;
+          sweepAtMaxFrMain = m.sweepNumber;
+          currentAtMaxFrPaMain = m.currentPa;
+        }
+        if (m.stepFiringRateHz > maxStepFr) {
+          maxStepFr = m.stepFiringRateHz;
+          maxStepFiringRateHzMain = m.stepFiringRateHz;
+        }
+      }
+      const supraSweeps = sweepMetrics.filter((m) => Number.isFinite(m.currentPa) && m.spikeCountStep > 0);
+      if (supraSweeps.length >= 2) {
+        const fiSlopePerPa = computeLinearRegressionSlope(supraSweeps.map((m) => m.currentPa), supraSweeps.map((m) => m.stepFiringRateHz));
+        if (Number.isFinite(fiSlopePerPa)) {
+          fiSlopeHzPer100PaMain = fiSlopePerPa * 100;
+        }
+      }
+      if (!Number.isFinite(rmpMvMain) && sweepMetrics.length > 0) {
+        rmpMvMain = computeMean(sweepMetrics.map((m) => m.vBaseMv));
+      }
+      if (sweepMetrics.length > 0) {
+        vmMeanMvMain = computeMean(sweepMetrics.map((m) => Number.isFinite(m.vSteadyMv) ? m.vSteadyMv : m.vBaseMv));
+      }
+      if (!Number.isFinite(rinMOhms) && iStepVec.length === 1 && Math.abs(iStepVec[0]) >= 2) {
+        rinMOhms = Math.abs(deltaVVec[0] / iStepVec[0] * 1000);
+      }
+      const firstSpiking = sweepMetrics.find((m) => m.spikeCountStep > 0);
+      if (firstSpiking) {
+        firstSpikeLatencyMsMain = firstSpiking.firstSpikeLatencyMs;
+        firstSpikeLatencyFromStepMsMain = firstSpiking.firstSpikeLatencyFromStepMs;
+      }
+      const multiIsiSweeps = sweepMetrics.filter((m) => m.isiListMs.length >= 2).sort((a, b) => b.isiListMs.length - a.isiListMs.length);
+      const bestTrainSweep = multiIsiSweeps[0] || sweepMetrics.find((m) => m.isiListMs.length > 0) || firstSpiking;
+      if (bestTrainSweep) {
+        meanIsiMsMain = bestTrainSweep.meanIsiMs;
+        medianIsiMsMain = bestTrainSweep.medianIsiMs;
+        firstIsiMsMain = bestTrainSweep.firstIsiMs;
+        lastIsiMsMain = bestTrainSweep.lastIsiMs;
+        isiCvMain = bestTrainSweep.isiCv;
+        adaptationIndexMain = bestTrainSweep.adaptationIndex;
+      }
+      return finalizeAnalysisResult(recording, mode, settings, actualSiUs, dtMs, fs, durationMs, displaySweeps, sweepMetrics, vMinPlot, vMaxPlot, iMinPlot, iMaxPlot, {
+        Rin_MOhms: rinMOhms,
+        Tau_ms: tauMs,
+        Capacitance_pF: capacitancePfMain,
+        SagAmplitude_mV: sagAmplitudeMvMain,
+        SagRatio: sagRatioMain,
+        Rheobase_pA: rheobase,
+        APD50_ms: apd50Main,
+        APD20_ms: apd20Main,
+        APD80_ms: apd80Main,
+        Upstroke_Vs: upVMain,
+        Downstroke_Vs: downVMain,
+        UpDownRatio: upDownRatioMain,
+        AUC_mVms: aucMain,
+        Thresh_mV: thresholdMain,
+        RMP_mV: rmpMvMain,
+        Vm_Mean_mV: vmMeanMvMain,
+        Peak_mV: peakMvMain,
+        Overshoot_mV: overshootMvMain,
+        Undershoot_mV: undershootMvMain,
+        AHP_Depth_mV: ahpDepthMvMain,
+        fAHP_FromThresh_mV: fahpFromThreshMvMain,
+        Amplitude_mV: amplitudeMvMain,
+        AmpFromThresh_mV: ampFromThreshMvMain,
+        RiseTime_ms: riseTimeMsMain,
+        PeakToTrough_ms: peakToTroughMsMain,
+        PeakToRMP_ms: peakToRmpMsMain,
+        TotalSpikes: totalSpikesMain,
+        SpikesAtRheobase: spikesAtRheobaseMain,
+        MaxFiringRate_Hz: maxFiringRateHzMain,
+        MaxStepFiringRate_Hz: maxStepFiringRateHzMain,
+        SweepAtMaxFiringRate: sweepAtMaxFrMain,
+        CurrentAtMaxFiringRate_pA: currentAtMaxFrPaMain,
+        FI_Slope_HzPer100pA: fiSlopeHzPer100PaMain,
+        FirstSpikeLatency_ms: firstSpikeLatencyMsMain,
+        FirstSpikeLatencyFromStep_ms: firstSpikeLatencyFromStepMsMain,
+        MeanISI_ms: meanIsiMsMain,
+        MedianISI_ms: medianIsiMsMain,
+        FirstISI_ms: firstIsiMsMain,
+        LastISI_ms: lastIsiMsMain,
+        ISI_CV: isiCvMain,
+        AdaptationIndex: adaptationIndexMain
+      });
+    }
+    if (mode === "Current Clamp Ramp") {
+      const allVmSamples = [];
+      let primaryRampSweepPicked = false;
+      let rinMOhms = NaN;
+      let activeWindowStartMs = 0;
+      let activeWindowEndMs = durationMs;
+      for (let s = 0;s < nSweeps; s++) {
+        const vRaw = ensureMv(recording.channels[0][s].map((v) => v * vScale));
+        for (let i = 0;i < vRaw.length; i += 4)
+          allVmSamples.push(vRaw[i]);
+        const vSmooth = smoothMatlab(vRaw, 2);
+        const vForDv = smoothMatlab(vRaw, 5);
+        const dvdtVs = new Array(nSamp);
+        dvdtVs[0] = 0;
+        for (let i = 1;i < nSamp; i++) {
+          dvdtVs[i] = (vForDv[i] - vForDv[i - 1]) / dtMs;
+        }
+        let { locs: locsSw } = findpeaksMatlab(vRaw, minDistSamp, minPromMv, minHeightMv);
+        if (locsSw.length === 0) {
+          locsSw = findpeaksMatlab(vSmooth, minDistSamp, minPromMv, minHeightMv).locs;
+        }
+        if (locsSw.length === 0) {
+          let maxDv = -Infinity;
+          let maxV = -Infinity;
+          let minV = Infinity;
+          for (let i = 0;i < nSamp; i++) {
+            if (dvdtVs[i] > maxDv)
+              maxDv = dvdtVs[i];
+            if (vRaw[i] > maxV)
+              maxV = vRaw[i];
+            if (vRaw[i] < minV)
+              minV = vRaw[i];
+          }
+          if (maxDv >= 15 && maxV - minV >= 20 && maxV >= -42) {
+            const relaxed = findpeaksMatlab(vRaw, minDistSamp, Math.min(8, minPromMv * 0.4), Math.max(-42, minHeightMv - 15));
+            locsSw = relaxed.locs.filter((idx) => {
+              const pre = Math.max(0, idx - Math.round(4 / dtMs));
+              for (let k = pre;k <= idx; k++) {
+                if (dvdtVs[k] >= 14)
+                  return true;
+              }
+              return false;
+            });
+          }
+        }
+        totalSpikesMain += locsSw.length;
+        const spikeTimesSw = locsSw.map((idx) => Number((idx * dtMs).toFixed(3)));
+        const isiSw = [];
+        for (let k = 1;k < spikeTimesSw.length; k++) {
+          isiSw.push(Number((spikeTimesSw[k] - spikeTimesSw[k - 1]).toFixed(3)));
+        }
+        let cmdPa = nCh >= 2 && recording.channels[1]?.[s] ? ensurePaArray(recording.channels[1][s]) : new Array(nSamp).fill(0);
+        const cmdSpan = cmdPa.reduce((a, b) => Math.max(a, b), -Infinity) - cmdPa.reduce((a, b) => Math.min(a, b), Infinity);
+        let rampOnIdx = Math.max(5, Math.round(0.08 * nSamp));
+        let rampOffIdx = Math.min(nSamp - 2, Math.round(0.85 * nSamp));
+        if (cmdSpan > 1) {
+          const stepRes = detectStepFromCommand(cmdPa, dtMs);
+          if (Number.isFinite(stepRes.pOn) && Number.isFinite(stepRes.pOff) && stepRes.pOff > stepRes.pOn + 10) {
+            rampOnIdx = stepRes.pOn;
+            rampOffIdx = stepRes.pOff;
+          }
+        } else {
+          const preBase = computeMedian(vSmooth.slice(0, Math.max(5, Math.floor(0.05 * nSamp))));
+          let maxSubV = -Infinity;
+          const searchLim = locsSw.length > 0 ? locsSw[0] : nSamp - 1;
+          for (let i = 0;i <= searchLim; i++) {
+            if (vSmooth[i] > maxSubV)
+              maxSubV = vSmooth[i];
+          }
+          const riseSpan = Math.max(5, maxSubV - preBase);
+          for (let i = 0;i < searchLim; i++) {
+            if (vSmooth[i] - preBase >= 0.08 * riseSpan) {
+              rampOnIdx = Math.max(0, i - Math.round(10 / dtMs));
+              break;
+            }
+          }
+          for (let i = nSamp - 1;i > rampOnIdx + 20; i--) {
+            if (vSmooth[i] - preBase >= 0.1 * riseSpan) {
+              rampOffIdx = Math.min(nSamp - 1, i);
+              break;
+            }
+          }
+          const rStartPa = Number.isFinite(settings.rampStartPa) ? settings.rampStartPa : 0;
+          const rMaxPa = Number.isFinite(settings.rampMaxPa) && settings.rampMaxPa !== rStartPa ? settings.rampMaxPa : 220;
+          cmdPa = new Array(nSamp).fill(rStartPa);
+          const rDur = Math.max(1, rampOffIdx - rampOnIdx);
+          for (let i = rampOnIdx;i <= rampOffIdx; i++) {
+            cmdPa[i] = rStartPa + (i - rampOnIdx) / rDur * (rMaxPa - rStartPa);
+          }
+        }
+        const swStartMs = Math.max(0, rampOnIdx * dtMs - 30);
+        const swEndMs = Math.min(durationMs, rampOffIdx * dtMs + 40);
+        const preRampEnd = Math.max(3, rampOnIdx - Math.round(2 / dtMs));
+        const preRampStart = Math.max(0, preRampEnd - Math.round(30 / dtMs));
+        const preRampRmp = computeMedian(vRaw.slice(preRampStart, preRampEnd + 1));
+        const subEndIdx = locsSw.length > 0 ? Math.max(rampOnIdx, locsSw[0] - Math.round(6 / dtMs)) : rampOffIdx;
+        let swRinMOhms = NaN;
+        if (subEndIdx > rampOnIdx + Math.round(15 / dtMs)) {
+          const segI = cmdPa.slice(rampOnIdx, subEndIdx + 1);
+          const segV = vRaw.slice(rampOnIdx, subEndIdx + 1);
+          if (Math.max(...segI) - Math.min(...segI) > 1) {
+            const slope = computeLinearRegressionSlope(segI, segV);
+            if (Number.isFinite(slope) && slope > 0) {
+              swRinMOhms = slope * 1000;
+            }
+          }
+        }
+        let peakIdx = locsSw.length > 0 ? locsSw[0] : -1;
+        if (s === 0 && recording.userClickedTimeMs !== undefined && Number.isFinite(recording.userClickedTimeMs)) {
+          const clickIdx = Math.max(0, Math.min(nSamp - 1, Math.round(recording.userClickedTimeMs / dtMs)));
+          const wPre = Math.round(30 / dtMs);
+          const wPost = Math.round(30 / dtMs);
+          const w1 = Math.max(0, clickIdx - wPre);
+          const w2 = Math.min(nSamp - 1, clickIdx + wPost);
+          let bestV = -Infinity;
+          for (let i = w1;i <= w2; i++) {
+            if (vRaw[i] > bestV) {
+              bestV = vRaw[i];
+              peakIdx = i;
+            }
+          }
+        }
+        let swThresh = NaN;
+        let swPeak = NaN;
+        let swAmp = NaN;
+        let swAhpDepth = NaN;
+        let swApd50 = NaN;
+        let swUp = NaN;
+        let swDown = NaN;
+        let swRatio = NaN;
+        let swRise = NaN;
+        let swPkTr = NaN;
+        let swRheoPa = NaN;
+        let swThrPt;
+        let swUpPt;
+        let swDownPt;
+        let swAhpPt;
+        let swFirstApPhase = [];
+        if (peakIdx >= 0) {
+          const secondPkIdx = locsSw.find((idx) => idx > peakIdx + Math.round(1.5 / dtMs));
+          const searchStart = Math.max(0, peakIdx - Math.round(12 / dtMs));
+          const dvSearch = dvdtVs.slice(searchStart, peakIdx + 1);
+          const d2v = new Array(dvSearch.length);
+          d2v[0] = 0;
+          let maxAccel = -Infinity;
+          let maxAccelRelIdx = 0;
+          for (let i = 1;i < dvSearch.length; i++) {
+            d2v[i] = (dvSearch[i] - dvSearch[i - 1]) / dtMs;
+            if (d2v[i] > maxAccel) {
+              maxAccel = d2v[i];
+              maxAccelRelIdx = i;
+            }
+          }
+          const accelCrit = 0.15 * maxAccel;
+          let thrIdx = -1;
+          for (let i = 0;i <= maxAccelRelIdx; i++) {
+            if (d2v[i] >= accelCrit) {
+              thrIdx = searchStart + i;
+              break;
+            }
+          }
+          if (thrIdx === -1) {
+            for (let i = 0;i < dvSearch.length; i++) {
+              if (dvSearch[i] >= 15) {
+                thrIdx = searchStart + i;
+                break;
+              }
+            }
+          }
+          if (thrIdx !== -1 && dvdtVs[thrIdx] < 20) {
+            for (let i = 0;i < dvSearch.length; i++) {
+              if (dvSearch[i] >= 20) {
+                thrIdx = searchStart + i;
+                break;
+              }
+            }
+          }
+          const b2 = Math.max(0, peakIdx - Math.round(5 / dtMs));
+          const b1 = Math.max(0, peakIdx - Math.round(25 / dtMs));
+          const localRmp = computeMedian(vRaw.slice(b1, Math.max(b1 + 1, b2 + 1)));
+          const rmpRef = Number.isFinite(preRampRmp) ? localRmp : localRmp;
+          const kinRamp = kineticsFromPeak(vRaw, dvdtVs, peakIdx, dtMs, secondPkIdx);
+          const feat = detectApFeaturesSub(vRaw, rmpRef, fs, peakIdx, secondPkIdx);
+          const effThrIdx = thrIdx !== -1 ? thrIdx : feat.thr_idx;
+          const kinkThreshold = thrIdx !== -1 ? vRaw[thrIdx] : NaN;
+          swThresh = Number.isFinite(kinkThreshold) ? kinkThreshold : feat.AP_thresh;
+          swApd50 = Number.isFinite(feat.APD50) ? feat.APD50 : Number.isFinite(kinRamp.apd50Ms) ? kinRamp.apd50Ms : apd50SingleSpike(vRaw, peakIdx, dtMs);
+          swUp = Number.isFinite(feat.up_v) ? feat.up_v : kinRamp.upVs;
+          swDown = Number.isFinite(feat.down_v) ? feat.down_v : kinRamp.downVs;
+          swRatio = Number.isFinite(swUp) && Number.isFinite(swDown) && swDown < 0 ? Math.abs(swUp / swDown) : feat.up_down_ratio;
+          swPeak = feat.AP_peak;
+          swAmp = feat.amp;
+          swAhpDepth = feat.ahp_depth;
+          swRise = Number.isFinite(swThresh) && effThrIdx !== -1 ? (peakIdx - effThrIdx) * dtMs : feat.rise_time_ms;
+          swPkTr = feat.peak_to_trough_ms;
+          const thrSampleForRheo = effThrIdx >= 0 ? effThrIdx : peakIdx;
+          const iHoldPa = computeMedian(cmdPa.slice(0, Math.max(3, rampOnIdx)));
+          if (thrSampleForRheo >= 0 && thrSampleForRheo < cmdPa.length) {
+            const rawAtThr = cmdPa[thrSampleForRheo];
+            const deltaAtThr = rawAtThr - (Number.isFinite(iHoldPa) ? iHoldPa : 0);
+            swRheoPa = Number((Math.abs(rawAtThr) > 0.5 ? rawAtThr : deltaAtThr).toFixed(1));
+          }
+          if (Number.isFinite(swThresh) && effThrIdx !== -1) {
+            swThrPt = {
+              timeMs: Number((effThrIdx * dtMs).toFixed(3)),
+              voltageMv: Number(swThresh.toFixed(2)),
+              dvdtVs: Number(dvdtVs[effThrIdx].toFixed(1))
+            };
+          }
+          const upIdxRamp = feat.up_idx >= 0 ? feat.up_idx : kinRamp.upIdx;
+          if (upIdxRamp >= 0 && Number.isFinite(swUp)) {
+            swUpPt = {
+              timeMs: Number((upIdxRamp * dtMs).toFixed(3)),
+              voltageMv: Number(vRaw[upIdxRamp].toFixed(2)),
+              dvdtVs: Number(swUp.toFixed(1))
+            };
+          }
+          const downIdxRamp = feat.down_idx >= 0 ? feat.down_idx : kinRamp.downIdx;
+          if (downIdxRamp >= 0 && Number.isFinite(swDown)) {
+            swDownPt = {
+              timeMs: Number((downIdxRamp * dtMs).toFixed(3)),
+              voltageMv: Number(vRaw[downIdxRamp].toFixed(2)),
+              dvdtVs: Number(swDown.toFixed(1))
+            };
+          }
+          if (feat.ahp_idx >= 0) {
+            swAhpPt = { timeMs: feat.ahp_idx * dtMs, voltageMv: vRaw[feat.ahp_idx] };
+          }
+          swFirstApPhase = extractFirstApPhaseLoop(vSmooth, dvdtVs, peakIdx, effThrIdx, feat.ahp_idx, Number.isFinite(swRheoPa) ? swRheoPa : 0);
+          if (!primaryRampSweepPicked) {
+            primaryRampSweepPicked = true;
+            rheobase = swRheoPa;
+            rinMOhms = swRinMOhms;
+            thresholdMain = swThresh;
+            apd50Main = swApd50;
+            apd20Main = feat.APD20;
+            apd80Main = feat.APD80;
+            upVMain = swUp;
+            downVMain = swDown;
+            upDownRatioMain = swRatio;
+            rmpMvMain = localRmp;
+            peakMvMain = swPeak;
+            overshootMvMain = feat.overshoot;
+            undershootMvMain = feat.ahp;
+            ahpDepthMvMain = swAhpDepth;
+            fahpFromThreshMvMain = Number.isFinite(swThresh) && Number.isFinite(feat.ahp) ? swThresh - feat.ahp : feat.fahp_from_thresh;
+            amplitudeMvMain = swAmp;
+            ampFromThreshMvMain = Number.isFinite(swThresh) ? feat.AP_peak - swThresh : feat.amp_from_thresh;
+            riseTimeMsMain = swRise;
+            peakToTroughMsMain = swPkTr;
+            peakToRmpMsMain = feat.peak_to_rmp_ms;
+            aucMain = computeSingleSpikeAuc(vRaw, localRmp, effThrIdx, peakIdx, feat.ahp_idx);
+            activeWindowStartMs = swStartMs;
+            activeWindowEndMs = swEndMs;
+            spikesAtRheobaseMain = locsSw.length;
+            firstSpikeLatencyMsMain = spikeTimesSw[0];
+            firstSpikeLatencyFromStepMsMain = Math.max(0, spikeTimesSw[0] - rampOnIdx * dtMs);
+            if (isiSw.length > 0) {
+              meanIsiMsMain = computeMean(isiSw);
+              medianIsiMsMain = computeMedian(isiSw);
+              firstIsiMsMain = isiSw[0];
+              lastIsiMsMain = isiSw[isiSw.length - 1];
+              const sd = isiSw.length > 1 ? computeStdDev(isiSw, meanIsiMsMain) : 0;
+              isiCvMain = Number.isFinite(meanIsiMsMain) && meanIsiMsMain > 0 ? sd / meanIsiMsMain : 0;
+              adaptationIndexMain = isiSw.length >= 2 && firstIsiMsMain > 0 ? lastIsiMsMain / firstIsiMsMain : 1;
+            }
+          }
+        } else if (!primaryRampSweepPicked && s === nSweeps - 1) {
+          rinMOhms = swRinMOhms;
+          rmpMvMain = preRampRmp;
+          activeWindowStartMs = swStartMs;
+          activeWindowEndMs = swEndMs;
+        }
+        for (let i = 0;i < vRaw.length; i += 2) {
+          if (vRaw[i] < vMinPlot)
+            vMinPlot = vRaw[i];
+          if (vRaw[i] > vMaxPlot)
+            vMaxPlot = vRaw[i];
+        }
+        for (let i = 0;i < cmdPa.length; i += 8) {
+          if (cmdPa[i] < iMinPlot)
+            iMinPlot = cmdPa[i];
+          if (cmdPa[i] > iMaxPlot)
+            iMaxPlot = cmdPa[i];
+        }
+        const phaseDecim = Math.max(1, Math.floor(nSamp / 900));
+        const phasePoints = [];
+        for (let i = 0;i < nSamp - 1; i += phaseDecim) {
+          phasePoints.push({
+            timeMs: Number((i * dtMs).toFixed(2)),
+            vMv: Number(vSmooth[i].toFixed(2)),
+            dvdtVs: Number(dvdtVs[i].toFixed(1)),
+            currentPa: Number((cmdPa[i] || 0).toFixed(1))
+          });
+        }
+        const swRateHz = locsSw.length / Math.max(0.000001, (rampOffIdx - rampOnIdx) * dtMs / 1000);
+        if (swRateHz > maxFiringRateHzMain || !Number.isFinite(maxFiringRateHzMain)) {
+          maxFiringRateHzMain = swRateHz;
+          maxStepFiringRateHzMain = swRateHz;
+          sweepAtMaxFrMain = s + 1;
+          currentAtMaxFrPaMain = Number.isFinite(swRheoPa) ? swRheoPa : cmdPa.reduce((a, b) => Math.max(a, b), -Infinity);
+        }
+        displaySweeps.push({
+          sweepIndex: s,
+          currentPa: Number.isFinite(swRheoPa) ? swRheoPa : Math.round(cmdPa.reduce((a, b) => Math.max(a, b), -Infinity)),
+          tracePoints: decimatePreservePeaks(vRaw, dtMs, locsSw, 1000),
+          cmdPoints: decimatePreservePeaks(cmdPa, dtMs, [], 350),
+          phasePoints,
+          firstApPhasePoints: swFirstApPhase,
+          peaks: locsSw.map((idx) => ({
+            timeMs: Number((idx * dtMs).toFixed(3)),
+            voltageMv: Number(vRaw[idx].toFixed(2)),
+            index: idx
+          })),
+          thresholdPoint: swThrPt,
+          upstrokePoint: swUpPt,
+          downstrokePoint: swDownPt,
+          ahpPoint: swAhpPt,
+          pStartMs: rampOnIdx * dtMs,
+          pEndMs: rampOffIdx * dtMs,
+          vBaseMv: preRampRmp,
+          vSteadyMv: preRampRmp
+        });
+        const swMeanIsi = isiSw.length > 0 ? computeMean(isiSw) : NaN;
+        const swMedIsi = isiSw.length > 0 ? computeMedian(isiSw) : NaN;
+        const swFirstIsi = isiSw.length > 0 ? isiSw[0] : NaN;
+        const swLastIsi = isiSw.length > 0 ? isiSw[isiSw.length - 1] : NaN;
+        const swSd = isiSw.length > 1 ? computeStdDev(isiSw, swMeanIsi) : 0;
+        const swCv = isiSw.length > 0 && Number.isFinite(swMeanIsi) && swMeanIsi > 0 ? swSd / swMeanIsi : NaN;
+        const swAdapt = isiSw.length >= 2 && swFirstIsi > 0 ? swLastIsi / swFirstIsi : isiSw.length === 1 ? 1 : NaN;
+        sweepMetrics.push({
+          sweepIndex: s,
+          sweepNumber: s + 1,
+          currentPa: Number.isFinite(swRheoPa) ? swRheoPa : Math.round(cmdPa.reduce((a, b) => Math.max(a, b), -Infinity)),
+          pStartIdx: rampOnIdx,
+          pEndIdx: rampOffIdx,
+          pStartMs: rampOnIdx * dtMs,
+          pEndMs: rampOffIdx * dtMs,
+          vBaseMv: preRampRmp,
+          vSteadyMv: preRampRmp,
+          deltaVMv: 0,
+          sagAmplitudeMv: NaN,
+          sagRatio: NaN,
+          tauCandidateMs: NaN,
+          spikeCountStep: locsSw.length,
+          spikeCountTotal: locsSw.length,
+          firingRateHz: locsSw.length / Math.max(0.000001, durationMs / 1000),
+          stepFiringRateHz: swRateHz,
+          firstSpikeLatencyMs: spikeTimesSw.length > 0 ? spikeTimesSw[0] : NaN,
+          firstSpikeLatencyFromStepMs: spikeTimesSw.length > 0 ? Math.max(0, spikeTimesSw[0] - rampOnIdx * dtMs) : NaN,
+          meanIsiMs: swMeanIsi,
+          medianIsiMs: swMedIsi,
+          firstIsiMs: swFirstIsi,
+          lastIsiMs: swLastIsi,
+          isiCv: swCv,
+          adaptationIndex: swAdapt,
+          isiListMs: isiSw,
+          isiListStr: isiSw.join(";"),
+          spikeTimesMs: spikeTimesSw,
+          spikeTimesStr: spikeTimesSw.join(";"),
+          peakIndices: locsSw,
+          peakVoltagesMv: locsSw.map((idx) => vRaw[idx]),
+          thresholdMv: swThresh,
+          firstApPeakMv: swPeak,
+          firstApAmpMv: swAmp,
+          firstApAhpDepthMv: swAhpDepth,
+          apd50Ms: swApd50,
+          upstrokeVs: swUp,
+          downstrokeVs: swDown,
+          upDownRatio: swRatio,
+          riseTimeMs: swRise,
+          peakToTroughMs: swPkTr
+        });
+      }
+      vmMeanMvMain = computeMean(allVmSamples);
+      return finalizeAnalysisResult(recording, mode, settings, actualSiUs, dtMs, fs, durationMs, displaySweeps, sweepMetrics, vMinPlot, vMaxPlot, iMinPlot, iMaxPlot, {
+        Rin_MOhms: rinMOhms,
+        Tau_ms: tauMs,
+        Capacitance_pF: capacitancePfMain,
+        SagAmplitude_mV: NaN,
+        SagRatio: NaN,
+        Rheobase_pA: rheobase,
+        APD50_ms: apd50Main,
+        APD20_ms: apd20Main,
+        APD80_ms: apd80Main,
+        Upstroke_Vs: upVMain,
+        Downstroke_Vs: downVMain,
+        UpDownRatio: upDownRatioMain,
+        AUC_mVms: aucMain,
+        Thresh_mV: thresholdMain,
+        RMP_mV: rmpMvMain,
+        Vm_Mean_mV: vmMeanMvMain,
+        Peak_mV: peakMvMain,
+        Overshoot_mV: overshootMvMain,
+        Undershoot_mV: undershootMvMain,
+        AHP_Depth_mV: ahpDepthMvMain,
+        fAHP_FromThresh_mV: fahpFromThreshMvMain,
+        Amplitude_mV: amplitudeMvMain,
+        AmpFromThresh_mV: ampFromThreshMvMain,
+        RiseTime_ms: riseTimeMsMain,
+        PeakToTrough_ms: peakToTroughMsMain,
+        PeakToRMP_ms: peakToRmpMsMain,
+        TotalSpikes: totalSpikesMain,
+        SpikesAtRheobase: spikesAtRheobaseMain,
+        MaxFiringRate_Hz: maxFiringRateHzMain,
+        MaxStepFiringRate_Hz: maxStepFiringRateHzMain,
+        SweepAtMaxFiringRate: sweepAtMaxFrMain,
+        CurrentAtMaxFiringRate_pA: currentAtMaxFrPaMain,
+        FI_Slope_HzPer100pA: NaN,
+        FirstSpikeLatency_ms: firstSpikeLatencyMsMain,
+        FirstSpikeLatencyFromStep_ms: firstSpikeLatencyFromStepMsMain,
+        MeanISI_ms: meanIsiMsMain,
+        MedianISI_ms: medianIsiMsMain,
+        FirstISI_ms: firstIsiMsMain,
+        LastISI_ms: lastIsiMsMain,
+        ISI_CV: isiCvMain,
+        AdaptationIndex: adaptationIndexMain
+      });
+    }
+    const vRaw = ensureMv(recording.channels[0][0].map((v) => v * vScale));
+    const vSmooth = smoothMatlab(vRaw, 2);
+    const vForDv = smoothMatlab(vRaw, 5);
+    const dvdtVs = new Array(nSamp);
+    dvdtVs[0] = 0;
+    for (let i = 1;i < nSamp; i++) {
+      dvdtVs[i] = (vForDv[i] - vForDv[i - 1]) / dtMs;
+    }
+    const { locs: locsAll } = findpeaksMatlab(vSmooth, minDistSamp, minPromMv, minHeightMv);
+    totalSpikesMain = locsAll.length;
+    spikesAtRheobaseMain = totalSpikesMain > 0 ? totalSpikesMain : NaN;
+    const spikeTimesMs = locsAll.map((idx) => Number((idx * dtMs).toFixed(3)));
+    const isiMs = [];
+    for (let k = 1;k < spikeTimesMs.length; k++) {
+      isiMs.push(Number((spikeTimesMs[k] - spikeTimesMs[k - 1]).toFixed(3)));
+    }
+    if (spikeTimesMs.length > 0) {
+      firstSpikeLatencyMsMain = spikeTimesMs[0];
+      if (isiMs.length > 0) {
+        meanIsiMsMain = computeMean(isiMs);
+        medianIsiMsMain = computeMedian(isiMs);
+        firstIsiMsMain = isiMs[0];
+        lastIsiMsMain = isiMs[isiMs.length - 1];
+        const sd = isiMs.length > 1 ? computeStdDev(isiMs, meanIsiMsMain) : NaN;
+        isiCvMain = Number.isFinite(sd) && Number.isFinite(meanIsiMsMain) && meanIsiMsMain > 0 ? sd / meanIsiMsMain : NaN;
+        adaptationIndexMain = isiMs.length >= 2 && firstIsiMsMain > 0 ? lastIsiMsMain / firstIsiMsMain : NaN;
+      }
+    }
+    let rinMOhms = NaN;
+    let thrPoint;
+    let upstrokePoint;
+    let downstrokePoint;
+    let ahpPoint;
+    let firstApPhasePoints = [];
+    let activeWindowStartMs = 0;
+    let activeWindowEndMs = durationMs;
+    if (mode === "Current Clamp Gapfree") {
+      vmMeanMvMain = computeMean(vRaw);
+      rmpMvMain = computeMedian(vRaw);
+      const freqHz = totalSpikesMain / Math.max(0.000001, durationMs / 1000);
+      maxFiringRateHzMain = freqHz;
+      maxStepFiringRateHzMain = freqHz;
+      if (locsAll.length > 0) {
+        const allFeats = [];
+        for (let k = 0;k < locsAll.length; k++) {
+          const pkIdx = locsAll[k];
+          const nextIdx = k + 1 < locsAll.length ? locsAll[k + 1] : undefined;
+          allFeats.push(detectApFeaturesSub(vRaw, rmpMvMain, fs, pkIdx, nextIdx));
+        }
+        const firstPkIdx = locsAll[0];
+        const secondPkIdx = locsAll.length > 1 ? locsAll[1] : undefined;
+        const kin = kineticsFromPeak(vRaw, dvdtVs, firstPkIdx, dtMs, secondPkIdx);
+        const feat = allFeats[0];
+        const meanValid = (vals, fallback) => {
+          const valid = vals.filter((v) => Number.isFinite(v));
+          return valid.length > 0 ? computeMean(valid) : fallback;
+        };
+        apd50Main = meanValid(allFeats.map((f) => f.APD50), Number.isFinite(feat.APD50) ? feat.APD50 : kin.apd50Ms);
+        apd20Main = meanValid(allFeats.map((f) => f.APD20), feat.APD20);
+        apd80Main = meanValid(allFeats.map((f) => f.APD80), feat.APD80);
+        upVMain = meanValid(allFeats.map((f) => f.up_v), Number.isFinite(feat.up_v) ? feat.up_v : kin.upVs);
+        downVMain = meanValid(allFeats.map((f) => f.down_v), Number.isFinite(feat.down_v) ? feat.down_v : kin.downVs);
+        upDownRatioMain = Number.isFinite(upVMain) && Number.isFinite(downVMain) && downVMain < 0 ? Math.abs(upVMain / downVMain) : feat.up_down_ratio;
+        thresholdMain = meanValid(allFeats.map((f) => f.AP_thresh), feat.AP_thresh);
+        peakMvMain = meanValid(allFeats.map((f) => f.AP_peak), feat.AP_peak);
+        overshootMvMain = meanValid(allFeats.map((f) => f.overshoot), feat.overshoot);
+        undershootMvMain = meanValid(allFeats.map((f) => f.ahp), feat.ahp);
+        amplitudeMvMain = meanValid(allFeats.map((f) => f.amp), feat.amp);
+        ampFromThreshMvMain = meanValid(allFeats.map((f) => f.amp_from_thresh), feat.amp_from_thresh);
+        ahpDepthMvMain = meanValid(allFeats.map((f) => f.ahp_depth), feat.ahp_depth);
+        fahpFromThreshMvMain = meanValid(allFeats.map((f) => f.fahp_from_thresh), feat.fahp_from_thresh);
+        riseTimeMsMain = meanValid(allFeats.map((f) => f.rise_time_ms), feat.rise_time_ms);
+        peakToTroughMsMain = meanValid(allFeats.map((f) => f.peak_to_trough_ms), feat.peak_to_trough_ms);
+        peakToRmpMsMain = meanValid(allFeats.map((f) => f.peak_to_rmp_ms), feat.peak_to_rmp_ms);
+        aucMain = computeSingleSpikeAuc(vRaw, rmpMvMain, feat.thr_idx, firstPkIdx, feat.ahp_idx);
+        if (feat.thr_idx >= 0) {
+          thrPoint = {
+            timeMs: feat.thr_idx * dtMs,
+            voltageMv: vRaw[feat.thr_idx],
+            dvdtVs: dvdtVs[feat.thr_idx]
+          };
+        }
+        if (feat.up_idx >= 0 && Number.isFinite(feat.up_v)) {
+          upstrokePoint = {
+            timeMs: Number((feat.up_idx * dtMs).toFixed(3)),
+            voltageMv: Number(vRaw[feat.up_idx].toFixed(2)),
+            dvdtVs: Number(feat.up_v.toFixed(1))
+          };
+        }
+        if (feat.down_idx >= 0 && Number.isFinite(feat.down_v)) {
+          downstrokePoint = {
+            timeMs: Number((feat.down_idx * dtMs).toFixed(3)),
+            voltageMv: Number(vRaw[feat.down_idx].toFixed(2)),
+            dvdtVs: Number(feat.down_v.toFixed(1))
+          };
+        }
+        if (feat.ahp_idx >= 0) {
+          ahpPoint = { timeMs: feat.ahp_idx * dtMs, voltageMv: vRaw[feat.ahp_idx] };
+        }
+        firstApPhasePoints = extractFirstApPhaseLoop(vSmooth, dvdtVs, firstPkIdx, feat.thr_idx, feat.ahp_idx, 0);
+        activeWindowStartMs = Math.max(0, locsAll[0] * dtMs - 45);
+        activeWindowEndMs = Math.min(durationMs, locsAll[locsAll.length - 1] * dtMs + 45);
+      }
+    }
+    for (let i = 0;i < vRaw.length; i += 2) {
+      if (vRaw[i] < vMinPlot)
+        vMinPlot = vRaw[i];
+      if (vRaw[i] > vMaxPlot)
+        vMaxPlot = vRaw[i];
+    }
+    const cmdArr = nCh >= 2 && recording.channels[1]?.[0] ? ensurePaArray(recording.channels[1][0]) : new Array(nSamp).fill(0);
+    for (let i = 0;i < cmdArr.length; i += 8) {
+      if (cmdArr[i] < iMinPlot)
+        iMinPlot = cmdArr[i];
+      if (cmdArr[i] > iMaxPlot)
+        iMaxPlot = cmdArr[i];
+    }
+    const phaseDecim = Math.max(1, Math.floor(nSamp / 900));
+    const phasePoints = [];
+    for (let i = 0;i < nSamp - 1; i += phaseDecim) {
+      phasePoints.push({
+        timeMs: Number((i * dtMs).toFixed(2)),
+        vMv: Number(vSmooth[i].toFixed(2)),
+        dvdtVs: Number(dvdtVs[i].toFixed(1)),
+        currentPa: 0
+      });
+    }
+    displaySweeps.push({
+      sweepIndex: 0,
+      currentPa: 0,
+      tracePoints: decimatePreservePeaks(vRaw, dtMs, locsAll, 1000),
+      cmdPoints: decimatePreservePeaks(cmdArr, dtMs, [], 350),
+      phasePoints,
+      firstApPhasePoints,
+      peaks: locsAll.map((idx) => ({
+        timeMs: Number((idx * dtMs).toFixed(3)),
+        voltageMv: Number(vRaw[idx].toFixed(2)),
+        index: idx
+      })),
+      thresholdPoint: thrPoint,
+      upstrokePoint,
+      downstrokePoint,
+      ahpPoint,
+      pStartMs: activeWindowStartMs,
+      pEndMs: activeWindowEndMs,
+      vBaseMv: rmpMvMain,
+      vSteadyMv: rmpMvMain
+    });
+    const firstLatencyFromActiveWindowMs = spikeTimesMs.length > 0 ? Number(Math.max(0, spikeTimesMs[0] - activeWindowStartMs).toFixed(3)) : NaN;
+    firstSpikeLatencyFromStepMsMain = firstLatencyFromActiveWindowMs;
+    sweepMetrics.push({
+      sweepIndex: 0,
+      sweepNumber: 1,
+      currentPa: Number.isFinite(rheobase) ? rheobase : 0,
+      pStartIdx: Math.round(activeWindowStartMs / dtMs),
+      pEndIdx: Math.round(activeWindowEndMs / dtMs),
+      pStartMs: activeWindowStartMs,
+      pEndMs: activeWindowEndMs,
+      vBaseMv: rmpMvMain,
+      vSteadyMv: rmpMvMain,
+      deltaVMv: 0,
+      sagAmplitudeMv: NaN,
+      sagRatio: NaN,
+      tauCandidateMs: tauMs,
+      spikeCountStep: totalSpikesMain,
+      spikeCountTotal: totalSpikesMain,
+      firingRateHz: totalSpikesMain / Math.max(0.000001, durationMs / 1000),
+      stepFiringRateHz: maxStepFiringRateHzMain,
+      firstSpikeLatencyMs: firstSpikeLatencyMsMain,
+      firstSpikeLatencyFromStepMs: firstLatencyFromActiveWindowMs,
+      meanIsiMs: meanIsiMsMain,
+      medianIsiMs: medianIsiMsMain,
+      firstIsiMs: firstIsiMsMain,
+      lastIsiMs: lastIsiMsMain,
+      isiCv: isiCvMain,
+      adaptationIndex: adaptationIndexMain,
+      isiListMs: isiMs,
+      isiListStr: isiMs.join(";"),
+      spikeTimesMs,
+      spikeTimesStr: spikeTimesMs.join(";"),
+      peakIndices: locsAll,
+      peakVoltagesMv: locsAll.map((idx) => vRaw[idx]),
+      thresholdMv: thresholdMain,
+      firstApPeakMv: peakMvMain,
+      firstApAmpMv: amplitudeMvMain,
+      firstApAhpDepthMv: ahpDepthMvMain,
+      apd50Ms: apd50Main,
+      upstrokeVs: upVMain,
+      downstrokeVs: downVMain,
+      upDownRatio: upDownRatioMain,
+      riseTimeMs: riseTimeMsMain,
+      peakToTroughMs: peakToTroughMsMain
+    });
+    return finalizeAnalysisResult(recording, mode, settings, actualSiUs, dtMs, fs, durationMs, displaySweeps, sweepMetrics, vMinPlot, vMaxPlot, iMinPlot, iMaxPlot, {
+      Rin_MOhms: rinMOhms,
+      Tau_ms: tauMs,
+      Capacitance_pF: capacitancePfMain,
+      SagAmplitude_mV: sagAmplitudeMvMain,
+      SagRatio: sagRatioMain,
+      Rheobase_pA: rheobase,
+      APD50_ms: apd50Main,
+      APD20_ms: apd20Main,
+      APD80_ms: apd80Main,
+      Upstroke_Vs: upVMain,
+      Downstroke_Vs: downVMain,
+      UpDownRatio: upDownRatioMain,
+      AUC_mVms: aucMain,
+      Thresh_mV: thresholdMain,
+      RMP_mV: rmpMvMain,
+      Vm_Mean_mV: vmMeanMvMain,
+      Peak_mV: peakMvMain,
+      Overshoot_mV: overshootMvMain,
+      Undershoot_mV: undershootMvMain,
+      AHP_Depth_mV: ahpDepthMvMain,
+      fAHP_FromThresh_mV: fahpFromThreshMvMain,
+      Amplitude_mV: amplitudeMvMain,
+      AmpFromThresh_mV: ampFromThreshMvMain,
+      RiseTime_ms: riseTimeMsMain,
+      PeakToTrough_ms: peakToTroughMsMain,
+      PeakToRMP_ms: peakToRmpMsMain,
+      TotalSpikes: totalSpikesMain,
+      SpikesAtRheobase: spikesAtRheobaseMain,
+      MaxFiringRate_Hz: maxFiringRateHzMain,
+      MaxStepFiringRate_Hz: maxStepFiringRateHzMain,
+      SweepAtMaxFiringRate: sweepAtMaxFrMain,
+      CurrentAtMaxFiringRate_pA: currentAtMaxFrPaMain,
+      FI_Slope_HzPer100pA: fiSlopeHzPer100PaMain,
+      FirstSpikeLatency_ms: firstSpikeLatencyMsMain,
+      FirstSpikeLatencyFromStep_ms: firstSpikeLatencyFromStepMsMain,
+      MeanISI_ms: meanIsiMsMain,
+      MedianISI_ms: medianIsiMsMain,
+      FirstISI_ms: firstIsiMsMain,
+      LastISI_ms: lastIsiMsMain,
+      ISI_CV: isiCvMain,
+      AdaptationIndex: adaptationIndexMain
+    });
+  }
+  function finalizeAnalysisResult(recording, mode, settings, actualSiUs, dtMs, samplingRateHz, durationMs, displaySweeps, sweepMetrics, vMinPlot, vMaxPlot, iMinPlot, iMaxPlot, metrics) {
+    const meta = recording.metadata;
+    const masterRow = {
+      recordId: meta.recordId,
+      Date: meta.recordedDateIso,
+      File: meta.fileName,
+      StudentId: meta.studentId,
+      StudentName: meta.studentName,
+      RigId: meta.rigId,
+      CellType: meta.cellType,
+      Analysis: mode,
+      ...metrics,
+      Notes: meta.notes
+    };
+    const metricKeys = [
+      "Rin_MOhms",
+      "Tau_ms",
+      "Capacitance_pF",
+      "SagAmplitude_mV",
+      "SagRatio",
+      "Rheobase_pA",
+      "APD50_ms",
+      "APD20_ms",
+      "APD80_ms",
+      "Upstroke_Vs",
+      "Downstroke_Vs",
+      "UpDownRatio",
+      "AUC_mVms",
+      "Thresh_mV",
+      "RMP_mV",
+      "Vm_Mean_mV",
+      "Peak_mV",
+      "Overshoot_mV",
+      "Undershoot_mV",
+      "AHP_Depth_mV",
+      "fAHP_FromThresh_mV",
+      "Amplitude_mV",
+      "AmpFromThresh_mV",
+      "RiseTime_ms",
+      "PeakToTrough_ms",
+      "PeakToRMP_ms",
+      "TotalSpikes",
+      "SpikesAtRheobase",
+      "MaxFiringRate_Hz",
+      "MaxStepFiringRate_Hz",
+      "SweepAtMaxFiringRate",
+      "CurrentAtMaxFiringRate_pA",
+      "FI_Slope_HzPer100pA",
+      "FirstSpikeLatency_ms",
+      "FirstSpikeLatencyFromStep_ms",
+      "MeanISI_ms",
+      "MedianISI_ms",
+      "FirstISI_ms",
+      "LastISI_ms",
+      "ISI_CV",
+      "AdaptationIndex"
+    ];
+    const longRows = metricKeys.filter((k) => Number.isFinite(metrics[k])).map((k) => ({
+      Date: meta.recordedDateIso,
+      File: meta.fileName,
+      Analysis: mode,
+      Metric: k,
+      Value: Number(metrics[k].toFixed(3))
+    }));
+    const safeVMin = Number.isFinite(vMinPlot) ? Math.floor((vMinPlot - 6) / 5) * 5 : -90;
+    const safeVMax = Number.isFinite(vMaxPlot) ? Math.ceil((vMaxPlot + 6) / 5) * 5 : 45;
+    const safeIMin = Number.isFinite(iMinPlot) ? Math.min(-60, iMinPlot - 20) : -60;
+    const safeIMax = Number.isFinite(iMaxPlot) ? Math.max(100, iMaxPlot + 20) : 200;
+    let zoomStartMs = 0;
+    let zoomEndMs = durationMs;
+    const validStarts = displaySweeps.map((d) => d.pStartMs).filter((t) => Number.isFinite(t) && t > 0 && t < durationMs);
+    const validEnds = displaySweeps.map((d) => d.pEndMs).filter((t) => Number.isFinite(t) && t > 0 && t <= durationMs);
+    const allPeakTimes = displaySweeps.flatMap((d) => d.peaks.map((p) => p.timeMs));
+    if (validStarts.length > 0 && validEnds.length > 0) {
+      const minPStart = Math.min(...validStarts);
+      const maxPEnd = Math.max(...validEnds);
+      const stepSpan = Math.max(20, maxPEnd - minPStart);
+      zoomStartMs = Math.max(0, minPStart - stepSpan * 0.16);
+      zoomEndMs = Math.min(durationMs, maxPEnd + stepSpan * 0.22);
+    } else if (allPeakTimes.length > 0) {
+      const firstPk = Math.min(...allPeakTimes);
+      const lastPk = Math.max(...allPeakTimes);
+      zoomStartMs = Math.max(0, firstPk - 25);
+      zoomEndMs = Math.min(durationMs, lastPk + 35);
+    }
+    if (zoomEndMs - zoomStartMs < 15) {
+      zoomStartMs = 0;
+      zoomEndMs = durationMs;
+    }
+    let zVMin = Infinity;
+    let zVMax = -Infinity;
+    for (const sw of displaySweeps) {
+      for (const [t, v] of sw.tracePoints) {
+        if (t >= zoomStartMs && t <= zoomEndMs) {
+          if (v < zVMin)
+            zVMin = v;
+          if (v > zVMax)
+            zVMax = v;
+        }
+      }
+    }
+    if (!Number.isFinite(zVMin) || !Number.isFinite(zVMax)) {
+      zVMin = safeVMin;
+      zVMax = safeVMax;
+    } else {
+      const span = Math.max(12, zVMax - zVMin);
+      zVMin = Math.floor(zVMin - span * 0.08);
+      zVMax = Math.ceil(zVMax + span * 0.08);
+    }
+    let firstApZoomTimeMs = null;
+    if (allPeakTimes.length > 0) {
+      const firstPk = Math.min(...allPeakTimes);
+      firstApZoomTimeMs = [
+        Number(Math.max(0, firstPk - 12).toFixed(2)),
+        Number(Math.min(durationMs, firstPk + 22).toFixed(2))
+      ];
+    }
+    return {
+      recording,
+      mode,
+      settings,
+      actualSiUs,
+      dtMs,
+      samplingRateHz,
+      durationMs,
+      displaySweeps,
+      vMinPlot: safeVMin,
+      vMaxPlot: Math.max(safeVMin + 25, safeVMax),
+      iMinPlot: safeIMin,
+      iMaxPlot: safeIMax,
+      autoZoomTimeMs: [Number(zoomStartMs.toFixed(1)), Number(zoomEndMs.toFixed(1))],
+      autoZoomVoltageMv: [zVMin, zVMax],
+      firstApZoomTimeMs,
+      sweepMetrics,
+      masterRow,
+      longRows
+    };
+  }
+  var MASTER_WIDE_HEADERS = [
+    "Date",
+    "File",
+    "StudentId",
+    "StudentName",
+    "RigId",
+    "CellType",
+    "Analysis",
+    "Rin_MOhms",
+    "Tau_ms",
+    "Capacitance_pF",
+    "SagAmplitude_mV",
+    "SagRatio",
+    "Rheobase_pA",
+    "APD50_ms",
+    "APD20_ms",
+    "APD80_ms",
+    "Upstroke_Vs",
+    "Downstroke_Vs",
+    "UpDownRatio",
+    "AUC_mVms",
+    "Thresh_mV",
+    "RMP_mV",
+    "Vm_Mean_mV",
+    "Peak_mV",
+    "Overshoot_mV",
+    "Undershoot_mV",
+    "AHP_Depth_mV",
+    "fAHP_FromThresh_mV",
+    "Amplitude_mV",
+    "AmpFromThresh_mV",
+    "RiseTime_ms",
+    "PeakToTrough_ms",
+    "PeakToRMP_ms",
+    "TotalSpikes",
+    "SpikesAtRheobase",
+    "MaxFiringRate_Hz",
+    "MaxStepFiringRate_Hz",
+    "SweepAtMaxFiringRate",
+    "CurrentAtMaxFiringRate_pA",
+    "FI_Slope_HzPer100pA",
+    "FirstSpikeLatency_ms",
+    "FirstSpikeLatencyFromStep_ms",
+    "MeanISI_ms",
+    "MedianISI_ms",
+    "FirstISI_ms",
+    "LastISI_ms",
+    "ISI_CV",
+    "AdaptationIndex",
+    "Notes"
+  ];
+  function fmtNum(v, digits = 2) {
+    if (v === null || v === undefined || !Number.isFinite(v))
+      return "NaN";
+    return v.toFixed(digits);
+  }
+  function escapeCsv(val) {
+    if (val.includes(",") || val.includes('"') || val.includes(`
+`)) {
+      return `"${val.replace(/"/g, '""')}"`;
+    }
+    return val;
+  }
+  function masterRowToOrderedStrings(r) {
+    return [
+      r.Date,
+      r.File,
+      r.StudentId,
+      r.StudentName,
+      r.RigId,
+      r.CellType,
+      r.Analysis,
+      fmtNum(r.Rin_MOhms, 2),
+      fmtNum(r.Tau_ms, 2),
+      fmtNum(r.Capacitance_pF, 2),
+      fmtNum(r.SagAmplitude_mV, 2),
+      fmtNum(r.SagRatio, 3),
+      fmtNum(r.Rheobase_pA, 4),
+      fmtNum(r.APD50_ms, 3),
+      fmtNum(r.APD20_ms, 3),
+      fmtNum(r.APD80_ms, 3),
+      fmtNum(r.Upstroke_Vs, 1),
+      fmtNum(r.Downstroke_Vs, 1),
+      fmtNum(r.UpDownRatio, 2),
+      fmtNum(r.AUC_mVms, 2),
+      fmtNum(r.Thresh_mV, 2),
+      fmtNum(r.RMP_mV, 2),
+      fmtNum(r.Vm_Mean_mV, 2),
+      fmtNum(r.Peak_mV, 2),
+      fmtNum(r.Overshoot_mV, 2),
+      fmtNum(r.Undershoot_mV, 2),
+      fmtNum(r.AHP_Depth_mV, 2),
+      fmtNum(r.fAHP_FromThresh_mV, 2),
+      fmtNum(r.Amplitude_mV, 2),
+      fmtNum(r.AmpFromThresh_mV, 2),
+      fmtNum(r.RiseTime_ms, 3),
+      fmtNum(r.PeakToTrough_ms, 3),
+      fmtNum(r.PeakToRMP_ms, 3),
+      String(r.TotalSpikes),
+      Number.isFinite(r.SpikesAtRheobase) ? String(r.SpikesAtRheobase) : "NaN",
+      fmtNum(r.MaxFiringRate_Hz, 2),
+      fmtNum(r.MaxStepFiringRate_Hz, 2),
+      Number.isFinite(r.SweepAtMaxFiringRate) ? String(r.SweepAtMaxFiringRate) : "NaN",
+      fmtNum(r.CurrentAtMaxFiringRate_pA, 4),
+      fmtNum(r.FI_Slope_HzPer100pA, 2),
+      fmtNum(r.FirstSpikeLatency_ms, 3),
+      fmtNum(r.FirstSpikeLatencyFromStep_ms, 3),
+      fmtNum(r.MeanISI_ms, 3),
+      fmtNum(r.MedianISI_ms, 3),
+      fmtNum(r.FirstISI_ms, 3),
+      fmtNum(r.LastISI_ms, 3),
+      fmtNum(r.ISI_CV, 3),
+      fmtNum(r.AdaptationIndex, 3),
+      r.Notes
+    ];
+  }
+  function exportSummaryToCsv(rows) {
+    return [
+      MASTER_WIDE_HEADERS.join(","),
+      ...rows.map((r) => masterRowToOrderedStrings(r).map(escapeCsv).join(","))
+    ].join(`
+`);
+  }
+  function exportMasterLongCsv(analyzedList) {
+    const lines = ["Date,File,Analysis,Metric,Value"];
+    for (const item of analyzedList) {
+      for (const lr of item.longRows) {
+        lines.push([lr.Date, lr.File, lr.Analysis, lr.Metric, String(lr.Value)].map(escapeCsv).join(","));
+      }
+    }
+    return lines.join(`
+`);
+  }
+  var CCIV_PER_SWEEP_LONG_HEADERS = [
+    "Date",
+    "File",
+    "Sweep",
+    "Current_pA",
+    "VBase_mV",
+    "VSteady_mV",
+    "DeltaV_mV",
+    "TauCandidate_ms",
+    "SagAmplitude_mV",
+    "SpikeCount_Step",
+    "SpikeCount_Total",
+    "FiringRate_Hz",
+    "StepFiringRate_Hz",
+    "FirstSpikeLatency_ms",
+    "FirstSpikeLatencyFromStep_ms",
+    "1stAP_Thresh_mV",
+    "1stAP_Peak_mV",
+    "1stAP_Amp_mV",
+    "1stAP_APD50_ms",
+    "1stAP_Upstroke_Vs",
+    "1stAP_Downstroke_Vs",
+    "1stAP_UpDownRatio",
+    "1stAP_RiseTime_ms",
+    "1stAP_AHP_Depth_mV",
+    "1stAP_PeakToTrough_ms",
+    "MeanISI_ms",
+    "MedianISI_ms",
+    "FirstISI_ms",
+    "LastISI_ms",
+    "ISI_CV",
+    "AdaptationIndex",
+    "ISI_List_ms",
+    "SpikeTimes_ms",
+    "StimStart_ms",
+    "StimEnd_ms",
+    "AnalysisStart_ms",
+    "AnalysisEnd_ms",
+    "WindowSource",
+    "PulseSource",
+    "Baseline_pA",
+    "StepMonitor_pA",
+    "CurrentSource",
+    "InWindowPeaks_ms",
+    "PreCount",
+    "PostCount",
+    "Detector",
+    "Refractory_ms"
+  ];
+  function exportSweepsToCsv(analyzedList) {
+    const lines = [CCIV_PER_SWEEP_LONG_HEADERS.join(",")];
+    for (const item of analyzedList) {
+      const meta = item.recording.metadata;
+      for (const sw of item.sweepMetrics) {
+        const row = [
+          meta.recordedDateIso,
+          meta.fileName,
+          String(sw.sweepNumber),
+          fmtNum(sw.currentPa, 4),
+          fmtNum(sw.vBaseMv, 2),
+          fmtNum(sw.vSteadyMv, 2),
+          fmtNum(sw.deltaVMv, 2),
+          fmtNum(sw.tauCandidateMs, 2),
+          fmtNum(sw.sagAmplitudeMv, 2),
+          String(sw.spikeCountStep),
+          String(sw.spikeCountTotal),
+          fmtNum(sw.firingRateHz, 6),
+          fmtNum(sw.stepFiringRateHz, 6),
+          fmtNum(sw.firstSpikeLatencyMs, 3),
+          fmtNum(sw.firstSpikeLatencyFromStepMs, 3),
+          fmtNum(sw.thresholdMv, 2),
+          fmtNum(sw.firstApPeakMv, 2),
+          fmtNum(sw.firstApAmpMv, 2),
+          fmtNum(sw.apd50Ms, 3),
+          fmtNum(sw.upstrokeVs, 1),
+          fmtNum(sw.downstrokeVs, 1),
+          fmtNum(sw.upDownRatio, 2),
+          fmtNum(sw.riseTimeMs, 3),
+          fmtNum(sw.firstApAhpDepthMv, 2),
+          fmtNum(sw.peakToTroughMs, 3),
+          fmtNum(sw.meanIsiMs, 3),
+          fmtNum(sw.medianIsiMs, 3),
+          fmtNum(sw.firstIsiMs, 3),
+          fmtNum(sw.lastIsiMs, 3),
+          fmtNum(sw.isiCv, 3),
+          fmtNum(sw.adaptationIndex, 3),
+          sw.isiListStr,
+          sw.spikeTimesStr,
+          ...sw.pulse ? [
+            fmtNum(sw.pulse.start * item.dtMs, 6),
+            fmtNum(sw.pulse.end * item.dtMs, 6),
+            fmtNum(sw.pStartMs, 6),
+            fmtNum(sw.pEndMs, 6),
+            sw.pulse.manual ? "manual" : "auto",
+            sw.pulse.method,
+            fmtNum(sw.pulse.baseline, 4),
+            fmtNum(sw.pulse.plateau, 4),
+            sw.pulse.currentSource,
+            sw.pulse.indices.map((i) => fmtNum(i * item.dtMs, 4)).join(";"),
+            String(sw.pulse.pre),
+            String(sw.pulse.post),
+            item.settings.completeThresholdMv === undefined ? "peaks " + item.settings.minPeakHeightMv + " mV prominence " + item.settings.minPeakProminenceMv : "complete " + item.settings.completeThresholdMv + " mV",
+            String(item.settings.minPeakDistMs)
+          ] : Array(14).fill("")
+        ];
+        lines.push(row.map(escapeCsv).join(","));
+      }
+    }
+    return lines.join(`
+`);
+  }
+  function exportCcivPerSweepWideCsv(analyzedList) {
+    const ccivList = analyzedList;
+    const currentSet = new Set;
+    for (const item of ccivList) {
+      for (const sw of item.sweepMetrics) {
+        if (Number.isFinite(sw.currentPa))
+          currentSet.add(sw.currentPa);
+      }
+    }
+    const sortedCurrents = Array.from(currentSet).sort((a, b) => a - b);
+    const headers = ["Current_pA"];
+    for (const item of ccivList) {
+      const base = item.recording.metadata.fileName.replace(/\.abf$/i, "").replace(/[^A-Za-z0-9_]/g, "");
+      headers.push(`${base}_SpikeCountStep`, `${base}_SpikeCountTotal`, `${base}_FiringRateHz`, `${base}_FirstLatencyMs`, `${base}_1stAP_UpstrokeVs`, `${base}_1stAP_DownstrokeVs`, `${base}_1stAP_APD50ms`);
+    }
+    const lines = [headers.join(",")];
+    for (const curr of sortedCurrents) {
+      const row = [curr.toFixed(1)];
+      for (const item of ccivList) {
+        const match = item.sweepMetrics.find((sw) => Math.abs(sw.currentPa - curr) < 0.001);
+        if (match) {
+          row.push(String(match.spikeCountStep), String(match.spikeCountTotal), fmtNum(match.firingRateHz, 2), fmtNum(match.firstSpikeLatencyMs, 3), fmtNum(match.upstrokeVs, 1), fmtNum(match.downstrokeVs, 1), fmtNum(match.apd50Ms, 3));
+        } else {
+          row.push("NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN");
+        }
+      }
+      lines.push(row.join(","));
+    }
+    return lines.join(`
+`);
+  }
+  function exportIsiMatrixCsv(analyzed) {
+    const maxIsiCols = Math.max(1, ...analyzed.sweepMetrics.map((sw) => sw.isiListMs.length));
+    const headers = [
+      "File",
+      "Sweep",
+      "Current_pA",
+      ...Array.from({ length: maxIsiCols }, (_, i) => `ISI_${i + 1}_ms`)
+    ];
+    const lines = [headers.join(",")];
+    const fileName = analyzed.recording.metadata.fileName;
+    for (const sw of analyzed.sweepMetrics) {
+      const row = [
+        escapeCsv(fileName),
+        String(sw.sweepNumber),
+        fmtNum(sw.currentPa, 4),
+        ...Array.from({ length: maxIsiCols }, (_, i) => i < sw.isiListMs.length ? fmtNum(sw.isiListMs[i], 3) : "NaN")
+      ];
+      lines.push(row.join(","));
+    }
+    return lines.join(`
+`);
+  }
+  function exportPhaseDataCsv(analyzed) {
+    const lines = [
+      "Date,File,Sweep,Current_pA,SampleIndex,Time_ms,Vm_mV,dVdt_Vs,InFirstApLoop"
+    ];
+    const dateStr = analyzed.recording.metadata.recordedDateIso;
+    const fileName = analyzed.recording.metadata.fileName;
+    for (const sw of analyzed.displaySweeps) {
+      const firstApTimes = new Set(sw.firstApPhasePoints.map((p) => p.timeMs.toFixed(2)));
+      const combined = sw.firstApPhasePoints.length > 0 ? sw.firstApPhasePoints : sw.phasePoints;
+      combined.forEach((pt, idx) => {
+        const inFirstAp = sw.firstApPhasePoints.length > 0 || firstApTimes.has(pt.timeMs.toFixed(2)) ? 1 : 0;
+        lines.push([
+          escapeCsv(dateStr),
+          escapeCsv(fileName),
+          String(sw.sweepIndex + 1),
+          fmtNum(pt.currentPa, 4),
+          String(idx + 1),
+          fmtNum(pt.timeMs, 3),
+          fmtNum(pt.vMv, 2),
+          fmtNum(pt.dvdtVs, 1),
+          String(inFirstAp)
+        ].join(","));
+      });
+    }
+    return lines.join(`
+`);
+  }
+
+  // src/utils/localWorkbook.ts
+  function generateAllSixMatlabOutputs(analyzed) {
+    return {
+      masterWideCsv: exportSummaryToCsv([analyzed.masterRow]),
+      masterLongCsv: exportMasterLongCsv([analyzed]),
+      perSweepLongCsv: exportSweepsToCsv([analyzed]),
+      perSweepWideCsv: exportCcivPerSweepWideCsv([analyzed]),
+      isiMatrixCsv: exportIsiMatrixCsv(analyzed),
+      phaseDataCsv: exportPhaseDataCsv(analyzed)
+    };
+  }
+  function xmlEsc(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "");
+  }
+  function colLetters(colIdx) {
+    let out = "";
+    let n = colIdx + 1;
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      out = String.fromCharCode(65 + rem) + out;
+      n = Math.floor((n - 1) / 26);
+    }
+    return out;
+  }
+  function safeSheetName(name, idx1) {
+    return (name.replace(/[\\/?*[\]:]/g, "_").trim() || `Sheet${idx1}`).slice(0, 31);
+  }
+  function buildWorksheetXml(rows) {
+    const rowXml = [];
+    for (let r = 0;r < rows.length; r++) {
+      const row = rows[r];
+      const rowNum = r + 1;
+      const isHeader = r === 0;
+      const styleAttr = isHeader ? ' s="1"' : "";
+      const cells = [];
+      for (let c = 0;c < row.length; c++) {
+        const val = row[c];
+        if (val == null || val === "")
+          continue;
+        const ref = `${colLetters(c)}${rowNum}`;
+        const trimmed = String(val).trim();
+        if (!isHeader && trimmed !== "" && trimmed !== "NaN" && /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(trimmed) && !(trimmed.length > 1 && trimmed.startsWith("0") && !trimmed.startsWith("0."))) {
+          const num = Number(trimmed);
+          if (Number.isFinite(num)) {
+            cells.push(`<c r="${ref}"><v>${num}</v></c>`);
+            continue;
+          }
+        }
+        cells.push(`<c r="${ref}" t="inlineStr"${styleAttr}><is><t xml:space="preserve">${xmlEsc(String(val))}</t></is></c>`);
+      }
+      rowXml.push(`<row r="${rowNum}">${cells.join("")}</row>`);
+    }
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">` + `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` + `<sheetFormatPr defaultRowHeight="15" defaultColWidth="14"/>` + `<sheetData>${rowXml.join("")}</sheetData></worksheet>`;
+  }
+  var CRC32_TABLE = (() => {
+    const table = new Uint32Array(256);
+    for (let i = 0;i < 256; i++) {
+      let c = i;
+      for (let k = 0;k < 8; k++) {
+        c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
+      }
+      table[i] = c >>> 0;
+    }
+    return table;
+  })();
+  function crc32(bytes) {
+    let c = 4294967295;
+    for (let i = 0;i < bytes.length; i++) {
+      c = CRC32_TABLE[(c ^ bytes[i]) & 255] ^ c >>> 8;
+    }
+    return (c ^ 4294967295) >>> 0;
+  }
+  function buildStoredZip(entries) {
+    const enc = new TextEncoder;
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    for (const entry of entries) {
+      const nameBytes = enc.encode(entry.name);
+      const data = entry.data;
+      const crc = crc32(data);
+      const size = data.length;
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const ldv = new DataView(lh.buffer);
+      ldv.setUint32(0, 67324752, true);
+      ldv.setUint16(4, 20, true);
+      ldv.setUint16(6, 2048, true);
+      ldv.setUint16(8, 0, true);
+      ldv.setUint16(10, 0, true);
+      ldv.setUint16(12, 22561, true);
+      ldv.setUint32(14, crc, true);
+      ldv.setUint32(18, size, true);
+      ldv.setUint32(22, size, true);
+      ldv.setUint16(26, nameBytes.length, true);
+      ldv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      localParts.push(lh, data);
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cdv = new DataView(ch.buffer);
+      cdv.setUint32(0, 33639248, true);
+      cdv.setUint16(4, 20, true);
+      cdv.setUint16(6, 20, true);
+      cdv.setUint16(8, 2048, true);
+      cdv.setUint16(10, 0, true);
+      cdv.setUint16(12, 0, true);
+      cdv.setUint16(14, 22561, true);
+      cdv.setUint32(16, crc, true);
+      cdv.setUint32(20, size, true);
+      cdv.setUint32(24, size, true);
+      cdv.setUint16(28, nameBytes.length, true);
+      cdv.setUint16(30, 0, true);
+      cdv.setUint16(32, 0, true);
+      cdv.setUint16(34, 0, true);
+      cdv.setUint16(36, 0, true);
+      cdv.setUint32(38, 0, true);
+      cdv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      centralParts.push(ch);
+      offset += lh.length + data.length;
+    }
+    let centralSize = 0;
+    for (const cp of centralParts)
+      centralSize += cp.length;
+    const eocd = new Uint8Array(22);
+    const edv = new DataView(eocd.buffer);
+    edv.setUint32(0, 101010256, true);
+    edv.setUint16(4, 0, true);
+    edv.setUint16(6, 0, true);
+    edv.setUint16(8, entries.length, true);
+    edv.setUint16(10, entries.length, true);
+    edv.setUint32(12, centralSize, true);
+    edv.setUint32(16, offset, true);
+    edv.setUint16(20, 0, true);
+    const out = new Uint8Array(offset + centralSize + eocd.length);
+    let pos = 0;
+    for (const p of localParts) {
+      out.set(p, pos);
+      pos += p.length;
+    }
+    for (const p of centralParts) {
+      out.set(p, pos);
+      pos += p.length;
+    }
+    out.set(eocd, pos);
+    return out;
+  }
+  function buildXlsxBytes(sheets) {
+    const enc = new TextEncoder;
+    const normalized = sheets.map((s, idx) => ({
+      name: safeSheetName(s.name, idx + 1),
+      rows: s.rows
+    }));
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` + `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` + `<Default Extension="xml" ContentType="application/xml"/>` + `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>` + `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>` + normalized.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("") + `</Types>`;
+    const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` + `<sheets>` + normalized.map((s, i) => `<sheet name="${xmlEsc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("") + `</sheets></workbook>`;
+    const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` + normalized.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("") + `<Relationship Id="rId${normalized.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>` + `</Relationships>`;
+    const entries = [
+      { name: "[Content_Types].xml", data: enc.encode(contentTypes) },
+      {
+        name: "_rels/.rels",
+        data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`)
+      },
+      { name: "xl/workbook.xml", data: enc.encode(workbookXml) },
+      { name: "xl/_rels/workbook.xml.rels", data: enc.encode(wbRels) },
+      {
+        name: "xl/styles.xml",
+        data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`)
+      }
+    ];
+    normalized.forEach((s, idx) => {
+      entries.push({
+        name: `xl/worksheets/sheet${idx + 1}.xml`,
+        data: enc.encode(buildWorksheetXml(s.rows))
+      });
+    });
+    return buildStoredZip(entries);
+  }
+  function uint8ToBase64(bytes) {
+    const chunks = [];
+    const step = 16384;
+    for (let i = 0;i < bytes.length; i += step) {
+      const end = Math.min(i + step, bytes.length);
+      let s = "";
+      for (let j = i;j < end; j++)
+        s += String.fromCharCode(bytes[j]);
+      chunks.push(s);
+    }
+    return btoa(chunks.join(""));
+  }
+  function parseCsvRows(csv) {
+    return csv.split(/\r?\n/).filter((line) => line.length > 0).map((line) => {
+      const row = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0;i < line.length; i++) {
+        const ch = line[i];
+        if (inQuotes) {
+          if (ch === '"' && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cur += ch;
+          }
+        } else if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ",") {
+          row.push(cur);
+          cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      row.push(cur);
+      return row;
+    });
+  }
+  function compileCurrentClampWorkbook(analyzed, studentName, studentId) {
+    const outputs = generateAllSixMatlabOutputs(analyzed);
+    const cleanFile = analyzed.recording.metadata.fileName.replace(/\.abf$/i, "") || "Recording";
+    const cleanStu = (studentId || studentName || "Student").trim().replace(/[^a-zA-Z0-9_-]/g, "_");
+    const filename = `${cleanFile}_${cleanStu}_ClampFlow_Compiled.xlsx`;
+    const sheets = [
+      { name: "1_Master_Wide", rows: parseCsvRows(outputs.masterWideCsv) },
+      { name: "2_PerSweep_LONG", rows: parseCsvRows(outputs.perSweepLongCsv) },
+      { name: "3_PerSweep_WIDE", rows: parseCsvRows(outputs.perSweepWideCsv) },
+      { name: "4_Master_LONG", rows: parseCsvRows(outputs.masterLongCsv) },
+      { name: "5_ISI_Matrix", rows: parseCsvRows(outputs.isiMatrixCsv) },
+      { name: "6_Phase_Data", rows: parseCsvRows(outputs.phaseDataCsv) }
+    ];
+    const bytes = buildXlsxBytes(sheets);
+    return { bytes, base64: uint8ToBase64(bytes), filename, sheets };
+  }
+  // src/sources.json
+  var sources_default = {
+    "94a60c1e1f2e6eff950de7ad2c612c07608783a9b7c36db89679eeae439a5711": {
+      name: "16_SimCell.abf",
+      kind: "Simulation"
+    },
+    "21e1a35afff6f07d7a45bacd74f9297a6174f76612b264f4cad76c0c3a395959": {
+      name: "12_SimCell.abf",
+      kind: "Simulation"
+    },
+    "9c657576c407d10f286304d1a5b61365cf4d901ea5bb0a4d9eed80bbcb7fe21b": {
+      name: "18_SimCell.abf",
+      kind: "Simulation"
+    },
+    "8e4b8b5848c918df577b4794ac1cb1ac229145755d64c6dc941267cdf5e9b746": {
+      name: "02_SimCell.abf",
+      kind: "Simulation"
+    },
+    be8669f1c31c6007ad1f27e244256beb1d8713fdb107879148cd7d4e844cf7f8: {
+      name: "09_SimCell.abf",
+      kind: "Simulation"
+    },
+    ad3d622924487388c384a09937d86e4ff4fc72fa1d54e0355a33fe583bb3b673: {
+      name: "04_SimCell.abf",
+      kind: "Simulation"
+    },
+    b651e2f6021cbe9406e20991e5aeca54564653e660fc410130e81bc16d623e61: {
+      name: "05_SimCell.abf",
+      kind: "Simulation"
+    },
+    ec57d782fbac0aea11c462ce015c55385d0078b239a7d4936141d79240c0055d: {
+      name: "19_SimCell.abf",
+      kind: "Simulation"
+    },
+    "1b6a3d8697a7add013ee14c3732798a54347344f5b5bfdd40e33068c712d1442": {
+      name: "07_SimCell.abf",
+      kind: "Simulation"
+    },
+    d1455d57f387d626761970e1771727d128838fc53dace0da6e6d92eaf6d02866: {
+      name: "15_SimCell.abf",
+      kind: "Simulation"
+    },
+    e04b2b0451701f5a88f9031ca9c45c6d3c461613fd0e1c38e69167f88ae05e5a: {
+      name: "11_SimCell.abf",
+      kind: "Simulation"
+    },
+    "39d9a76c2d1f814cda32ad78dac94acaad40b76134347afb0087b7fd5466b1fb": {
+      name: "03_SimCell.abf",
+      kind: "Simulation"
+    },
+    "82b9830dbeb92037759c8c4db9d21bc626836efe083a810b24b33a8d76428f81": {
+      name: "13_SimCell.abf",
+      kind: "Simulation"
+    },
+    f08aad8864bdddb1fe5a8b7c845e59ea3fd72cb97d2be320245ae78bb991464d: {
+      name: "20_SimCell.abf",
+      kind: "Simulation"
+    },
+    "3c6bef468a4278863505a2b91e699a95b58f80c203f0435533c2126687c27657": {
+      name: "17_SimCell.abf",
+      kind: "Simulation"
+    },
+    "388b1887ea3c092871281c970e700d90921d09dafa04edb4415377e4d58dc890": {
+      name: "14_SimCell.abf",
+      kind: "Simulation"
+    },
+    "40bcd1733363d114ea6669a72be0ff999f6e1452579afd52c2d80f0941b27519": {
+      name: "01_SimCell.abf",
+      kind: "Simulation"
+    },
+    "4115a28bfedbae30b4f6f703b620612930572b60f6291a723d847624e516bf0a": {
+      name: "06_SimCell.abf",
+      kind: "Simulation"
+    },
+    "840da8e71772a30a7221dda78092bd45075072812f27ae27764326741557b440": {
+      name: "08_SimCell.abf",
+      kind: "Simulation"
+    },
+    d27a010f34c695362a887247cfd8a3994ad272a4655771067c279818b671cb0c: {
+      name: "10_SimCell.abf",
+      kind: "Simulation"
+    },
+    da469b05aae0cbe5466085a5c003135900d9f295493abf117c970c5196a2aa4c: {
+      name: "PYR4.abf",
+      kind: "Steps"
+    },
+    "4ef45f593417ebe3896ed46688f0bb97f53bf717228b3ae81b8cb715f84f151b": {
+      name: "PYR2.abf",
+      kind: "Steps"
+    },
+    c8257a8f4b25d2b0310fd48f549ce2163b278d4e020eba90cd6c62cb0b2bdde0: {
+      name: "PYR5_rebound.abf",
+      kind: "Rebound"
+    },
+    "4c133fa9fd2be30b82dfab673ea9c7bd75388fdd9a454f0481053b8cd3291828": {
+      name: "PYR1.abf",
+      kind: "Steps"
+    },
+    ab43bf51eb96486d364756fa05b767634b034f3063b7c66b244231fa78fb65ec: {
+      name: "PYR3.abf",
+      kind: "Steps"
+    },
+    ec305909b592265c702564643cd66703ee56bc4b03d96967fb31df483ff25e15: {
+      kind: "Inhibition",
+      mouse: "262",
+      cell: 1,
+      sex: "male",
+      age: "10w",
+      genotype: "WT",
+      mini_sha256: "0635f7864801c762f3a49f06823a191fb4d8599f9b11ce717da534a1b160b8a4",
+      mini: "20514003_ipscs_262_male_wt_10w_1.mini",
+      name: "20514003_ipscs_262_male_wt_10w_1.abf"
+    },
+    d172dfc9d6078a703f43dd2beaa44dd20d9910c945161c28e822525b6448d510: {
+      kind: "Inhibition",
+      mouse: "262",
+      cell: 2,
+      sex: "male",
+      age: "10w",
+      genotype: "WT",
+      mini_sha256: "2553e9dd1919a2c50ca580b8375004d2c39372cab8759c8a65a041f6491cfda1",
+      mini: "20514006_ipscs_262_male_wt_10w_2.mini",
+      name: "20514006_ipscs_262_male_wt_10w_2.abf"
+    },
+    "65ad9d7b90be4ebb336e6f1a807a9baf6dde695974ba67d842cfd9578fadfe82": {
+      kind: "Inhibition",
+      mouse: "480",
+      cell: 1,
+      sex: "male",
+      age: "10w",
+      genotype: "WT",
+      mini_sha256: "c099c41d48ba9a7a17e486c55e1ae834691b846d2e5afa18d9be8bb975d1c388",
+      mini: "20824002_ipscs_480_male_wt_10w_1.mini",
+      name: "20824002_ipscs_480_male_wt_10w_1.abf"
+    },
+    f7798abac65c1338947d3f39d24938bfc7dda075f0f02999dd0634e15bfaecd6: {
+      kind: "Inhibition",
+      mouse: "480",
+      cell: 2,
+      sex: "male",
+      age: "10w",
+      genotype: "WT",
+      mini_sha256: "4b604892112edbd19ce6210467a7d3e403b4e266ed94a0a8ea4773e885ee955b",
+      mini: "20824005_ipscs_480_male_wt_10w_2.mini",
+      name: "20824005_ipscs_480_male_wt_10w_2.abf"
+    },
+    "913ce4b50131b741ca5b44fa79bf91fe7495a19ca9e273e0903c24d28bac9bb3": {
+      kind: "Inhibition",
+      mouse: "485",
+      cell: 1,
+      sex: "male",
+      age: "10w",
+      genotype: "WT",
+      mini_sha256: "bd6c90ce94c031c7cdb4d80e69bf6d7beb968c6b3242d4f2d821d13e5c69e524",
+      mini: "20903002_ipscs_485_male_wt_10w_1.mini",
+      name: "20903002_ipscs_485_male_wt_10w_1.abf"
+    },
+    a6c4c4b64c595841924164e6c0f5a366006f4fde974d97d8dbcdeedfa6f7a378: {
+      kind: "Inhibition",
+      mouse: "485",
+      cell: 2,
+      sex: "male",
+      age: "10w",
+      genotype: "WT",
+      mini_sha256: "2213abced4ee81ee7d0ce6dfc5e1e729857b6102f850b5394943e466b9d44586",
+      mini: "20903005_ipscs_485_male_wt_10w_2.mini",
+      name: "20903005_ipscs_485_male_wt_10w_2.abf"
+    },
+    c4d3f53c5e33fe7f5be2b90b4135a030eed27d3ab4a16236af238928b60a2cb4: {
+      kind: "Inhibition",
+      mouse: "253",
+      cell: 1,
+      sex: "female",
+      age: "10w",
+      genotype: "WT",
+      mini_sha256: "d8b1d636ed62041caa85e6b75bdf2bc9f821ae0a5c6c528ef7128736a5effce9",
+      mini: "20513002_ipscs_253_female_wt_10w_1.mini",
+      name: "20513002_ipscs_253_female_wt_10w_1.abf"
+    },
+    "048fc2fa832e6b0143d4470ffd354233f5c42bc772c7148ea28e44bba896ba3b": {
+      kind: "Inhibition",
+      mouse: "254",
+      cell: 1,
+      sex: "female",
+      age: "10w",
+      genotype: "WT",
+      mini_sha256: "2c2579b76c8689a64182601f8147a69814621932843821c6538a773090874fd3",
+      mini: "20520002_ipscs_254_female_wt_10w_1.mini",
+      name: "20520002_ipscs_254_female_wt_10w_1.abf"
+    },
+    d89c5de7ff37eb320e81648004282bdb2d4eb78ff12345326036efe929765c09: {
+      kind: "Inhibition",
+      mouse: "245",
+      cell: 1,
+      sex: "male",
+      age: "10w",
+      genotype: "KO",
+      mini_sha256: "bffacf77ad35c8a53f13e31354578fd5f89f9bc9ce7829e61f2f7b0a34389068",
+      mini: "20512004_ipscs_245_male_ko_10w_1.mini",
+      name: "20512004_ipscs_245_male_ko_10w_1.abf"
+    },
+    "67f0c8765d09a07cf8817ff24320fbafd7e28f2b141a0b986caabb2a4c2b24ab": {
+      kind: "Inhibition",
+      mouse: "250",
+      cell: 1,
+      sex: "male",
+      age: "10w",
+      genotype: "KO",
+      mini_sha256: "e6238becd5275ab8acaade8f4b3c7a7d85d937eb3653e4b77668fb0ac87fa9d7",
+      mini: "20514009_ipscs_250_male_ko_10w_1.mini",
+      name: "20514009_ipscs_250_male_ko_10w_1.abf"
+    },
+    "6b15776461aa030af987fb816096aac25fb7afbd3115f62214028cd3ed464e0a": {
+      kind: "Inhibition",
+      mouse: "274",
+      cell: 1,
+      sex: "male",
+      age: "10w",
+      genotype: "KO",
+      mini_sha256: "e9d92d1ab2377e9d632a4c993b957a7567ff9165e10c0c34376f6b3b6f6e4367",
+      mini: "20519011_ipscs_274_male_ko_10w_1.mini",
+      name: "20519011_ipscs_274_male_ko_10w_1.abf"
+    },
+    "014c519f08a7e419725ecfa003c5bfa54337c2e67da2bed5aea0f431fc8ce1f4": {
+      kind: "Inhibition",
+      mouse: "454",
+      cell: 1,
+      sex: "female",
+      age: "10w",
+      genotype: "KO",
+      mini_sha256: "9d527bae52c5acfcfffc611b4e5aec1263e53f413b50f270fb1fc264ec6dd17f",
+      mini: "20826002_ipscs_454_female_ko_10w_1.mini",
+      name: "20826002_ipscs_454_female_ko_10w_1.abf"
+    },
+    d21ff232c1aae115cfc241126d83f6b74537a6984bd250b4b1974ffd46a49788: {
+      kind: "Inhibition",
+      mouse: "460",
+      cell: 1,
+      sex: "female",
+      age: "10w",
+      genotype: "KO",
+      mini_sha256: "8fb2ff4e37e1534db909c791d931d86d5b356c15909dab0b89c84256b8c52c3e",
+      mini: "20904002_ipscs_460_female_ko_10w_1.mini",
+      name: "20904002_ipscs_460_female_ko_10w_1.abf"
+    },
+    "0c7960cac26c3a54ad5e191801f437a4786732ccc7be8a4f66041a1ecbb246c7": {
+      kind: "Inhibition",
+      mouse: "460",
+      cell: 2,
+      sex: "female",
+      age: "10w",
+      genotype: "KO",
+      mini_sha256: "622e118ef6137c1072391bea69359879b24f02580a80922d5dcdf3171a038060",
+      mini: "20904005_ipscs_460_female_ko_10w_2.mini",
+      name: "20904005_ipscs_460_female_ko_10w_2.abf"
+    }
+  };
+
+  // src/reviewEngine.ts
+  async function sha256(data) {
+    return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", data)), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  var num = (n) => +n.toFixed(6);
+  var enc = new TextEncoder;
+  var policy = "ClampFlow pulse review 2.1 | Events reach 0 mV and return below it inside [start,end). Minimum crossing separation 2 ms. No smoothing or window padding. Full sweeps counted separately. Monitor change uses recorded stimulus, never the analysis crop. Rebound has no depolarizing rheobase. ISI uses selected events. Peaks and candidate times use zero-based samples, sweeps are one-based.";
+  function summarize(rec) {
+    return rec.analysis.sweepMetrics.map((s) => {
+      const p = s.pulse, dt = rec.analysis.dtMs;
+      return {
+        sweep: s.sweepNumber,
+        start_ms: num(s.pStartMs),
+        end_ms: num(s.pEndMs),
+        method: p.method,
+        manual: p.manual,
+        pulse_start_ms: num(p.start * dt),
+        pulse_end_ms: num(p.end * dt),
+        change_pA: s.currentPa,
+        current_source: p.currentSource,
+        during: s.spikeCountStep,
+        full: s.spikeCountTotal,
+        step_Hz: num(s.stepFiringRateHz),
+        whole_Hz: num(s.firingRateHz),
+        before: p.pre,
+        after: p.post,
+        step_peaks: p.indices,
+        full_peaks: s.peakIndices
+      };
+    });
+  }
+  function update(rec, edits = {}) {
+    const result = analyzeAbfRecording(rec.raw, { ...DEFAULT_GLOBAL_SETTINGS, completeThresholdMv: 0, minPeakDistMs: 2, sweepWindowsMs: edits }, "CCIV Standard");
+    if (rec.kind === "Rebound") {
+      result.masterRow.Analysis = "Rebound";
+      result.masterRow.Rheobase_pA = NaN;
+    }
+    rec.analysis = result;
+    rec.edits = edits;
+    rec.rows = summarize(rec);
+    rec.error = "";
+  }
+  async function read(data, name, mini) {
+    if (!/\.abf$/i.test(name) || !/^[^\x00-\x1f\\/]+$/.test(name) || /^[=+@-]/.test(name))
+      throw Error("Choose an ABF with a plain recording name.");
+    const sha = await sha256(data), info = sources_default[sha];
+    const raw = parseAbfBinary(data, name, { studentId: "", studentName: "", rigId: "", cellType: "", brainRegion: "", notes: "ClampFlow pulse review 2.1" });
+    const h = raw.header, id = (info?.name || name).slice(0, -4);
+    if (!raw.metadata.recordId.startsWith("ABF") || new DataView(data).getUint32(40, true) === 1464616515)
+      throw Error("This reader requires an original Axon recording.");
+    raw.metadata.recordedDateIso = "";
+    raw.metadata.internalSolution = "";
+    const rec = { sha, name, id, kind: info?.kind || "Recordings", edits: {}, raw, rows: [], dt: h.rawSiUs * 0.0005 };
+    if (info?.kind === "Inhibition") {
+      if (!mini || await sha256(mini) !== info.mini_sha256)
+        throw Error("Select the unchanged ABF and matching .mini annotation file together.");
+      const channel = h.channelUnits.findIndex((v) => v === "pA");
+      if (channel < 0 || h.nSweeps !== 1 || Math.abs(rec.dt - 0.1) > 0.00000001)
+        throw Error("Unexpected current recording layout.");
+      const text = new TextDecoder().decode(mini).trim().split(/\r?\n/);
+      if (text[0].trim() !== "@filename: " + info.name)
+        throw Error("Mismatched recording identity.");
+      const labels = text[2].split(","), times = text.slice(3).map((l) => Number(l.split(",")[labels.indexOf("t")]));
+      const seconds = h.nSamp * rec.dt / 1000;
+      if (!times.length || times.some((t) => !Number.isFinite(t) || t < 0 || t >= seconds))
+        throw Error("Invalid annotated times.");
+      rec.annotation = { ...info, channel, source_channel: 0, parsed_channel: channel, seconds, count: times.length, hz: times.length / seconds, times };
+      rec.trace = raw.channels[channel][0];
+      rec.raw = null;
+      return rec;
+    }
+    if (h.operationMode !== 5 || h.nCh !== 2 || h.channelUnits[0]?.toLowerCase() !== "mv" || !/^([pn])a$/i.test(h.channelUnits[1]) || raw.recommendedMode === "Current Clamp Ramp")
+      throw Error("This recording is not a two-channel voltage and current step series. Use its matching protocol.");
+    rec.raw.metadata.notes = rec.kind + " | " + sha;
+    try {
+      update(rec);
+    } catch (e) {
+      if (!/uncertain pulse/i.test(e.message))
+        throw e;
+      rec.error = e.message;
+    }
+    return rec;
+  }
+  function mouseSummaries(ann) {
+    const entries = [...ann].sort((a, b) => b.genotype.localeCompare(a.genotype) || Number(a.mouse) - Number(b.mouse) || a.cell - b.cell);
+    return Array.from(new Set(entries.map((a) => a.mouse))).map((id) => {
+      const cells = entries.filter((a) => a.mouse === id);
+      const values = cells.map((a) => Number(a.hz.toFixed(2)));
+      return { id, group: cells[0].genotype, values, mean: values.reduce((a, b) => a + b, 0) / values.length };
+    });
+  }
+  function exportRecords(records, history) {
+    const entries = [];
+    const csv = (path, rows) => entries.push({ name: path, data: enc.encode(rows.map((r) => r.join(",")).join(`
+`) + `
+`) });
+    const ann = records.filter((r) => r.annotation).map((r) => r.annotation).sort((a, b) => b.genotype.localeCompare(a.genotype) || a.mouse - b.mouse || a.cell - b.cell);
+    if (ann.length) {
+      const mice = mouseSummaries(ann);
+      if (ann.length !== 14 || mice.length !== 10 || records.length !== 14)
+        throw Error("Select all 14 paired ABFs and 14 .mini files for this exercise.");
+      csv("Inhibition/Cells.csv", [["unit_id", "group", "x", "y", "subsample_id"], ...ann.map((a) => ["M" + a.mouse, a.genotype, "", a.hz.toFixed(2), "C" + a.cell])]);
+      csv("Inhibition/Mouse-means.csv", [["Mouse", "Genotype", "Frequency_Hz"], ...mice.map((m) => ["M" + m.id, m.group, m.mean.toFixed(3)])]);
+      csv("Inhibition/Counts.csv", [["File", "Events", "Seconds", "Unrounded_Hz", "Published_precision_Hz"], ...ann.map((a) => [a.name, a.count, a.seconds, a.hz, a.hz.toFixed(2)])]);
+    } else {
+      let table = [["Recording", "Sweep", "Current_pA", "AnalysisStart_ms", "AnalysisEnd_ms", "WindowCount", "WindowRate_Hz", "FullCount", "FullRate_Hz", "PreCount", "PostCount", "Window"]];
+      for (const rec of records) {
+        if (!rec.analysis)
+          throw Error("Resolve all missing windows before export.");
+        const modified = Object.keys(rec.edits).length > 0;
+        let a = rec.analysis;
+        const label = modified ? "Manual window review" : a.masterRow.Analysis;
+        a = { ...a, masterRow: { ...a.masterRow, Analysis: label, Notes: rec.raw.metadata.notes + " | " + (modified ? "Manual ROI, inspect audit before use" : "Auto") }, longRows: a.longRows.map((x) => ({ ...x, Analysis: label })) };
+        const wb = compileCurrentClampWorkbook(a, "", "");
+        const folder = modified ? "Manual-review" : rec.kind;
+        entries.push({ name: folder + "/" + rec.id + ".xlsx", data: wb.bytes });
+        for (const s of rec.rows)
+          table.push(['"' + rec.id.replaceAll('"', '""') + '"', s.sweep, s.change_pA, s.start_ms, s.end_ms, s.during, s.step_Hz, s.full, s.whole_Hz, s.before, s.after, s.manual ? "manual" : "auto"]);
+      }
+      csv("Sweep-check.csv", table);
+    }
+    const audit = {
+      version: 2,
+      release: "2.1",
+      policy: ann.length ? "Thabault et al., Zenodo 20758248. Author MINI timestamps over full duration, rounded to 2 decimals per cell as published. Equal weight per mouse." : policy,
+      history,
+      records: records.map(({ name, sha, kind, dt, annotation, rows, edits }) => ({ name, sha, kind, dt_ms: dt, annotation, rows, edits }))
+    };
+    entries.push({ name: "Processing.json", data: enc.encode(JSON.stringify(audit, null, 2)) });
+    return buildStoredZip(entries);
+  }
+
+  // src/charts.js
+  var ink = "#173347";
+  var green = "#006C69";
+  var orange = "#AE4E20";
+  var blue = "#285BAC";
+  var violet = "#71559C";
+  var muted = "#456072";
+  var grid = "#DDE6EA";
+  var pale = "#DEF2EC";
+  var rnd = (v) => +v.toFixed(2);
+  var txt = (x, y, t, fs = 16, anchor = "start", weight = 400, c = ink, angle = 0) => '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '" font-size="' + fs + '" fill="' + c + '" font-weight="' + weight + '" transform="rotate(' + angle + " " + x + " " + y + ')">' + t + "</text>";
+  var line = (x, y, X, Y, c = ink, w = 1.3, dash = "") => '<line x1="' + rnd(x) + '" x2="' + rnd(X) + '" y1="' + rnd(y) + '" y2="' + rnd(Y) + '" stroke="' + c + '" stroke-width="' + w + '" stroke-dasharray="' + (dash || "none") + '"/>';
+  var box = (x, y, w, h, c) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + c + '"/>';
+  var path = (coords, color, w = 2) => '<path d="M' + coords.map(([x, y]) => rnd(x) + " " + rnd(y)).join("L") + '" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="' + w + '" stroke="' + color + '"/>';
+  var circ = (x, y, r, c = green, edge = "white", width = 1) => '<circle cx="' + rnd(x) + '" cy="' + rnd(y) + '" r="' + r + '" stroke="' + edge + '" stroke-width="' + width + '" fill="' + c + '"/>';
+  var label = (v) => ("" + v).replace("-", "−");
+  var head = (title, sub) => txt(30, 41, title, 26, "start", 700) + txt(30, 70, sub, 17, "start", 400, muted);
+  function panel(h, desc, b) {
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="' + h + '" viewBox="0 0 960 ' + h + '" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="' + desc + '"><title>' + desc + "</title>" + box(0, 0, 960, h, "white") + b + "</svg>";
+  }
+  function axes(l, t, w, h, xt, yt, x, y, xlab, ylab, gridlines = true) {
+    let s = "";
+    for (let a of yt) {
+      if (gridlines)
+        s += line(l, y(a), l + w, y(a), grid, 1);
+      s += line(l - 6, y(a), l, y(a)) + txt(l - 11, y(a) + 5, label(a), 15, "end");
+    }
+    for (let a of xt)
+      s += line(x(a), t + h, x(a), t + h + 6) + txt(x(a), t + h + 23, label(a), 15, "middle");
+    return s + line(l, t, l, t + h) + line(l, t + h, l + w, t + h) + txt(l + w / 2, t + h + 51, xlab, 17, "middle", 600) + txt(l - 56, t + h / 2, ylab, 17, "middle", 600, ink, -90);
+  }
+  function curvePlot(records) {
+    let s = head("Firing response to depolarizing current", "One point per sweep   •   1 s pulse   •   Measured change from pre-pulse current");
+    for (let j = 0;j < 4; j++) {
+      const rec = records.get("PYR" + (j + 1)), color = [green, blue, orange, violet][j];
+      let l = 90 + j % 2 * 467, t = 129 + Math.floor(j / 2) * 268, w = 356, h = 160, x = (a) => l + w * a / 350, y = (a) => t + h - h * a / 30;
+      s += txt(l, t - 15, "PYR" + (j + 1), 19, "start", 700, color);
+      if (!rec) {
+        s += txt(l, t + 60, "Load this recording to add its curve.", 15);
+        continue;
+      }
+      s += txt(l + w, t - 15, rec.rows.length + " sweeps", 15, "end", 400, muted);
+      s += axes(l, t, w, h, [0, 100, 200, 300], [0, 10, 20, 30], x, y, "Current change (pA)", "Pulse rate (Hz)");
+      let points = rec.rows.map((r) => [x(r.change_pA), y(r.step_Hz)]);
+      s += path(points, color, 2.1) + points.map(([a, b]) => circ(a, b, 3.7, color, "white", 0.8)).join("");
+    }
+    return panel(634, "Frequency versus measured current change for four CA1 recordings", s);
+  }
+  function reboundPlot(rec) {
+    let s = head("Rebound after the current step", "PYR5   •   Event counts in two successive windows   •   Each column is one sweep");
+    let l = 90, t = 116, w = 831, h = 250, x = (a) => l + w * (a - 0.5) / 10, y = (a) => t + h * (5.6 - a) / 5.6;
+    s += axes(l, t, w, h, Array.from({ length: 10 }, (_, i) => i + 1), [0, 1, 2, 3, 4, 5], x, y, "Sweep number", "Event count");
+    for (let r of rec.rows) {
+      const a = x(r.sweep);
+      s += line(a, y(r.during), a, y(r.after), "#A5B9C2", 2) + box(a - 5, y(r.during) - 5, 10, 10, green) + circ(a, y(r.after), 6.7, orange);
+    }
+    s += box(123, 446, 10, 10, green) + txt(145, 456, "During pulse (1 s)", 17) + circ(487, 451, 6.7, orange) + txt(503, 456, "After pulse (0.9188 s)", 17);
+    return panel(486, "Counts during and after each hyperpolarizing step in PYR5", s);
+  }
+  function limits(arr, lo, hi) {
+    let a = Infinity, b = -Infinity;
+    for (let i = lo;i < hi; i++) {
+      if (arr[i] < a)
+        a = arr[i];
+      if (arr[i] > b)
+        b = arr[i];
+    }
+    return [a, b];
+  }
+  function tracePath(v, lo, hi, dt, x, y, factor, col) {
+    const coords = [], stride = Math.max(1, Math.floor((hi - lo) / 1700));
+    for (let i = lo;i < hi; i += stride) {
+      let a = i, b = i;
+      for (let j = i + 1;j < Math.min(i + stride, hi); j++) {
+        if (v[j] < v[a])
+          a = j;
+        if (v[j] > v[b])
+          b = j;
+      }
+      for (let k of a === b ? [a] : [Math.min(a, b), Math.max(a, b)])
+        coords.push([x(k * dt), y(v[k] * factor)]);
+    }
+    return path(coords, col, 1.35);
+  }
+  function escape(t) {
+    return t.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
+  }
+  function recordingPlot(rec, index, zoom) {
+    const row = rec.rows[index], { annotation: ann, dt } = rec;
+    const signal = ann ? rec.trace : rec.raw.channels[0][index];
+    const focus = ann ? ann.times[0] * 1000 : row?.pulse_end_ms;
+    let lo = zoom && focus ? Math.max(0, Math.round((focus - 20) / dt)) : 0;
+    let hi = zoom && focus ? Math.min(signal.length, Math.round((focus + 20) / dt)) : signal.length;
+    const w = 800, l = 113, t = 99, h = ann ? 254 : 192;
+    const x = (a) => l + w * (a - lo * dt) / ((hi - lo) * dt);
+    const ticks = Array.from({ length: 6 }, (_, i) => rnd((lo + (hi - lo) * i / 5) * dt));
+    const id = escape(rec.id.slice(0, 30)), label = ann ? "M" + ann.mouse + " · " + ann.genotype + " · Cell " + ann.cell : "Sweep " + (index + 1);
+    let s = head((ann ? "Inhibitory events" : id) + "   /   " + label, ann ? "Author annotations   •   " + ann.count + " events in " + ann.seconds.toFixed(4) + " s   •   Thabault et al. (2026), CC BY 4.0" : row ? "Current " + (row.change_pA > 0 ? "+" : "") + row.change_pA.toFixed(2) + " pA    •    " + (row.manual ? "Manual interval" : "Automatic interval") + "    •    " + row.start_ms + "–" + row.end_ms + " ms" : "Check current timing before analyzing.");
+    let [v0, v1] = limits(signal, lo, hi);
+    const vmin = Math.min(Math.floor((v0 - 3) / 10) * 10, ann ? Infinity : -80), vmax = Math.max(Math.ceil((v1 + 4) / 10) * 10, ann ? -Infinity : 40);
+    let y = (v) => t + h * (vmax - v) / (vmax - vmin);
+    if (row) {
+      const a = Math.max(l, x(row.start_ms)), b = Math.min(l + w, x(row.end_ms));
+      if (b > a)
+        s += box(a, t, b - a, h, row.manual ? "#fff1d9" : pale);
+      for (let tick of [row.pulse_start_ms, row.pulse_end_ms])
+        if (x(tick) >= l && x(tick) <= l + w)
+          s += line(x(tick), t, x(tick), t + h + 96, green, 1.5, "5 4");
+      s += line(l, y(0), l + w, y(0), muted, 1, "4 4");
+    }
+    const yt = Array.from({ length: 5 }, (_, i) => rnd(vmin + (vmax - vmin) * i / 4));
+    s += axes(l, t, w, h, ann ? ticks : [], yt, x, y, ann ? "Time from start (ms)" : "", ann ? "Current (pA)" : "Voltage (mV)", false) + tracePath(signal, lo, hi, dt, x, y, 1, ink);
+    const events = ann ? ann.times.map((t) => Math.round(1000 * t / dt)) : row?.full_peaks || [];
+    for (const j of new Set([...events, ...row?.step_peaks || []])) {
+      if (j >= lo && j < hi)
+        s += circ(x(j * dt), y(signal[j]), 4.6, ann || row?.step_peaks.includes(j) ? green : orange);
+    }
+    if (!ann) {
+      const c = rec.raw.channels[1][index], factor = rec.raw.header.channelUnits[1].toLowerCase() === "na" ? 1000 : 1;
+      const [low, high] = limits(c, lo, hi);
+      let bottom = Math.floor((low * factor - 2) / 5) * 5, top = Math.ceil((high * factor + 2) / 5) * 5;
+      const cy = (v) => t + h + 26 + (top - v) / (top - bottom) * 65;
+      s += axes(l, t + h + 26, w, 65, ticks, [bottom, top], x, cy, "Time from sweep start (ms)", "pA", false) + tracePath(c, lo, hi, dt, x, cy, factor, blue);
+      s += circ(112, 456, 5) + txt(125, 461, "In window", 16) + circ(257, 456, 5, orange) + txt(270, 461, "Other event", 16) + line(425, 456, 453, 456, green, 1.5, "5 4") + txt(462, 461, "Pulse boundary", 16) + line(664, 456, 692, 456, blue, 2) + txt(701, 461, "Current monitor", 16);
+    }
+    return { svg: panel(ann ? 430 : 480, "Recording " + id + " " + label, s), lo: lo * dt, hi: hi * dt };
+  }
+  function nestedPlot(mice) {
+    const groups = [["WT", "Wild type", green], ["KO", "Cntnap2 KO", orange]];
+    const y = (v) => 409 - 173 * v;
+    let s = head("Spontaneous inhibitory current frequency", "10-week mice   /   Each column represents one mouse");
+    const diamond = (x, v, c) => '<path d="M' + x + " " + (v - 8) + ' l8 8 -8 8 -8 -8 Z" fill="white" stroke="' + c + '" stroke-width="2.5"/>';
+    for (const val of [0, 0.5, 1, 1.5]) {
+      s += line(87, y(val), 923, y(val), grid, 1) + txt(73, y(val) + 6, val.toFixed(1), 17, "end");
+    }
+    s += line(87, 123, 87, 409) + line(87, 409, 923, 409) + txt(32, 267, "Frequency (Hz)", 18, "middle", 600, ink, -90);
+    s += line(505, 118, 505, 440, grid, 1.4, "5 5");
+    let metrics = [];
+    for (const [index, [group, name, color]] of groups.entries()) {
+      const list = mice.filter((m) => m.group === group), x = 141 + index * 422;
+      const mean = list.reduce((a, m) => a + m.mean, 0) / list.length;
+      const count = list.reduce((a, m) => a + m.values.length, 0);
+      metrics.push([group + " · " + list.length + " mice · " + count + " cells", mean.toFixed(3) + " Hz"]);
+      s += txt(x + 152, 108, name + "   /   " + list.length + " mice   /   " + count + " cells", 18, "middle", 700, color);
+      s += line(x - 30, y(mean), x + 334, y(mean), ink, 2.4);
+      for (const [j, m] of list.entries()) {
+        const cx = x + j * 76;
+        s += '<g data-mouse="M' + m.id + '" data-hz="' + m.mean.toFixed(3) + '"><title>M' + m.id + "   /   " + m.mean.toFixed(3) + " Hz</title>";
+        s += txt(cx, 435, "M" + m.id, 16, "middle", 600);
+        m.values.forEach((v, k) => {
+          const dx = m.values.length === 1 ? -15 : k === 0 ? -15 : 15;
+          s += line(cx + dx, y(v), cx, y(m.mean), color, 1.1) + circ(cx + dx, y(v), 5.8, color);
+        });
+        s += diamond(cx, y(m.mean), color) + "</g>";
+      }
+    }
+    s += circ(165, 479, 6, ink) + txt(180, 485, "Cell", 17) + diamond(393, 479, ink) + txt(410, 485, "Mouse mean", 17) + line(657, 479, 691, 479, ink, 2.5) + txt(704, 485, "Group mean", 17);
+    s += txt(480, 529, "Thabault et al. (2026)   /   Zenodo 20758248   /   CC BY 4.0   /   Teaching subset", 15, "middle", 400, muted);
+    return { svg: panel(550, "Inhibitory event rates by mouse with equal-weight group means", s), metrics };
+  }
+
+  // src/pulseReview.js
+  var $ = (id) => document.getElementById(id);
+  var chart = $("chart");
+  var records = [];
+  var events = [];
+  var busy = false;
+  var zoom = false;
+  var view = "trace";
+  var figure;
+  var drag;
+  var current = () => records[Number($("file").value)];
+  var sw = () => Number($("sweep").value);
+  function history(action, info = {}) {
+    let utc = new Date().toISOString();
+    events.push({ utc, action, ...info });
+    let e = document.createElement("li");
+    e.textContent = utc.slice(11, 19) + " UTC · " + action + (info.detail ? " · " + info.detail : "");
+    $("history").prepend(e);
+  }
+  function status(text) {
+    $("status").hidden = !text;
+    $("status").textContent = text;
+  }
+  function download(name, data, type) {
+    const url = URL.createObjectURL(new Blob([data], { type })), a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  function setBusy(v) {
+    busy = v;
+    for (const k of ["export", "reset", "pick", "apply", "undo"])
+      $(k).disabled = v;
+  }
+  function render() {
+    const r = current(), i = sw(), s = r.rows[i], ann = r.annotation;
+    const all = new Map(records.map((x) => [x.id, x]));
+    const trace = view === "trace";
+    $("sweep").hidden = !!ann || !trace;
+    $("file").hidden = !trace;
+    $("zoom").hidden = !trace || !!r.error;
+    $("zoom").textContent = zoom ? "Full trace" : ann ? "Zoom to first event" : "Zoom to pulse end";
+    $("trace").textContent = ann ? "Current trace" : "Voltage trace";
+    $("curves").hidden = records.filter((x) => x.kind === "Steps").length !== 4;
+    $("rebound").hidden = !records.some((x) => x.kind === "Rebound");
+    $("nested").hidden = !ann;
+    $("controls").hidden = !trace || !!ann;
+    $("export").disabled = records.some((x) => x.error);
+    $("svg").disabled = !!r.error;
+    $("feedback").textContent = "";
+    for (const id of ["curves", "trace", "rebound", "nested"])
+      $(id).setAttribute("aria-pressed", String(id === view));
+    const edit = records.some((z) => Object.keys(z.edits).length);
+    $("curves").disabled = edit;
+    $("rebound").disabled = edit;
+    chart.classList.toggle("drag", trace && !ann);
+    const caption = $("caption"), metrics = $("metrics");
+    let cells = [];
+    if (trace) {
+      figure = recordingPlot(r, i, zoom);
+      if (ann) {
+        cells = [["Mouse", "M" + ann.mouse], ["Group", ann.genotype], ["Cell", ann.cell], ["Annotated events", ann.count], ["Frequency", ann.hz.toFixed(2) + " Hz"]];
+        caption.textContent = "Green marks show the authors’ MINI annotations on the raw current trace. Export the full study, then import Inhibition/Mouse-means.csv into the main StatWeave table view. Plot Frequency_Hz by Genotype using one value per mouse.";
+      } else {
+        $("start").value = s?.start_ms ?? "";
+        $("end").value = s?.end_ms ?? "";
+        $("reason").value = "";
+        $("windowInfo").textContent = s ? "Recorded pulse " + s.pulse_start_ms + "–" + s.pulse_end_ms + " ms · " + s.method + " · " + s.current_source + " · Counts use complete excursions at 0 mV, 2 ms apart." : "Automatic timing unresolved. Enter the stimulus times for this recording to measure current.";
+        $("timing").textContent = s ? (s.manual ? "Manual" : "Automatic") + " · " + s.start_ms + "–" + s.end_ms + " ms" : "Review timing";
+        if (s)
+          cells = [["Current (pA)", s.change_pA.toFixed(2)], ["In window", s.during], ["Window rate", +s.step_Hz.toFixed(4) + " Hz"], ["After pulse", s.after], ["Whole sweep", s.whole_Hz + " Hz"]];
+        caption.textContent = r.error || (edit ? "Manual intervals are active. Edited recordings export to Manual-review. Restore automatic timing for the reference comparison." : s.full !== s.during + s.before + s.after ? "A threshold excursion spans a pulse boundary. It counts in the full sweep only. Zoom to inspect the event." : "Shading marks the analysis window. Dashed vertical lines identify the recorded pulse. Display zoom leaves counts unchanged.");
+      }
+    } else if (view === "nested" && ann) {
+      figure = nestedPlot(mouseSummaries(records.map((r) => r.annotation)));
+      cells = figure.metrics;
+      caption.textContent = "Each dot is one cell. Each diamond averages that mouse’s cell rates at the published precision. Each line gives equal weight to five mice. Horizontal offsets keep overlapping symbols visible.";
+    } else if (view === "curves") {
+      figure = { svg: curvePlot(all) };
+      caption.textContent = "Measured current change and firing rate during the 1 s step. Each recording is shown separately. Mouse and genotype assignments are unknown.";
+    } else {
+      figure = { svg: reboundPlot(all.get("PYR5_rebound")) };
+      caption.textContent = "The pulse and the post-pulse interval have different durations. These are counts, not rates.";
+    }
+    chart.innerHTML = figure.svg;
+    metrics.replaceChildren(...cells.map(([name, value]) => {
+      const box = document.createElement("div"), n = document.createElement("small"), v = document.createElement("strong");
+      n.textContent = name;
+      v.textContent = value;
+      box.append(n, v);
+      return box;
+    }));
+    history("Displayed " + view, trace ? { id: r.id, sweep: i + 1, zoom } : { recordings: records.map((z) => z.id) });
+  }
+  function select() {
+    const r = current();
+    view = "trace";
+    zoom = false;
+    $("scope").value = r.error ? "all" : "one";
+    $("sweep").replaceChildren(...Array.from({ length: r.raw?.header.nSweeps || 1 }, (_, i) => new Option("Sweep " + (i + 1), i)));
+    if (r.kind === "Steps" && r.id === "PYR1")
+      $("sweep").value = "3";
+    render();
+  }
+  async function openAll(files) {
+    if (busy || !files.length)
+      return;
+    if (records.length)
+      return status("Export or reset this study before opening another folder.");
+    const list = files.filter((f) => /\.abf$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+    const pairs = files.filter((f) => /\.mini$/i.test(f.name));
+    if (!list.length || files.length !== list.length + pairs.length)
+      return status("Choose ABF files and, for the inhibition exercise, the corresponding .mini files.");
+    const ids = new Set, names = new Set, incoming = [];
+    setBusy(true);
+    try {
+      for (const f of list) {
+        status("Checking " + (incoming.length + 1) + " of " + list.length + " · " + f.name);
+        await new Promise((ok) => setTimeout(ok, 0));
+        const mini = pairs.find((x) => x.name === f.name.replace(/\.abf$/i, ".mini"));
+        const rec = await read(await f.arrayBuffer(), f.name, mini && await mini.arrayBuffer());
+        if (ids.has(rec.sha) || names.has(rec.id.toLowerCase()))
+          throw Error("Duplicate recording or name. Choose each original once.");
+        names.add(rec.id.toLowerCase());
+        ids.add(rec.sha);
+        incoming.push(rec);
+      }
+      const types = new Set(incoming.map((r) => r.kind === "Rebound" ? "Steps" : r.kind));
+      if (types.size !== 1)
+        throw Error("Choose files from one exercise at a time. Mixing studies is disabled.");
+      const ann = incoming[0].annotation;
+      if (ann ? incoming.length !== 14 || pairs.length !== 14 : pairs.length !== 0)
+        throw Error("For the real inhibitory study select all 14 ABFs with their 14 matching .mini files.");
+      records = incoming;
+      if (ann)
+        $("statweave").href = "https://yorekms.github.io/deep-dive-podcasts/statweave/?v=108";
+      $("file").replaceChildren(...records.map((r, i) => new Option(r.id, i)));
+      $("pick").hidden = $("hero").hidden = $("intro").hidden = true;
+      $("reset").hidden = $("desk").hidden = false;
+      const n = records.reduce((t, r) => t + (r.annotation ? r.annotation.count : r.raw.header.nSweeps), 0);
+      const note = records.length + " recordings · " + n + (ann ? " annotated events" : " sweeps");
+      $("title").textContent = note;
+      $("subtitle").textContent = ann ? "10-week mice · 5 WT and 5 KO · 14 cells" : records[0].kind === "Simulation" ? "Simulated neurons · two cells per mouse" : "Check the current monitor against the pulse before exporting.";
+      $("credit").textContent = ann ? "Thabault et al. (2026), Zenodo 20758248, CC BY 4.0. https://doi.org/10.5281/zenodo.20758248" : "";
+      history("Analyzed original files", { detail: note, sources: records.map((r) => r.sha) });
+      setBusy(false);
+      status("");
+      select();
+    } catch (e) {
+      status(e.message);
+      setBusy(false);
+    } finally {
+      $("input").value = "";
+    }
+  }
+  function revise(restore) {
+    if (busy)
+      return;
+    try {
+      const r = current(), i = sw(), all = $("scope").value === "all", reason = $("reason").value.trim();
+      let start = $("start").valueAsNumber, end = $("end").valueAsNumber;
+      if (!restore && !reason)
+        throw Error("Add a brief reason so the window change can be reviewed.");
+      const next = { ...r.edits }, before = r.rows;
+      if (!restore && before.length && before.some((s, j) => (all || i === j) && (start < s.pulse_start_ms - 0.000001 || end > s.pulse_end_ms + 0.000001)))
+        throw Error("Choose an interval inside the recorded pulse. Check the pulse boundaries above.");
+      for (let j = 0;j < r.raw.header.nSweeps; j++)
+        if (all || j === i) {
+          if (restore)
+            delete next[j];
+          else
+            next[j] = { start, end };
+        }
+      update(r, next);
+      const detail = r.id + " · " + (all ? "all sweeps" : "sweep " + (i + 1)) + (restore ? "" : " · " + start + "–" + end + " ms · " + reason);
+      history(restore ? "Restored automatic timing" : "Applied manual window", { detail, id: r.id, reason, scope: all ? "recording" : "sweep", sweep: i + 1, before, after: r.rows });
+      status("");
+      render();
+    } catch (e) {
+      $("feedback").textContent = e.message;
+    }
+  }
+  $("pick").onclick = () => $("input").click();
+  $("input").onchange = (e) => openAll([...e.target.files]);
+  window.ondragover = (e) => {
+    e.preventDefault();
+    $("drop").classList.add("over");
+  };
+  window.ondragleave = () => $("drop").classList.remove("over");
+  window.ondrop = (e) => {
+    e.preventDefault();
+    $("drop").classList.remove("over");
+    openAll([...e.dataTransfer.files]);
+  };
+  $("file").onchange = select;
+  $("sweep").onchange = () => {
+    zoom = false;
+    render();
+  };
+  $("zoom").onclick = () => {
+    zoom = !zoom;
+    render();
+  };
+  for (let key of ["trace", "curves", "rebound", "nested"])
+    $(key).onclick = () => {
+      zoom = false;
+      view = key;
+      render();
+    };
+  $("reset").onclick = () => {
+    if (confirm("Reset this study? Save your export first. Unsaved measurements and notes will close."))
+      location.reload();
+  };
+  $("apply").onclick = () => revise(false);
+  $("undo").onclick = () => revise(true);
+  function ms(e) {
+    const box = chart.querySelector("svg").getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, ((e.clientX - box.left) / box.width * 960 - 113) / 800));
+    const r = current(), s = r.rows[sw()], v = figure.lo + ratio * (figure.hi - figure.lo);
+    return +Math.max(s?.pulse_start_ms ?? 0, Math.min(s?.pulse_end_ms ?? Infinity, Math.round(v / r.dt) * r.dt)).toFixed(6);
+  }
+  chart.onpointerdown = (e) => {
+    if (!chart.classList.contains("drag") || e.button !== 0)
+      return;
+    chart.setPointerCapture(e.pointerId);
+    drag = ms(e);
+  };
+  chart.onpointermove = (e) => {
+    if (drag === undefined)
+      return;
+    const next = ms(e);
+    $("start").value = Math.min(next, drag);
+    $("end").value = Math.max(next, drag);
+    const svg = chart.querySelector("svg");
+    svg.querySelector("#preview")?.remove();
+    const pos = (t) => 113 + 800 * (t - figure.lo) / (figure.hi - figure.lo);
+    const a = pos(+$("start").value), b = pos(+$("end").value);
+    svg.insertAdjacentHTML("beforeend", '<rect id="preview" x="' + a + '" y="99" width="' + (b - a) + '" height="192" fill="#be6721" opacity=".22"/>');
+    $("feedback").textContent = "Preview only. Enter a reason and choose Apply to use this window.";
+  };
+  chart.onpointerup = chart.onpointercancel = chart.onlostpointercapture = () => drag = undefined;
+  $("svg").onclick = () => {
+    const r = current(), name = view === "trace" ? r.id + "-sweep-" + (sw() + 1) + (zoom ? "-offset" : "") + (r.rows[sw()]?.manual ? "-manual" : "") : view === "curves" ? "PYR1-4-firing-curves" : view === "nested" ? "Cells-by-mouse" : "PYR5-rebound";
+    history("Requested figure", { detail: name, view, zoom });
+    download(name + ".svg", figure.svg, "image/svg+xml");
+  };
+  $("export").onclick = async () => {
+    if (busy)
+      return;
+    setBusy(true);
+    status("Building the study archive…");
+    try {
+      await new Promise((ok) => setTimeout(ok, 20));
+      history("Requested export", { detail: "ClampFlow.zip" });
+      const bytes = exportRecords(records, events);
+      download("ClampFlow.zip", bytes, "application/zip");
+      status("Extract ClampFlow.zip into a fresh folder. Keep Processing.json with the original recordings. " + (current().annotation ? "Open Inhibition/Mouse-means.csv in the main StatWeave workbench." : "Import each protocol folder separately in StatWeave."));
+    } catch (e) {
+      status(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+})();
+</script></body></html>

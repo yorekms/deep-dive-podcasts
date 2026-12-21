@@ -118,12 +118,15 @@
           '<p style="margin:0 0 13px 0;font-size:13.5px;color:#CBD5E1;line-height:1.55;max-width:960px;">' +
             'Browser-native Axon Binary (<code style="color:#FDE68A;">.abf</code>) <strong>Current-Clamp</strong> (CCIV, Ramp, Gap-Free &amp; Pulse) and <strong>Voltage-Clamp</strong> (<code style="color:#38BDF8;">Binding/Unbinding Flexible ROI Groups</code>, <code style="color:#F472B6;">Persistent Na<sup>+</sup> TTX Subtraction</code> &amp; <code style="color:#6EE7B7;">Inward Current / NaV1.6 Boltzmann G/G<sub>max</sub> I-V</code>) workbench with 1:1 MATLAB parity. Download your compiled <strong>6-tab Excel (.xlsx)</strong> workbook and submit directly to the instructor cohort drop-box.' +
           '</p>' +
+          '<div style="color:#B7F8E9;font-size:13px;line-height:1.5;margin:10px 0;"><strong>Pulse review</strong> &middot; Check automatic timing, adjust the window and export a study locally. No student ID or Drive submission required.</div>' +
+          '<div style="font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#CBD5E1;margin-bottom:6px;">FULL WORKBENCH &nbsp; / &nbsp; CLASS SUBMISSIONS</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">' +
             '<span class="cf-step-chip"><strong style="color:#F59E0B;">Step 1:</strong> Enter Student Name, ID &amp; Choose Current- or Voltage-Clamp</span>' +
             '<span class="cf-step-chip"><strong style="color:#38BDF8;">Step 2:</strong> Drop Single or Paired Pre/Post-Drug <code style="color:#E2E8F0;">.abf</code> Files &amp; Verify Traces</span>' +
             '<span class="cf-step-chip"><strong style="color:#34D399;">Step 3:</strong> Click <em>Submit &amp; Export Spreadsheets</em> (Instructor Copy + Your <code style="color:#6EE7B7;">6-Tab .xlsx</code>)</span>' +
           '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">' +
+            '<a id="cf-pulse-review" href="' + cfSiteRoot + 'clampflow/pulse-review.html" target="_blank" rel="noopener" class="cf-btn-primary" style="color:#071b23;background:#5eead4;">Open pulse review &#8599;</a>' +
             '<a href="' + clampflowFullUrl + '" target="_blank" rel="noopener" class="cf-btn-primary">' +
               '&#128640; Open Full-Screen Workbench &#8599;' +
             '</a>' +
