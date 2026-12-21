@@ -118,7 +118,7 @@ $('#start').onclick=async()=>{
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   if(digest!=='a1152080dc73a74b5169c2e4747f9d2e36f73e6f4a52458eef304c646ec9c873')throw Error('This ZIP has changed. Download the original practice kit again.');
   replay=new Worker('replay.js');
-  engine=new Worker('engine.js');
+  engine=new Worker('engine.js?v=2');
   const [{files}]=await Promise.all([
    call(replay,{bytes},label('#rp'),[bytes]).then(r=>{replay.terminate();label('#rp')('✓ Replayed 39 recordings and 14 annotation files');return r}),
    call(engine,{action:'init'},label('#ep')).then(()=>label('#ep')('Statistics engine loaded'))
@@ -157,7 +157,16 @@ async function update(action,study,text){
    let {result}=await call(engine,request);
    if(result.needModel){
     stage='Qwen is reading your question';progress();
-    const response=await call(model,{study,action:'ask',question:text,context:result.context});
+    let response;
+    try{
+     response=await call(model,{study,action:'ask',question:text,context:result.context});
+    }catch(error){
+     // Record the unsuccessful turn. A stale proposal may not survive
+     // a failed interpretation and be accepted by a later "yes".
+     const failed=await call(engine,{...request,result:null});
+     display(failed.result);
+     throw error;
+    }
     stage='Checking against your recordings';progress();
     result=(await call(engine,{...request,result:response.result})).result;
    }

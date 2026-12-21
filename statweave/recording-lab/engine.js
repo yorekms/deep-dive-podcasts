@@ -10,7 +10,7 @@ async function boot(progress){
   await py.loadPackage(['numpy','pandas','scipy','statsmodels','matplotlib','sqlite3','lzma']);
   const root='/opt/statweave_pkg';
   py.FS.mkdirTree(root);
-  for(const url of ['../statweave_py_bundle.zip?v=108','./practice.zip']){
+  for(const url of ['../statweave_py_bundle.zip?v=108','./practice.zip?v=2']){
     const r=await fetch(url);
     if(!r.ok)throw Error('Could not download the analysis software. Try again.');
     py.unpackArchive(await r.arrayBuffer(),'zip',{extractDir:root});
