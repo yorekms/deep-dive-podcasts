@@ -247,6 +247,7 @@
             '<span class="sw-step-chip"><strong style="color:#F59E0B;">Step &#9314;:</strong> Add Verified Post-Hoc / RM-ANOVA Stars &#8594; Export SVG/PDF/Session ZIP</span>' +
           '</div>' +
           '<div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">' +
+            '<a id="sw-recording-lab" href="' + DEFAULT_WASM_WORKBENCH + '/recording-lab/" target="_blank" rel="noopener noreferrer" class="sw-btn-primary">Open Recording Lab &middot; Qwen + Practice ZIP &#8599;</a>' +
             '<a id="sw-open-full-btn" href="' + initUrls.fullUrl + '" target="_blank" rel="noopener" class="sw-btn-primary">&#128640; Open Full-Screen Workbench &#8599;</a>' +
             '<button id="sw-open-ai-key-btn" type="button" class="sw-btn-sec" style="border-color:#10B981;color:#6EE7B7 !important;">&#128273; Connect OpenAI / Gemini Key</button>' +
             '<button id="sw-lab-cloud-btn" type="button" class="sw-btn-sec" style="border-color:#38BDF8;color:#7DD3FC !important;">&#128274; Lab Cloud Sign-In (Invite)</button>' +
