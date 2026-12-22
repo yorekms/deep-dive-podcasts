@@ -86,6 +86,38 @@ struct RootContentView: View {
         return MolecularViewerTarget(kind: .cinemaLibrary, driveId: ep?.driveId, epNumber: ep?.epNumber)
     }
 
+    private func handleDeepLink(_ url: URL) {
+        guard url.scheme?.lowercased() == "resonance" else { return }
+        let host = (url.host ?? "").lowercased()
+        let comps = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let q = Dictionary(
+            (comps?.queryItems ?? []).compactMap { item -> (String, String)? in
+                guard let v = item.value, !v.isEmpty else { return nil }
+                return (item.name.lowercased(), v)
+            },
+            uniquingKeysWith: { first, _ in first }
+        )
+
+        switch host {
+        case "play":
+            selectedTab = .player
+            if let did = q["driveid"],
+               let ep = catalog.episodes.first(where: { $0.driveId == did }) {
+                if player.activeEpisode?.driveId == ep.driveId {
+                    if !player.isPlaying { player.play() }
+                } else {
+                    player.loadEpisode(ep, autoPlay: true)
+                }
+            } else if !player.isPlaying {
+                player.play()
+            }
+        case "shuffle":
+            playRandomEpisode()
+        default:
+            selectedTab = .player
+        }
+    }
+
     private func playRandomEpisode() {
         let all = catalog.episodes
         guard !all.isEmpty else { return }
@@ -227,6 +259,9 @@ struct RootContentView: View {
             InAppSafariView(url: item.url)
                 .ignoresSafeArea()
         }
+        .onOpenURL { url in
+            handleDeepLink(url)
+        }
         .task {
             if catalog.episodes.isEmpty {
                 await catalog.refreshCatalog()
@@ -248,6 +283,7 @@ struct RootContentView: View {
                     player.loadEpisode(initialEp, playlist: catalog.episodes, autoPlay: false)
                 }
             }
+            player.syncWidgetSnapshot(force: true)
         }
         .onChange(of: catalog.episodes.count) { _, _ in
             if !catalog.episodes.isEmpty {

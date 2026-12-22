@@ -590,6 +590,8 @@ final class AudioPlayerEngine: ObservableObject {
         defaults.set(manualQueue.map(\.driveId), forKey: "resonance_manual_queue_v1")
     }
 
+    private var lastWidgetFingerprint: String = ""
+
     private func recomputeUpNextIfNeededAfterQueueEdit() {
         let oldNextId = upNextEpisode?.driveId
         let newNext = computeAdjacentEpisode(offset: 1)
@@ -597,6 +599,7 @@ final class AudioPlayerEngine: ObservableObject {
         if oldNextId != newNext?.driveId {
             syncQueuedUpNextItem()
         }
+        syncWidgetSnapshot(force: false)
     }
 
     // MARK: - Timestamped Audio Moments (Snipd-Style Highlights & Transcript Quotes)
@@ -1953,6 +1956,74 @@ final class AudioPlayerEngine: ObservableObject {
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
         MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused
+        syncWidgetSnapshot(force: false)
+    }
+
+    func syncWidgetSnapshot(force: Bool = false) {
+        let catalog = CatalogService.shared
+        let liveSec = livePlaybackTime
+        let activeSummary: WidgetEpisodeSummary? = activeEpisode.map { ep in
+            WidgetEpisodeSummary(
+                driveId: ep.driveId,
+                title: ep.splitTitle.headline,
+                channelTitle: ep.channelTitle,
+                primaryHub: ep.primaryHub,
+                accentHex: ep.accentHex,
+                durationSeconds: duration > 0 ? duration : ep.durationSeconds,
+                hasVideo: catalog.hasVideo(for: ep),
+                has3D: catalog.hasCurated3D(for: ep)
+            )
+        }
+
+        var upcomingEps: [PodcastEpisode] = []
+        var seen = Set<String>()
+        if let activeId = activeEpisode?.driveId {
+            seen.insert(activeId)
+        }
+        for ep in manualQueue where seen.insert(ep.driveId).inserted {
+            upcomingEps.append(ep)
+            if upcomingEps.count >= 3 { break }
+        }
+        if upcomingEps.count < 3 {
+            for ep in autoUpNextPreview(limit: 4) where seen.insert(ep.driveId).inserted {
+                upcomingEps.append(ep)
+                if upcomingEps.count >= 3 { break }
+            }
+        }
+        let upNextSummaries = upcomingEps.map { ep in
+            WidgetEpisodeSummary(
+                driveId: ep.driveId,
+                title: ep.splitTitle.headline,
+                channelTitle: ep.channelTitle,
+                primaryHub: ep.primaryHub,
+                accentHex: ep.accentHex,
+                durationSeconds: ep.durationSeconds,
+                hasVideo: catalog.hasVideo(for: ep),
+                has3D: catalog.hasCurated3D(for: ep)
+            )
+        }
+
+        let isCurListened = activeEpisode.map { isListened($0.driveId) } ?? false
+        let listenedCount = playCountCache.values.filter { $0 > 0 }.count
+        let upNextKey = upNextSummaries.map(\.driveId).joined(separator: ",")
+        let timeBucket = isPlaying ? Int(liveSec / 15.0) : Int(liveSec.rounded())
+        let fingerprint = "\(activeSummary?.driveId ?? "none")|\(isPlaying)|\(isCurListened)|\(timeBucket)|\(Int(duration))|\(playbackRate)|\(upNextKey)|\(listenedCount)|\(catalog.episodes.count)"
+        guard force || fingerprint != lastWidgetFingerprint else { return }
+        lastWidgetFingerprint = fingerprint
+
+        let snapshot = WidgetSnapshot(
+            updatedAt: Date(),
+            activeEpisode: activeSummary,
+            isPlaying: isPlaying,
+            currentTime: liveSec,
+            duration: duration > 0 ? duration : (activeEpisode?.durationSeconds ?? 0),
+            isCurrentListened: isCurListened,
+            playbackRate: Double(playbackRate),
+            upNext: upNextSummaries,
+            listenedCount: listenedCount,
+            totalEpisodesCount: catalog.episodes.count
+        )
+        WidgetSharedStore.save(snapshot, reloadTimelines: true)
     }
 
     private func loadLockScreenArtwork(for episode: PodcastEpisode) {

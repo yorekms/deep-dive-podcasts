@@ -24,6 +24,16 @@ targets:
       - path: Resonance
         excludes:
           - "Info.plist"
+          - "Resonance.entitlements"
+      - path: ResonanceShared
+    dependencies:
+      - target: ResonanceWidget
+        embed: true
+    entitlements:
+      path: Resonance/Resonance.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.io.github.yorekms.resonance
     info:
       path: Resonance/Info.plist
       properties:
@@ -36,6 +46,10 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UILaunchScreen:
           UIColorName: AccentColor
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.yorekms.resonance
+            CFBundleURLSchemes:
+              - resonance
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
@@ -57,3 +71,48 @@ targets:
         CODE_SIGN_STYLE: Automatic
         ENABLE_PREVIEWS: YES
         INFOPLIST_FILE: Resonance/Info.plist
+
+  ResonanceWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: ResonanceWidget
+        excludes:
+          - "Info.plist"
+          - "ResonanceWidget.entitlements"
+      - path: ResonanceShared
+    entitlements:
+      path: ResonanceWidget/ResonanceWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.io.github.yorekms.resonance
+    info:
+      path: ResonanceWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Resonance
+        CFBundleName: ResonanceWidget
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.yorekms.resonance.widget
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"
+        INFOPLIST_FILE: ResonanceWidget/Info.plist
+
+schemes:
+  Resonance:
+    build:
+      targets:
+        Resonance: all
+        ResonanceWidget: all
+    run:
+      config: Debug
+    archive:
+      config: Release
