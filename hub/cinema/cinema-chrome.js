@@ -6,9 +6,39 @@
   if (window.__mcSuiteChromeLoaded) return;
   window.__mcSuiteChromeLoaded = true;
 
-  // 1. Ensure canonical GA4 / GTM telemetry on non-local hosts
+  function isNativeEmbed() {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get('native') === '1' || q.get('no_ga') === '1' || q.get('analytics') === '0') return true;
+    } catch (e) {}
+    try {
+      if (window.__ddDisableAnalytics === true) return true;
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) return true;
+    } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        if (window.parent.__ddDisableAnalytics === true) return true;
+        if (window.parent.webkit && window.parent.webkit.messageHandlers && window.parent.webkit.messageHandlers.resonanceBridge) return true;
+      }
+    } catch (e) {}
+    try {
+      if (window.top && window.top !== window) {
+        if (window.top.__ddDisableAnalytics === true) return true;
+        if (window.top.webkit && window.top.webkit.messageHandlers && window.top.webkit.messageHandlers.resonanceBridge) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  var nativeEmbed = isNativeEmbed();
+  if (nativeEmbed) {
+    window.__ddDisableAnalytics = true;
+    window['ga-disable-G-EJ2SRH8M0G'] = true;
+  }
+
+  // 1. Ensure canonical GA4 / GTM telemetry on non-local web hosts (skip native app embeds)
   try {
-    if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost' && typeof window.gtag !== 'function') {
+    if (!nativeEmbed && location.hostname !== '127.0.0.1' && location.hostname !== 'localhost' && typeof window.gtag !== 'function') {
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
       var gs = document.createElement('script');
@@ -20,7 +50,18 @@
     }
   } catch (e) {}
 
-  // 2. Skip suite topbar inside ?embed=1 iframes (Carrd online player / Studio embedded views)
+  // 2. Inside native app embeds, hide outbound links that escape /hub/cinema/ into GA-enabled hub pages and skip suite topbar
+  if (nativeEmbed) {
+    try {
+      var nativeStyle = document.createElement('style');
+      nativeStyle.id = 'mc-native-embed-css';
+      nativeStyle.textContent = 'a[href="../../../"], a[href^="../?hub="] { display: none !important; }';
+      (document.head || document.documentElement).appendChild(nativeStyle);
+    } catch (e) {}
+    return;
+  }
+
+  // 3. Skip suite topbar inside ?embed=1 iframes (Carrd online player / Studio embedded views)
   var params = new URLSearchParams(location.search);
   if (params.get('embed') === '1') return;
 

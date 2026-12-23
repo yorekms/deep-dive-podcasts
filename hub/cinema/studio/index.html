@@ -422,10 +422,38 @@
   body.embed-mode main.studio-shell { padding: 10px 12px 24px; }
   body.embed-mode aside.rail-col { top: 10px; height: calc(100vh - 64px); }
 </style>
-<!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
+<!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) — disabled inside native app embeds -->
 <script>
 (function () {
   if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') return;
+  function isNativeEmbed() {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get('native') === '1' || q.get('no_ga') === '1' || q.get('analytics') === '0') return true;
+    } catch (e) {}
+    try {
+      if (window.__ddDisableAnalytics === true) return true;
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) return true;
+    } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        if (window.parent.__ddDisableAnalytics === true) return true;
+        if (window.parent.webkit && window.parent.webkit.messageHandlers && window.parent.webkit.messageHandlers.resonanceBridge) return true;
+      }
+    } catch (e) {}
+    try {
+      if (window.top && window.top !== window) {
+        if (window.top.__ddDisableAnalytics === true) return true;
+        if (window.top.webkit && window.top.webkit.messageHandlers && window.top.webkit.messageHandlers.resonanceBridge) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  if (isNativeEmbed()) {
+    window.__ddDisableAnalytics = true;
+    window['ga-disable-G-EJ2SRH8M0G'] = true;
+    return;
+  }
   if (typeof window.gtag === 'function') return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
@@ -437,7 +465,7 @@
   window.gtag('config', 'G-EJ2SRH8M0G');
 })();
 </script>
-<script src="../cinema-chrome.js" data-mc-portal="studio" defer></script>
+<script src="../cinema-chrome.js?v=2" data-mc-portal="studio" defer></script>
 </head>
 <body>
 
@@ -516,6 +544,7 @@
   if (new URLSearchParams(location.search).get("embed") === "1") {
     document.body.classList.add("embed-mode");
   }
+  const NATIVE_EMBED_QS = window.__ddDisableAnalytics ? "&native=1" : "";
   const LIVE_MECH_IDS = new Set([
     "pol2_rna_sliding", "atp_synthase_rotary", "cftr_atp_gate", "snare_vesicle_fusion",
     "nav_inactivation_latch", "groel_anfinsen_cage", "crispr_base_editor", "serca_ca_pump",
@@ -912,7 +941,7 @@
     if (tab === "mechanism" || tab === "3d") {
       shell.classList.add("hidden");
       iframeWrap.classList.add("visible");
-      const targetUrl = tab === "mechanism" ? "../mechanism-lab/?embed=1" : "../?embed=1";
+      const targetUrl = (tab === "mechanism" ? "../mechanism-lab/?embed=1" : "../?embed=1") + NATIVE_EMBED_QS;
       if (STATE.portalLoaded !== targetUrl) {
         STATE.portalLoaded = targetUrl;
         portalIframe.src = targetUrl;
@@ -1260,7 +1289,7 @@
           <span class="pill gold">⚡ Full 36-Frame Interactive Mechanism Lab Rig</span>
           <a class="tool-btn" href="../mechanism-lab/?m=${encodeURIComponent(mol.mechId)}">Open Full Mechanism Lab ↗</a>`;
         vp.innerHTML = `<div class="embed-pane">
-          <iframe src="../mechanism-lab/?embed=1&m=${encodeURIComponent(mol.mechId)}" title="Live Mechanism Lab Rig" allow="fullscreen"></iframe>
+          <iframe src="../mechanism-lab/?embed=1&m=${encodeURIComponent(mol.mechId)}${NATIVE_EMBED_QS}" title="Live Mechanism Lab Rig" allow="fullscreen"></iframe>
         </div>`;
         return;
       }
@@ -1298,13 +1327,13 @@
     if (STATE.activeMode === "3d") {
       const hero = mol.heroes[STATE.activeHeroIdx] || mol.heroes[0] || null;
       const pdb = mol.pdbs[0] || "";
-      let embedSrc = "../?embed=1";
+      let embedSrc = "../?embed=1" + NATIVE_EMBED_QS;
       let fullHref = "../";
       if (hero) {
-        embedSrc = `../?embed=1&slug=${encodeURIComponent(hero.slug)}`;
+        embedSrc = `../?embed=1&slug=${encodeURIComponent(hero.slug)}${NATIVE_EMBED_QS}`;
         fullHref = `../?slug=${encodeURIComponent(hero.slug)}`;
       } else if (pdb) {
-        embedSrc = `../?embed=1&pdb=${encodeURIComponent(pdb)}&pdbs=${encodeURIComponent(mol.pdbs.join(","))}&title=${encodeURIComponent(mol.title.slice(0, 80))}`;
+        embedSrc = `../?embed=1&pdb=${encodeURIComponent(pdb)}&pdbs=${encodeURIComponent(mol.pdbs.join(","))}&title=${encodeURIComponent(mol.title.slice(0, 80))}${NATIVE_EMBED_QS}`;
         fullHref = `../?pdb=${encodeURIComponent(pdb)}`;
       }
 
@@ -1567,7 +1596,7 @@
         renderModeRibbon(mol);
         subBar.style.display = "flex";
         subBar.innerHTML = `<span class="pill teal">🧬 Live RCSB Structure: PDB ${esc(pid)}</span><a class="tool-btn" href="../?pdb=${encodeURIComponent(pid)}">Open Full 3D Cinema ↗</a>`;
-        vp.innerHTML = `<div class="embed-pane"><iframe src="../?embed=1&pdb=${encodeURIComponent(pid)}&pdbs=${encodeURIComponent(mol.pdbs.join(","))}&title=${encodeURIComponent(mol.title.slice(0, 80))}" title="RCSB PDB ${esc(pid)}" allow="fullscreen"></iframe></div>`;
+        vp.innerHTML = `<div class="embed-pane"><iframe src="../?embed=1&pdb=${encodeURIComponent(pid)}&pdbs=${encodeURIComponent(mol.pdbs.join(","))}&title=${encodeURIComponent(mol.title.slice(0, 80))}${NATIVE_EMBED_QS}" title="RCSB PDB ${esc(pid)}" allow="fullscreen"></iframe></div>`;
       };
     });
   }

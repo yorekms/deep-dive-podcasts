@@ -299,10 +299,38 @@
     .ep-thumb { width: 104px; }
   }
 </style>
-<!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) -->
+<!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) — disabled inside native app embeds -->
 <script>
 (function () {
   if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') return;
+  function isNativeEmbed() {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get('native') === '1' || q.get('no_ga') === '1' || q.get('analytics') === '0') return true;
+    } catch (e) {}
+    try {
+      if (window.__ddDisableAnalytics === true) return true;
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) return true;
+    } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        if (window.parent.__ddDisableAnalytics === true) return true;
+        if (window.parent.webkit && window.parent.webkit.messageHandlers && window.parent.webkit.messageHandlers.resonanceBridge) return true;
+      }
+    } catch (e) {}
+    try {
+      if (window.top && window.top !== window) {
+        if (window.top.__ddDisableAnalytics === true) return true;
+        if (window.top.webkit && window.top.webkit.messageHandlers && window.top.webkit.messageHandlers.resonanceBridge) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  if (isNativeEmbed()) {
+    window.__ddDisableAnalytics = true;
+    window['ga-disable-G-EJ2SRH8M0G'] = true;
+    return;
+  }
   if (typeof window.gtag === 'function') return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
@@ -314,7 +342,7 @@
   window.gtag('config', 'G-EJ2SRH8M0G');
 })();
 </script>
-<script src="../cinema-chrome.js" data-mc-portal="powers" defer></script>
+<script src="../cinema-chrome.js?v=2" data-mc-portal="powers" defer></script>
 </head>
 <body>
 
