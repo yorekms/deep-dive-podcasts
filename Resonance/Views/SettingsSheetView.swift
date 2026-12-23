@@ -114,6 +114,28 @@ struct SettingsSheetView: View {
                         Text(appVersionLabel)
                             .foregroundStyle(.secondary)
                     }
+                    if let supportURL = URL(string: "https://yorekms.github.io/deep-dive-podcasts/resonance/support.html") {
+                        Link(destination: supportURL) {
+                            HStack {
+                                Label("Support & FAQ", systemImage: "questionmark.circle")
+                                Spacer()
+                                Image(systemName: "arrow.up.right")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    if let privacyURL = URL(string: "https://yorekms.github.io/deep-dive-podcasts/resonance/privacy.html") {
+                        Link(destination: privacyURL) {
+                            HStack {
+                                Label("Privacy Policy", systemImage: "hand.raised")
+                                Spacer()
+                                Image(systemName: "arrow.up.right")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
                 } footer: {
                     Text("Deep Dive Podcast Network · Native 1080p Molecular Action Cinema (100 Films) & Powers of Ten (87 Zooms), Live 3D Molecular Cinema (168 Heroes & 80 nm Showcases, 100 Animated Mechanisms, 1,604-PDB Atlas), synchronized transcripts, primary literature citations, and Clinical Trials Atlas.")
                 }
