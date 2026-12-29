@@ -96,7 +96,7 @@ function useWorkedCalcs(epId){
   },[dId]);
   return calcs;
 }
-const DD_CINEMA_BASE=(typeof location<`u`&&(location.hostname===`127.0.0.1`||location.hostname===`localhost`)?`${location.origin}/deep-dive-podcasts/hub/cinema/`:`https://yorekms.github.io/deep-dive-podcasts/hub/cinema/`),DD_MECH_BASE=`${DD_CINEMA_BASE}mechanism-lab/`,DD_CINEMA_ORIGIN=(()=>{try{return new URL(DD_CINEMA_BASE).origin}catch{return`https://yorekms.github.io`}})(),DD_MECH_RIGS=[
+const DD_CINEMA_BASE=(typeof location<`u`&&(location.hostname===`127.0.0.1`||location.hostname===`localhost`)?`${location.origin}/deep-dive-podcasts/hub/cinema/`:`https://yorekms.github.io/deep-dive-podcasts/hub/cinema/`),DD_MECH_BASE=`${DD_CINEMA_BASE}mechanism-lab/`,DD_ACTION_BASE=`${DD_CINEMA_BASE}action-cinema/`,DD_POWERS_BASE=`${DD_CINEMA_BASE}powers-of-ten/`,DD_CINEMA_ORIGIN=(()=>{try{return new URL(DD_CINEMA_BASE).origin}catch{return`https://yorekms.github.io`}})(),DD_MECH_RIGS=[
   {id:`pol2_rna_sliding`,ep:2228,shortName:`RNA Pol II Slide (36f)`,pdbs:[`2E2H`,`2E2I`],peakSec:3192,peakMmss:`53:12`,cinemaSlug:``},
   {id:`atp_synthase_rotary`,ep:3748,shortName:`ATP Synthase Rotor (36f)`,pdbs:[`5ARA`,`6TT7`],peakSec:1537,peakMmss:`25:37`,cinemaSlug:`ep3748`},
   {id:`cftr_atp_gate`,ep:2671,shortName:`CFTR ATP Gate (36f)`,pdbs:[`5UAK`,`6MSM`,`8EIQ`],peakSec:2007,peakMmss:`33:27`,cinemaSlug:`showcase_cftr_airway_80nm`},
@@ -111,11 +111,17 @@ function loadMolecularCinemaData(){
   let bust=Math.floor(Date.now()/3e5);
   ddCinemaPromise=Promise.all([
     fetch(`${DD_CINEMA_BASE}cinema.json?v=${bust}`).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch(`${DD_CINEMA_BASE}tm-membranes.json?v=${bust}`).then(r=>r.ok?r.json():null).catch(()=>null)
-  ]).then(([cfg,tm])=>{
+    fetch(`${DD_CINEMA_BASE}tm-membranes.json?v=${bust}`).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch(`${DD_ACTION_BASE}films.json?v=${bust}`).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch(`${DD_POWERS_BASE}episodes.json?v=${bust}`).then(r=>r.ok?r.json():null).catch(()=>null)
+  ]).then(([cfg,tm,actCfg,potCfg])=>{
     let heroes=Array.isArray(cfg?.heroes)?cfg.heroes:[],
         tmPlanes=tm&&tm.planes&&typeof tm.planes===`object`?tm.planes:{},
-        byDriveId={},byEp={},byPdb={};
+        byDriveId={},byEp={},byPdb={},
+        actionFilms=(Array.isArray(actCfg?.films)?actCfg.films:[]).filter(f=>f&&f.status===`live`&&f.videos),
+        actionByEp={},actionBySlug={},actionByPdb={},
+        powersEps=(Array.isArray(potCfg?.episodes)?potCfg.episodes:[]).filter(e=>e&&e.status===`live`&&e.videos),
+        powersByPdb={};
     for(let h of heroes){
       if(!h)continue;
       if(h.driveId)(byDriveId[h.driveId]||(byDriveId[h.driveId]=[])).push(h);
@@ -125,14 +131,29 @@ function loadMolecularCinemaData(){
         /^[0-9A-Z]{4}$/.test(up)&&(byPdb[up]||(byPdb[up]=[])).push(h);
       }
     }
+    for(let f of actionFilms){
+      if(f.podcast&&f.podcast.ep){let en=Number(f.podcast.ep);(actionByEp[en]||(actionByEp[en]=[])).push(f)}
+      if(f.cinema_slug)(actionBySlug[f.cinema_slug]||(actionBySlug[f.cinema_slug]=[])).push(f);
+      for(let p of Array.isArray(f.pdbs)?f.pdbs:[]){
+        let up=String((typeof p===`string`?p:p?.id)||``).trim().toUpperCase();
+        /^[0-9A-Z]{4}$/.test(up)&&(actionByPdb[up]||(actionByPdb[up]=[])).push(f);
+      }
+    }
+    for(let pe of powersEps){
+      let blob=((pe.data_sources||[]).join(` `)+` `+(pe.subtitle||``)+` `+(pe.shots||[]).map(s=>(s.title||``)+` `+(s.rung||``)).join(` `)),
+          m=blob.match(/\b[0-9][0-9A-Za-z]{3}\b/g)||[];
+      for(let raw of new Set(m.map(x=>x.toUpperCase()))){
+        (powersByPdb[raw]||(powersByPdb[raw]=[])).push(pe);
+      }
+    }
     for(let bucket of[byDriveId,byEp,byPdb])for(let k of Object.keys(bucket))bucket[k].sort((a,b)=>(b.isShowcase?1:0)-(a.isShowcase?1:0));
-    ddCinemaCache={heroes,byDriveId,byEp,byPdb,tmPlanes,ready:!0};
+    ddCinemaCache={heroes,byDriveId,byEp,byPdb,tmPlanes,actionFilms,actionByEp,actionBySlug,actionByPdb,powersEps,powersByPdb,ready:!0};
     return ddCinemaCache;
-  }).catch(()=>(ddCinemaPromise=null,{heroes:[],byDriveId:{},byEp:{},byPdb:{},tmPlanes:{},ready:!1}));
+  }).catch(()=>(ddCinemaPromise=null,{heroes:[],byDriveId:{},byEp:{},byPdb:{},tmPlanes:{},actionFilms:[],actionByEp:{},actionBySlug:{},actionByPdb:{},powersEps:[],powersByPdb:{},ready:!1}));
   return ddCinemaPromise;
 }
 function useMolecularCinema(){
-  let[data,setData]=(0,C.useState)(()=>ddCinemaCache||{heroes:[],byDriveId:{},byEp:{},byPdb:{},tmPlanes:{},ready:!1});
+  let[data,setData]=(0,C.useState)(()=>ddCinemaCache||{heroes:[],byDriveId:{},byEp:{},byPdb:{},tmPlanes:{},actionFilms:[],actionByEp:{},actionBySlug:{},actionByPdb:{},powersEps:[],powersByPdb:{},ready:!1});
   (0,C.useEffect)(()=>{
     let alive=!0;
     loadMolecularCinemaData().then(d=>{alive&&setData(d)});
@@ -157,10 +178,29 @@ function getEpCinemaContext(ep,cinemaData){
       }
     }
   }
-  return{heroes,relatedHeroes,mechanisms,pdbIds,hasHero:heroes.length>0,hasMech:mechanisms.length>0,hasPdb:pdbIds.length>0,hasCurated:heroes.length>0||mechanisms.length>0,hasMatch:heroes.length>0||mechanisms.length>0||pdbIds.length>0};
+  let actionFilms=[],seenAct={},pushAct=f=>{if(!f||!f.id||seenAct[f.id])return;seenAct[f.id]=!0,actionFilms.push(f)};
+  if(epNum&&cinemaData?.actionByEp?.[epNum])cinemaData.actionByEp[epNum].forEach(pushAct);
+  for(let h of heroes)if(cinemaData?.actionBySlug?.[h.slug])cinemaData.actionBySlug[h.slug].forEach(pushAct);
+  if(!actionFilms.length)for(let pid of pdbIds)if(cinemaData?.actionByPdb?.[pid])cinemaData.actionByPdb[pid].forEach(f=>{actionFilms.length<2&&pushAct(f)});
+  let powersEps=[],seenPot={},pushPot=p=>{if(!p||!p.id||seenPot[p.id])return;seenPot[p.id]=!0,powersEps.push(p)};
+  for(let pid of pdbIds)if(cinemaData?.powersByPdb?.[pid])cinemaData.powersByPdb[pid].forEach(p=>{powersEps.length<2&&pushPot(p)});
+  let hasAction=actionFilms.length>0,hasPowers=powersEps.length>0,hasVideo=hasAction||hasPowers;
+  return{heroes,relatedHeroes,mechanisms,pdbIds,actionFilms,powersEps,hasAction,hasPowers,hasVideo,hasHero:heroes.length>0,hasMech:mechanisms.length>0,hasPdb:pdbIds.length>0,hasCurated:hasVideo||heroes.length>0||mechanisms.length>0,hasMatch:hasVideo||heroes.length>0||mechanisms.length>0||pdbIds.length>0};
 }
 function buildDdCinemaUrls(req,driveId){
   let o=req||{};
+  if(o.actionFilm){
+    let f=o.actionFilm,v=f.videos||{},src=v.hud_openai||v.hud_nlm||v.clean_openai||v.clean_nlm||``,
+        poster=f.poster?(f.poster.startsWith(`http`)?f.poster:`${DD_ACTION_BASE}${f.poster}`):``,
+        vtt=f.captions_vtt?(f.captions_vtt.startsWith(`http`)?f.captions_vtt:`${DD_ACTION_BASE}${f.captions_vtt}`):``;
+    return{kind:`video`,videoSrc:src,poster,vtt,title:f.title||f.short_title||`Action Cinema`,badge:f.tier_badge||`1080p Molecular Film`,fullUrl:`${DD_ACTION_BASE}#${encodeURIComponent(f.id)}`};
+  }
+  if(o.powersEp){
+    let p=o.powersEp,v=p.videos||{},src=v.hud||v.clean||``,
+        poster=p.poster?(p.poster.startsWith(`http`)?p.poster:`${DD_POWERS_BASE}${p.poster}`):``,
+        vtt=p.captions_vtt?(p.captions_vtt.startsWith(`http`)?p.captions_vtt:`${DD_POWERS_BASE}${p.captions_vtt}`):``;
+    return{kind:`video`,videoSrc:src,poster,vtt,title:`${p.organ||``}: ${p.title||``}`,badge:`1080p Powers of Ten`,fullUrl:`${DD_POWERS_BASE}#${encodeURIComponent(p.id)}`};
+  }
   if(o.mechanism){
     let m=encodeURIComponent(o.mechanism);
     return{kind:`mech`,embedUrl:`${DD_MECH_BASE}?embed=1&m=${m}`,fullUrl:`${DD_MECH_BASE}?m=${m}`};
@@ -186,8 +226,11 @@ function MolecularStageDrawer({episode,cinemaData,cinemaCtx,activeReq,onSelectRe
       [iframeSrc,setIframeSrc]=(0,C.useState)(``),
       [fullUrl,setFullUrl]=(0,C.useState)(DD_CINEMA_BASE),
       [syncedBadge,setSyncedBadge]=(0,C.useState)(``);
+  let[videoMeta,setVideoMeta]=(0,C.useState)(null);
   let effectiveReq=(0,C.useMemo)(()=>{
-    if(activeReq&&(activeReq.slug||activeReq.mechanism||activeReq.pdb||activeReq.mode))return activeReq;
+    if(activeReq&&(activeReq.actionFilm||activeReq.powersEp||activeReq.slug||activeReq.mechanism||activeReq.pdb||activeReq.mode))return activeReq;
+    if(cinemaCtx.hasAction)return{actionFilm:cinemaCtx.actionFilms[0]};
+    if(cinemaCtx.hasPowers)return{powersEp:cinemaCtx.powersEps[0]};
     if(cinemaCtx.hasMech)return{mechanism:cinemaCtx.mechanisms[0].id};
     if(cinemaCtx.hasHero)return{slug:cinemaCtx.heroes[0].slug};
     if(cinemaCtx.hasPdb)return{pdb:cinemaCtx.pdbIds[0],pdbs:cinemaCtx.pdbIds,title:episode?.title||``};
@@ -196,6 +239,12 @@ function MolecularStageDrawer({episode,cinemaData,cinemaCtx,activeReq,onSelectRe
   (0,C.useEffect)(()=>{
     let urls=buildDdCinemaUrls(effectiveReq,driveId);
     setFullUrl(urls.fullUrl);
+    if(urls.kind===`video`){
+      readyRef.current=!1,kindRef.current=`video`,setVideoMeta(urls),setIframeSrc(``);
+      setSyncedBadge(effectiveReq.actionFilm?.season>=12?`● Gen-2 1080p`:`● 1080p Film`);
+      return;
+    }
+    setVideoMeta(null);
     let isMatchedHero=!!(effectiveReq.slug&&cinemaCtx.heroes.some(h=>h.slug===effectiveReq.slug)),
         isMatchedMech=!!(effectiveReq.mechanism&&cinemaCtx.mechanisms.some(m=>m.id===effectiveReq.mechanism));
     setSyncedBadge(isMatchedMech?`● 36f Live Rig`:isMatchedHero?`● Audio Synced`:``);
@@ -253,10 +302,12 @@ function MolecularStageDrawer({episode,cinemaData,cinemaCtx,activeReq,onSelectRe
   return(0,V.jsxs)(`div`,{className:`rounded-2xl overflow-hidden border border-cyan-500/50 bg-slate-950 shadow-2xl`,children:[
     (0,V.jsxs)(`div`,{className:`p-2.5 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap`,children:[
       (0,V.jsxs)(`div`,{className:`flex items-center gap-1.5 flex-wrap min-w-0 flex-1`,children:[
+        (cinemaCtx.actionFilms||[]).map(f=>(0,V.jsx)(`button`,{type:`button`,onClick:()=>onSelectReq({actionFilm:f}),style:effectiveReq.actionFilm?.id===f.id?{background:`linear-gradient(135deg,#EC4899,#38BDF8)`,color:`#04101c`,borderColor:`#F9A8D4`}:{background:`rgba(131,24,67,0.38)`,color:`#FBCFE8`,borderColor:`rgba(244,114,182,0.55)`},className:`px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition-colors`,children:`🎬 ${f.season>=12?`Gen-2: `:``}${(f.short_title||f.title).slice(0,32)}`},`af-${f.id}`)),
+        (cinemaCtx.powersEps||[]).map(p=>(0,V.jsx)(`button`,{type:`button`,onClick:()=>onSelectReq({powersEp:p}),style:effectiveReq.powersEp?.id===p.id?{background:`linear-gradient(135deg,#38BDF8,#FACC15)`,color:`#04101c`,borderColor:`#FDE047`}:{background:`rgba(12,74,110,0.42)`,color:`#BAE6FD`,borderColor:`rgba(56,189,248,0.55)`},className:`px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition-colors`,children:`🔭 ${(p.organ||p.title).slice(0,28)}`},`pot-${p.id}`)),
         cinemaCtx.mechanisms.map(mr=>(0,V.jsx)(`button`,{type:`button`,onClick:()=>onSelectReq({mechanism:mr.id}),style:effectiveReq.mechanism===mr.id?{background:`linear-gradient(135deg,#F59E0B,#E879F9)`,color:`#090E1A`,borderColor:`#FDE68A`}:{background:`rgba(120,53,15,0.35)`,color:`#FDE68A`,borderColor:`rgba(251,191,36,0.55)`},className:`px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition-colors`,children:`🧪 ${mr.shortName}`},`m-${mr.id}`)),
         cinemaCtx.heroes.map(h=>(0,V.jsx)(`button`,{type:`button`,onClick:()=>onSelectReq({slug:h.slug}),style:effectiveReq.slug===h.slug?{background:`linear-gradient(135deg,#38BDF8,#2DD4BF)`,color:`#042F2E`,borderColor:`#5EEAD4`}:{background:`rgba(15,23,42,0.9)`,color:`#BAE6FD`,borderColor:`rgba(56,189,248,0.4)`},className:`px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition-colors`,children:`${h.isShowcase?`🧱`:`⚛️`} ${h.shortLabel||`Ep ${h.ep}`}`},`h-${h.slug}`)),
         cinemaCtx.relatedHeroes.map(h=>(0,V.jsx)(`button`,{type:`button`,onClick:()=>onSelectReq({slug:h.slug}),style:effectiveReq.slug===h.slug?{background:`linear-gradient(135deg,#38BDF8,#2DD4BF)`,color:`#042F2E`,borderColor:`#5EEAD4`}:{background:`rgba(15,23,42,0.85)`,color:`#99F6E4`,borderColor:`rgba(45,212,191,0.4)`},className:`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors`,children:`${h.isShowcase?`🧱`:`⚛️`} ${h.shortLabel||`Ep ${h.ep}`}`},`rh-${h.slug}`)),
-        cinemaCtx.pdbIds.slice(0,6).map(pid=>(0,V.jsx)(`button`,{type:`button`,onClick:()=>onSelectReq({pdb:pid,pdbs:cinemaCtx.pdbIds,title:episode?.title||``}),style:!effectiveReq.slug&&!effectiveReq.mechanism&&effectiveReq.pdb===pid?{background:`linear-gradient(135deg,#38BDF8,#2DD4BF)`,color:`#042F2E`,borderColor:`#5EEAD4`}:{background:`rgba(15,23,42,0.85)`,color:`#A5F3FC`,borderColor:`rgba(34,211,238,0.35)`},className:`px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold border transition-colors`,children:`${tmPlanes[pid]?`🧱`:`🧬`} ${pid}`},`p-${pid}`)),
+        cinemaCtx.pdbIds.slice(0,6).map(pid=>(0,V.jsx)(`button`,{type:`button`,onClick:()=>onSelectReq({pdb:pid,pdbs:cinemaCtx.pdbIds,title:episode?.title||``}),style:!effectiveReq.actionFilm&&!effectiveReq.powersEp&&!effectiveReq.slug&&!effectiveReq.mechanism&&effectiveReq.pdb===pid?{background:`linear-gradient(135deg,#38BDF8,#2DD4BF)`,color:`#042F2E`,borderColor:`#5EEAD4`}:{background:`rgba(15,23,42,0.85)`,color:`#A5F3FC`,borderColor:`rgba(34,211,238,0.35)`},className:`px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold border transition-colors`,children:`${tmPlanes[pid]?`🧱`:`🧬`} ${pid}`},`p-${pid}`)),
         !cinemaCtx.hasMatch&&(0,V.jsx)(`span`,{className:`text-[11px] font-extrabold text-cyan-300`,children:`🧬 Molecular Cinema (${totalModels} Heroes & Showcases · 1,604 PDB Atlas)`})
       ]}),
       (0,V.jsxs)(`div`,{className:`flex items-center gap-1.5 flex-wrap shrink-0`,children:[
@@ -267,7 +318,15 @@ function MolecularStageDrawer({episode,cinemaData,cinemaCtx,activeReq,onSelectRe
         (0,V.jsx)(`button`,{type:`button`,onClick:onClose,className:`px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white text-xs font-bold`,title:`Close 3D Viewer (audio keeps playing)`,children:`✕`})
       ]})
     ]}),
-    (0,V.jsx)(`iframe`,{ref:frameRef,src:iframeSrc||`about:blank`,title:`Interactive 3D Molecular Viewer`,allow:`fullscreen`,style:{width:`100%`,height:expanded?`min(68vh,620px)`:`min(48vh,430px)`,border:`none`,display:`block`,background:`#060a14`}})
+    videoMeta?(0,V.jsxs)(`div`,{style:{background:`#030712`},children:[
+      (0,V.jsxs)(`video`,{controls:!0,playsInline:!0,preload:`metadata`,poster:videoMeta.poster||void 0,src:videoMeta.videoSrc,style:{width:`100%`,maxHeight:expanded?`min(72vh,640px)`:`min(52vh,460px)`,background:`#000`,display:`block`},children:[
+        videoMeta.vtt&&(0,V.jsx)(`track`,{kind:`subtitles`,src:videoMeta.vtt,srcLang:`en`,label:`English`,default:!0})
+      ]}),
+      (0,V.jsxs)(`div`,{className:`px-3 py-2 bg-slate-900/90 border-t border-slate-800 flex items-center justify-between gap-2 flex-wrap text-[11px]`,children:[
+        (0,V.jsx)(`span`,{className:`text-slate-200 font-semibold truncate`,children:videoMeta.title}),
+        (0,V.jsx)(`span`,{className:`text-pink-300 font-bold`,children:videoMeta.badge})
+      ]})
+    ]},videoMeta.videoSrc):(0,V.jsx)(`iframe`,{ref:frameRef,src:iframeSrc||`about:blank`,title:`Interactive 3D Molecular Viewer`,allow:`fullscreen`,style:{width:`100%`,height:expanded?`min(68vh,620px)`:`min(48vh,430px)`,border:`none`,display:`block`,background:`#060a14`}})
   ]});
 }
 function WorkedCalcsBlock({calcs,onSeek,knownPdbs}){
@@ -1904,7 +1963,7 @@ var K=({
               (0,V.jsx)(`span`,{children:`·`}),
               (0,V.jsx)(`span`,{className:`font-mono text-slate-300`,children:Lt(ep.duration)}),
               badgeMeta&&(0,V.jsx)(`span`,{className:`px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeMeta.cls}`,children:badgeMeta.label}),
-              epCin.hasCurated&&(0,V.jsx)(`button`,{type:`button`,onClick:ev=>{ev.stopPropagation(),onSelectEp(ep,!0),setCurPlaySec(0),setCinemaReq(null),setOpenDrawer(`cinema`),setViewTab(`player`),typeof window<`u`&&window.scrollTo({top:0,behavior:`auto`})},title:epCin.hasMech?`Play & open 36-frame live 3D Mechanism (${epCin.mechanisms[0].shortName})`:`Play & open live 3D Molecular Viewer (${epCin.heroes[0].shortLabel||`3D Hero`})`,style:epCin.hasMech?{background:`linear-gradient(135deg,rgba(245,158,11,0.3),rgba(232,121,249,0.28))`,borderColor:`rgba(251,191,36,0.72)`,color:`#FEF3C7`}:{background:`linear-gradient(135deg,rgba(14,165,233,0.28),rgba(16,185,129,0.28))`,borderColor:`rgba(45,212,191,0.68)`,color:`#CCFBF1`},className:`px-2 py-0.5 rounded-full text-[10px] font-extrabold border`,children:epCin.hasMech?`🧪 3D Rig`:epCin.heroes[0].isShowcase?`🧱 3D 80nm`:`🧬 3D Hero`}),
+              epCin.hasCurated&&(0,V.jsx)(`button`,{type:`button`,onClick:ev=>{ev.stopPropagation(),onSelectEp(ep,!0),setCurPlaySec(0),setCinemaReq(null),setOpenDrawer(`cinema`),setViewTab(`player`),typeof window<`u`&&window.scrollTo({top:0,behavior:`auto`})},title:epCin.hasAction?`Play & watch 1080p Molecular Film (${epCin.actionFilms[0].short_title||`Film`})`:epCin.hasPowers?`Play & watch 1080p Powers of Ten (${epCin.powersEps[0].organ||`Zoom`})`:epCin.hasMech?`Play & open 36-frame live 3D Mechanism (${epCin.mechanisms[0].shortName})`:`Play & open live 3D Molecular Viewer (${epCin.heroes[0]?.shortLabel||`3D Hero`})`,style:epCin.hasAction?{background:`linear-gradient(135deg,rgba(236,72,153,0.36),rgba(56,189,248,0.32))`,borderColor:`rgba(244,114,182,0.78)`,color:`#FCE7F3`}:epCin.hasPowers?{background:`linear-gradient(135deg,rgba(56,189,248,0.32),rgba(250,204,21,0.28))`,borderColor:`rgba(56,189,248,0.72)`,color:`#E0F2FE`}:epCin.hasMech?{background:`linear-gradient(135deg,rgba(245,158,11,0.3),rgba(232,121,249,0.28))`,borderColor:`rgba(251,191,36,0.72)`,color:`#FEF3C7`}:{background:`linear-gradient(135deg,rgba(14,165,233,0.28),rgba(16,185,129,0.28))`,borderColor:`rgba(45,212,191,0.68)`,color:`#CCFBF1`},className:`px-2 py-0.5 rounded-full text-[10px] font-extrabold border`,children:epCin.hasAction?(epCin.actionFilms[0].season>=12?`🎬 Gen-2 Film`:`🎬 1080p Film`):epCin.hasPowers?`🔭 1080p Zoom`:epCin.hasMech?`🧪 3D Rig`:epCin.heroes[0]?.isShowcase?`🧱 3D 80nm`:`🧬 3D Hero`}),
               done&&(0,V.jsxs)(`span`,{className:`inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 text-[10px] font-extrabold`,children:[`✓ Listened · `,cnt,`×`]})
             ]}),
             ep.pairedTitle&&(0,V.jsxs)(`div`,{className:`text-[11px] font-bold text-purple-300 leading-snug line-clamp-1`,children:[`⚔️ Paired Debate · Companion to “`,ep.pairedTitle,`”`]}),
@@ -1997,7 +2056,7 @@ var K=({
           syncTick:progressTick
         }),
         (0,V.jsxs)(`div`,{className:`flex items-center gap-2 flex-wrap pt-0.5`,children:[
-          (0,V.jsx)(`button`,{type:`button`,onClick:()=>setOpenDrawer(d=>d===`cinema`?`none`:`cinema`),style:openDrawer===`cinema`?{background:`linear-gradient(135deg,#0EA5E9,#10B981)`,color:`#042F2E`,borderColor:`#5EEAD4`}:activeCinemaCtx.hasMech?{background:`linear-gradient(135deg,rgba(245,158,11,0.28),rgba(232,121,249,0.26))`,color:`#FEF3C7`,borderColor:`rgba(251,191,36,0.72)`}:activeCinemaCtx.hasMatch?{background:`linear-gradient(135deg,rgba(14,165,233,0.25),rgba(16,185,129,0.25))`,color:`#CCFBF1`,borderColor:`rgba(45,212,191,0.68)`}:void 0,className:`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-colors ${!activeCinemaCtx.hasMatch&&openDrawer!==`cinema`?`bg-slate-900/90 text-cyan-200 border-cyan-500/40 hover:border-cyan-400`:``}`,children:activeCinemaCtx.hasMech?`🧪 3D Mechanism`:activeCinemaCtx.hasHero?`${activeCinemaCtx.heroes[0].isShowcase?`🧱 3D 80nm`:`🧬 3D Hero`}${activeCinemaCtx.heroes.length>1?` (${activeCinemaCtx.heroes.length})`:``}`:activeCinemaCtx.hasPdb?`🧬 3D PDB${activeCinemaCtx.pdbIds.length>1?` (${activeCinemaCtx.pdbIds.length})`:``}`:`🧬 3D Cinema (${cinemaData.heroes.length||131})`}),
+          (0,V.jsx)(`button`,{type:`button`,onClick:()=>setOpenDrawer(d=>d===`cinema`?`none`:`cinema`),style:openDrawer===`cinema`?{background:`linear-gradient(135deg,#0EA5E9,#10B981)`,color:`#042F2E`,borderColor:`#5EEAD4`}:activeCinemaCtx.hasMech?{background:`linear-gradient(135deg,rgba(245,158,11,0.28),rgba(232,121,249,0.26))`,color:`#FEF3C7`,borderColor:`rgba(251,191,36,0.72)`}:activeCinemaCtx.hasMatch?{background:`linear-gradient(135deg,rgba(14,165,233,0.25),rgba(16,185,129,0.25))`,color:`#CCFBF1`,borderColor:`rgba(45,212,191,0.68)`}:void 0,className:`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-colors ${!activeCinemaCtx.hasMatch&&openDrawer!==`cinema`?`bg-slate-900/90 text-cyan-200 border-cyan-500/40 hover:border-cyan-400`:``}`,children:activeCinemaCtx.hasAction?(activeCinemaCtx.actionFilms[0].season>=12?`🎬 Gen-2 Film (1080p)`:`🎬 1080p Film`):activeCinemaCtx.hasPowers?`🔭 Powers of Ten`:activeCinemaCtx.hasMech?`🧪 3D Mechanism`:activeCinemaCtx.hasHero?`${activeCinemaCtx.heroes[0].isShowcase?`🧱 3D 80nm`:`🧬 3D Hero`}${activeCinemaCtx.heroes.length>1?` (${activeCinemaCtx.heroes.length})`:``}`:activeCinemaCtx.hasPdb?`🧬 3D PDB${activeCinemaCtx.pdbIds.length>1?` (${activeCinemaCtx.pdbIds.length})`:``}`:`🧬 3D Cinema (${cinemaData.heroes.length||320})`}),
           trObj&&(0,V.jsxs)(`button`,{type:`button`,onClick:()=>setOpenDrawer(d=>d===`dossier`?`none`:`dossier`),className:`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-colors ${openDrawer===`dossier`?`bg-emerald-400 text-slate-950 border-emerald-300 shadow-md`:`bg-emerald-950/60 text-emerald-200 border-emerald-500/45 hover:border-emerald-400`}`,children:[`🧪 Trial Dossier`]}),
           activeWorkedCalcs.length>0&&(0,V.jsxs)(`button`,{type:`button`,onClick:()=>setOpenDrawer(d=>d===`math`?`none`:`math`),className:`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-colors ${openDrawer===`math`?`bg-amber-400 text-slate-950 border-amber-300 shadow-md`:`bg-amber-950/55 text-amber-200 border-amber-500/45 hover:border-amber-400`}`,children:[`🧮 Worked Math (`,activeWorkedCalcs.length,`)`]}),
           (activeEp.sources&&activeEp.sources.length>0||activeEp.pdbs&&activeEp.pdbs.length>0)&&(0,V.jsxs)(`button`,{type:`button`,onClick:()=>setOpenDrawer(d=>d===`sources`?`none`:`sources`),className:`min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition-colors ${openDrawer===`sources`?`bg-teal-400 text-slate-950 border-teal-300 shadow-md`:`bg-slate-900/90 text-teal-200 border-teal-500/40 hover:border-teal-400`}`,children:[(0,V.jsx)(O,{className:`w-3.5 h-3.5`}),(0,V.jsxs)(`span`,{children:[`Sources`,activeEp.sources?.length?` (${activeEp.sources.length})`:``,activeEp.pdbs?.length?` · ${activeEp.pdbs.length} PDB`:``]})]}),
@@ -2065,6 +2124,8 @@ var K=({
           activeCinemaCtx.hasCurated&&(0,V.jsxs)(`div`,{style:{background:`linear-gradient(135deg,rgba(14,116,144,0.22),rgba(16,185,129,0.14))`,borderColor:`rgba(45,212,191,0.48)`},className:`p-3 rounded-xl border space-y-2`,children:[
             (0,V.jsx)(`div`,{className:`text-[11px] font-extrabold uppercase tracking-wider text-teal-300`,children:`🎬 Interactive 3D Molecular Heroes & Animated Mechanisms`}),
             (0,V.jsxs)(`div`,{className:`flex items-center gap-1.5 flex-wrap`,children:[
+              (activeCinemaCtx.actionFilms||[]).map(f=>(0,V.jsx)(`button`,{type:`button`,onClick:()=>openCinemaWith({actionFilm:f}),style:{background:`linear-gradient(135deg,rgba(236,72,153,0.34),rgba(56,189,248,0.30))`,borderColor:`rgba(244,114,182,0.75)`,color:`#FCE7F3`},className:`min-h-[32px] px-3 py-1 rounded-lg border text-[11px] font-extrabold`,children:`🎬 ${f.season>=12?`Gen-2 Film`:`1080p Film`}: ${f.short_title||f.title}`},`sc-af-${f.id}`)),
+              (activeCinemaCtx.powersEps||[]).map(p=>(0,V.jsx)(`button`,{type:`button`,onClick:()=>openCinemaWith({powersEp:p}),style:{background:`linear-gradient(135deg,rgba(56,189,248,0.30),rgba(250,204,21,0.26))`,borderColor:`rgba(56,189,248,0.72)`,color:`#E0F2FE`},className:`min-h-[32px] px-3 py-1 rounded-lg border text-[11px] font-extrabold`,children:`🔭 Powers of Ten: ${p.organ||p.title}`},`sc-pot-${p.id}`)),
               activeCinemaCtx.mechanisms.map(mr=>(0,V.jsx)(`button`,{type:`button`,onClick:()=>openCinemaWith({mechanism:mr.id}),style:{background:`linear-gradient(135deg,rgba(245,158,11,0.3),rgba(232,121,249,0.28))`,borderColor:`rgba(251,191,36,0.72)`,color:`#FEF3C7`},className:`min-h-[32px] px-3 py-1 rounded-lg border text-[11px] font-extrabold`,children:`🧪 ${mr.shortName}`},`sc-m-${mr.id}`)),
               activeCinemaCtx.heroes.map(h=>(0,V.jsx)(`button`,{type:`button`,onClick:()=>openCinemaWith({slug:h.slug}),style:{background:`linear-gradient(135deg,rgba(14,165,233,0.28),rgba(16,185,129,0.28))`,borderColor:`rgba(45,212,191,0.68)`,color:`#CCFBF1`},className:`min-h-[32px] px-3 py-1 rounded-lg border text-[11px] font-extrabold`,children:`${h.isShowcase?`🧱 80nm`:`⚛️ Hero`}: ${h.shortLabel||`Ep ${h.ep}`}`},`sc-h-${h.slug}`))
             ]})
