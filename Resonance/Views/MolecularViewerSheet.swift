@@ -2181,6 +2181,566 @@ private struct MolecularSheetAudioBar: View {
     }
 }
 
+// MARK: - Extracted Fast-Compiling Subviews for MolecularViewerSheet
+
+private struct MolecularSwitcherChipButton: View {
+    let title: String
+    let active: Bool
+    let activeColor: Color
+    var activeForeground: Color = .black
+    let borderColor: Color
+    let action: () -> Void
+
+    var body: some View {
+        let bg: Color = active ? activeColor : ResonancePalette.background
+        let fg: Color = active ? activeForeground : .white
+        let stroke: Color = active ? activeColor : borderColor
+        Button(action: action) {
+            Text(title)
+                .font(.caption2.weight(.heavy))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(bg)
+                .foregroundStyle(fg)
+                .clipShape(Capsule())
+                .overlay(Capsule().stroke(stroke, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct MolecularSwitcherChipsView: View {
+    let currentTarget: MolecularViewerTarget
+    let contextEpisode: PodcastEpisode?
+    let episodeActionFilms: [ActionCinemaFilm]
+    let episodePowersZooms: [PowersOfTenEpisode]
+    let episodeMechanism: MechanismLabRig?
+    let episodeHeroes: [MolecularCinemaHero]
+    @ObservedObject var catalog: CatalogService
+    let onSelect: (MolecularViewerTarget) -> Void
+
+    private static let roseAccent = Color(hex: "#F43F5E")
+
+    var body: some View {
+        episodeSpecificChips
+        catalogPortalChips
+    }
+
+    @ViewBuilder
+    private var episodeSpecificChips: some View {
+        ForEach(episodeActionFilms) { film in
+            MolecularSwitcherChipButton(
+                title: "🎬 \(film.compactChipTitle)",
+                active: isActionActive(film.id),
+                activeColor: Self.roseAccent,
+                activeForeground: .white,
+                borderColor: Self.roseAccent.opacity(0.6)
+            ) {
+                onSelect(MolecularViewerTarget(kind: .actionFilm(film), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
+            }
+        }
+
+        ForEach(episodePowersZooms) { pot in
+            MolecularSwitcherChipButton(
+                title: "🔭 \(pot.organ)",
+                active: isPowersActive(pot.id),
+                activeColor: ResonancePalette.purple,
+                activeForeground: .white,
+                borderColor: ResonancePalette.purple.opacity(0.6)
+            ) {
+                onSelect(MolecularViewerTarget(kind: .powersOfTen(pot), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
+            }
+        }
+
+        if let rig = episodeMechanism {
+            MolecularSwitcherChipButton(
+                title: "🧪 \(rig.shortName)",
+                active: isMechanismActive(rig.id),
+                activeColor: ResonancePalette.amber,
+                borderColor: ResonancePalette.amber.opacity(0.6)
+            ) {
+                onSelect(MolecularViewerTarget(kind: .mechanism(rig), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
+            }
+        }
+
+        ForEach(episodeHeroes) { hero in
+            let lbl = "\(hero.isShowcase ? "🧱" : "⚛️") \(hero.shortLabel)"
+            MolecularSwitcherChipButton(
+                title: lbl,
+                active: isHeroActive(hero.slug),
+                activeColor: ResonancePalette.cyan,
+                borderColor: ResonancePalette.cyan.opacity(0.55)
+            ) {
+                onSelect(MolecularViewerTarget(
+                    kind: .hero(slug: hero.slug, label: hero.shortLabel, isShowcase: hero.isShowcase),
+                    driveId: contextEpisode?.driveId ?? hero.driveId,
+                    epNumber: contextEpisode?.epNumber ?? hero.ep
+                ))
+            }
+        }
+
+        if let ep = contextEpisode {
+            ForEach(ep.pdbs.prefix(6)) { pdb in
+                let pid = pdb.id.uppercased()
+                let hasMem = catalog.hasBilayer(pdbId: pid)
+                MolecularSwitcherChipButton(
+                    title: "\(hasMem ? "🧱" : "🧬") \(pid)",
+                    active: isPdbActive(pid),
+                    activeColor: ResonancePalette.emerald,
+                    borderColor: ResonancePalette.emerald.opacity(0.5)
+                ) {
+                    onSelect(MolecularViewerTarget(
+                        kind: .pdb(id: pid, allPdbs: ep.pdbs.map(\.id), title: ep.splitTitle.headline),
+                        driveId: ep.driveId,
+                        epNumber: ep.epNumber
+                    ))
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var catalogPortalChips: some View {
+        MolecularSwitcherChipButton(
+            title: "🎬 \(max(100, catalog.actionFilms.count)) Films",
+            active: isVideoCatalogActive(.action),
+            activeColor: Self.roseAccent,
+            activeForeground: .white,
+            borderColor: Self.roseAccent.opacity(0.45)
+        ) {
+            onSelect(MolecularViewerTarget(kind: .videoCatalog(tab: .action), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
+        }
+
+        MolecularSwitcherChipButton(
+            title: "🔭 \(max(87, catalog.powersOfTenEpisodes.count)) Zooms",
+            active: isVideoCatalogActive(.powers),
+            activeColor: ResonancePalette.purple,
+            activeForeground: .white,
+            borderColor: ResonancePalette.purple.opacity(0.45)
+        ) {
+            onSelect(MolecularViewerTarget(kind: .videoCatalog(tab: .powers), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
+        }
+
+        MolecularSwitcherChipButton(
+            title: "✨ Studio",
+            active: currentTarget.isStudio,
+            activeColor: ResonancePalette.cyan,
+            borderColor: ResonancePalette.cyan.opacity(0.42)
+        ) {
+            onSelect(MolecularViewerTarget(kind: .studio(tab: nil, m: nil), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
+        }
+
+        MolecularSwitcherChipButton(
+            title: "📖 1,604 Atlas",
+            active: isAtlasActive,
+            activeColor: ResonancePalette.emerald,
+            borderColor: ResonancePalette.emerald.opacity(0.42)
+        ) {
+            onSelect(MolecularViewerTarget(kind: .atlasLibrary, driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
+        }
+
+        MolecularSwitcherChipButton(
+            title: "🌌 \(max(168, catalog.cinemaHeroes.count)) 3D",
+            active: isCinemaLibraryActive,
+            activeColor: ResonancePalette.cyan,
+            borderColor: Color.white.opacity(0.18)
+        ) {
+            onSelect(MolecularViewerTarget(kind: .cinemaLibrary, driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
+        }
+    }
+
+    private func isActionActive(_ id: String) -> Bool {
+        if case .actionFilm(let cur) = currentTarget.kind { return cur.id == id }
+        return false
+    }
+
+    private func isPowersActive(_ id: String) -> Bool {
+        if case .powersOfTen(let cur) = currentTarget.kind { return cur.id == id }
+        return false
+    }
+
+    private func isMechanismActive(_ id: String) -> Bool {
+        if case .mechanism(let cur) = currentTarget.kind { return cur.id == id }
+        return false
+    }
+
+    private func isHeroActive(_ slug: String) -> Bool {
+        if case .hero(let cur, _, _) = currentTarget.kind { return cur == slug }
+        return false
+    }
+
+    private func isPdbActive(_ pid: String) -> Bool {
+        if case .pdb(let cur, _, _) = currentTarget.kind { return cur.uppercased() == pid }
+        return false
+    }
+
+    private func isVideoCatalogActive(_ tab: VideoCatalogTab) -> Bool {
+        if case .videoCatalog(let cur) = currentTarget.kind { return cur == tab }
+        return false
+    }
+
+    private var isAtlasActive: Bool {
+        if case .atlasLibrary = currentTarget.kind { return true }
+        return false
+    }
+
+    private var isCinemaLibraryActive: Bool {
+        if case .cinemaLibrary = currentTarget.kind { return true }
+        return false
+    }
+}
+
+private struct LandscapeTopFloatingPill: View {
+    let isExpanded: Bool
+    let isNativeVideo: Bool
+    let isWebCinemaHost: Bool
+    let showWebTools: Bool
+    @ObservedObject var videoCtrl: MolecularVideoController
+    @ObservedObject var player: AudioPlayerEngine
+    let onDismiss: () -> Void
+    let onPortrait: () -> Void
+    let onToggleLibrary: () -> Void
+    let onToggleTools: () -> Void
+    let onOpenDrawer: () -> Void
+    let onCollapse: () -> Void
+    let onExpand: () -> Void
+    let onActivity: () -> Void
+
+    private static let roseAccent = Color(hex: "#F43F5E")
+    private static let roseLight = Color(hex: "#FDA4AF")
+
+    var body: some View {
+        if isExpanded {
+            expandedBar
+        } else {
+            collapsedTab
+        }
+    }
+
+    private var expandedBar: some View {
+        HStack(spacing: 8) {
+            leadingNavButtons
+            Rectangle()
+                .fill(Color.white.opacity(0.16))
+                .frame(width: 1, height: 18)
+            if isNativeVideo {
+                videoActionButtons
+            } else {
+                webActionButtons
+            }
+            trailingMetaButtons
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(.ultraThinMaterial)
+        .background(Color.black.opacity(0.42))
+        .clipShape(Capsule())
+        .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
+        .shadow(color: .black.opacity(0.45), radius: 10, y: 3)
+        .padding(.top, 6)
+        .transition(.move(edge: .top).combined(with: .opacity))
+    }
+
+    @ViewBuilder
+    private var leadingNavButtons: some View {
+        Button {
+            Haptics.selection()
+            onDismiss()
+        } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+                .background(Color.white.opacity(0.14))
+                .clipShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Close Viewer")
+
+        Button {
+            Haptics.light()
+            onPortrait()
+        } label: {
+            Image(systemName: "arrow.down.right.and.arrow.up.left")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(ResonancePalette.cyan)
+                .frame(width: 28, height: 28)
+                .background(ResonancePalette.cyan.opacity(0.18))
+                .clipShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Return to Portrait")
+    }
+
+    @ViewBuilder
+    private var videoActionButtons: some View {
+        let muted = videoCtrl.isVideoMuted
+        let audioBg: Color = muted ? Self.roseAccent.opacity(0.28) : ResonancePalette.emerald.opacity(0.28)
+        let audioFg: Color = muted ? Self.roseLight : ResonancePalette.emerald
+        Button {
+            Haptics.medium()
+            videoCtrl.toggleFilmAudio()
+            onActivity()
+        } label: {
+            Label(muted ? "Film VO" : "Podcast", systemImage: muted ? "speaker.wave.2.fill" : "headphones")
+                .font(.caption2.weight(.heavy))
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(audioBg)
+                .foregroundStyle(audioFg)
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+
+        let ccOn = videoCtrl.captionsEnabled
+        let ccBg: Color = ccOn ? ResonancePalette.cyan.opacity(0.26) : Color.white.opacity(0.10)
+        let ccFg: Color = ccOn ? ResonancePalette.cyan : Color.white.opacity(0.75)
+        Button {
+            Haptics.selection()
+            videoCtrl.captionsEnabled.toggle()
+            onActivity()
+        } label: {
+            Text("CC")
+                .font(.caption2.weight(.heavy))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(ccBg)
+                .foregroundStyle(ccFg)
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var webActionButtons: some View {
+        if let ep = player.activeEpisode {
+            Button {
+                Haptics.medium()
+                player.togglePlayPause()
+                onActivity()
+            } label: {
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 11, weight: .black))
+                    .foregroundStyle(.black)
+                    .frame(width: 28, height: 28)
+                    .background(Color(hex: ep.accentHex))
+                    .clipShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(player.isPlaying ? "Pause Podcast" : "Play Podcast")
+        }
+
+        if isWebCinemaHost {
+            Button {
+                Haptics.selection()
+                onToggleLibrary()
+            } label: {
+                Label("Library", systemImage: "books.vertical")
+                    .font(.caption2.weight(.heavy))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(Color.white.opacity(0.12))
+                    .foregroundStyle(.white)
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+
+        let toolsBg: Color = showWebTools ? ResonancePalette.cyan : Color.white.opacity(0.12)
+        let toolsFg: Color = showWebTools ? .black : .white
+        Button {
+            Haptics.selection()
+            onToggleTools()
+        } label: {
+            Label(showWebTools ? "Hide Tools" : "Tools", systemImage: "slider.horizontal.3")
+                .font(.caption2.weight(.heavy))
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(toolsBg)
+                .foregroundStyle(toolsFg)
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var trailingMetaButtons: some View {
+        Button {
+            Haptics.selection()
+            onOpenDrawer()
+        } label: {
+            Image(systemName: "info.circle")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+                .background(Color.white.opacity(0.12))
+                .clipShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Open Details & Switcher")
+
+        Button {
+            Haptics.light()
+            onCollapse()
+        } label: {
+            Image(systemName: "chevron.up")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(.white.opacity(0.72))
+                .frame(width: 24, height: 24)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Minimize Controls")
+    }
+
+    private var collapsedTab: some View {
+        Button {
+            Haptics.light()
+            onExpand()
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 9, weight: .bold))
+                Text("Controls")
+                    .font(.system(size: 10, weight: .bold))
+            }
+            .foregroundStyle(.white.opacity(0.82))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Color.black.opacity(0.45))
+            .clipShape(Capsule())
+            .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 0.8))
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 4)
+        .transition(.opacity)
+    }
+}
+
+private struct LandscapeSlideOverDrawer: View {
+    let title: String
+    let statusBadge: (text: String, color: Color)?
+    let drawerWidth: CGFloat
+    let currentTarget: MolecularViewerTarget
+    let contextEpisode: PodcastEpisode?
+    let episodeActionFilms: [ActionCinemaFilm]
+    let episodePowersZooms: [PowersOfTenEpisode]
+    let episodeMechanism: MechanismLabRig?
+    let episodeHeroes: [MolecularCinemaHero]
+    let activeVideoMediaItem: NativeVideoMediaItem?
+    @ObservedObject var videoCtrl: MolecularVideoController
+    @ObservedObject var catalog: CatalogService
+    @ObservedObject var player: AudioPlayerEngine
+    let onOpenSafari: () -> Void
+    let onClose: () -> Void
+    let onSwitchTarget: (MolecularViewerTarget) -> Void
+    let onSeekPodcast: (Double) -> Void
+
+    var body: some View {
+        ZStack(alignment: .trailing) {
+            Color.black.opacity(0.48)
+                .ignoresSafeArea()
+                .onTapGesture(perform: onClose)
+
+            VStack(spacing: 0) {
+                drawerHeader
+                drawerBody
+                if let playingEp = player.activeEpisode {
+                    MolecularSheetAudioBar(player: player, clock: player.clock, episode: playingEp)
+                }
+            }
+            .frame(width: drawerWidth)
+            .frame(maxHeight: .infinity)
+            .background(Color(red: 0.035, green: 0.055, blue: 0.102).opacity(0.96))
+            .overlay(alignment: .leading) {
+                Rectangle().fill(Color.white.opacity(0.12)).frame(width: 1)
+            }
+            .transition(.move(edge: .trailing))
+        }
+    }
+
+    private var drawerHeader: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.caption.weight(.heavy))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                if let badge = statusBadge {
+                    Text(badge.text)
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(badge.color)
+                }
+            }
+            Spacer(minLength: 4)
+            Button {
+                Haptics.light()
+                onOpenSafari()
+            } label: {
+                Image(systemName: "safari")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(ResonancePalette.cyan)
+                    .frame(width: 28, height: 28)
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                Haptics.selection()
+                onClose()
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 18))
+                    .foregroundStyle(.white.opacity(0.8))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(ResonancePalette.card)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1)
+        }
+    }
+
+    private var drawerBody: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("SWITCH SIMULATION OR 3D STAGE")
+                        .font(.system(size: 10, weight: .heavy))
+                        .foregroundStyle(ResonancePalette.cyan)
+                    FlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
+                        MolecularSwitcherChipsView(
+                            currentTarget: currentTarget,
+                            contextEpisode: contextEpisode,
+                            episodeActionFilms: episodeActionFilms,
+                            episodePowersZooms: episodePowersZooms,
+                            episodeMechanism: episodeMechanism,
+                            episodeHeroes: episodeHeroes,
+                            catalog: catalog,
+                            onSelect: onSwitchTarget
+                        )
+                    }
+                }
+
+                if let mediaItem = activeVideoMediaItem {
+                    Divider().overlay(Color.white.opacity(0.10))
+                    NativeVideoCompanionDetails(
+                        item: mediaItem,
+                        videoCtrl: videoCtrl,
+                        catalog: catalog,
+                        player: player,
+                        isCompactDrawer: true,
+                        onRequestLandscape: nil,
+                        onSwitchTarget: onSwitchTarget,
+                        onSeekPodcast: onSeekPodcast
+                    )
+                }
+            }
+            .padding(12)
+        }
+    }
+}
+
 // MARK: - Interactive 1080p Molecular Video & 3D Stage Sheet
 
 struct MolecularViewerSheet: View {
@@ -2296,201 +2856,26 @@ struct MolecularViewerSheet: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                (isTheaterLandscape ? Color.black : Color(red: 0.024, green: 0.039, blue: 0.078))
-                    .ignoresSafeArea()
-
-                VStack(spacing: 0) {
-                    // Portrait & Catalog Switcher Strip (hidden in Full-Widescreen Landscape Theater!)
-                    if !isTheaterLandscape {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 7) {
-                                switcherChipsContent
-                            }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                        }
-                        .background(ResonancePalette.card)
-                        .overlay(alignment: .bottom) {
-                            Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
-                        }
-                    }
-
-                    // Active Stage: Native 1080p Video, Native Video Catalog, OR Interactive 3D WebGL
-                    Group {
-                        switch currentTarget.kind {
-                        case .actionFilm(let film):
-                            NativeMolecularVideoStage(
-                                item: .action(film),
-                                videoCtrl: videoCtrl,
-                                catalog: catalog,
-                                player: player,
-                                isLandscape: isTheaterLandscape,
-                                containerWidth: viewportSize.width,
-                                onRequestLandscape: { requestLandscapeWidescreen() },
-                                onSwitchTarget: { switchTo($0) },
-                                onSeekPodcast: { sec in seekPodcastAndPlay(sec) }
-                            )
-                        case .powersOfTen(let pot):
-                            NativeMolecularVideoStage(
-                                item: .powers(pot),
-                                videoCtrl: videoCtrl,
-                                catalog: catalog,
-                                player: player,
-                                isLandscape: isTheaterLandscape,
-                                containerWidth: viewportSize.width,
-                                onRequestLandscape: { requestLandscapeWidescreen() },
-                                onSwitchTarget: { switchTo($0) },
-                                onSeekPodcast: { sec in seekPodcastAndPlay(sec) }
-                            )
-                        case .videoCatalog(let initialTab):
-                            MolecularVideoCatalogView(
-                                initialTab: initialTab,
-                                isLandscape: isLandscape,
-                                catalog: catalog,
-                                onSelectActionFilm: { film in
-                                    switchTo(MolecularViewerTarget(kind: .actionFilm(film), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
-                                },
-                                onSelectPowersEpisode: { pot in
-                                    switchTo(MolecularViewerTarget(kind: .powersOfTen(pot), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
-                                }
-                            )
-                        default:
-                            ZStack {
-                                (isTheaterLandscape ? Color(red: 0.012, green: 0.027, blue: 0.063) : Color(red: 0.024, green: 0.039, blue: 0.078))
-                                MolecularWebView(
-                                    target: currentTarget,
-                                    player: player,
-                                    isLandscapeTheater: isTheaterLandscape,
-                                    showLandscapeControls: showLandscapeWebTools,
-                                    libraryToggleTrigger: libraryToggleTrigger,
-                                    onReady: {
-                                        isViewerLoaded = true
-                                    },
-                                    onSelectedURLChange: { newURL, newTitle in
-                                        activeStandaloneURL = newURL
-                                        if let newTitle, !newTitle.isEmpty {
-                                            activeSubtitle = newTitle
-                                        }
-                                    },
-                                    onSeekAudio: { sec in
-                                        seekPodcastAndPlay(sec)
-                                    }
-                                )
-
-                                if !isViewerLoaded {
-                                    VStack(spacing: 10) {
-                                        ProgressView()
-                                            .tint(ResonancePalette.cyan)
-                                        Text("Loading Live 3D Molecular Stage…")
-                                            .font(.caption.weight(.bold))
-                                            .foregroundStyle(.white.opacity(0.85))
-                                    }
-                                    .padding(16)
-                                    .background(.ultraThinMaterial)
-                                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                }
-                            }
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-                    // Pinned Native Audio Transport Bar in Portrait (moves into floating controls & slide-over drawer in Landscape!)
-                    if !isLandscape, let playingEp = player.activeEpisode {
-                        MolecularSheetAudioBar(player: player, clock: player.clock, episode: playingEp)
+            mainStageZStack
+                .overlay(alignment: .top) {
+                    if isTheaterLandscape && !showLandscapeDrawer {
+                        floatingPillView
                     }
                 }
-                .ignoresSafeArea(.all, edges: isTheaterLandscape ? .all : [])
-
-                // Unobtrusive Top-Center Floating Pill + On-Demand Slide-Over Drawer in Full-Widescreen Landscape Theater
-                if isTheaterLandscape && showLandscapeDrawer {
-                    landscapeSlideOverDrawer
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar(isTheaterLandscape ? .hidden : .visible, for: .navigationBar)
+                .toolbar {
+                    portraitToolbarContent
                 }
-            }
-            .overlay(alignment: .top) {
-                if isTheaterLandscape && !showLandscapeDrawer {
-                    landscapeTopFloatingPill
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar(isTheaterLandscape ? .hidden : .visible, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    VStack(spacing: 1) {
-                        Text(activeSubtitle ?? currentTarget.displayTitle)
-                            .font(.caption.weight(.heavy))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        if let badge = statusBadge {
-                            Text(badge.text)
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(badge.color)
-                        }
-                    }
-                }
-                ToolbarItemGroup(placement: .topBarLeading) {
-                    Button {
-                        Haptics.light()
-                        openInSafari()
-                    } label: {
-                        Image(systemName: "safari")
-                            .foregroundStyle(ResonancePalette.cyan)
-                    }
-                    .accessibilityLabel("Open Full Page in Browser")
-
-                    if !currentTarget.isVideoCatalog && !isLandscape {
-                        Button {
-                            Haptics.medium()
-                            requestLandscapeWidescreen()
-                        } label: {
-                            Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(ResonancePalette.cyan)
-                        }
-                        .accessibilityLabel("Expand to Widescreen Landscape")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") {
-                        Haptics.selection()
-                        dismissViewer()
-                    }
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(ResonancePalette.cyan)
-                }
-            }
         }
         .background {
-            GeometryReader { geo in
-                Color.clear
-                    .onAppear {
-                        let initial = geo.size.width > 0 && geo.size.height > 0 ? geo.size : ScreenOrientationHelper.currentBoundsSize
-                        viewportSize = initial
-                    }
-                    .onChange(of: geo.size) { _, newSize in
-                        if newSize.width > 0 && newSize.height > 0 {
-                            viewportSize = newSize
-                        }
-                    }
-            }
-            .ignoresSafeArea()
+            viewportSizeReader
         }
         .statusBarHidden(isTheaterLandscape)
         .persistentSystemOverlays(isTheaterLandscape ? .hidden : .automatic)
         .preferredColorScheme(.dark)
         .onChange(of: isLandscape) { _, nowLandscape in
-            if nowLandscape {
-                showLandscapeDrawer = false
-                showLandscapeWebTools = false
-                landscapeHUDExpanded = true
-                scheduleLandscapeHUDAutoCollapse()
-            } else {
-                hudAutoHideTask?.cancel()
-                hudAutoHideTask = nil
-                showLandscapeDrawer = false
-                showLandscapeWebTools = false
-                didForceLandscape = false
-            }
+            handleOrientationChange(nowLandscape)
         }
         .onChange(of: currentTarget.isVideoCatalog) { _, isCatalog in
             if isLandscape && !isCatalog {
@@ -2504,478 +2889,294 @@ struct MolecularViewerSheet: View {
         }
     }
 
-    // MARK: - Landscape Floating Controls & Slide-Over Info Drawer
+    private var mainStageZStack: some View {
+        let rootBg: Color = isTheaterLandscape ? .black : Color(red: 0.024, green: 0.039, blue: 0.078)
+        let ignoredEdges: Edge.Set = isTheaterLandscape ? .all : []
+        return ZStack {
+            rootBg.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                if !isTheaterLandscape {
+                    portraitSwitcherStrip
+                }
+
+                activeStageContent
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                if !isLandscape, let playingEp = player.activeEpisode {
+                    MolecularSheetAudioBar(player: player, clock: player.clock, episode: playingEp)
+                }
+            }
+            .ignoresSafeArea(.all, edges: ignoredEdges)
+
+            if isTheaterLandscape && showLandscapeDrawer {
+                slideOverDrawerView
+            }
+        }
+    }
+
+    private var portraitSwitcherStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 7) {
+                MolecularSwitcherChipsView(
+                    currentTarget: currentTarget,
+                    contextEpisode: contextEpisode,
+                    episodeActionFilms: episodeActionFilms,
+                    episodePowersZooms: episodePowersZooms,
+                    episodeMechanism: episodeMechanism,
+                    episodeHeroes: episodeHeroes,
+                    catalog: catalog,
+                    onSelect: { switchTo($0) }
+                )
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+        }
+        .background(ResonancePalette.card)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1)
+        }
+    }
 
     @ViewBuilder
-    private var landscapeTopFloatingPill: some View {
-        // Top-center floating pill (zero overlap with AVPlayerViewController corner controls or side Dynamic Island,
-        // and only occupies the pill's own bounds so 100% of touches pass through to video/3D!)
-        if landscapeHUDExpanded {
-            HStack(spacing: 8) {
-                Button {
-                    Haptics.selection()
-                    dismissViewer()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 28, height: 28)
-                        .background(Color.white.opacity(0.14))
-                        .clipShape(Circle())
+    private var activeStageContent: some View {
+        switch currentTarget.kind {
+        case .actionFilm(let film):
+            NativeMolecularVideoStage(
+                item: .action(film),
+                videoCtrl: videoCtrl,
+                catalog: catalog,
+                player: player,
+                isLandscape: isTheaterLandscape,
+                containerWidth: viewportSize.width,
+                onRequestLandscape: { requestLandscapeWidescreen() },
+                onSwitchTarget: { switchTo($0) },
+                onSeekPodcast: { seekPodcastAndPlay($0) }
+            )
+        case .powersOfTen(let pot):
+            NativeMolecularVideoStage(
+                item: .powers(pot),
+                videoCtrl: videoCtrl,
+                catalog: catalog,
+                player: player,
+                isLandscape: isTheaterLandscape,
+                containerWidth: viewportSize.width,
+                onRequestLandscape: { requestLandscapeWidescreen() },
+                onSwitchTarget: { switchTo($0) },
+                onSeekPodcast: { seekPodcastAndPlay($0) }
+            )
+        case .videoCatalog(let initialTab):
+            MolecularVideoCatalogView(
+                initialTab: initialTab,
+                isLandscape: isLandscape,
+                catalog: catalog,
+                onSelectActionFilm: { film in
+                    switchTo(MolecularViewerTarget(kind: .actionFilm(film), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
+                },
+                onSelectPowersEpisode: { pot in
+                    switchTo(MolecularViewerTarget(kind: .powersOfTen(pot), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Close Viewer")
+            )
+        default:
+            webStageContent
+        }
+    }
 
-                Button {
-                    Haptics.light()
-                    requestPortraitView()
-                } label: {
-                    Image(systemName: "arrow.down.right.and.arrow.up.left")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(ResonancePalette.cyan)
-                        .frame(width: 28, height: 28)
-                        .background(ResonancePalette.cyan.opacity(0.18))
-                        .clipShape(Circle())
+    private var webStageContent: some View {
+        let stageBg: Color = isTheaterLandscape
+            ? Color(red: 0.012, green: 0.027, blue: 0.063)
+            : Color(red: 0.024, green: 0.039, blue: 0.078)
+        return ZStack {
+            stageBg
+            MolecularWebView(
+                target: currentTarget,
+                player: player,
+                isLandscapeTheater: isTheaterLandscape,
+                showLandscapeControls: showLandscapeWebTools,
+                libraryToggleTrigger: libraryToggleTrigger,
+                onReady: { isViewerLoaded = true },
+                onSelectedURLChange: { newURL, newTitle in
+                    activeStandaloneURL = newURL
+                    if let newTitle, !newTitle.isEmpty {
+                        activeSubtitle = newTitle
+                    }
+                },
+                onSeekAudio: { seekPodcastAndPlay($0) }
+            )
+
+            if !isViewerLoaded {
+                VStack(spacing: 10) {
+                    ProgressView()
+                        .tint(ResonancePalette.cyan)
+                    Text("Loading Live 3D Molecular Stage…")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white.opacity(0.85))
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Return to Portrait")
-
-                Rectangle()
-                    .fill(Color.white.opacity(0.16))
-                    .frame(width: 1, height: 18)
-
-                if currentTarget.isNativeVideo {
-                    Button {
-                        Haptics.medium()
-                        videoCtrl.toggleFilmAudio()
-                        scheduleLandscapeHUDAutoCollapse()
-                    } label: {
-                        Label(
-                            videoCtrl.isVideoMuted ? "Film VO" : "Podcast",
-                            systemImage: videoCtrl.isVideoMuted ? "speaker.wave.2.fill" : "headphones"
-                        )
-                        .font(.caption2.weight(.heavy))
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 5)
-                        .background(videoCtrl.isVideoMuted ? Self.roseAccent.opacity(0.28) : ResonancePalette.emerald.opacity(0.28))
-                        .foregroundStyle(videoCtrl.isVideoMuted ? Color(hex: "#FDA4AF") : ResonancePalette.emerald)
-                        .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        Haptics.selection()
-                        videoCtrl.captionsEnabled.toggle()
-                        scheduleLandscapeHUDAutoCollapse()
-                    } label: {
-                        Text("CC")
-                            .font(.caption2.weight(.heavy))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .background(videoCtrl.captionsEnabled ? ResonancePalette.cyan.opacity(0.26) : Color.white.opacity(0.10))
-                            .foregroundStyle(videoCtrl.captionsEnabled ? ResonancePalette.cyan : .white.opacity(0.75))
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                } else {
-                    if let ep = player.activeEpisode {
-                        Button {
-                            Haptics.medium()
-                            player.togglePlayPause()
-                            scheduleLandscapeHUDAutoCollapse()
-                        } label: {
-                            Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                                .font(.system(size: 11, weight: .black))
-                                .foregroundStyle(.black)
-                                .frame(width: 28, height: 28)
-                                .background(Color(hex: ep.accentHex))
-                                .clipShape(Circle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(player.isPlaying ? "Pause Podcast" : "Play Podcast")
-                    }
-
-                    if isWebCinemaHost {
-                        Button {
-                            Haptics.selection()
-                            libraryToggleTrigger += 1
-                            scheduleLandscapeHUDAutoCollapse()
-                        } label: {
-                            Label("Library", systemImage: "books.vertical")
-                                .font(.caption2.weight(.heavy))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 5)
-                                .background(Color.white.opacity(0.12))
-                                .foregroundStyle(.white)
-                                .clipShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    Button {
-                        Haptics.selection()
-                        showLandscapeWebTools.toggle()
-                        if showLandscapeWebTools {
-                            hudAutoHideTask?.cancel()
-                        } else {
-                            scheduleLandscapeHUDAutoCollapse()
-                        }
-                    } label: {
-                        Label(showLandscapeWebTools ? "Hide Tools" : "Tools", systemImage: "slider.horizontal.3")
-                            .font(.caption2.weight(.heavy))
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 5)
-                            .background(showLandscapeWebTools ? ResonancePalette.cyan : Color.white.opacity(0.12))
-                            .foregroundStyle(showLandscapeWebTools ? .black : .white)
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                Button {
-                    Haptics.selection()
-                    hudAutoHideTask?.cancel()
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        showLandscapeDrawer = true
-                    }
-                } label: {
-                    Image(systemName: "info.circle")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 28, height: 28)
-                        .background(Color.white.opacity(0.12))
-                        .clipShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Open Details & Switcher")
-
-                Button {
-                    Haptics.light()
-                    hudAutoHideTask?.cancel()
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        landscapeHUDExpanded = false
-                    }
-                } label: {
-                    Image(systemName: "chevron.up")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.72))
-                        .frame(width: 24, height: 24)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Minimize Controls")
+                .padding(16)
+                .background(.ultraThinMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background(.ultraThinMaterial)
-            .background(Color.black.opacity(0.42))
-            .clipShape(Capsule())
-            .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
-            .shadow(color: .black.opacity(0.45), radius: 10, y: 3)
-            .padding(.top, 6)
-            .transition(.move(edge: .top).combined(with: .opacity))
-        } else {
-            Button {
-                Haptics.light()
+        }
+    }
+
+    private var floatingPillView: some View {
+        LandscapeTopFloatingPill(
+            isExpanded: landscapeHUDExpanded,
+            isNativeVideo: currentTarget.isNativeVideo,
+            isWebCinemaHost: isWebCinemaHost,
+            showWebTools: showLandscapeWebTools,
+            videoCtrl: videoCtrl,
+            player: player,
+            onDismiss: { dismissViewer() },
+            onPortrait: { requestPortraitView() },
+            onToggleLibrary: {
+                libraryToggleTrigger += 1
+                scheduleLandscapeHUDAutoCollapse()
+            },
+            onToggleTools: {
+                showLandscapeWebTools.toggle()
+                if showLandscapeWebTools {
+                    hudAutoHideTask?.cancel()
+                } else {
+                    scheduleLandscapeHUDAutoCollapse()
+                }
+            },
+            onOpenDrawer: {
+                hudAutoHideTask?.cancel()
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    showLandscapeDrawer = true
+                }
+            },
+            onCollapse: {
+                hudAutoHideTask?.cancel()
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    landscapeHUDExpanded = false
+                }
+            },
+            onExpand: {
                 withAnimation(.easeInOut(duration: 0.2)) {
                     landscapeHUDExpanded = true
                 }
                 scheduleLandscapeHUDAutoCollapse()
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 9, weight: .bold))
-                    Text("Controls")
+            },
+            onActivity: { scheduleLandscapeHUDAutoCollapse() }
+        )
+    }
+
+    private var slideOverDrawerView: some View {
+        LandscapeSlideOverDrawer(
+            title: activeSubtitle ?? currentTarget.displayTitle,
+            statusBadge: statusBadge,
+            drawerWidth: min(350, max(280, viewportSize.width * 0.44)),
+            currentTarget: currentTarget,
+            contextEpisode: contextEpisode,
+            episodeActionFilms: episodeActionFilms,
+            episodePowersZooms: episodePowersZooms,
+            episodeMechanism: episodeMechanism,
+            episodeHeroes: episodeHeroes,
+            activeVideoMediaItem: activeVideoMediaItem,
+            videoCtrl: videoCtrl,
+            catalog: catalog,
+            player: player,
+            onOpenSafari: { openInSafari() },
+            onClose: {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    showLandscapeDrawer = false
+                }
+                scheduleLandscapeHUDAutoCollapse()
+            },
+            onSwitchTarget: { target in
+                switchTo(target)
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    showLandscapeDrawer = false
+                }
+                scheduleLandscapeHUDAutoCollapse()
+            },
+            onSeekPodcast: { seekPodcastAndPlay($0) }
+        )
+    }
+
+    @ToolbarContentBuilder
+    private var portraitToolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            VStack(spacing: 1) {
+                Text(activeSubtitle ?? currentTarget.displayTitle)
+                    .font(.caption.weight(.heavy))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                if let badge = statusBadge {
+                    Text(badge.text)
                         .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(badge.color)
                 }
-                .foregroundStyle(.white.opacity(0.82))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(Color.black.opacity(0.45))
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 0.8))
             }
-            .buttonStyle(.plain)
-            .padding(.top, 4)
-            .transition(.opacity)
+        }
+        ToolbarItemGroup(placement: .topBarLeading) {
+            Button {
+                Haptics.light()
+                openInSafari()
+            } label: {
+                Image(systemName: "safari")
+                    .foregroundStyle(ResonancePalette.cyan)
+            }
+            .accessibilityLabel("Open Full Page in Browser")
+
+            if !currentTarget.isVideoCatalog && !isLandscape {
+                Button {
+                    Haptics.medium()
+                    requestLandscapeWidescreen()
+                } label: {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(ResonancePalette.cyan)
+                }
+                .accessibilityLabel("Expand to Widescreen Landscape")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button("Done") {
+                Haptics.selection()
+                dismissViewer()
+            }
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(ResonancePalette.cyan)
         }
     }
 
-    @ViewBuilder
-    private var landscapeSlideOverDrawer: some View {
-        ZStack(alignment: .trailing) {
-            Color.black.opacity(0.48)
-                .ignoresSafeArea()
-                .onTapGesture {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        showLandscapeDrawer = false
+    private var viewportSizeReader: some View {
+        GeometryReader { geo in
+            Color.clear
+                .onAppear {
+                    let initial = geo.size.width > 0 && geo.size.height > 0
+                        ? geo.size
+                        : ScreenOrientationHelper.currentBoundsSize
+                    viewportSize = initial
+                }
+                .onChange(of: geo.size) { _, newSize in
+                    if newSize.width > 0 && newSize.height > 0 {
+                        viewportSize = newSize
                     }
-                    scheduleLandscapeHUDAutoCollapse()
                 }
-
-            VStack(spacing: 0) {
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(activeSubtitle ?? currentTarget.displayTitle)
-                            .font(.caption.weight(.heavy))
-                            .foregroundStyle(.white)
-                            .lineLimit(1)
-                        if let badge = statusBadge {
-                            Text(badge.text)
-                                .font(.system(size: 10, weight: .bold))
-                                .foregroundStyle(badge.color)
-                        }
-                    }
-                    Spacer(minLength: 4)
-                    Button {
-                        Haptics.light()
-                        openInSafari()
-                    } label: {
-                        Image(systemName: "safari")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(ResonancePalette.cyan)
-                            .frame(width: 28, height: 28)
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        Haptics.selection()
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            showLandscapeDrawer = false
-                        }
-                        scheduleLandscapeHUDAutoCollapse()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 18))
-                            .foregroundStyle(.white.opacity(0.8))
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 9)
-                .background(ResonancePalette.card)
-                .overlay(alignment: .bottom) {
-                    Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1)
-                }
-
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("SWITCH SIMULATION OR 3D STAGE")
-                                .font(.system(size: 10, weight: .heavy))
-                                .foregroundStyle(ResonancePalette.cyan)
-                            FlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
-                                switcherChipsContent
-                            }
-                        }
-
-                        if let mediaItem = activeVideoMediaItem {
-                            Divider().overlay(Color.white.opacity(0.10))
-                            NativeVideoCompanionDetails(
-                                item: mediaItem,
-                                videoCtrl: videoCtrl,
-                                catalog: catalog,
-                                player: player,
-                                isCompactDrawer: true,
-                                onRequestLandscape: nil,
-                                onSwitchTarget: { target in
-                                    switchTo(target)
-                                    withAnimation(.easeInOut(duration: 0.2)) {
-                                        showLandscapeDrawer = false
-                                    }
-                                    scheduleLandscapeHUDAutoCollapse()
-                                },
-                                onSeekPodcast: { sec in
-                                    seekPodcastAndPlay(sec)
-                                }
-                            )
-                        }
-                    }
-                    .padding(12)
-                }
-
-                if let playingEp = player.activeEpisode {
-                    MolecularSheetAudioBar(player: player, clock: player.clock, episode: playingEp)
-                }
-            }
-            .frame(width: min(350, max(280, viewportSize.width * 0.44)))
-            .frame(maxHeight: .infinity)
-            .background(Color(red: 0.035, green: 0.055, blue: 0.102).opacity(0.96))
-            .overlay(alignment: .leading) {
-                Rectangle().fill(Color.white.opacity(0.12)).frame(width: 1)
-            }
-            .transition(.move(edge: .trailing))
         }
-    }
-
-    // MARK: - Shared Quick Switcher Chips (Portrait Strip + Landscape Drawer)
-
-    @ViewBuilder
-    private var switcherChipsContent: some View {
-        // 1. Episode's 1080p Action Cinema Films
-        ForEach(episodeActionFilms) { film in
-            let isActive: Bool = {
-                if case .actionFilm(let cur) = currentTarget.kind { return cur.id == film.id }
-                return false
-            }()
-            switcherChip(
-                "🎬 \(film.compactChipTitle)",
-                active: isActive,
-                activeColor: Self.roseAccent,
-                activeForeground: .white,
-                borderColor: Self.roseAccent.opacity(0.6)
-            ) {
-                switchTo(MolecularViewerTarget(kind: .actionFilm(film), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
-            }
-        }
-
-        // 2. Episode's 1080p Powers-of-Ten Zooms
-        ForEach(episodePowersZooms) { pot in
-            let isActive: Bool = {
-                if case .powersOfTen(let cur) = currentTarget.kind { return cur.id == pot.id }
-                return false
-            }()
-            switcherChip(
-                "🔭 \(pot.organ)",
-                active: isActive,
-                activeColor: ResonancePalette.purple,
-                activeForeground: .white,
-                borderColor: ResonancePalette.purple.opacity(0.6)
-            ) {
-                switchTo(MolecularViewerTarget(kind: .powersOfTen(pot), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
-            }
-        }
-
-        // 3. Episode's Live 36f Mechanism Rig
-        if let rig = episodeMechanism {
-            let isActive: Bool = {
-                if case .mechanism(let cur) = currentTarget.kind { return cur.id == rig.id }
-                return false
-            }()
-            switcherChip(
-                "🧪 \(rig.shortName)",
-                active: isActive,
-                activeColor: ResonancePalette.amber,
-                borderColor: ResonancePalette.amber.opacity(0.6)
-            ) {
-                switchTo(MolecularViewerTarget(kind: .mechanism(rig), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
-            }
-        }
-
-        // 4. Episode's Molecular Heroes / 80 nm Showcases
-        ForEach(episodeHeroes) { hero in
-            let isActive: Bool = {
-                if case .hero(let slug, _, _) = currentTarget.kind { return slug == hero.slug }
-                return false
-            }()
-            let lbl = "\(hero.isShowcase ? "🧱" : "⚛️") \(hero.shortLabel)"
-            switcherChip(
-                lbl,
-                active: isActive,
-                activeColor: ResonancePalette.cyan,
-                borderColor: ResonancePalette.cyan.opacity(0.55)
-            ) {
-                switchTo(MolecularViewerTarget(
-                    kind: .hero(slug: hero.slug, label: hero.shortLabel, isShowcase: hero.isShowcase),
-                    driveId: contextEpisode?.driveId ?? hero.driveId,
-                    epNumber: contextEpisode?.epNumber ?? hero.ep
-                ))
-            }
-        }
-
-        // 5. Episode's Verified PDBs
-        if let ep = contextEpisode {
-            ForEach(ep.pdbs.prefix(6)) { pdb in
-                let pid = pdb.id.uppercased()
-                let isActive: Bool = {
-                    if case .pdb(let cur, _, _) = currentTarget.kind { return cur.uppercased() == pid }
-                    return false
-                }()
-                let hasMem = catalog.hasBilayer(pdbId: pid)
-                switcherChip(
-                    "\(hasMem ? "🧱" : "🧬") \(pid)",
-                    active: isActive,
-                    activeColor: ResonancePalette.emerald,
-                    borderColor: ResonancePalette.emerald.opacity(0.5)
-                ) {
-                    switchTo(MolecularViewerTarget(
-                        kind: .pdb(id: pid, allPdbs: ep.pdbs.map(\.id), title: ep.splitTitle.headline),
-                        driveId: ep.driveId,
-                        epNumber: ep.epNumber
-                    ))
-                }
-            }
-        }
-
-        // 6. Native 100 Action Films Catalog
-        let isActionCatActive: Bool = {
-            if case .videoCatalog(let tab) = currentTarget.kind { return tab == .action }
-            return false
-        }()
-        switcherChip(
-            "🎬 \(max(100, catalog.actionFilms.count)) Films",
-            active: isActionCatActive,
-            activeColor: Self.roseAccent,
-            activeForeground: .white,
-            borderColor: Self.roseAccent.opacity(0.45)
-        ) {
-            switchTo(MolecularViewerTarget(kind: .videoCatalog(tab: .action), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
-        }
-
-        // 7. Native 87 Powers-of-Ten Catalog
-        let isPowersCatActive: Bool = {
-            if case .videoCatalog(let tab) = currentTarget.kind { return tab == .powers }
-            return false
-        }()
-        switcherChip(
-            "🔭 \(max(87, catalog.powersOfTenEpisodes.count)) Zooms",
-            active: isPowersCatActive,
-            activeColor: ResonancePalette.purple,
-            activeForeground: .white,
-            borderColor: ResonancePalette.purple.opacity(0.45)
-        ) {
-            switchTo(MolecularViewerTarget(kind: .videoCatalog(tab: .powers), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
-        }
-
-        // 8. Unified Studio Web Portal
-        switcherChip(
-            "✨ Studio",
-            active: currentTarget.isStudio,
-            activeColor: ResonancePalette.cyan,
-            borderColor: ResonancePalette.cyan.opacity(0.42)
-        ) {
-            switchTo(MolecularViewerTarget(kind: .studio(tab: nil, m: nil), driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
-        }
-
-        // 9. 1,604-PDB Auto-Bilayer Atlas
-        let isAtlasActive: Bool = {
-            if case .atlasLibrary = currentTarget.kind { return true }
-            return false
-        }()
-        switcherChip(
-            "📖 1,604 Atlas",
-            active: isAtlasActive,
-            activeColor: ResonancePalette.emerald,
-            borderColor: ResonancePalette.emerald.opacity(0.42)
-        ) {
-            switchTo(MolecularViewerTarget(kind: .atlasLibrary, driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
-        }
-
-        // 10. All 168 3D Molecular Heroes & Showcases
-        let isCinemaActive: Bool = {
-            if case .cinemaLibrary = currentTarget.kind { return true }
-            return false
-        }()
-        switcherChip(
-            "🌌 \(max(168, catalog.cinemaHeroes.count)) 3D",
-            active: isCinemaActive,
-            activeColor: ResonancePalette.cyan,
-            borderColor: Color.white.opacity(0.18)
-        ) {
-            switchTo(MolecularViewerTarget(kind: .cinemaLibrary, driveId: contextEpisode?.driveId, epNumber: contextEpisode?.epNumber))
-        }
+        .ignoresSafeArea()
     }
 
     // MARK: - Helpers
+
+    private func handleOrientationChange(_ nowLandscape: Bool) {
+        if nowLandscape {
+            showLandscapeDrawer = false
+            showLandscapeWebTools = false
+            landscapeHUDExpanded = true
+            scheduleLandscapeHUDAutoCollapse()
+        } else {
+            hudAutoHideTask?.cancel()
+            hudAutoHideTask = nil
+            showLandscapeDrawer = false
+            showLandscapeWebTools = false
+            didForceLandscape = false
+        }
+    }
 
     private func requestLandscapeWidescreen() {
         didForceLandscape = true
@@ -3053,26 +3254,5 @@ struct MolecularViewerSheet: View {
             landscapeHUDExpanded = true
             scheduleLandscapeHUDAutoCollapse()
         }
-    }
-
-    private func switcherChip(
-        _ title: String,
-        active: Bool,
-        activeColor: Color,
-        activeForeground: Color = .black,
-        borderColor: Color,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.caption2.weight(.heavy))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(active ? activeColor : ResonancePalette.background)
-                .foregroundStyle(active ? activeForeground : .white)
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(active ? activeColor : borderColor, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
     }
 }
