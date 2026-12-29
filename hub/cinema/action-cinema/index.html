@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Molecular Action Cinema · Seasons 1–11 (100 Live) — 1-Ångström Cryo-EM Short Films | Deep-Dive Podcast Network</title>
+<title>Molecular Action Cinema · Seasons 1–12 (111 Live) — 1-Ångström Cryo-EM Short Films | Deep-Dive Podcast Network</title>
 <meta name="description" content="Cinematic 60–90 second molecular action short films anchored to real RCSB PDB cryo-EM structures, narrated by NotebookLM Deep Dive hosts and documentary voiceover, paired with interactive live 3D structures." />
-<meta property="og:title" content="Molecular Action Cinema · Seasons 1–11 (100 Live) — Deep-Dive Podcast Network" />
+<meta property="og:title" content="Molecular Action Cinema · Seasons 1–12 (111 Live) — Deep-Dive Podcast Network" />
 <meta property="og:description" content="Watch atomic machines in motion: 16.7-Å CFTR ATP clamps, 70-Å serpin catapults, 360° ATP synthase turbines & SNARE zippers — grounded in experimental PDB coordinates." />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="https://yorekms.github.io/deep-dive-podcasts/hub/cinema/action-cinema/posters/film01_cftr_og_1200x630.jpg" />
@@ -378,6 +378,8 @@
     .film-card { grid-template-columns: 104px minmax(0, 1fr); }
     .film-thumb { width: 104px; }
   }
+body.mc-embed .topbar { display: none !important; }
+body.mc-embed .layout { padding-top: 8px !important; }
 </style>
 <!-- Google Analytics (GA4 G-EJ2SRH8M0G / GTM-PSHWV3TC) — disabled inside native app embeds -->
 <script>
@@ -429,13 +431,14 @@
 <header class="topbar">
   <div class="brand">
     <h1>🎬 Molecular Action Cinema</h1>
-    <span class="pill mag" id="anthologyPill">Seasons 1–11 · 1-Ångström Short Films</span>
+    <span class="pill mag" id="anthologyPill">Seasons 1–12 · 1-Ångström Short Films</span>
     <span class="pill em" id="liveCountPill">Loading Slate…</span>
   </div>
   <nav class="nav-links" aria-label="Cinema Network Navigation">
     <a class="nav-btn current" href="./">🎬 Action Cinema</a>
     <a class="nav-btn" href="../powers-of-ten/">🔭 Powers-of-Ten (39 Live)</a>
     <a class="nav-btn" href="../">🌌 3D Cinema</a>
+    <a class="nav-btn" href="./clinical-shootout.html">🔬 5-Engine Shootout</a>
     <a class="nav-btn" href="../mechanism-lab/">🧪 Mechanism Lab</a>
     <a class="nav-btn" href="../../../">🏠 Hub</a>
   </nav>
@@ -602,7 +605,8 @@ function filmSeason(f) {
   if (n <= 71) return 8;
   if (n <= 80) return 9;
   if (n <= 89) return 10;
-  return 11;
+  if (n <= 100) return 11;
+  return 12;
 }
 
 function getFilteredFilms() {
@@ -1063,6 +1067,7 @@ document.getElementById("btnMolReset").onclick = () => {
   STATE.viewer.render();
 };
 
+if (new URLSearchParams(window.location.search).get("embed") === "1") document.body.classList.add("mc-embed");
 async function init() {
   const resp = await fetch("films.json?v=" + Date.now());
   STATE.catalog = await resp.json();

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Molecular Action Cinema · 5 Clinical-Trial Blockbusters (19 Native 1080p Videos)</title>
+<style>
+  :root {
+    --bg: #040914; --panel: rgba(13, 25, 48, 0.78); --border: rgba(56, 189, 248, 0.22);
+    --text: #e2e8f0; --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #0b1b36 0%, var(--bg) 55%);
+    color: var(--text); line-height: 1.5; padding: 28px 24px 80px;
+  }
+  .wrap { max-width: 1760px; margin: 0 auto; }
+  header {
+    border: 1px solid var(--border); background: var(--panel); border-radius: 18px;
+    padding: 24px 28px; margin-bottom: 28px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; color: #f8fafc; }
+  .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-pills a {
+    text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: rgba(15, 23, 42, 0.85); color: #bae6fd;
+  }
+  .nav-pills a:hover { background: rgba(56, 189, 248, 0.25); }
+  section {
+    margin-bottom: 34px; border: 1px solid var(--border); background: var(--panel);
+    border-radius: 18px; padding: 22px 24px;
+  }
+  .sec-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 12px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .sec-head h2 { margin: 0; font-size: 20px; color: #f8fafc; }
+  .sec-meta { font-size: 13px; color: var(--muted); }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    cursor: pointer; font-weight: 600; font-size: 13px; padding: 8px 14px; border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(14, 165, 233, 0.18); color: #e0f2fe;
+  }
+  button:hover { background: rgba(14, 165, 233, 0.35); }
+  button.sec { border-color: rgba(148, 163, 184, 0.3); background: rgba(30, 41, 59, 0.7); color: #cbd5e1; }
+  .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(305px, 1fr)); gap: 15px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+  .card {
+    background: #060d1c; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 14px;
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .card.highlight { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 0 22px rgba(56, 189, 248, 0.14); }
+  .card-top {
+    padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(15, 23, 42, 0.9); border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .card-title { font-weight: 700; font-size: 13.5px; color: #f8fafc; }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+  .b-legacy { background: rgba(100, 116, 139, 0.3); color: #cbd5e1; }
+  .b-free { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+  .b-blender { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+  .b-openai { background: rgba(250, 204, 21, 0.22); color: #fde047; }
+  .b-gemini { background: rgba(168, 85, 247, 0.28); color: #e9d5ff; }
+  video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #02060d; object-fit: contain; }
+  .card-body { padding: 10px 14px 10px; font-size: 12.5px; color: var(--muted); flex: 1; }
+  .card-actions { padding: 0 14px 12px; }
+  .audio-btn { font-size: 11.5px; padding: 5px 10px; }
+  .audio-btn.active { background: rgba(16, 185, 129, 0.32); border-color: #10b981; color: #a7f3d0; }
+  .slider-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; cursor: ew-resize; background: #02060d; }
+  .slider-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .slider-top { clip-path: inset(0 50% 0 0); }
+  .slider-bar { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #38bdf8; box-shadow: 0 0 12px #38bdf8; pointer-events: none; }
+  .slider-lbl { position: absolute; top: 10px; padding: 4px 10px; border-radius: 8px; background: rgba(4, 9, 20, 0.78); font-size: 12px; font-weight: 700; pointer-events: none; }
+  .slider-lbl.left { left: 10px; color: #7dd3fc; }
+  .slider-lbl.right { right: 10px; color: #fde047; }
+</style>
+<script src="../cinema-chrome.js?v=2" data-mc-portal="action" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Molecular Action Cinema — 5 Clinical-Trial Blockbusters (19 Native 1080p Videos)</h1>
+    <p class="subtitle">Full-atom crystallographic trajectories rendered across Blender 4.0.2 Cycles ($0) → OpenAI Sunburst v2 (~$0.40/clip) → Google Gemini Omni 1.2 Flash 1080p V2V Restyle (~$1–$1.50/clip).</p>
+    <div class="nav-pills">
+      <a href="./" style="background:rgba(56,189,248,0.22);border-color:#38bdf8;color:#e0f2fe;">← Back to Action Cinema (111 Live)</a>
+      <a href="#case1">1 · Imatinib / ABL1 (34.0 Å)</a>
+      <a href="#case2">2 · Insulin Receptor (70.6 Å · V2V vs First↔Last)</a>
+      <a href="#case3">3 · Atorvastatin / HMG-CoA (8 H-Bonds)</a>
+      <a href="#case4">4 · Ezetimibe / NPC1L1 Tunnel (4× CLR)</a>
+      <a href="#case5">5 · Raloxifene / ER-α (22.6-Å Helix-12 Flip)</a>
+      <a href="#curtains">Interactive Blender ↔ Sunburst Curtains</a>
+    </div>
+  </header>
+
+  <section id="case1">
+    <div class="sec-head">
+      <div><h2>Case 1 · Imatinib (Gleevec) / Human ABL1 Tyrosine Kinase (Ep 4774)</h2>
+      <div class="sec-meta">PDB <b>2GQG</b> (DFG-In) ↔ <b>2HYY</b> (DFG-Out + STI) · <b>34.0-Å</b> Activation-Loop Flip · 6 Real H-Bonds (incl. Thr315 Gatekeeper)</div></div>
+      <div class="controls"><button onclick="syncPlay('c1')">▶ Play All 5</button><button class="sec" onclick="syncPause('c1')">⏸ Pause</button><button class="sec" onclick="syncReset('c1')">↺ Restart</button></div>
+    </div>
+    <div class="grid-5">
+      <div class="card ">
+        <div class="card-top"><span class="card-title">Engine 0 · Legacy S1–S11</span><span class="badge b-legacy">$0 · CA Spheres</span></div>
+        <video class="v-c1" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case1_imatinib_abl1_engine0_legacy_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Coarse alpha-carbon beads. Secondary structure & drug pocket contacts are hidden behind solid spheres.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c1', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card ">
+        <div class="card-top"><span class="card-title">Engine 1 · PyMOL 3.2 Hybrid</span><span class="badge b-free">$0 · Full-Atom</span></div>
+        <video class="v-c1" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case1_imatinib_abl1_engine1_pymol_hybrid_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Smooth α-helices, β-sheets, crystalline surface, golden catalytic sidechains (Phe382, Thr315), ball-and-stick Imatinib & dashed H-bonds.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c1', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 2 · Blender 4.0.2 Cycles</span><span class="badge b-blender">$0 · Path-Traced</span></div>
+        <video class="v-c1" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case1_imatinib_abl1_engine2_blender_cycles_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">CPU Cycles AgX path-tracing: Fresnel crystal shell, emissive CPK drug casting emerald GI bounce light, 3D glowing H-bonds & DOF bokeh.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c1', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 3 · OpenAI Sunburst v2</span><span class="badge b-openai">~$0.40 · IMAX v2</span></div>
+        <video class="v-c1" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case1_imatinib_abl1_engine3_openai_v2_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Pixel-locked Sunburst v2 Opening + Climax plates anchored onto full-atom Blender Cycles frames.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c1', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 4A · Gemini Omni 1.2 V2V</span><span class="badge b-gemini">~$1–$1.50 · V2V 1080p</span></div>
+        <video class="v-c1" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case1_imatinib_abl1_engine4a_gemini_omni_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Holy Grail V2V Restyle (--video Blender Cycles + --image Sunburst Hero): exact 34.0-Å flip across all 240 frames + native sound!</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c1', this)">🔇 Audio Off</button></div>
+      </div></div>
+  </section>
+
+  <section id="case2">
+    <div class="sec-head">
+      <div><h2>Case 2 · Human Insulin / Insulin Receptor Ectodomain Switch (Ep 4790)</h2>
+      <div class="sec-meta">PDB <b>4ZXB_bio1</b> (Apo Inverted-V) ↔ <b>6PXV / 6HN5</b> (Active T-Shape + 4 Insulins) · <b>70.6-Å</b> Full-Dimer Swing · Compare First↔Last vs V2V Restyle!</div></div>
+      <div class="controls"><button onclick="syncPlay('c2')">▶ Play All 5</button><button class="sec" onclick="syncPause('c2')">⏸ Pause</button><button class="sec" onclick="syncReset('c2')">↺ Restart</button></div>
+    </div>
+    <div class="grid-5">
+      <div class="card ">
+        <div class="card-top"><span class="card-title">Engine 1 · PyMOL 3.2 Hybrid</span><span class="badge b-free">$0 · Full-Atom</span></div>
+        <video class="v-c2" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case2_insulin_receptor_engine1_pymol_hybrid_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Exact 7,136-atom Rodrigues domain-blended morph of twin sapphire/teal protomers, violet L1 jaws, and 4 gold/coral insulins.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c2', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 2 · Blender 4.0.2 Cycles</span><span class="badge b-blender">$0 · Path-Traced</span></div>
+        <video class="v-c2" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case2_insulin_receptor_engine2_blender_cycles_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Path-traced AgX lighting on full 1,600-aa homodimer + all 4 glowing golden/coral insulins (~10.3s/frame).</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c2', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 3 · OpenAI Sunburst v2</span><span class="badge b-openai">~$0.40 · IMAX v2</span></div>
+        <video class="v-c2" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case2_insulin_receptor_engine3_openai_v2_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Full-atom Sunburst v2 Apo Inverted-V opening + Active T-Shape climax plates locked onto Blender Cycles geometry.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c2', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card ">
+        <div class="card-top"><span class="card-title">Engine 4A · Omni First↔Last</span><span class="badge b-legacy">Keyframe Mode</span></div>
+        <video class="v-c2" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case2_insulin_receptor_engine4a_gemini_omni_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Pure 2-frame synthesis (--first-frame ↔ --last-frame): gorgeous style, but briefly spawns transient extra ligands around t=2.5s.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c2', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 4A · Omni V2V Restyle ★</span><span class="badge b-gemini">Zero-Hallucination V2V</span></div>
+        <video class="v-c2" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case2_insulin_receptor_engine4a_v2v_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">UPGRADED V2V Restyle (--video Blender Cycles + --image Sunburst): locks exact 4-insulin count & 70.6-Å Rodrigues swing!</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c2', this)">🔇 Audio Off</button></div>
+      </div></div>
+  </section>
+
+  <section id="case3">
+    <div class="sec-head">
+      <div><h2>Case 3 · Atorvastatin (Lipitor) / Human HMG-CoA Reductase Dimer (Ep 4773)</h2>
+      <div class="sec-meta">PDB <b>1DQA</b> (Native HMG-CoA Substrate) ↔ <b>1HWK</b> (Atorvastatin 117 Locked) · Competitive Eviction + <b>8 Real H-Bonds</b> + 6.9-Å Flap Shift</div></div>
+      <div class="controls"><button onclick="syncPlay('c3')">▶ Play All 3</button><button class="sec" onclick="syncPause('c3')">⏸ Pause</button><button class="sec" onclick="syncReset('c3')">↺ Restart</button></div>
+    </div>
+    <div class="grid-3">
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 2 · Blender 4.0.2 Cycles</span><span class="badge b-blender">$0 · Path-Traced</span></div>
+        <video class="v-c3" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case3_atorvastatin_hmgcr_engine2_blender_cycles_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Competitive eviction of native lavender HMG-CoA (MAH+COA) as radiant-golden Atorvastatin docks with 8 glowing 3D H-bond beams & crimson C-terminal flap shift.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c3', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 3 · OpenAI Sunburst v2</span><span class="badge b-openai">~$0.40 · IMAX v2</span></div>
+        <video class="v-c3" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case3_atorvastatin_hmgcr_engine3_openai_v2_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Pixel-locked Sunburst v2 1DQA Substrate Start + 1HWK Atorvastatin Locked End plates over Blender Cycles.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c3', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 4A · Gemini Omni 1.2 V2V ★</span><span class="badge b-gemini">~$1–$1.50 · V2V 1080p</span></div>
+        <video class="v-c3" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case3_atorvastatin_hmgcr_engine4a_gemini_omni_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Continuous 10s 1080p IMAX V2V Restyle locking exact competitive substrate eviction, 8 H-bonds, iridescent cryo-EM glass & native audio.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c3', this)">🔇 Audio Off</button></div>
+      </div></div>
+  </section>
+
+  <section id="case4">
+    <div class="sec-head">
+      <div><h2>Case 4 · Ezetimibe (Zetia) / Human NPC1L1 Cholesterol Tunnel (Ep 4792)</h2>
+      <div class="sec-meta">PDB <b>7DFW</b> (Open Apo Tunnel) ↔ <b>7DFZ</b> (Ezetimibe H56 Corked + 4× CLR) · <b>5.65-Å</b> Luminal Gate + Gln873 & Leu875 H-Bonds</div></div>
+      <div class="controls"><button onclick="syncPlay('c4')">▶ Play All 3</button><button class="sec" onclick="syncPause('c4')">⏸ Pause</button><button class="sec" onclick="syncReset('c4')">↺ Restart</button></div>
+    </div>
+    <div class="grid-3">
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 2 · Blender 4.0.2 Cycles</span><span class="badge b-blender">$0 · Path-Traced</span></div>
+        <video class="v-c4" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case4_ezetimibe_npc1l1_engine2_blender_cycles_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Warm amber cholesterol (4× CLR) traveling along the open sapphire/teal NPC1L1 channel halted as blazing neon-magenta Ezetimibe corks the neck + 2 H-bonds.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c4', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 3 · OpenAI Sunburst v2</span><span class="badge b-openai">~$0.40 · IMAX v2</span></div>
+        <video class="v-c4" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case4_ezetimibe_npc1l1_engine3_openai_v2_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Pixel-locked Sunburst v2 7DFW Open Tunnel Start + 7DFZ Corked Climax plates over Blender Cycles.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c4', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 4A · Gemini Omni 1.2 V2V ★</span><span class="badge b-gemini">~$1–$1.50 · V2V 1080p</span></div>
+        <video class="v-c4" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case4_ezetimibe_npc1l1_engine4a_gemini_omni_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Continuous 10s 1080p IMAX V2V Restyle preserving exact sterol tunnel gating, magenta plug GI rays & trapped cholesterol chains + native audio.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c4', this)">🔇 Audio Off</button></div>
+      </div></div>
+  </section>
+
+  <section id="case5">
+    <div class="sec-head">
+      <div><h2>Case 5 · Raloxifene (Evista) / Human Estrogen Receptor-α SERM Switch (Ep 4793)</h2>
+      <div class="sec-meta">PDB <b>1GWR</b> (Estradiol Agonist + LXXLL Coactivator) ↔ <b>1ERR</b> (Raloxifene Antagonist) · <b>22.6-Å (101.8°)</b> Crimson Helix-12 Flip + Coactivator Eviction + 4 Real H-Bonds (incl. Asp351)</div></div>
+      <div class="controls"><button onclick="syncPlay('c5')">▶ Play All 3</button><button class="sec" onclick="syncPause('c5')">⏸ Pause</button><button class="sec" onclick="syncReset('c5')">↺ Restart</button></div>
+    </div>
+    <div class="grid-3">
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 2 · Blender 4.0.2 Cycles</span><span class="badge b-blender">$0 · Path-Traced</span></div>
+        <video class="v-c5" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case5_raloxifene_er_engine2_blender_cycles_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Ice-cyan Estradiol exits as neon-magenta Raloxifene docks (4 H-bonds incl. Asp351), kicking crimson Helix-12 22.6 Å (101.8°) into the AF-2 groove and ejecting the golden coactivator helix!</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c5', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 3 · OpenAI Sunburst v2</span><span class="badge b-openai">~$0.40 · IMAX v2</span></div>
+        <video class="v-c5" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case5_raloxifene_er_engine3_openai_v2_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Pixel-locked Sunburst v2 1GWR Agonist Start + 1ERR Antagonist Helix-12 Flipped Climax plates over Blender Cycles.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c5', this)">🔇 Audio Off</button></div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Engine 4A · Gemini Omni 1.2 V2V ★</span><span class="badge b-gemini">~$1–$1.50 · V2V 1080p</span></div>
+        <video class="v-c5" src="https://github.com/yorekms/deep-dive-podcasts/releases/download/v2026.12-molecular-action-cinema-s12/case5_raloxifene_er_engine4a_gemini_omni_1080p.mp4" loop muted playsinline controls></video>
+        <div class="card-body">Continuous 10s 1080p IMAX V2V Restyle tracking the full 22.6-Å Helix-12 drawbridge swing, coactivator eviction, and 4 glowing H-bonds + native audio.</div>
+        <div class="card-actions"><button class="sec audio-btn" onclick="soloAudio('c5', this)">🔇 Audio Off</button></div>
+      </div></div>
+  </section>
+
+  <section id="curtains">
+    <div class="sec-head">
+      <div><h2>Interactive Climax Curtain Sliders — Blender Cycles ($0) ↔ OpenAI Sunburst v2 (~$0.20)</h2>
+      <div class="sec-meta">Drag horizontally across each card to inspect 1:1 pixel-locked atomic preservation from Engine 2 to Engine 3.</div></div>
+    </div>
+    <div class="grid-3">
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Case 3 · Atorvastatin / HMG-CoA (1HWK)</span><span class="badge b-openai">Drag ↔</span></div>
+        <div class="slider-wrap" onmousemove="moveCurtain(event, this)" ontouchmove="moveCurtain(event, this)">
+          <img src="posters/film109_atorvastatin_hmgcr_lock_poster_16x9.jpg" />
+          <img class="slider-top" src="posters/shootout/case3_blender_end.jpg" />
+          <div class="slider-bar"></div><span class="slider-lbl left">Blender Cycles</span><span class="slider-lbl right">Sunburst v2</span>
+        </div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Case 4 · Ezetimibe / NPC1L1 (7DFZ)</span><span class="badge b-openai">Drag ↔</span></div>
+        <div class="slider-wrap" onmousemove="moveCurtain(event, this)" ontouchmove="moveCurtain(event, this)">
+          <img src="posters/film110_ezetimibe_npc1l1_cork_poster_16x9.jpg" />
+          <img class="slider-top" src="posters/shootout/case4_blender_end.jpg" />
+          <div class="slider-bar"></div><span class="slider-lbl left">Blender Cycles</span><span class="slider-lbl right">Sunburst v2</span>
+        </div>
+      </div>
+      <div class="card highlight">
+        <div class="card-top"><span class="card-title">Case 5 · Raloxifene / ER-α (1ERR)</span><span class="badge b-openai">Drag ↔</span></div>
+        <div class="slider-wrap" onmousemove="moveCurtain(event, this)" ontouchmove="moveCurtain(event, this)">
+          <img src="posters/film111_raloxifene_er_helix12_poster_16x9.jpg" />
+          <img class="slider-top" src="posters/shootout/case5_blender_end.jpg" />
+          <div class="slider-bar"></div><span class="slider-lbl left">Blender Cycles</span><span class="slider-lbl right">Sunburst v2</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+function syncPlay(grp) { document.querySelectorAll('.v-' + grp).forEach(v => v.play()); }
+function syncPause(grp) { document.querySelectorAll('.v-' + grp).forEach(v => v.pause()); }
+function syncReset(grp) { document.querySelectorAll('.v-' + grp).forEach(v => { v.currentTime = 0; v.play(); }); }
+function soloAudio(grp, btn) {
+  const vid = btn.closest('.card').querySelector('video');
+  const turningOn = vid.muted;
+  document.querySelectorAll('video').forEach(v => v.muted = true);
+  document.querySelectorAll('.audio-btn').forEach(b => { b.classList.remove('active'); b.textContent = '🔇 Audio Off'; });
+  if (turningOn) { vid.muted = false; btn.classList.add('active'); btn.textContent = '🔊 Audio Solo'; }
+}
+function moveCurtain(e, wrap) {
+  const rect = wrap.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const pct = Math.max(2, Math.min(98, ((cx - rect.left) / rect.width) * 100));
+  wrap.querySelector('.slider-top').style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+  wrap.querySelector('.slider-bar').style.left = pct + '%';
+}
+</script>
+</body>
+</html>
