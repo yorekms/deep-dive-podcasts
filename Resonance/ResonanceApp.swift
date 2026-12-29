@@ -239,7 +239,7 @@ struct RootContentView: View {
         .sheet(isPresented: $showSettingsSheet) {
             SettingsSheetView(catalog: catalog, player: player, offline: offline)
         }
-        .sheet(item: $molecularViewerTarget) { target in
+        .fullScreenCover(item: $molecularViewerTarget) { target in
             MolecularViewerSheet(
                 initialTarget: target,
                 catalog: catalog,
