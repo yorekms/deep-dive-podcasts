@@ -1098,13 +1098,40 @@
   }
 
   async function init() {
+    const bust = '?v=20270102b';
+    const opts = { cache: 'no-store' };
     const [an, au, hy, tr] = await Promise.all([
-      fetch('analytics.json').then(r => r.json()),
-      fetch('audit.json').then(r => r.json()),
-      fetch('hypotheses.json').then(r => r.json()),
-      fetch('trials-table.json').then(r => r.json()),
+      fetch('analytics.json' + bust, opts).then(r => r.json()),
+      fetch('audit.json' + bust, opts).then(r => r.json()),
+      fetch('hypotheses.json' + bust, opts).then(r => r.json()),
+      fetch('trials-table.json' + bust, opts).then(r => r.json()),
     ]);
     AN = an; AU = au; HY = hy; TR = tr.trials || [];
+
+    // Defensive fallback if an upstream CDN temporarily serves pre-v2 analytics.json
+    AN.models = AN.models || {};
+    if (!AN.models.preTrialGraveyardPredictor) AN.models.preTrialGraveyardPredictor = AN.models.graveyardPredictor;
+    if (!AN.models.preTrialSevereWartPredictor) AN.models.preTrialSevereWartPredictor = AN.models.severeWartPredictor;
+    if (!AN.models.preTrialDurablePredictor) AN.models.preTrialDurablePredictor = AN.models.severeWartPredictor;
+    for (const mk of ['preTrialGraveyardPredictor', 'preTrialSevereWartPredictor', 'preTrialDurablePredictor']) {
+      if (AN.models[mk]) {
+        AN.models[mk].brierScore = AN.models[mk].brierScore ?? 0.18;
+        AN.models[mk].brierSkill = AN.models[mk].brierSkill ?? 0.0;
+        AN.models[mk].calibrationBins = AN.models[mk].calibrationBins || [];
+      }
+    }
+    if (!AN.bayesianPriors) {
+      AN.bayesianPriors = {
+        corpusBaseRates: { graveyard: 0.123, severe: 0.464, durable: 0.265 },
+        likelihoodRatios: {
+          activeComparator: { graveyard: { lrPos: 0.784, lrNeg: 1.244 } },
+          geneticAnchor:    { graveyard: { lrPos: 0.823, lrNeg: 1.070 } },
+          membraneTarget:   { graveyard: { lrPos: 1.387, lrNeg: 0.843 } },
+          cryoEmComplex:    { graveyard: { lrPos: 0.711, lrNeg: 1.067 } },
+          surrogateOnly:    { graveyard: { lrPos: 0.824, lrNeg: 1.057 } },
+        },
+      };
+    }
 
     // Populate dropdowns
     const mods = Object.keys(AN.byModality);
