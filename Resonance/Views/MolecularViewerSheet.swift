@@ -1,6 +1,7 @@
 import AVFoundation
 import AVKit
 import Combine
+import CoreHaptics
 import SwiftUI
 import UIKit
 import WebKit
@@ -1569,27 +1570,335 @@ private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
     }
 }
 
-// MARK: - Native Taptic Engine Feedback for Haptic Pocket Force Lab Telemetry
+// MARK: - Native CoreHaptics Biophysical Force Engine for Pocket Lab
 
 @MainActor
-private final class PocketTapticFeedback {
-    static let shared = PocketTapticFeedback()
-    private let lightImpact = UIImpactFeedbackGenerator(style: .light)
-    private let rigidImpact = UIImpactFeedbackGenerator(style: .rigid)
-    private var lastPulseDate: Date = .distantPast
+private final class PocketHapticForceEngine {
+    static let shared = PocketHapticForceEngine()
 
-    func handleBridgeMessage(_ body: [String: Any]) {
-        guard (body["type"] as? String) == "CRPPocketTelemetry" else { return }
+    private var engine: CHHapticEngine?
+    private var engineRunning: Bool = false
+    private var continuousPlayer: CHHapticAdvancedPatternPlayer?
+    private var continuousStartDate: Date = .distantPast
+    private var isStreamingActive: Bool = false
+    private var watchdogTask: Task<Void, Never>?
+
+    // Per-grab biophysical event tracking (prevents metronome chatter & detects barrier release)
+    private var peakPullDuringGrab: Double = 0
+    private var barrierReleaseFired: Bool = false
+    private var lastClashPulseDate: Date = .distantPast
+    private var lastBondPulseDate: Date = .distantPast
+    private var lastAlbuminPulseDate: Date = .distantPast
+    private var lastFallbackPulseDate: Date = .distantPast
+
+    // Graceful fallback for devices without CoreHaptics hardware
+    private let fallbackLight = UIImpactFeedbackGenerator(style: .light)
+    private let fallbackMedium = UIImpactFeedbackGenerator(style: .medium)
+    private let fallbackRigid = UIImpactFeedbackGenerator(style: .rigid)
+
+    private var supportsCoreHaptics: Bool {
+        CHHapticEngine.capabilitiesForHardware().supportsHaptics
+    }
+
+    private init() {
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.willResignActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.stop()
+            }
+        }
+    }
+
+    func handleForceStream(_ body: [String: Any]) {
+        guard (body["type"] as? String) == "CRPPocketForceStream" else { return }
+        let active = (body["active"] as? Bool) ?? ((body["active"] as? NSNumber)?.boolValue ?? false)
+        guard active else {
+            stop()
+            return
+        }
+
+        let pullPn = max(0, (body["pullPn"] as? NSNumber)?.doubleValue ?? 0)
+        let dragPn = max(0, (body["dragPn"] as? NSNumber)?.doubleValue ?? 0)
+        let elecPn = max(0, (body["elecPn"] as? NSNumber)?.doubleValue ?? 0)
+        let albPn = max(0, (body["albPn"] as? NSNumber)?.doubleValue ?? 0)
+        let viscosityCp = max(0.5, (body["viscosityCp"] as? NSNumber)?.doubleValue ?? 3.8)
+        let dispA = max(0, (body["dispA"] as? NSNumber)?.doubleValue ?? 0)
+        let clashExcess = max(0, (body["clashExcess"] as? NSNumber)?.doubleValue ?? 0)
+        let bondEvent = (body["bondEvent"] as? NSNumber)?.intValue ?? 0
+        let albuminSnag = (body["albuminSnag"] as? Bool) ?? ((body["albuminSnag"] as? NSNumber)?.boolValue ?? false)
+
+        if !isStreamingActive {
+            isStreamingActive = true
+            peakPullDuringGrab = 0
+            barrierReleaseFired = false
+        }
+        scheduleWatchdog()
+
+        // Compute physically grounded intensity (0..1) and sharpness (0..1):
+        // - Quiet when resting in hand (< 4 pN)
+        // - Smooth perceptual ramp across the 15..220 pN pocket unbinding curve
+        // - Sharp taut string feel for electrostatic/pocket pull; deep syrupy low-sharpness rumble for viscous honey drag
+        let effectiveForce = max(pullPn, dragPn * 0.85) + albPn * 0.35
+        let rawNorm = max(0.0, min(1.0, (effectiveForce - 4.0) / 215.0))
+        let intensity: Float = rawNorm > 0.001 ? Float(min(0.96, 0.08 + 0.88 * pow(rawNorm, 0.75))) : 0.0
+
+        let viscNorm = max(0.0, min(1.0, (viscosityCp - 0.7) / 14.0))
+        let dragShare = max(0.0, min(1.0, dragPn / max(12.0, effectiveForce)))
+        let elecBoost = max(0.0, min(1.0, elecPn / 160.0)) * 0.30
+        let sharpness = Float(
+            max(0.06, min(0.95, 0.38 + rawNorm * 0.28 + elecBoost - viscNorm * (0.28 + 0.36 * dragShare)))
+        )
+
+        // Track barrier unbinding pop: when ligand clears a strong binding peak (> 80 pN) and breaks into plasma
+        if pullPn > peakPullDuringGrab {
+            peakPullDuringGrab = pullPn
+            if pullPn > 95 {
+                barrierReleaseFired = false
+            }
+        }
+        var didBreakFree = false
+        if !barrierReleaseFired, peakPullDuringGrab >= 80, dispA >= 3.2, pullPn < peakPullDuringGrab * 0.52 {
+            barrierReleaseFired = true
+            didBreakFree = true
+        }
+
+        if supportsCoreHaptics {
+            updateContinuousForce(intensity: intensity, sharpness: sharpness)
+            fireCoreHapticTransients(
+                bondEvent: bondEvent,
+                clashExcess: clashExcess,
+                albuminSnag: albuminSnag,
+                didBreakFree: didBreakFree
+            )
+        } else {
+            fireFallbackFeedback(
+                rawNorm: rawNorm,
+                bondEvent: bondEvent,
+                clashExcess: clashExcess,
+                albuminSnag: albuminSnag,
+                didBreakFree: didBreakFree
+            )
+        }
+    }
+
+    func stop() {
+        watchdogTask?.cancel()
+        watchdogTask = nil
+        isStreamingActive = false
+        peakPullDuringGrab = 0
+        barrierReleaseFired = false
+        if let player = continuousPlayer {
+            let zero = CHHapticDynamicParameter(parameterID: .hapticIntensityControl, value: 0.0, relativeTime: 0)
+            try? player.sendParameters([zero], atTime: CHHapticTimeImmediate)
+            try? player.stop(atTime: CHHapticTimeImmediate)
+            continuousPlayer = nil
+        }
+    }
+
+    private func scheduleWatchdog() {
+        watchdogTask?.cancel()
+        watchdogTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            guard !Task.isCancelled else { return }
+            self?.stop()
+        }
+    }
+
+    private func ensureEngineRunning() -> CHHapticEngine? {
+        if engine == nil {
+            do {
+                let eng = try CHHapticEngine()
+                eng.playsHapticsOnly = true
+                eng.isAutoShutdownEnabled = true
+                eng.stoppedHandler = { [weak self] _ in
+                    Task { @MainActor [weak self] in
+                        self?.handleEngineStopped()
+                    }
+                }
+                eng.resetHandler = { [weak self] in
+                    Task { @MainActor [weak self] in
+                        self?.handleEngineReset()
+                    }
+                }
+                engine = eng
+            } catch {
+                return nil
+            }
+        }
+        guard let eng = engine else { return nil }
+        if !engineRunning {
+            do {
+                try eng.start()
+                engineRunning = true
+            } catch {
+                return nil
+            }
+        }
+        return eng
+    }
+
+    private func handleEngineStopped() {
+        engineRunning = false
+        continuousPlayer = nil
+    }
+
+    private func handleEngineReset() {
+        engineRunning = false
+        continuousPlayer = nil
+    }
+
+    private func updateContinuousForce(intensity: Float, sharpness: Float) {
+        guard let eng = ensureEngineRunning() else { return }
+
+        // Restart continuous player seamlessly if none exists or a single drag exceeded 55 s
+        if continuousPlayer == nil || Date().timeIntervalSince(continuousStartDate) > 55.0 {
+            if let existing = continuousPlayer {
+                try? existing.stop(atTime: CHHapticTimeImmediate)
+                continuousPlayer = nil
+            }
+            let event = CHHapticEvent(
+                eventType: .hapticContinuous,
+                parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: 1.0),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.0)
+                ],
+                relativeTime: 0,
+                duration: 60.0
+            )
+            let initParams = [
+                CHHapticDynamicParameter(parameterID: .hapticIntensityControl, value: intensity, relativeTime: 0),
+                CHHapticDynamicParameter(parameterID: .hapticSharpnessControl, value: sharpness, relativeTime: 0)
+            ]
+            do {
+                let pattern = try CHHapticPattern(events: [event], parameters: initParams)
+                let player = try eng.makeAdvancedPlayer(with: pattern)
+                try player.start(atTime: CHHapticTimeImmediate)
+                continuousPlayer = player
+                continuousStartDate = Date()
+            } catch {
+                continuousPlayer = nil
+            }
+            return
+        }
+
+        guard let player = continuousPlayer else { return }
+        let params = [
+            CHHapticDynamicParameter(parameterID: .hapticIntensityControl, value: intensity, relativeTime: 0),
+            CHHapticDynamicParameter(parameterID: .hapticSharpnessControl, value: sharpness, relativeTime: 0)
+        ]
+        do {
+            try player.sendParameters(params, atTime: CHHapticTimeImmediate)
+        } catch {
+            continuousPlayer = nil
+            engineRunning = false
+        }
+    }
+
+    private func fireCoreHapticTransients(
+        bondEvent: Int,
+        clashExcess: Double,
+        albuminSnag: Bool,
+        didBreakFree: Bool
+    ) {
+        guard let eng = ensureEngineRunning() else { return }
         let now = Date()
-        guard now.timeIntervalSince(lastPulseDate) >= 0.10 else { return }
-        let clash = (body["stericClash"] as? NSNumber)?.doubleValue ?? 0
-        let bondSnap = (body["bondSnap"] as? NSNumber)?.intValue ?? 0
-        if clash > 0.35 {
-            lastPulseDate = now
-            rigidImpact.impactOccurred(intensity: min(1.0, max(0.25, CGFloat(clash * 0.6))))
-        } else if bondSnap > 0 {
-            lastPulseDate = now
-            lightImpact.impactOccurred(intensity: 0.75)
+
+        if albuminSnag, now.timeIntervalSince(lastAlbuminPulseDate) >= 0.45 {
+            lastAlbuminPulseDate = now
+            // Distinct sticky double-thump when Serum Albumin captures the escaping drug
+            let e1 = CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.68),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.34)
+                ],
+                relativeTime: 0
+            )
+            let e2 = CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.50),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.24)
+                ],
+                relativeTime: 0.075
+            )
+            playTransientEvents([e1, e2], on: eng)
+        }
+
+        if didBreakFree {
+            // Crisp barrier-break release snap as drug escapes into bulk plasma
+            let pop = CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.64),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.88)
+                ],
+                relativeTime: 0
+            )
+            playTransientEvents([pop], on: eng)
+        } else if bondEvent != 0, now.timeIntervalSince(lastBondPulseDate) >= 0.16 {
+            lastBondPulseDate = now
+            // Bond rupture (-1) feels crisper than bond dock-in (+1)
+            let isRupture = bondEvent < 0
+            let snap = CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: isRupture ? 0.66 : 0.48),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: isRupture ? 0.92 : 0.74)
+                ],
+                relativeTime: 0
+            )
+            playTransientEvents([snap], on: eng)
+        }
+
+        if clashExcess > 0.28, now.timeIntervalSince(lastClashPulseDate) >= 0.22 {
+            lastClashPulseDate = now
+            let bumpIntensity = Float(min(0.95, 0.38 + clashExcess * 0.35))
+            let thud = CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: bumpIntensity),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.22)
+                ],
+                relativeTime: 0
+            )
+            playTransientEvents([thud], on: eng)
+        }
+    }
+
+    private func playTransientEvents(_ events: [CHHapticEvent], on eng: CHHapticEngine) {
+        do {
+            let pattern = try CHHapticPattern(events: events, parameters: [])
+            let player = try eng.makePlayer(with: pattern)
+            try player.start(atTime: CHHapticTimeImmediate)
+        } catch {
+            // Non-fatal: continuous force player remains unaffected
+        }
+    }
+
+    private func fireFallbackFeedback(
+        rawNorm: Double,
+        bondEvent: Int,
+        clashExcess: Double,
+        albuminSnag: Bool,
+        didBreakFree: Bool
+    ) {
+        let now = Date()
+        if albuminSnag, now.timeIntervalSince(lastAlbuminPulseDate) >= 0.45 {
+            lastAlbuminPulseDate = now
+            fallbackMedium.impactOccurred(intensity: 0.75)
+        } else if didBreakFree || (bondEvent != 0 && now.timeIntervalSince(lastBondPulseDate) >= 0.18) {
+            lastBondPulseDate = now
+            fallbackLight.impactOccurred(intensity: didBreakFree ? 0.85 : 0.60)
+        } else if clashExcess > 0.30, now.timeIntervalSince(lastClashPulseDate) >= 0.24 {
+            lastClashPulseDate = now
+            fallbackRigid.impactOccurred(intensity: CGFloat(min(1.0, 0.35 + clashExcess * 0.35)))
+        } else if rawNorm > 0.22, now.timeIntervalSince(lastFallbackPulseDate) >= max(0.11, 0.34 - rawNorm * 0.22) {
+            lastFallbackPulseDate = now
+            fallbackLight.impactOccurred(intensity: CGFloat(min(0.95, 0.22 + rawNorm * 0.72)))
         }
     }
 }
@@ -2044,6 +2353,118 @@ private struct MolecularWebView: UIViewRepresentable {
             canvas.addEventListener('touchend', endPinch, { passive: true, capture: true });
             canvas.addEventListener('touchcancel', endPinch, { passive: true, capture: true });
           }
+
+          // 4. Wrap DeepDivePocketPhysics.stepSimulation to stream true continuous biophysical
+          // forces to CoreHaptics ONLY while actively grabbing/pulling (eliminates resting metronome).
+          var phys = window.DeepDivePocketPhysics;
+          if (phys && typeof phys.stepSimulation === 'function' && !phys.__resHapticWrapped) {
+            var origStep = phys.stepSimulation;
+            phys.__resHapticWrapped = true;
+
+            var lastState = null;
+            var lastPdb = '';
+            var restClashBaseline = 0;
+            var restSamples = 0;
+            var wasActive = false;
+            var lastStreamTs = 0;
+            var lastBondCount = 0;
+            var lastBondEventTs = 0;
+            var wasSnagged = false;
+            var lastSnagTs = 0;
+
+            function postForce(payload) {
+              try {
+                if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) {
+                  window.webkit.messageHandlers.resonanceBridge.postMessage(payload);
+                }
+              } catch (err) {}
+            }
+
+            function stopForceStream() {
+              if (wasActive) {
+                wasActive = false;
+                postForce({ type: 'CRPPocketForceStream', active: false });
+              }
+            }
+
+            window.addEventListener('pagehide', stopForceStream);
+            document.addEventListener('visibilitychange', function () {
+              if (document.hidden) stopForceStream();
+            });
+
+            phys.stepSimulation = function (pocket, state, env, dt) {
+              var out = origStep.apply(this, arguments);
+              try {
+                if (!state) return out;
+                var pdbKey = (pocket && pocket.pdb) ? String(pocket.pdb) : '';
+                if (state !== lastState || pdbKey !== lastPdb) {
+                  stopForceStream();
+                  lastState = state;
+                  lastPdb = pdbKey;
+                  restClashBaseline = 0;
+                  restSamples = 0;
+                  lastBondCount = state.activeBonds ? state.activeBonds.length : 0;
+                  lastBondEventTs = 0;
+                  wasSnagged = false;
+                  lastSnagTs = 0;
+                  lastStreamTs = 0;
+                }
+
+                var active = !!(state.grabbed || (env && env.autoPull));
+                var bCnt = state.activeBonds ? state.activeBonds.length : 0;
+
+                if (!active) {
+                  var sc = Number(state.stericClash) || 0;
+                  restClashBaseline = restSamples === 0 ? sc : (restClashBaseline * 0.85 + sc * 0.15);
+                  restSamples++;
+                  lastBondCount = bCnt;
+                  wasSnagged = !!state.snaggedByAlbumin;
+                  stopForceStream();
+                  return out;
+                }
+
+                var nowTs = performance.now();
+                var bondEvent = 0;
+                if (bCnt !== lastBondCount && (nowTs - lastBondEventTs) >= 165) {
+                  bondEvent = bCnt < lastBondCount ? -1 : 1;
+                  lastBondCount = bCnt;
+                  lastBondEventTs = nowTs;
+                }
+
+                var snaggedNow = !!state.snaggedByAlbumin;
+                var albuminSnag = false;
+                if (snaggedNow && !wasSnagged && (nowTs - lastSnagTs) >= 450) {
+                  albuminSnag = true;
+                  lastSnagTs = nowTs;
+                }
+                wasSnagged = snaggedNow;
+
+                var forceImmediate = !wasActive || bondEvent !== 0 || albuminSnag;
+                if (forceImmediate || (nowTs - lastStreamTs) >= 35) {
+                  lastStreamTs = nowTs;
+                  wasActive = true;
+                  var pos = state.pos || [0, 0, 0];
+                  var dispA = Math.sqrt(pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2]);
+                  var clashFloor = Math.max(0.50, restClashBaseline + 0.40);
+                  var clashExcess = Math.max(0, (Number(state.stericClash) || 0) - clashFloor);
+                  postForce({
+                    type: 'CRPPocketForceStream',
+                    active: true,
+                    pullPn: +(Number(state.fHandMag) || 0).toFixed(1),
+                    dragPn: +(Number(state.fDragMag) || 0).toFixed(1),
+                    elecPn: +(Number(state.fElecMag) || 0).toFixed(1),
+                    albPn: +(Number(state.fAlbuminMag) || 0).toFixed(1),
+                    viscosityCp: +(env && typeof env.viscosityCp === 'number' ? env.viscosityCp : 3.8).toFixed(2),
+                    dispA: +dispA.toFixed(2),
+                    clashExcess: +clashExcess.toFixed(2),
+                    bondEvent: bondEvent,
+                    albuminSnag: albuminSnag
+                  });
+                }
+              } catch (err) {}
+              return out;
+            };
+          }
         } catch (e) {}
       }
 
@@ -2263,6 +2684,7 @@ private struct MolecularWebView: UIViewRepresentable {
         }
 
         func detach(from webView: WKWebView) {
+            PocketHapticForceEngine.shared.stop()
             timeCancellable?.cancel()
             timeCancellable = nil
             webView.configuration.userContentController.removeScriptMessageHandler(forName: "resonanceBridge")
@@ -2299,6 +2721,7 @@ private struct MolecularWebView: UIViewRepresentable {
         func load(target: MolecularViewerTarget) {
             guard let webView else { return }
             guard target.id != lastLoadedTargetId else { return }
+            PocketHapticForceEngine.shared.stop()
             let nextHost = MolecularWebView.hostKind(for: target)
             let prevHost = loadedHost
             lastLoadedTargetId = target.id
@@ -2396,7 +2819,12 @@ private struct MolecularWebView: UIViewRepresentable {
                 pushTimeIfNeeded(player.clock.currentTime, force: true)
 
             case "CRPPocketTelemetry":
-                PocketTapticFeedback.shared.handleBridgeMessage(body)
+                // Legacy web ping fires every 140 ms at rest when docked stericClash > 0.45.
+                // Continuous CoreHaptics is driven exclusively by CRPPocketForceStream instead.
+                break
+
+            case "CRPPocketForceStream":
+                PocketHapticForceEngine.shared.handleForceStream(body)
 
             case "CRPCinemaSelected":
                 if let pocket = body["pocket"] as? String, !pocket.isEmpty,
@@ -3215,6 +3643,7 @@ struct MolecularViewerSheet: View {
             }
         }
         .onDisappear {
+            PocketHapticForceEngine.shared.stop()
             hudAutoHideTask?.cancel()
             hudAutoHideTask = nil
         }
