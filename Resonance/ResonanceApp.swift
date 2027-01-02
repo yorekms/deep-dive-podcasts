@@ -43,6 +43,16 @@ struct RootContentView: View {
             uniquingKeysWith: { first, _ in first }
         )
         let ep = player.activeEpisode
+        if path.contains("/pocket-lab") {
+            let pdb = (q["pdb"] ?? ep?.pdbs.first?.id ?? "8EF5").uppercased()
+            let phVal = q["ph"].flatMap(Double.init)
+            let viscVal = q["visc"].flatMap(Double.init)
+            return MolecularViewerTarget(
+                kind: .pocketLab(pdbId: pdb, title: ep?.splitTitle.headline ?? "PDB \(pdb)", pH: phVal, viscosityCp: viscVal),
+                driveId: ep?.driveId,
+                epNumber: ep?.epNumber
+            )
+        }
         if path.contains("/action-cinema") {
             if let fid = q["film"], let film = catalog.actionFilm(forId: fid) {
                 return MolecularViewerTarget(kind: .actionFilm(film), driveId: ep?.driveId, epNumber: ep?.epNumber)
@@ -270,6 +280,7 @@ struct RootContentView: View {
                 Task { await catalog.refreshCatalog() }
             } else {
                 Task { await catalog.ensureWorkedCalculationsLoaded() }
+                Task { await catalog.ensureMolecularGraphLoaded() }
                 Task { await catalog.ensureCinemaCatalogLoaded() }
             }
             if !catalog.episodes.isEmpty {

@@ -106,6 +106,7 @@ final class CatalogService: ObservableObject {
     @Published private(set) var episodes: [PodcastEpisode] = []
     @Published private(set) var populatedSeries: [(EpisodeSeries, Int)] = []
     @Published private(set) var workedCalculationsByDriveId: [String: [WorkedCalculation]] = [:]
+    @Published private(set) var molecularGraphByDriveId: [String: EpisodeMolecularGraph] = [:]
     @Published private(set) var cinemaHeroes: [MolecularCinemaHero] = []
     @Published private(set) var tmMembranePdbs: Set<String> = []
     @Published private(set) var actionFilms: [ActionCinemaFilm] = []
@@ -130,6 +131,7 @@ final class CatalogService: ObservableObject {
     private var lastSavedAt: Date?
     private let cacheFileURL: URL
     private let workedCalcCacheURL: URL
+    private let molecularGraphCacheURL: URL
     private let cinemaCacheURL: URL
     private let tmMembranesCacheURL: URL
     private let actionFilmsCacheURL: URL
@@ -144,6 +146,32 @@ final class CatalogService: ObservableObject {
 
     func workedCalculations(for driveId: String) -> [WorkedCalculation] {
         workedCalculationsByDriveId[driveId] ?? []
+    }
+
+    func molecularGraph(for driveId: String) -> EpisodeMolecularGraph? {
+        molecularGraphByDriveId[driveId]
+    }
+
+    func episode(forDriveId driveId: String) -> PodcastEpisode? {
+        episodes.first(where: { $0.driveId == driveId })
+    }
+
+    func episode(forNumber epNumber: Int) -> PodcastEpisode? {
+        guard epNumber > 0 else { return nil }
+        return episodes.first(where: { $0.epNumber == epNumber })
+    }
+
+    func primaryPdbId(for ep: PodcastEpisode) -> String? {
+        if let first = ep.pdbs.first?.id.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(), first.count == 4 {
+            return first
+        }
+        if let gFirst = molecularGraphByDriveId[ep.driveId]?.verifiedPdbs.first {
+            return gFirst
+        }
+        if let heroPdb = cinemaHeroes(for: ep).first?.pdbs.first, heroPdb.count == 4 {
+            return heroPdb
+        }
+        return nil
     }
 
     func cinemaHeroes(for ep: PodcastEpisode) -> [MolecularCinemaHero] {
@@ -411,6 +439,7 @@ final class CatalogService: ObservableObject {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         self.cacheFileURL = dir.appendingPathComponent("catalog_snapshot_v2.json")
         self.workedCalcCacheURL = dir.appendingPathComponent("worked_calculations_v1.json")
+        self.molecularGraphCacheURL = dir.appendingPathComponent("molecular_graph_v1.json")
         self.cinemaCacheURL = dir.appendingPathComponent("cinema_heroes_v1.json")
         self.tmMembranesCacheURL = dir.appendingPathComponent("tm_membranes_v1.json")
         self.actionFilmsCacheURL = dir.appendingPathComponent("action_cinema_films_v1.json")
@@ -425,6 +454,7 @@ final class CatalogService: ObservableObject {
         }
         loadCachedSnapshot()
         loadCachedWorkedCalculations()
+        loadCachedMolecularGraph()
         loadCachedCinemaData()
     }
 
@@ -613,14 +643,21 @@ final class CatalogService: ObservableObject {
         rebuildSeriesIndex(for: sortedEpisodes)
         saveSnapshot(CatalogSnapshot(savedAt: now, channels: builtChannels, episodes: sortedEpisodes))
         async let wcTask: Void = refreshWorkedCalculations(bust: bust)
+        async let graphTask: Void = refreshMolecularGraph(bust: bust)
         async let cinemaTask: Void = refreshCinemaCatalog(bust: bust)
-        _ = await (wcTask, cinemaTask)
+        _ = await (wcTask, graphTask, cinemaTask)
     }
 
     func ensureWorkedCalculationsLoaded() async {
         guard workedCalculationsByDriveId.isEmpty else { return }
         let bust = Int(Date().timeIntervalSince1970 / 300)
         await refreshWorkedCalculations(bust: bust)
+    }
+
+    func ensureMolecularGraphLoaded() async {
+        guard molecularGraphByDriveId.isEmpty else { return }
+        let bust = Int(Date().timeIntervalSince1970 / 300)
+        await refreshMolecularGraph(bust: bust)
     }
 
     func ensureCinemaCatalogLoaded() async {
@@ -751,6 +788,26 @@ final class CatalogService: ObservableObject {
         guard let data = try? Data(contentsOf: workedCalcCacheURL),
               let decoded = try? JSONDecoder().decode([String: [WorkedCalculation]].self, from: data) else { return }
         self.workedCalculationsByDriveId = decoded
+    }
+
+    private func refreshMolecularGraph(bust: Int) async {
+        guard let url = URL(string: "\(Self.baseURL)/hub/molecular-graph/episode-index.json?v=\(bust)") else { return }
+        do {
+            let (data, resp) = try await URLSession.shared.data(from: url)
+            guard let http = resp as? HTTPURLResponse, http.statusCode == 200 else { return }
+            let decoded = try JSONDecoder().decode(MolecularGraphIndexResponse.self, from: data)
+            guard !decoded.episodes.isEmpty else { return }
+            self.molecularGraphByDriveId = decoded.episodes
+            try? data.write(to: molecularGraphCacheURL, options: .atomic)
+        } catch {
+            // Keep previously cached molecular graph when offline
+        }
+    }
+
+    private func loadCachedMolecularGraph() {
+        guard let data = try? Data(contentsOf: molecularGraphCacheURL),
+              let decoded = try? JSONDecoder().decode(MolecularGraphIndexResponse.self, from: data) else { return }
+        self.molecularGraphByDriveId = decoded.episodes
     }
 
     // MARK: - Fetch Transcript & Companion Study Kit

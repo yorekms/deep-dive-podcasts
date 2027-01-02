@@ -9,7 +9,7 @@ struct NowPlayingView: View {
     let onOpenSettings: () -> Void
 
     enum StudyDrawer: String, Identifiable {
-        case none, dossier, math, sources, transcript, moments, recap, quiz
+        case none, dossier, wordGraph, math, sources, transcript, moments, recap, quiz
         var id: String { rawValue }
     }
 
@@ -769,8 +769,10 @@ struct NowPlayingView: View {
                         .buttonStyle(.plain)
                     }
 
-                    // Companion Research Drawers — wrapped via FlowLayout so Video & 3D, Math, Recap & Vocab, Quiz, Moments, etc. are always visible
+                    // Companion Research Drawers — wrapped via FlowLayout so Video & 3D, Feel Forces, Word Graph, Math, Recap & Vocab, Quiz, Moments, etc. are always visible
                     let calcs = catalog.workedCalculations(for: ep.driveId)
+                    let epGraph = catalog.molecularGraph(for: ep.driveId)
+                    let primaryPdb = catalog.primaryPdbId(for: ep)
                     let epMoments = player.moments(for: ep.driveId)
                     let stagePillLabel: String = {
                         if !epActionFilms.isEmpty { return "Video & 3D" }
@@ -814,6 +816,31 @@ struct NowPlayingView: View {
                                 .overlay(Capsule().stroke(stageTint.opacity(0.55), lineWidth: 1))
                         }
                         .buttonStyle(.plain)
+
+                        if let pdbId = primaryPdb {
+                            Button {
+                                Haptics.medium()
+                                openMolecularViewer(MolecularViewerTarget(
+                                    kind: .pocketLab(pdbId: pdbId, title: ep.splitTitle.headline, pH: nil, viscosityCp: nil),
+                                    driveId: ep.driveId,
+                                    epNumber: ep.epNumber
+                                ))
+                            } label: {
+                                Label("Feel Forces (pH & η)", systemImage: "atom")
+                                    .font(.caption.weight(.bold))
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 8)
+                                    .background(ResonancePalette.amber.opacity(0.20))
+                                    .foregroundStyle(ResonancePalette.amber)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(ResonancePalette.amber.opacity(0.55), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        if let epGraph, epGraph.totalItemCount > 0 {
+                            drawerPill(.wordGraph, "Word Graph (\(epGraph.totalItemCount))", icon: "point.3.connected.trianglepath.dotted", tint: ResonancePalette.cyan)
+                        }
 
                         Button {
                             captureCurrentMoment(for: ep)
@@ -946,6 +973,28 @@ struct NowPlayingView: View {
                             TrialDossierView(episode: ep, dossier: tr)
                         }
 
+                    case .wordGraph:
+                        if let epGraph {
+                            EpisodeWordGraphDrawer(
+                                episode: ep,
+                                graph: epGraph,
+                                catalog: catalog,
+                                onSeekTimestamp: { sec in
+                                    Haptics.light()
+                                    player.seek(to: sec)
+                                    if !player.isPlaying { player.play() }
+                                },
+                                onSwitchEpisode: { bridgedEp in
+                                    Haptics.medium()
+                                    player.loadEpisode(bridgedEp, autoPlay: true)
+                                },
+                                onOpenMolecularTarget: { target in
+                                    Haptics.medium()
+                                    openMolecularViewer(target)
+                                }
+                            )
+                        }
+
                     case .math:
                         workedMathDrawer(for: ep, calculations: calcs)
 
@@ -974,6 +1023,9 @@ struct NowPlayingView: View {
                     quizSelections = [:]
                     transcriptDoc = nil
                     if openDrawer == .dossier && ep.trial == nil {
+                        openDrawer = .none
+                    }
+                    if openDrawer == .wordGraph && (catalog.molecularGraph(for: newId)?.totalItemCount ?? 0) == 0 {
                         openDrawer = .none
                     }
                     if openDrawer == .math && catalog.workedCalculations(for: newId).isEmpty {
@@ -1442,6 +1494,25 @@ struct NowPlayingView: View {
                                     .foregroundStyle(ResonancePalette.emerald)
                                     .clipShape(Capsule())
                                     .overlay(Capsule().stroke(ResonancePalette.emerald.opacity(0.5), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                Haptics.medium()
+                                openMolecularViewer(MolecularViewerTarget(
+                                    kind: .pocketLab(pdbId: p.id, title: ep.splitTitle.headline, pH: nil, viscosityCp: nil),
+                                    driveId: ep.driveId,
+                                    epNumber: ep.epNumber
+                                ))
+                            } label: {
+                                Text("🧲 Feel Forces (pH & η)")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 4)
+                                    .background(ResonancePalette.amber.opacity(0.22))
+                                    .foregroundStyle(ResonancePalette.amber)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(ResonancePalette.amber.opacity(0.55), lineWidth: 1))
                             }
                             .buttonStyle(.plain)
 
@@ -1980,5 +2051,291 @@ private struct SynchronizedTranscriptList: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - Native Word Graph Drawer (Audio-to-Atom Spoken Hotspots & Cross-Hub Molecular Bridges)
+
+private struct EpisodeWordGraphDrawer: View {
+    let episode: PodcastEpisode
+    let graph: EpisodeMolecularGraph
+    @ObservedObject var catalog: CatalogService
+    let onSeekTimestamp: (Double) -> Void
+    let onSwitchEpisode: (PodcastEpisode) -> Void
+    let onOpenMolecularTarget: (MolecularViewerTarget) -> Void
+
+    var body: some View {
+        let hotspots = graph.parsedHotspots
+        let bridges = graph.parsedBridges
+        let pdbs = graph.verifiedPdbs
+        let themes = graph.th ?? []
+
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 6) {
+                Text("🕸️ SPOKEN MOLECULAR WORD GRAPH")
+                    .font(.caption2.weight(.heavy))
+                    .foregroundStyle(ResonancePalette.cyan)
+                Spacer()
+                Text("\(hotspots.count) hotspots · \(bridges.count) bridges")
+                    .font(.caption2.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+
+            if !themes.isEmpty || !pdbs.isEmpty {
+                FlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
+                    ForEach(themes, id: \.self) { theme in
+                        Text(Self.themeLabel(theme))
+                            .font(.system(size: 10, weight: .heavy))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Self.categoryColor(theme).opacity(0.16))
+                            .foregroundStyle(Self.categoryColor(theme))
+                            .clipShape(Capsule())
+                    }
+                    ForEach(pdbs.prefix(6), id: \.self) { pid in
+                        Button {
+                            onOpenMolecularTarget(MolecularViewerTarget(
+                                kind: .pocketLab(pdbId: pid, title: episode.splitTitle.headline, pH: nil, viscosityCp: nil),
+                                driveId: episode.driveId,
+                                epNumber: episode.epNumber
+                            ))
+                        } label: {
+                            Text("🧲 \(pid)")
+                                .font(.system(size: 10, weight: .heavy).monospaced())
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(ResonancePalette.amber.opacity(0.20))
+                                .foregroundStyle(ResonancePalette.amber)
+                                .clipShape(Capsule())
+                                .overlay(Capsule().stroke(ResonancePalette.amber.opacity(0.5), lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
+            if !hotspots.isEmpty {
+                Text("🎙️ AUDIO-TO-ATOM SPOKEN HOTSPOTS (\(hotspots.count))")
+                    .font(.caption2.weight(.heavy))
+                    .foregroundStyle(ResonancePalette.emerald)
+
+                ForEach(hotspots) { hs in
+                    WordGraphHotspotCard(
+                        hotspot: hs,
+                        episode: episode,
+                        allPdbs: pdbs.isEmpty ? episode.pdbs.map(\.id) : pdbs,
+                        onSeekTimestamp: onSeekTimestamp,
+                        onOpenMolecularTarget: onOpenMolecularTarget
+                    )
+                }
+            }
+
+            if !bridges.isEmpty {
+                Text("🌉 CROSS-HUB MOLECULAR BRIDGES (\(bridges.count))")
+                    .font(.caption2.weight(.heavy))
+                    .foregroundStyle(ResonancePalette.purple)
+
+                ForEach(bridges) { br in
+                    WordGraphBridgeCard(
+                        bridge: br,
+                        resolvedEpisode: catalog.episode(forDriveId: br.otherDriveId) ?? catalog.episode(forNumber: br.otherEp),
+                        onSwitchEpisode: onSwitchEpisode
+                    )
+                }
+            }
+        }
+        .padding(14)
+        .background(ResonancePalette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(ResonancePalette.cyan.opacity(0.32), lineWidth: 1))
+    }
+
+    fileprivate static func categoryColor(_ cat: String) -> Color {
+        switch cat.lowercased() {
+        case "ph", "ph-protonation": return Color(hex: "#FB7185")
+        case "viscosity", "viscosity-crowding": return ResonancePalette.amber
+        case "residue": return ResonancePalette.emerald
+        case "debate", "clinical-to-atomic": return ResonancePalette.purple
+        default: return ResonancePalette.cyan
+        }
+    }
+
+    fileprivate static func themeLabel(_ cat: String) -> String {
+        switch cat.lowercased() {
+        case "ph": return "🧪 Blood pH"
+        case "viscosity": return "💧 Viscosity η"
+        case "residue": return "🔬 Residue Contact"
+        case "debate": return "⚔️ Debate"
+        case "pocket": return "🧲 Binding Pocket"
+        default: return cat.capitalized
+        }
+    }
+}
+
+private struct WordGraphHotspotCard: View {
+    let hotspot: EpisodeMolecularGraph.SpokenHotspot
+    let episode: PodcastEpisode
+    let allPdbs: [String]
+    let onSeekTimestamp: (Double) -> Void
+    let onOpenMolecularTarget: (MolecularViewerTarget) -> Void
+
+    var body: some View {
+        let tint = EpisodeWordGraphDrawer.categoryColor(hotspot.category)
+        VStack(alignment: .leading, spacing: 7) {
+            FlowLayout(horizontalSpacing: 6, verticalSpacing: 6) {
+                Button {
+                    onSeekTimestamp(hotspot.timeSec)
+                } label: {
+                    Label("Jump \(TimeFormatter.clock(hotspot.timeSec))", systemImage: "play.fill")
+                        .font(.caption2.monospacedDigit().weight(.heavy))
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(tint.opacity(0.22))
+                        .foregroundStyle(tint)
+                        .clipShape(Capsule())
+                        .overlay(Capsule().stroke(tint.opacity(0.5), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+
+                Text(EpisodeWordGraphDrawer.themeLabel(hotspot.category))
+                    .font(.system(size: 10, weight: .bold))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 4)
+                    .background(Color.white.opacity(0.07))
+                    .foregroundStyle(.white.opacity(0.85))
+                    .clipShape(Capsule())
+
+                if hotspot.pdbId.count == 4 {
+                    Button {
+                        onOpenMolecularTarget(MolecularViewerTarget(
+                            kind: .pdb(id: hotspot.pdbId, allPdbs: allPdbs.isEmpty ? [hotspot.pdbId] : allPdbs, title: episode.splitTitle.headline),
+                            driveId: episode.driveId,
+                            epNumber: episode.epNumber
+                        ))
+                    } label: {
+                        Text("🧬 \(hotspot.pdbId)")
+                            .font(.system(size: 10, weight: .heavy).monospaced())
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(ResonancePalette.emerald.opacity(0.18))
+                            .foregroundStyle(ResonancePalette.emerald)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        onOpenMolecularTarget(MolecularViewerTarget(
+                            kind: .pocketLab(pdbId: hotspot.pdbId, title: episode.splitTitle.headline, pH: nil, viscosityCp: nil),
+                            driveId: episode.driveId,
+                            epNumber: episode.epNumber
+                        ))
+                    } label: {
+                        Text("🧲 Feel Forces")
+                            .font(.system(size: 10, weight: .heavy))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(ResonancePalette.amber.opacity(0.18))
+                            .foregroundStyle(ResonancePalette.amber)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            if !hotspot.quote.isEmpty {
+                Text("“\(hotspot.quote)”")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.92))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if !hotspot.residues.isEmpty {
+                FlowLayout(horizontalSpacing: 5, verticalSpacing: 5) {
+                    ForEach(hotspot.residues.prefix(8), id: \.self) { res in
+                        Text(res)
+                            .font(.system(size: 10, weight: .bold).monospaced())
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(ResonancePalette.cyan.opacity(0.14))
+                            .foregroundStyle(ResonancePalette.cyan)
+                            .clipShape(Capsule())
+                    }
+                }
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ResonancePalette.background)
+        .clipShape(RoundedRectangle(cornerRadius: 11))
+        .overlay(RoundedRectangle(cornerRadius: 11).stroke(tint.opacity(0.24), lineWidth: 1))
+    }
+}
+
+private struct WordGraphBridgeCard: View {
+    let bridge: EpisodeMolecularGraph.MolecularBridge
+    let resolvedEpisode: PodcastEpisode?
+    let onSwitchEpisode: (PodcastEpisode) -> Void
+
+    private var bridgeKindLabel: String {
+        switch bridge.kind {
+        case "ph-protonation": return "🧪 pH Protonation Bridge"
+        case "viscosity-crowding": return "💧 Viscosity & Crowding Bridge"
+        case "clinical-to-atomic": return "🩺 Clinical ↔ Atomic Bridge"
+        default: return "🧬 Shared PDB Bridge"
+        }
+    }
+
+    var body: some View {
+        let tint = EpisodeWordGraphDrawer.categoryColor(bridge.kind)
+        let displayTitle = resolvedEpisode?.splitTitle.headline ?? (bridge.title.isEmpty ? "Episode #\(bridge.otherEp)" : bridge.title)
+        let hubDisplay = resolvedEpisode?.channelTitle ?? bridge.otherHub.replacingOccurrences(of: "-", with: " ").capitalized
+
+        Button {
+            if let ep = resolvedEpisode {
+                onSwitchEpisode(ep)
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Text(bridge.isCrossHub ? "🌐 \(hubDisplay.uppercased())" : hubDisplay.uppercased())
+                        .font(.system(size: 9.5, weight: .heavy))
+                        .foregroundStyle(tint)
+                        .lineLimit(1)
+                    Spacer()
+                    Text(bridgeKindLabel)
+                        .font(.system(size: 9.5, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+
+                Text(displayTitle)
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2)
+
+                HStack(spacing: 6) {
+                    if !bridge.sharedPdbs.isEmpty {
+                        Text(bridge.sharedPdbs.prefix(4).joined(separator: " · "))
+                            .font(.system(size: 10, weight: .heavy).monospaced())
+                            .foregroundStyle(ResonancePalette.emerald)
+                    }
+                    Spacer()
+                    if resolvedEpisode != nil {
+                        Label("Play Episode", systemImage: "play.circle.fill")
+                            .font(.caption2.weight(.heavy))
+                            .foregroundStyle(ResonancePalette.cyan)
+                    }
+                }
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(ResonancePalette.background)
+            .clipShape(RoundedRectangle(cornerRadius: 11))
+            .overlay(RoundedRectangle(cornerRadius: 11).stroke(tint.opacity(0.28), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .disabled(resolvedEpisode == nil)
+        .opacity(resolvedEpisode == nil ? 0.6 : 1.0)
     }
 }

@@ -1199,6 +1199,143 @@ enum VideoCatalogTab: String, CaseIterable, Identifiable, Hashable, Sendable {
     var id: String { rawValue }
 }
 
+// MARK: - Spoken Molecular Graph Models (hub/molecular-graph/episode-index.json)
+
+enum AnyCodableValue: Decodable, Hashable, Sendable {
+    case string(String)
+    case double(Double)
+    case int(Int)
+    case array([AnyCodableValue])
+    case null
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if let s = try? c.decode(String.self) { self = .string(s) }
+        else if let i = try? c.decode(Int.self) { self = .int(i) }
+        else if let d = try? c.decode(Double.self) { self = .double(d) }
+        else if let a = try? c.decode([AnyCodableValue].self) { self = .array(a) }
+        else { self = .null }
+    }
+
+    var stringValue: String {
+        switch self {
+        case .string(let s): return s
+        case .int(let i): return String(i)
+        case .double(let d): return String(d)
+        default: return ""
+        }
+    }
+
+    var doubleValue: Double {
+        switch self {
+        case .double(let d): return d
+        case .int(let i): return Double(i)
+        case .string(let s): return Double(s) ?? 0
+        default: return 0
+        }
+    }
+
+    var intValue: Int {
+        switch self {
+        case .int(let i): return i
+        case .double(let d): return Int(d)
+        case .string(let s): return Int(s) ?? 0
+        default: return 0
+        }
+    }
+
+    var stringArrayValue: [String] {
+        if case .array(let arr) = self {
+            return arr.map(\.stringValue).filter { !$0.isEmpty }
+        }
+        return []
+    }
+}
+
+struct MolecularGraphIndexResponse: Decodable, Sendable {
+    let schema: String?
+    let generated: String?
+    let episodes: [String: EpisodeMolecularGraph]
+}
+
+struct EpisodeMolecularGraph: Decodable, Hashable, Sendable {
+    let p: [String]?                 // Verified PDB IDs
+    let th: [String]?                // Biophysical themes: pocket, residue, ph, viscosity, debate
+    let hs: [[AnyCodableValue]]?     // [tSec, category, pdbId, quoteSnippet, [residues]]
+    let br: [[AnyCodableValue]]?     // [otherDriveId, otherHub, otherEpNum, [sharedPdbs], otherTitle, isCrossHub, kind]
+
+    struct SpokenHotspot: Identifiable, Hashable, Sendable {
+        let id: String
+        let timeSec: Double
+        let category: String
+        let pdbId: String
+        let quote: String
+        let residues: [String]
+    }
+
+    struct MolecularBridge: Identifiable, Hashable, Sendable {
+        let id: String
+        let otherDriveId: String
+        let otherHub: String
+        let otherEp: Int
+        let sharedPdbs: [String]
+        let title: String
+        let isCrossHub: Bool
+        let kind: String
+    }
+
+    var verifiedPdbs: [String] {
+        var seen = Set<String>()
+        var out: [String] = []
+        for raw in (p ?? []) {
+            let pid = raw.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            if pid.count == 4, seen.insert(pid).inserted {
+                out.append(pid)
+            }
+        }
+        return out
+    }
+
+    var parsedHotspots: [SpokenHotspot] {
+        (hs ?? []).enumerated().compactMap { idx, row in
+            guard row.count >= 4 else { return nil }
+            let residues = row.count >= 5 ? row[4].stringArrayValue : []
+            return SpokenHotspot(
+                id: "hs-\(idx)-\(Int(row[0].doubleValue))",
+                timeSec: max(0, row[0].doubleValue),
+                category: row[1].stringValue.lowercased(),
+                pdbId: row[2].stringValue.trimmingCharacters(in: .whitespacesAndNewlines).uppercased(),
+                quote: row[3].stringValue.trimmingCharacters(in: .whitespacesAndNewlines),
+                residues: residues
+            )
+        }
+    }
+
+    var parsedBridges: [MolecularBridge] {
+        (br ?? []).enumerated().compactMap { idx, row in
+            guard row.count >= 5 else { return nil }
+            let otherId = row[0].stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !otherId.isEmpty else { return nil }
+            let isCross = row.count >= 6 ? (row[5].intValue != 0) : false
+            let kind = row.count >= 7 ? row[6].stringValue.lowercased() : "shared-pdb"
+            return MolecularBridge(
+                id: "br-\(idx)-\(otherId)",
+                otherDriveId: otherId,
+                otherHub: row[1].stringValue,
+                otherEp: row[2].intValue,
+                sharedPdbs: row[3].stringArrayValue.map { $0.uppercased() },
+                title: row[4].stringValue.trimmingCharacters(in: .whitespacesAndNewlines),
+                isCrossHub: isCross,
+                kind: kind
+            )
+        }
+    }
+
+    var totalItemCount: Int {
+        (hs?.count ?? 0) + (br?.count ?? 0)
+    }
+}
+
 struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
     enum Kind: Hashable, Sendable {
         case actionFilm(ActionCinemaFilm)
@@ -1208,6 +1345,7 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
         case hero(slug: String, label: String, isShowcase: Bool)
         case mechanism(MechanismLabRig)
         case pdb(id: String, allPdbs: [String], title: String)
+        case pocketLab(pdbId: String, title: String, pH: Double?, viscosityCp: Double?)
         case cinemaLibrary
         case atlasLibrary
     }
@@ -1225,6 +1363,7 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
         case .hero(let slug, _, _): return "hero:\(slug)|\(driveId ?? "")"
         case .mechanism(let rig): return "mech:\(rig.id)|\(driveId ?? "")"
         case .pdb(let pdbId, _, _): return "pdb:\(pdbId)|\(driveId ?? "")"
+        case .pocketLab(let pdbId, _, _, _): return "pocket:\(pdbId.uppercased())|\(driveId ?? "")"
         case .cinemaLibrary: return "cinemaLibrary|\(driveId ?? "")"
         case .atlasLibrary: return "atlasLibrary|\(driveId ?? "")"
         }
@@ -1237,6 +1376,11 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
 
     var isStudio: Bool {
         if case .studio = kind { return true }
+        return false
+    }
+
+    var isPocketLab: Bool {
+        if case .pocketLab = kind { return true }
         return false
     }
 
@@ -1268,6 +1412,8 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
             return "🧪 \(rig.shortName)"
         case .pdb(let pdbId, _, _):
             return "🧬 PDB \(pdbId)"
+        case .pocketLab(let pdbId, _, _, _):
+            return "🧲 Pocket Lab · \(pdbId.uppercased())"
         case .cinemaLibrary:
             return "🌌 Molecular Cinema"
         case .atlasLibrary:
@@ -1275,45 +1421,47 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
         }
     }
 
+    /// Always passes embed=1&native=1&no_ga=1 so every WKWebView page disables GA4/GTM and hides outbound links.
     var embedURL: URL {
+        let basePrivacyItems = [
+            URLQueryItem(name: "embed", value: "1"),
+            URLQueryItem(name: "native", value: "1"),
+            URLQueryItem(name: "no_ga", value: "1")
+        ]
         switch kind {
         case .actionFilm(let film):
             var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/studio/")!
-            comps.queryItems = [
-                URLQueryItem(name: "embed", value: "1"),
+            comps.queryItems = basePrivacyItems + [
                 URLQueryItem(name: "m", value: film.id),
                 URLQueryItem(name: "mode", value: "action")
             ]
             return comps.url!
         case .powersOfTen(let pot):
             var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/powers-of-ten/")!
-            comps.queryItems = [URLQueryItem(name: "ep", value: pot.id)]
+            comps.queryItems = basePrivacyItems + [URLQueryItem(name: "ep", value: pot.id)]
             return comps.url!
         case .videoCatalog(let tab):
             var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/studio/")!
-            comps.queryItems = [
-                URLQueryItem(name: "embed", value: "1"),
+            comps.queryItems = basePrivacyItems + [
                 URLQueryItem(name: "tab", value: tab == .action ? "action" : "powers")
             ]
             return comps.url!
         case .studio(let tab, let m):
             var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/studio/")!
-            var items = [URLQueryItem(name: "embed", value: "1")]
+            var items = basePrivacyItems
             if let tab, !tab.isEmpty { items.append(URLQueryItem(name: "tab", value: tab)) }
             if let m, !m.isEmpty { items.append(URLQueryItem(name: "m", value: m)) }
             comps.queryItems = items
             return comps.url!
         case .mechanism(let rig):
             var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/mechanism-lab/")!
-            comps.queryItems = [
-                URLQueryItem(name: "embed", value: "1"),
+            comps.queryItems = basePrivacyItems + [
                 URLQueryItem(name: "m", value: rig.id)
             ]
             return comps.url!
         case .hero(let slug, _, _):
             var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/")!
-            var items = [
-                URLQueryItem(name: "embed", value: "1"),
+            var items = basePrivacyItems + [
                 URLQueryItem(name: "slug", value: slug)
             ]
             if let driveId, !driveId.isEmpty {
@@ -1323,8 +1471,7 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
             return comps.url!
         case .pdb(let pdbId, let allPdbs, let title):
             var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/")!
-            var items = [
-                URLQueryItem(name: "embed", value: "1"),
+            var items = basePrivacyItems + [
                 URLQueryItem(name: "pdb", value: pdbId.uppercased())
             ]
             if !allPdbs.isEmpty {
@@ -1338,10 +1485,27 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
             }
             comps.queryItems = items
             return comps.url!
+        case .pocketLab(let pdbId, _, let pH, let viscosityCp):
+            var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/pocket-lab/")!
+            var items = basePrivacyItems
+            let cleanPdb = pdbId.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            if cleanPdb.count == 4 {
+                items.append(URLQueryItem(name: "pdb", value: cleanPdb))
+            }
+            if let driveId, !driveId.isEmpty {
+                items.append(URLQueryItem(name: "driveId", value: driveId))
+            }
+            if let pH {
+                items.append(URLQueryItem(name: "ph", value: String(format: "%.2f", pH)))
+            }
+            if let viscosityCp {
+                items.append(URLQueryItem(name: "visc", value: String(format: "%.1f", viscosityCp)))
+            }
+            comps.queryItems = items
+            return comps.url!
         case .atlasLibrary:
             var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/")!
-            var items = [
-                URLQueryItem(name: "embed", value: "1"),
+            var items = basePrivacyItems + [
                 URLQueryItem(name: "mode", value: "atlas")
             ]
             if let driveId, !driveId.isEmpty {
@@ -1351,7 +1515,7 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
             return comps.url!
         case .cinemaLibrary:
             var comps = URLComponents(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/")!
-            var items = [URLQueryItem(name: "embed", value: "1")]
+            var items = basePrivacyItems
             if let driveId, !driveId.isEmpty {
                 items.append(URLQueryItem(name: "driveId", value: driveId))
             }
@@ -1386,6 +1550,12 @@ struct MolecularViewerTarget: Identifiable, Hashable, Sendable {
             return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/?slug=\(enc)")!
         case .pdb(let pdbId, _, _):
             return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/?pdb=\(pdbId.uppercased())")!
+        case .pocketLab(let pdbId, _, _, _):
+            let cleanPdb = pdbId.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+            if cleanPdb.count == 4 {
+                return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/pocket-lab/?pdb=\(cleanPdb)")!
+            }
+            return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/pocket-lab/")!
         case .atlasLibrary:
             return URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/?mode=atlas")!
         case .cinemaLibrary:

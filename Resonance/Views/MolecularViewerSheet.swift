@@ -942,6 +942,26 @@ private struct NativeVideoCompanionDetails: View {
                             }
                             .buttonStyle(.plain)
                         }
+                        if let firstPdb = film.pdbs.first {
+                            Button {
+                                Haptics.medium()
+                                onSwitchTarget(MolecularViewerTarget(
+                                    kind: .pocketLab(pdbId: firstPdb, title: film.shortTitle, pH: nil, viscosityCp: nil),
+                                    driveId: player.activeEpisode?.driveId,
+                                    epNumber: film.podcast?.ep ?? player.activeEpisode?.epNumber
+                                ))
+                            } label: {
+                                Text("🧲 Feel Forces (pH & η)")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 5)
+                                    .background(ResonancePalette.amber.opacity(0.22))
+                                    .foregroundStyle(ResonancePalette.amber)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(ResonancePalette.amber.opacity(0.55), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
                 }
             }
@@ -1068,6 +1088,26 @@ private struct NativeVideoCompanionDetails: View {
                                     .foregroundStyle(ResonancePalette.emerald)
                                     .clipShape(Capsule())
                                     .overlay(Capsule().stroke(ResonancePalette.emerald.opacity(0.45), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        if let firstPdb = pdbs.first {
+                            Button {
+                                Haptics.medium()
+                                onSwitchTarget(MolecularViewerTarget(
+                                    kind: .pocketLab(pdbId: firstPdb, title: "\(pot.organ): \(pot.title)", pH: nil, viscosityCp: nil),
+                                    driveId: player.activeEpisode?.driveId,
+                                    epNumber: player.activeEpisode?.epNumber
+                                ))
+                            } label: {
+                                Text("🧲 Feel Forces (pH & η)")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 5)
+                                    .background(ResonancePalette.amber.opacity(0.22))
+                                    .foregroundStyle(ResonancePalette.amber)
+                                    .clipShape(Capsule())
+                                    .overlay(Capsule().stroke(ResonancePalette.amber.opacity(0.55), lineWidth: 1))
                             }
                             .buttonStyle(.plain)
                         }
@@ -1529,7 +1569,32 @@ private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
     }
 }
 
-// MARK: - Native Audio-Synced WKWebView for 168-Model Molecular Cinema, 1,604-PDB Atlas, 100 Mechanism Lab & Studio
+// MARK: - Native Taptic Engine Feedback for Haptic Pocket Force Lab Telemetry
+
+@MainActor
+private final class PocketTapticFeedback {
+    static let shared = PocketTapticFeedback()
+    private let lightImpact = UIImpactFeedbackGenerator(style: .light)
+    private let rigidImpact = UIImpactFeedbackGenerator(style: .rigid)
+    private var lastPulseDate: Date = .distantPast
+
+    func handleBridgeMessage(_ body: [String: Any]) {
+        guard (body["type"] as? String) == "CRPPocketTelemetry" else { return }
+        let now = Date()
+        guard now.timeIntervalSince(lastPulseDate) >= 0.10 else { return }
+        let clash = (body["stericClash"] as? NSNumber)?.doubleValue ?? 0
+        let bondSnap = (body["bondSnap"] as? NSNumber)?.intValue ?? 0
+        if clash > 0.35 {
+            lastPulseDate = now
+            rigidImpact.impactOccurred(intensity: min(1.0, max(0.25, CGFloat(clash * 0.6))))
+        } else if bondSnap > 0 {
+            lastPulseDate = now
+            lightImpact.impactOccurred(intensity: 0.75)
+        }
+    }
+}
+
+// MARK: - Native Audio-Synced WKWebView for 168-Model Molecular Cinema, 1,604-PDB Atlas, 100 Mechanism Lab, Pocket Lab & Studio
 
 private struct MolecularWebView: UIViewRepresentable {
     let target: MolecularViewerTarget
@@ -1539,13 +1604,14 @@ private struct MolecularWebView: UIViewRepresentable {
     let libraryToggleTrigger: Int
     let onReady: () -> Void
     let onSelectedURLChange: (URL, String?) -> Void
-    let onSeekAudio: (Double) -> Void
+    let onSeekAudio: (String?, Int?, Double) -> Void
 
     private enum WebPageHost: Equatable {
-        case cinema, mechanism, studio
+        case cinema, mechanism, studio, pocketLab
     }
 
     private static func hostKind(for target: MolecularViewerTarget) -> WebPageHost {
+        if target.isPocketLab { return .pocketLab }
         if target.isMechanism { return .mechanism }
         if target.isStudio { return .studio }
         return .cinema
@@ -1739,6 +1805,49 @@ private struct MolecularWebView: UIViewRepresentable {
         '  right: max(12px, env(safe-area-inset-right)) !important;',
         '  bottom: max(62px, calc(env(safe-area-inset-bottom) + 52px)) !important;',
         '  z-index: 34 !important;',
+        '}',
+        /* 4. Haptic Pocket Force, Blood pH & Viscosity Lab */
+        'body.ios-landscape-theater .pl-topbar,',
+        'body.ios-landscape-theater aside.pl-rail {',
+        '  display: none !important;',
+        '}',
+        'body.ios-landscape-theater .pl-shell {',
+        '  padding: 0 !important; margin: 0 !important; gap: 0 !important;',
+        '  max-width: none !important; width: 100vw !important; height: 100vh !important;',
+        '}',
+        'body.ios-landscape-theater .pl-grid {',
+        '  gap: 0 !important; width: 100vw !important; height: 100vh !important;',
+        '}',
+        'body.ios-landscape-theater #pl-stage-wrap {',
+        '  position: fixed !important; inset: 0 !important;',
+        '  width: 100vw !important; height: 100vh !important; max-width: none !important;',
+        '  border: none !important; border-radius: 0 !important; z-index: 10 !important;',
+        '}',
+        'body.ios-landscape-theater #pl-stage-wrap .pl-hud-tl {',
+        '  left: max(12px, env(safe-area-inset-left)) !important;',
+        '  right: max(12px, env(safe-area-inset-right)) !important;',
+        '  top: max(10px, env(safe-area-inset-top)) !important;',
+        '}',
+        'body.ios-landscape-theater #pl-stage-wrap .pl-hud-bottom {',
+        '  left: max(12px, env(safe-area-inset-left)) !important;',
+        '  right: max(12px, env(safe-area-inset-right)) !important;',
+        '  bottom: max(10px, env(safe-area-inset-bottom)) !important;',
+        '}',
+        'body.ios-landscape-theater.ios-landscape-controls .pl-grid {',
+        '  display: grid !important;',
+        '  grid-template-columns: minmax(0, 1fr) 310px !important;',
+        '  width: 100vw !important; height: 100vh !important; gap: 0 !important;',
+        '}',
+        'body.ios-landscape-theater.ios-landscape-controls #pl-stage-wrap {',
+        '  position: relative !important; inset: auto !important;',
+        '  width: 100% !important; height: 100vh !important;',
+        '}',
+        'body.ios-landscape-theater.ios-landscape-controls aside.pl-rail {',
+        '  display: flex !important; flex-direction: column !important;',
+        '  height: 100vh !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important;',
+        '  padding: 10px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 10px !important;',
+        '  background: rgba(6, 11, 24, 0.96) !important; border-left: 1px solid rgba(56, 189, 248, 0.28) !important;',
+        '  z-index: 25 !important;',
         '}'
       ].join('\n');
 
@@ -1940,13 +2049,13 @@ private struct MolecularWebView: UIViewRepresentable {
 
         var onReady: () -> Void
         var onSelectedURLChange: (URL, String?) -> Void
-        var onSeekAudio: (Double) -> Void
+        var onSeekAudio: (String?, Int?, Double) -> Void
 
         init(
             player: AudioPlayerEngine,
             onReady: @escaping () -> Void,
             onSelectedURLChange: @escaping (URL, String?) -> Void,
-            onSeekAudio: @escaping (Double) -> Void
+            onSeekAudio: @escaping (String?, Int?, Double) -> Void
         ) {
             self.player = player
             self.onReady = onReady
@@ -2020,6 +2129,9 @@ private struct MolecularWebView: UIViewRepresentable {
                     payload["pdb"] = pdbId.uppercased()
                     payload["pdbs"] = allPdbs
                     payload["title"] = title
+                case .pocketLab(let pdbId, let title, _, _):
+                    payload["pdb"] = pdbId.uppercased()
+                    payload["title"] = title
                 case .atlasLibrary:
                     payload["mode"] = "atlas"
                     payload["openLibrary"] = true
@@ -2056,8 +2168,17 @@ private struct MolecularWebView: UIViewRepresentable {
             guard let webView,
                   let data = try? JSONSerialization.data(withJSONObject: dict),
                   let jsonStr = String(data: data, encoding: .utf8) else { return }
-            let js = "if (window.__resonanceReceiveMessage) { window.__resonanceReceiveMessage(\(jsonStr)); }"
+            let js = "if (window.__resonanceReceiveMessage) { window.__resonanceReceiveMessage(\(jsonStr)); } else { window.postMessage(\(jsonStr), '*'); }"
             webView.evaluateJavaScript(js, completionHandler: nil)
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            if let host = navigationAction.request.url?.host?.lowercased(),
+               host.contains("googletagmanager.com") || host.contains("google-analytics.com") {
+                decisionHandler(.cancel)
+                return
+            }
+            decisionHandler(.allow)
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -2084,8 +2205,14 @@ private struct MolecularWebView: UIViewRepresentable {
                 applyLandscapeJS()
                 pushTimeIfNeeded(player.clock.currentTime, force: true)
 
+            case "CRPPocketTelemetry":
+                PocketTapticFeedback.shared.handleBridgeMessage(body)
+
             case "CRPCinemaSelected":
-                if let mech = body["mechanism"] as? String, !mech.isEmpty,
+                if let pocket = body["pocket"] as? String, !pocket.isEmpty,
+                   let u = URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/pocket-lab/?pdb=\(pocket.uppercased())") {
+                    onSelectedURLChange(u, "🧲 Pocket Lab · \(pocket.uppercased())")
+                } else if let mech = body["mechanism"] as? String, !mech.isEmpty,
                    let u = URL(string: "https://yorekms.github.io/deep-dive-podcasts/hub/cinema/mechanism-lab/?m=\(mech)") {
                     onSelectedURLChange(u, body["title"] as? String)
                 } else if let slug = body["slug"] as? String, !slug.isEmpty,
@@ -2099,15 +2226,9 @@ private struct MolecularWebView: UIViewRepresentable {
 
             case "CRPCinemaSeek":
                 guard let time = (body["time"] as? NSNumber)?.doubleValue, time.isFinite else { return }
-                let msgDriveId = (body["driveId"] as? String) ?? ""
-                let msgEp = (body["ep"] as? NSNumber)?.intValue ?? 0
-                let activeDriveId = player.activeEpisode?.driveId ?? ""
-                let activeEp = player.activeEpisode?.epNumber ?? 0
-                let okDrive = msgDriveId.isEmpty || msgDriveId == activeDriveId
-                let okEp = msgEp == 0 || (activeEp > 0 && msgEp == activeEp)
-                if okDrive && okEp {
-                    onSeekAudio(max(0, time))
-                }
+                let msgDriveId = (body["driveId"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+                let msgEp = (body["ep"] as? NSNumber)?.intValue
+                onSeekAudio(msgDriveId, msgEp, max(0, time))
 
             default:
                 break
@@ -2301,6 +2422,20 @@ private struct MolecularSwitcherChipsView: View {
 
     @ViewBuilder
     private var catalogPortalChips: some View {
+        let pocketPdb = contextEpisode.flatMap { catalog.primaryPdbId(for: $0) } ?? "8EF5"
+        MolecularSwitcherChipButton(
+            title: "🧲 Feel Forces",
+            active: currentTarget.isPocketLab,
+            activeColor: ResonancePalette.amber,
+            borderColor: ResonancePalette.amber.opacity(0.6)
+        ) {
+            onSelect(MolecularViewerTarget(
+                kind: .pocketLab(pdbId: pocketPdb, title: contextEpisode?.splitTitle.headline ?? "PDB \(pocketPdb)", pH: nil, viscosityCp: nil),
+                driveId: contextEpisode?.driveId,
+                epNumber: contextEpisode?.epNumber
+            ))
+        }
+
         MolecularSwitcherChipButton(
             title: "🎬 \(max(100, catalog.actionFilms.count)) Films",
             active: isVideoCatalogActive(.action),
@@ -2792,7 +2927,11 @@ struct MolecularViewerSheet: View {
     }
 
     private var isWebCinemaHost: Bool {
-        !currentTarget.isNativeVideo && !currentTarget.isVideoCatalog && !currentTarget.isMechanism && !currentTarget.isStudio
+        !currentTarget.isNativeVideo
+            && !currentTarget.isVideoCatalog
+            && !currentTarget.isMechanism
+            && !currentTarget.isStudio
+            && !currentTarget.isPocketLab
     }
 
     private var activeVideoMediaItem: NativeVideoMediaItem? {
@@ -2839,6 +2978,8 @@ struct MolecularViewerSheet: View {
             return ("● \(pot.span) · 1080p", ResonancePalette.purple)
         case .studio:
             return ("● Unified Studio", ResonancePalette.cyan)
+        case .pocketLab:
+            return ("● Haptic Pocket · pH & η", ResonancePalette.amber)
         case .mechanism(let rig):
             if player.activeEpisode?.epNumber == rig.ep {
                 return ("● 36f Live Mechanism", ResonancePalette.amber)
@@ -3001,7 +3142,9 @@ struct MolecularViewerSheet: View {
                         activeSubtitle = newTitle
                     }
                 },
-                onSeekAudio: { seekPodcastAndPlay($0) }
+                onSeekAudio: { driveId, epNum, sec in
+                    handleWebAudioSeek(driveId: driveId, epNumber: epNum, seconds: sec)
+                }
             )
 
             if !isViewerLoaded {
@@ -3216,6 +3359,29 @@ struct MolecularViewerSheet: View {
         if !player.isPlaying { player.play() }
     }
 
+    private func handleWebAudioSeek(driveId: String?, epNumber: Int?, seconds: Double) {
+        let cleanDrive = (driveId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let activeDrive = player.activeEpisode?.driveId ?? ""
+        let activeEp = player.activeEpisode?.epNumber ?? 0
+        let sameDrive = cleanDrive.isEmpty || cleanDrive == activeDrive
+        let sameEp = (epNumber ?? 0) == 0 || (activeEp > 0 && epNumber == activeEp)
+        if sameDrive && sameEp {
+            seekPodcastAndPlay(seconds)
+            return
+        }
+        if !cleanDrive.isEmpty, let matched = catalog.episode(forDriveId: cleanDrive) {
+            Haptics.medium()
+            player.loadEpisode(matched, autoPlay: true, startAtSeconds: max(0, seconds))
+            return
+        }
+        if let epNumber, epNumber > 0, let matched = catalog.episode(forNumber: epNumber) {
+            Haptics.medium()
+            player.loadEpisode(matched, autoPlay: true, startAtSeconds: max(0, seconds))
+            return
+        }
+        seekPodcastAndPlay(seconds)
+    }
+
     private func scheduleLandscapeHUDAutoCollapse() {
         hudAutoHideTask?.cancel()
         guard isTheaterLandscape && !showLandscapeDrawer && !showLandscapeWebTools else { return }
@@ -3239,7 +3405,10 @@ struct MolecularViewerSheet: View {
         }
         if !target.isNativeVideo && !target.isVideoCatalog {
             let prevWasWeb = !currentTarget.isNativeVideo && !currentTarget.isVideoCatalog
-            if !prevWasWeb || target.isMechanism != currentTarget.isMechanism || target.isStudio != currentTarget.isStudio {
+            if !prevWasWeb
+                || target.isMechanism != currentTarget.isMechanism
+                || target.isStudio != currentTarget.isStudio
+                || target.isPocketLab != currentTarget.isPocketLab {
                 isViewerLoaded = false
             }
         }
