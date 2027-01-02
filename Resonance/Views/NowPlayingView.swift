@@ -9,12 +9,24 @@ struct NowPlayingView: View {
     let onOpenSettings: () -> Void
 
     enum StudyDrawer: String, Identifiable {
-        case none, dossier, wordGraph, math, sources, transcript, moments, recap, quiz
+        case none, graph, research, transcript, study
+        var id: String { rawValue }
+    }
+
+    enum ResearchSubTab: String, Identifiable {
+        case dossier, sources, math
+        var id: String { rawValue }
+    }
+
+    enum StudySubTab: String, Identifiable {
+        case recap, quiz, moments
         var id: String { rawValue }
     }
 
     @State private var isOverviewExpanded: Bool = false
     @State private var openDrawer: StudyDrawer = .none
+    @State private var researchSubTab: ResearchSubTab = .sources
+    @State private var studySubTab: StudySubTab = .recap
     @State private var transcriptDoc: TranscriptDocument?
     @State private var isLoadingTranscript: Bool = false
     @State private var followTranscript: Bool = true
@@ -767,111 +779,62 @@ struct NowPlayingView: View {
                             )
                         }
                         .buttonStyle(.plain)
-                    }
-
-                    // Companion Research Drawers — wrapped via FlowLayout so Video & 3D, Feel Forces, Word Graph, Math, Recap & Vocab, Quiz, Moments, etc. are always visible
-                    let calcs = catalog.workedCalculations(for: ep.driveId)
-                    let epGraph = catalog.molecularGraph(for: ep.driveId)
-                    let primaryPdb = catalog.primaryPdbId(for: ep)
-                    let epMoments = player.moments(for: ep.driveId)
-                    let stagePillLabel: String = {
-                        if !epActionFilms.isEmpty { return "Video & 3D" }
-                        if !epPowersZooms.isEmpty { return "Zoom & 3D" }
-                        if epMech != nil { return "3D Mechanism" }
-                        if let firstHero = epHeroes.first {
-                            let prefix = firstHero.isShowcase ? "3D 80nm" : "3D Hero"
-                            return epHeroes.count > 1 ? "\(prefix) (\(epHeroes.count))" : prefix
-                        }
-                        if !ep.pdbs.isEmpty {
-                            return ep.pdbs.count > 1 ? "3D PDB (\(ep.pdbs.count))" : "3D PDB"
-                        }
-                        return "Video & 3D Studio"
-                    }()
-                    let stageIcon: String = {
-                        if !epActionFilms.isEmpty { return "film.fill" }
-                        if !epPowersZooms.isEmpty { return "sparkles.tv.fill" }
-                        if epMech != nil || !epHeroes.isEmpty || !ep.pdbs.isEmpty { return "cube.transparent.fill" }
-                        return "film.stack.fill"
-                    }()
-                    let stageTint: Color = {
-                        if !epActionFilms.isEmpty { return Color(hex: "#FB7185") }
-                        if !epPowersZooms.isEmpty { return ResonancePalette.purple }
-                        if epMech != nil { return ResonancePalette.amber }
-                        if !epHeroes.isEmpty || !ep.pdbs.isEmpty { return ResonancePalette.emerald }
-                        return ResonancePalette.cyan
-                    }()
-
-                    FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
+                    } else {
+                        let hasPdbs = !ep.pdbs.isEmpty
                         Button {
                             Haptics.medium()
                             openMolecularViewer(catalog.defaultMolecularTarget(for: ep))
                         } label: {
-                            Label(stagePillLabel, systemImage: stageIcon)
-                                .font(.caption.weight(.bold))
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
-                                .background(stageTint.opacity(0.20))
-                                .foregroundStyle(stageTint)
-                                .clipShape(Capsule())
-                                .overlay(Capsule().stroke(stageTint.opacity(0.55), lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-
-                        if let pdbId = primaryPdb {
-                            Button {
-                                Haptics.medium()
-                                openMolecularViewer(MolecularViewerTarget(
-                                    kind: .pocketLab(pdbId: pdbId, title: ep.splitTitle.headline, pH: nil, viscosityCp: nil),
-                                    driveId: ep.driveId,
-                                    epNumber: ep.epNumber
-                                ))
-                            } label: {
-                                Label("Feel Forces (pH & η)", systemImage: "atom")
-                                    .font(.caption.weight(.bold))
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
-                                    .background(ResonancePalette.amber.opacity(0.20))
-                                    .foregroundStyle(ResonancePalette.amber)
+                            HStack(spacing: 10) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(hasPdbs ? "🧬 3D PDB MOLECULAR STAGE" : "✨ MOLECULAR CINEMA STUDIO")
+                                        .font(.caption2.weight(.heavy))
+                                        .foregroundStyle(hasPdbs ? ResonancePalette.emerald : ResonancePalette.cyan)
+                                    Text(hasPdbs ? ep.pdbs.prefix(4).map(\.id).joined(separator: " · ") : "100+ Films · Powers of Ten · 3D Atlas")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(.white)
+                                        .lineLimit(1)
+                                }
+                                Spacer()
+                                Text(hasPdbs ? "Spin 3D" : "Explore")
+                                    .font(.caption2.weight(.heavy))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(hasPdbs ? ResonancePalette.emerald : ResonancePalette.cyan)
+                                    .foregroundStyle(.black)
                                     .clipShape(Capsule())
-                                    .overlay(Capsule().stroke(ResonancePalette.amber.opacity(0.55), lineWidth: 1))
                             }
-                            .buttonStyle(.plain)
-                        }
-
-                        if let epGraph, epGraph.totalItemCount > 0 {
-                            drawerPill(.wordGraph, "Word Graph (\(epGraph.totalItemCount))", icon: "point.3.connected.trianglepath.dotted", tint: ResonancePalette.cyan)
-                        }
-
-                        Button {
-                            captureCurrentMoment(for: ep)
-                        } label: {
-                            Label("Save Moment", systemImage: "bookmark.fill")
-                                .font(.caption.weight(.bold))
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
-                                .background(ResonancePalette.amber.opacity(0.18))
-                                .foregroundStyle(ResonancePalette.amber)
-                                .clipShape(Capsule())
-                                .overlay(Capsule().stroke(ResonancePalette.amber.opacity(0.45), lineWidth: 1))
+                            .padding(12)
+                            .background(ResonancePalette.card)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .stroke((hasPdbs ? ResonancePalette.emerald : ResonancePalette.cyan).opacity(0.35), lineWidth: 1)
+                            )
                         }
                         .buttonStyle(.plain)
-
-                        if ep.trial != nil {
-                            drawerPill(.dossier, "Trial Dossier", icon: "flask.fill", tint: ResonancePalette.emerald)
-                        }
-                        if !calcs.isEmpty {
-                            drawerPill(.math, "Math (\(calcs.count))", icon: "function", tint: ResonancePalette.purple)
-                        }
-                        if !ep.sources.isEmpty || !ep.pdbs.isEmpty {
-                            drawerPill(.sources, "Sources (\(ep.sources.count + ep.pdbs.count))", icon: "doc.text.fill", tint: ResonancePalette.cyan)
-                        }
-                        drawerPill(.transcript, "Transcript", icon: "text.bubble.fill", tint: ResonancePalette.cyan)
-                        if !epMoments.isEmpty {
-                            drawerPill(.moments, "Moments (\(epMoments.count))", icon: "bookmark.circle.fill", tint: ResonancePalette.amber)
-                        }
-                        drawerPill(.recap, "Recap & Vocab", icon: "sparkles", tint: ResonancePalette.amber)
-                        drawerPill(.quiz, "Quiz", icon: "brain.head.profile", tint: ResonancePalette.purple)
                     }
+
+                    // Minimalistic Single-Row Companion Bar (keeps every feature without multi-row pill clutter)
+                    let calcs = catalog.workedCalculations(for: ep.driveId)
+                    let epGraph = catalog.molecularGraph(for: ep.driveId)
+                    let epMoments = player.moments(for: ep.driveId)
+                    let hasGraph = (epGraph?.totalItemCount ?? 0) > 0
+                    let hasResearch = ep.trial != nil || !ep.sources.isEmpty || !ep.pdbs.isEmpty || !calcs.isEmpty
+
+                    NowPlayingDrawerBar(
+                        openDrawer: openDrawer,
+                        hasGraph: hasGraph,
+                        hasResearch: hasResearch,
+                        researchTitle: ep.trial != nil ? "Dossier" : "Sources",
+                        hasMoments: !epMoments.isEmpty,
+                        onSelect: { target in
+                            selectDrawer(target, for: ep, calculations: calcs)
+                        },
+                        onSaveMoment: {
+                            captureCurrentMoment(for: ep)
+                        }
+                    )
 
                     // 1-Tap Moment Saved Toast (tap to add a note right away)
                     if let saved = recentlySavedMoment, saved.driveId == ep.driveId {
@@ -968,12 +931,7 @@ struct NowPlayingView: View {
                             )
                         }
 
-                    case .dossier:
-                        if let tr = ep.trial {
-                            TrialDossierView(episode: ep, dossier: tr)
-                        }
-
-                    case .wordGraph:
+                    case .graph:
                         if let epGraph {
                             EpisodeWordGraphDrawer(
                                 episode: ep,
@@ -995,23 +953,14 @@ struct NowPlayingView: View {
                             )
                         }
 
-                    case .math:
-                        workedMathDrawer(for: ep, calculations: calcs)
-
-                    case .sources:
-                        sourcesAndPdbDrawer(for: ep)
+                    case .research:
+                        researchDrawerContainer(for: ep, calculations: calcs)
 
                     case .transcript:
                         transcriptDrawer(for: ep)
 
-                    case .moments:
-                        episodeMomentsDrawer(for: ep, moments: epMoments)
-
-                    case .recap:
-                        recapAndVocabDrawer(for: ep)
-
-                    case .quiz:
-                        quizDrawer(for: ep)
+                    case .study:
+                        studyDrawerContainer(for: ep, moments: epMoments)
                     }
                 }
                 .padding(.horizontal, 14)
@@ -1022,19 +971,19 @@ struct NowPlayingView: View {
                     markedListenedBannerDriveId = nil
                     quizSelections = [:]
                     transcriptDoc = nil
-                    if openDrawer == .dossier && ep.trial == nil {
+                    if openDrawer == .graph && (catalog.molecularGraph(for: newId)?.totalItemCount ?? 0) == 0 {
                         openDrawer = .none
                     }
-                    if openDrawer == .wordGraph && (catalog.molecularGraph(for: newId)?.totalItemCount ?? 0) == 0 {
-                        openDrawer = .none
+                    if openDrawer == .research {
+                        let newCalcs = catalog.workedCalculations(for: newId)
+                        let hasAny = ep.trial != nil || !ep.sources.isEmpty || !ep.pdbs.isEmpty || !newCalcs.isEmpty
+                        if !hasAny {
+                            openDrawer = .none
+                        } else {
+                            syncResearchSubTab(for: ep, calculations: newCalcs)
+                        }
                     }
-                    if openDrawer == .math && catalog.workedCalculations(for: newId).isEmpty {
-                        openDrawer = .none
-                    }
-                    if openDrawer == .moments && player.moments(for: newId).isEmpty {
-                        openDrawer = .none
-                    }
-                    if openDrawer == .transcript || openDrawer == .recap || openDrawer == .quiz {
+                    if openDrawer == .transcript || openDrawer == .study {
                         Task { await loadTranscriptIfNeeded(driveId: newId) }
                     }
                 }
@@ -1177,30 +1126,119 @@ struct NowPlayingView: View {
 
     // MARK: - Drawer Subviews
 
-    private func drawerPill(_ target: StudyDrawer, _ title: String, icon: String, tint: Color) -> some View {
-        let active = openDrawer == target
-        return Button {
-            Haptics.selection()
-            if active {
-                openDrawer = .none
-            } else {
-                openDrawer = target
-                if (target == .transcript || target == .recap || target == .quiz),
-                   let id = player.activeEpisode?.driveId {
-                    Task { await loadTranscriptIfNeeded(driveId: id) }
+    private func selectDrawer(_ target: StudyDrawer, for ep: PodcastEpisode, calculations: [WorkedCalculation]) {
+        Haptics.selection()
+        if openDrawer == target {
+            openDrawer = .none
+            return
+        }
+        openDrawer = target
+        if target == .research {
+            syncResearchSubTab(for: ep, calculations: calculations)
+        }
+        if target == .transcript || target == .study {
+            Task { await loadTranscriptIfNeeded(driveId: ep.driveId) }
+        }
+    }
+
+    private func syncResearchSubTab(for ep: PodcastEpisode, calculations: [WorkedCalculation]) {
+        var available: [ResearchSubTab] = []
+        if ep.trial != nil { available.append(.dossier) }
+        if !ep.sources.isEmpty || !ep.pdbs.isEmpty { available.append(.sources) }
+        if !calculations.isEmpty { available.append(.math) }
+        if !available.contains(researchSubTab), let first = available.first {
+            researchSubTab = first
+        }
+    }
+
+    @ViewBuilder
+    private func researchDrawerContainer(for ep: PodcastEpisode, calculations: [WorkedCalculation]) -> some View {
+        let hasDossier = ep.trial != nil
+        let hasSources = !ep.sources.isEmpty || !ep.pdbs.isEmpty
+        let hasMath = !calculations.isEmpty
+        let tabCount = (hasDossier ? 1 : 0) + (hasSources ? 1 : 0) + (hasMath ? 1 : 0)
+
+        VStack(alignment: .leading, spacing: 10) {
+            if tabCount > 1 {
+                Picker("Research", selection: $researchSubTab) {
+                    if hasDossier { Text("Dossier").tag(ResearchSubTab.dossier) }
+                    if hasSources { Text("Sources & PDB").tag(ResearchSubTab.sources) }
+                    if hasMath { Text("Math (\(calculations.count))").tag(ResearchSubTab.math) }
+                }
+                .pickerStyle(.segmented)
+            }
+
+            switch researchSubTab {
+            case .dossier:
+                if let tr = ep.trial {
+                    TrialDossierView(episode: ep, dossier: tr)
+                } else if hasSources {
+                    sourcesAndPdbDrawer(for: ep)
+                } else if hasMath {
+                    workedMathDrawer(for: ep, calculations: calculations)
+                }
+            case .sources:
+                if hasSources {
+                    sourcesAndPdbDrawer(for: ep)
+                } else if let tr = ep.trial {
+                    TrialDossierView(episode: ep, dossier: tr)
+                } else if hasMath {
+                    workedMathDrawer(for: ep, calculations: calculations)
+                }
+            case .math:
+                if hasMath {
+                    workedMathDrawer(for: ep, calculations: calculations)
+                } else if hasSources {
+                    sourcesAndPdbDrawer(for: ep)
+                } else if let tr = ep.trial {
+                    TrialDossierView(episode: ep, dossier: tr)
                 }
             }
-        } label: {
-            Label(title, systemImage: icon)
-                .font(.caption.weight(.bold))
-                .padding(.horizontal, 13)
-                .padding(.vertical, 8)
-                .background(active ? tint : ResonancePalette.card)
-                .foregroundStyle(active ? .black : .white)
-                .clipShape(Capsule())
-                .overlay(Capsule().stroke(active ? tint : Color.white.opacity(0.10), lineWidth: 1))
         }
-        .buttonStyle(.plain)
+    }
+
+    private func studyDrawerContainer(for ep: PodcastEpisode, moments: [AudioMoment]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker("Study", selection: $studySubTab) {
+                Text("Recap").tag(StudySubTab.recap)
+                Text("Quiz").tag(StudySubTab.quiz)
+                Text(moments.isEmpty ? "Moments" : "Moments (\(moments.count))").tag(StudySubTab.moments)
+            }
+            .pickerStyle(.segmented)
+
+            switch studySubTab {
+            case .recap:
+                recapAndVocabDrawer(for: ep)
+            case .quiz:
+                quizDrawer(for: ep)
+            case .moments:
+                if moments.isEmpty {
+                    HStack(spacing: 10) {
+                        Image(systemName: "bookmark")
+                            .foregroundStyle(ResonancePalette.amber)
+                        Text("No saved moments for this episode yet.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Save Now") {
+                            captureCurrentMoment(for: ep)
+                        }
+                        .font(.caption2.weight(.heavy))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(ResonancePalette.amber.opacity(0.2))
+                        .foregroundStyle(ResonancePalette.amber)
+                        .clipShape(Capsule())
+                        .buttonStyle(.plain)
+                    }
+                    .padding(14)
+                    .background(ResonancePalette.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                } else {
+                    episodeMomentsDrawer(for: ep, moments: moments)
+                }
+            }
+        }
     }
 
     private func captureCurrentMoment(for ep: PodcastEpisode, turn: TranscriptTurn? = nil) {
@@ -2051,6 +2089,87 @@ private struct SynchronizedTranscriptList: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - Minimalistic Single-Row Companion Bar (Now Playing)
+
+private struct NowPlayingDrawerBar: View {
+    let openDrawer: NowPlayingView.StudyDrawer
+    let hasGraph: Bool
+    let hasResearch: Bool
+    let researchTitle: String
+    let hasMoments: Bool
+    let onSelect: (NowPlayingView.StudyDrawer) -> Void
+    let onSaveMoment: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 3) {
+                if hasGraph {
+                    segmentButton(.graph, label: "Graph", accent: ResonancePalette.cyan)
+                }
+                if hasResearch {
+                    segmentButton(.research, label: researchTitle, accent: ResonancePalette.cyan)
+                }
+                segmentButton(.transcript, label: "Transcript", accent: ResonancePalette.cyan)
+                segmentButton(.study, label: "Study", accent: ResonancePalette.cyan, showDot: hasMoments)
+            }
+            .padding(3)
+            .background(ResonancePalette.card)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
+            )
+
+            Button(action: onSaveMoment) {
+                Image(systemName: "bookmark")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(ResonancePalette.amber)
+                    .frame(width: 36, height: 36)
+                    .background(ResonancePalette.card)
+                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                    )
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Save Timestamped Moment")
+        }
+    }
+
+    private func segmentButton(
+        _ target: NowPlayingView.StudyDrawer,
+        label: String,
+        accent: Color,
+        showDot: Bool = false
+    ) -> some View {
+        let active = openDrawer == target
+        let bg: Color = active ? accent : Color.clear
+        let fg: Color = active ? .black : .white.opacity(0.84)
+        return Button {
+            onSelect(target)
+        } label: {
+            HStack(spacing: 4) {
+                Text(label)
+                    .font(.caption.weight(active ? .heavy : .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                if showDot && !active {
+                    Circle()
+                        .fill(ResonancePalette.amber)
+                        .frame(width: 5, height: 5)
+                }
+            }
+            .foregroundStyle(fg)
+            .frame(maxWidth: .infinity, minHeight: 30)
+            .padding(.horizontal, 6)
+            .background(bg)
+            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 }
 

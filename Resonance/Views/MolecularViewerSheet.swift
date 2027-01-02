@@ -1806,7 +1806,48 @@ private struct MolecularWebView: UIViewRepresentable {
         '  bottom: max(62px, calc(env(safe-area-inset-bottom) + 52px)) !important;',
         '  z-index: 34 !important;',
         '}',
-        /* 4. Haptic Pocket Force, Blood pH & Viscosity Lab */
+        /* 4. Haptic Pocket Force, Blood pH & Viscosity Lab (Portrait + Landscape Clean Native Polish) */
+        'body.res-pocket-native .pl-brand,',
+        'body.res-pocket-native #pl-custom-pdb,',
+        'body.res-pocket-native #pl-load-pdb-btn,',
+        'body.res-pocket-native #pl-open-3d-btn {',
+        '  display: none !important;',
+        '}',
+        'body.res-pocket-native .pl-shell { padding: 6px 8px 16px 8px !important; gap: 8px !important; }',
+        'body.res-pocket-native .pl-topbar {',
+        '  padding: 6px 8px !important; border-radius: 12px !important;',
+        '}',
+        'body.res-pocket-native .pl-picker-row {',
+        '  width: 100% !important; flex-wrap: nowrap !important; overflow-x: auto !important;',
+        '  -webkit-overflow-scrolling: touch !important; gap: 6px !important;',
+        '}',
+        'body.res-pocket-native .pl-select { max-width: 185px !important; padding: 5px 8px !important; font-size: 0.72rem !important; }',
+        'body.res-pocket-native .pl-btn { padding: 5px 9px !important; font-size: 0.71rem !important; white-space: nowrap !important; flex-shrink: 0 !important; }',
+        'body.res-pocket-native #pl-stage-wrap { height: clamp(330px, 50vh, 470px) !important; }',
+        'body.res-pocket-native #pl-stage-wrap .pl-hud-tl { top: 7px !important; left: 7px !important; right: 7px !important; gap: 4px !important; }',
+        'body.res-pocket-native #pl-stage-wrap .pl-hud-pill-group { gap: 4px !important; }',
+        'body.res-pocket-native #pl-stage-wrap .pl-hud-chip { padding: 3px 7px !important; font-size: 0.65rem !important; }',
+        'body.res-pocket-native .res-pl-zoom-btn {',
+        '  min-width: 28px !important; justify-content: center !important; padding: 4px 8px !important;',
+        '  font-size: 0.85rem !important; font-weight: 900 !important;',
+        '}',
+        /* Docked Glove Tension & Legend BELOW the 3D canvas so ZERO overlay ever sits on top of molecules! */
+        'body.res-pocket-native .res-pl-telemetry-dock {',
+        '  display: flex !important; flex-direction: column !important; gap: 6px !important;',
+        '  width: 100% !important;',
+        '}',
+        'body.res-pocket-native .res-pl-telemetry-dock .pl-hud-bottom {',
+        '  position: static !important; left: auto !important; right: auto !important; bottom: auto !important;',
+        '  display: flex !important; flex-direction: column !important; align-items: stretch !important;',
+        '  gap: 6px !important; pointer-events: auto !important;',
+        '}',
+        'body.res-pocket-native .res-pl-telemetry-dock .pl-force-meter {',
+        '  width: 100% !important; min-width: 0 !important; padding: 8px 11px !important;',
+        '}',
+        'body.res-pocket-native .res-pl-telemetry-dock .pl-legend {',
+        '  width: 100% !important; padding: 6px 10px !important; font-size: 0.65rem !important; gap: 6px 10px !important;',
+        '}',
+        /* Landscape Theater Mode for Pocket Lab */
         'body.ios-landscape-theater .pl-topbar,',
         'body.ios-landscape-theater aside.pl-rail {',
         '  display: none !important;',
@@ -1828,11 +1869,25 @@ private struct MolecularWebView: UIViewRepresentable {
         '  right: max(12px, env(safe-area-inset-right)) !important;',
         '  top: max(10px, env(safe-area-inset-top)) !important;',
         '}',
-        'body.ios-landscape-theater #pl-stage-wrap .pl-hud-bottom {',
+        /* In Landscape, show only a compact corner force readout pill (hide bulky legend/bar so molecules stay unobstructed) */
+        'body.ios-landscape-theater .res-pl-telemetry-dock {',
+        '  position: fixed !important;',
         '  left: max(12px, env(safe-area-inset-left)) !important;',
-        '  right: max(12px, env(safe-area-inset-right)) !important;',
-        '  bottom: max(10px, env(safe-area-inset-bottom)) !important;',
+        '  bottom: max(8px, env(safe-area-inset-bottom)) !important;',
+        '  width: auto !important; max-width: 280px !important; z-index: 22 !important;',
+        '  pointer-events: none !important;',
         '}',
+        'body.ios-landscape-theater .res-pl-telemetry-dock .pl-legend,',
+        'body.ios-landscape-theater .res-pl-telemetry-dock .pl-fm-bar-bg,',
+        'body.ios-landscape-theater .res-pl-telemetry-dock .pl-fm-row > span:first-child {',
+        '  display: none !important;',
+        '}',
+        'body.ios-landscape-theater .res-pl-telemetry-dock .pl-force-meter {',
+        '  padding: 5px 10px !important; border-radius: 999px !important;',
+        '  background: rgba(4, 9, 22, 0.72) !important; display: flex !important; align-items: center !important; gap: 8px !important;',
+        '}',
+        'body.ios-landscape-theater .res-pl-telemetry-dock .pl-fm-val { font-size: 0.92rem !important; }',
+        'body.ios-landscape-theater .res-pl-telemetry-dock .pl-fm-sub { gap: 6px !important; font-size: 0.62rem !important; }',
         'body.ios-landscape-theater.ios-landscape-controls .pl-grid {',
         '  display: grid !important;',
         '  grid-template-columns: minmax(0, 1fr) 310px !important;',
@@ -1857,6 +1912,139 @@ private struct MolecularWebView: UIViewRepresentable {
         st.id = STYLE_ID;
         st.textContent = CSS;
         (document.head || document.documentElement).appendChild(st);
+      }
+
+      function enhancePocketLab() {
+        try {
+          var canvas = document.getElementById('pl-canvas');
+          var stageWrap = document.getElementById('pl-stage-wrap');
+          if (!canvas || !stageWrap) return;
+          if (document.body) document.body.classList.add('res-pocket-native');
+
+          // 1. Move Glove Tension & Legend cleanly BELOW the 3D canvas so molecules are never obscured
+          var hudBottom = stageWrap.querySelector('.pl-hud-bottom');
+          if (hudBottom && !hudBottom.__resDocked) {
+            hudBottom.__resDocked = true;
+            var dock = document.createElement('div');
+            dock.className = 'res-pl-telemetry-dock';
+            dock.appendChild(hudBottom);
+            stageWrap.insertAdjacentElement('afterend', dock);
+          }
+
+          // 2. Add one-handed Zoom Out / Zoom In buttons in the top pill row
+          var firstGroup = stageWrap.querySelector('.pl-hud-tl .pl-hud-pill-group');
+          if (firstGroup && !document.getElementById('res-pl-zoom-in')) {
+            var zoomOut = document.createElement('button');
+            zoomOut.type = 'button';
+            zoomOut.id = 'res-pl-zoom-out';
+            zoomOut.className = 'pl-btn res-pl-zoom-btn';
+            zoomOut.setAttribute('aria-label', 'Zoom Out');
+            zoomOut.textContent = '−';
+            zoomOut.addEventListener('click', function () {
+              canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: 180, cancelable: true }));
+            });
+
+            var zoomIn = document.createElement('button');
+            zoomIn.type = 'button';
+            zoomIn.id = 'res-pl-zoom-in';
+            zoomIn.className = 'pl-btn res-pl-zoom-btn';
+            zoomIn.setAttribute('aria-label', 'Zoom In');
+            zoomIn.textContent = '+';
+            zoomIn.addEventListener('click', function () {
+              canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -180, cancelable: true }));
+            });
+
+            var orbitBtn = document.getElementById('pl-mode-orbit');
+            if (orbitBtn && orbitBtn.nextSibling) {
+              firstGroup.insertBefore(zoomOut, orbitBtn.nextSibling);
+              firstGroup.insertBefore(zoomIn, zoomOut.nextSibling);
+            } else {
+              firstGroup.appendChild(zoomOut);
+              firstGroup.appendChild(zoomIn);
+            }
+          }
+
+          // 3. Add smooth Two-Finger Pinch-to-Zoom on the 3D Pocket Canvas (routes to native wheel camera zoom)
+          if (!canvas.__resPinchBound) {
+            canvas.__resPinchBound = true;
+            var pinching = false;
+            var lastPinchDist = 0;
+            var pinchEndTs = 0;
+            var activePointers = {};
+
+            function activePointerCount() {
+              return Object.keys(activePointers).length;
+            }
+
+            function touchDist(t0, t1) {
+              var dx = t0.clientX - t1.clientX;
+              var dy = t0.clientY - t1.clientY;
+              return Math.sqrt(dx * dx + dy * dy);
+            }
+
+            canvas.addEventListener('pointerdown', function (ev) {
+              activePointers[ev.pointerId] = true;
+              if (pinching || activePointerCount() >= 2) {
+                ev.stopImmediatePropagation();
+                try {
+                  canvas.dispatchEvent(new PointerEvent('pointercancel', { bubbles: false }));
+                } catch (e) {}
+              }
+            }, true);
+
+            canvas.addEventListener('pointermove', function (ev) {
+              if (pinching || activePointerCount() >= 2 || (performance.now() - pinchEndTs) < 80) {
+                ev.stopImmediatePropagation();
+              }
+            }, true);
+
+            function clearPointer(ev) {
+              delete activePointers[ev.pointerId];
+            }
+            canvas.addEventListener('pointerup', clearPointer, true);
+            canvas.addEventListener('pointercancel', clearPointer, true);
+
+            canvas.addEventListener('touchstart', function (ev) {
+              if (ev.touches && ev.touches.length === 2) {
+                pinching = true;
+                lastPinchDist = touchDist(ev.touches[0], ev.touches[1]);
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                try {
+                  canvas.dispatchEvent(new PointerEvent('pointercancel', { bubbles: false }));
+                } catch (e) {}
+              }
+            }, { passive: false, capture: true });
+
+            canvas.addEventListener('touchmove', function (ev) {
+              if (ev.touches && ev.touches.length === 2) {
+                var d = touchDist(ev.touches[0], ev.touches[1]);
+                if (pinching && lastPinchDist > 0) {
+                  var delta = lastPinchDist - d;
+                  if (Math.abs(delta) > 0.5) {
+                    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: delta * 2.4, cancelable: true }));
+                  }
+                }
+                pinching = true;
+                lastPinchDist = d;
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+              } else if (pinching || (performance.now() - pinchEndTs) < 80) {
+                ev.preventDefault();
+              }
+            }, { passive: false, capture: true });
+
+            function endPinch(ev) {
+              if (pinching && (!ev.touches || ev.touches.length < 2)) {
+                pinching = false;
+                lastPinchDist = 0;
+                pinchEndTs = performance.now();
+              }
+            }
+            canvas.addEventListener('touchend', endPinch, { passive: true, capture: true });
+            canvas.addEventListener('touchcancel', endPinch, { passive: true, capture: true });
+          }
+        } catch (e) {}
       }
 
       function wrap3Dmol() {
@@ -1936,6 +2124,7 @@ private struct MolecularWebView: UIViewRepresentable {
         var sc = !!showControls;
         window.__resonanceLandscapeState = { enabled: en, showControls: sc };
         injectStyle();
+        enhancePocketLab();
         wrap3Dmol();
         if (document.documentElement) {
           document.documentElement.classList.toggle('ios-landscape-theater', en);
@@ -1972,6 +2161,7 @@ private struct MolecularWebView: UIViewRepresentable {
       };
 
       injectStyle();
+      enhancePocketLab();
       wrap3Dmol();
       try {
         if (window.parent && window.parent !== window && window.parent.__resonanceLandscapeState) {
