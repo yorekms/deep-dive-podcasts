@@ -74,6 +74,7 @@
     else if (/\/action-cinema\/?$/i.test(path)) portal = 'action';
     else if (/\/powers-of-ten\/?$/i.test(path)) portal = 'powers';
     else if (/\/mechanism-lab\/?$/i.test(path)) portal = 'mechanism';
+    else if (/\/pocket-lab\/?$/i.test(path)) portal = 'pocket';
     else portal = '3d';
   }
 
@@ -186,7 +187,9 @@
       { key: 'action', href: cinemaRoot + 'action-cinema/', icon: '&#127916;', label: 'Action Cinema', cls: '', cntKey: 'action' },
       { key: 'powers', href: cinemaRoot + 'powers-of-ten/', icon: '&#128301;', label: 'Powers of Ten', cls: '', cntKey: 'powers' },
       { key: 'mechanism', href: cinemaRoot + 'mechanism-lab/', icon: '&#9889;', label: 'Mechanism Lab', cls: '', cntKey: 'mech' },
+      { key: 'pocket', href: cinemaRoot + 'pocket-lab/', icon: '&#129522;', label: 'Pocket Force Lab', cls: '', cntKey: 'pocket' },
       { key: '3d', href: cinemaRoot, icon: '&#127756;', label: '3D Atlas', cls: '', cntKey: '3d' },
+      { key: 'graph', href: hubRoot + 'lexicon/?tab=graph', icon: '&#128376;&#65039;', label: '25.7M Graph', cls: 'hub-tab', cntKey: '' },
       { key: 'hub', href: hubRoot, icon: '&#127968;', label: 'Hub', cls: 'hub-tab', cntKey: '' }
     ];
 
@@ -220,13 +223,13 @@
     // Load live counts dynamically from all 3 JSON feeds (cached 2 min in sessionStorage)
     function applyCounts(counts) {
       if (!counts) return;
-      ['action', 'powers', '3d', 'mech'].forEach(function (k) {
+      ['action', 'powers', '3d', 'mech', 'pocket'].forEach(function (k) {
         var el = nav.querySelector('[data-mc-cnt="' + k + '"]');
         if (el && counts[k]) el.textContent = String(counts[k]);
       });
     }
 
-    var cacheKey = 'mc_suite_counts_v4';
+    var cacheKey = 'mc_suite_counts_v5';
     try {
       var raw = sessionStorage.getItem(cacheKey);
       if (raw) {
@@ -253,6 +256,7 @@
         action: films.filter(function (f) { return f.status === 'live'; }).length || films.length || '',
         powers: eps.filter(function (e) { return e.status === 'live'; }).length || eps.length || '',
         mech: mechs.length || 100,
+        pocket: 'pH·η',
         '3d': heroes.length || ''
       };
       applyCounts(counts);

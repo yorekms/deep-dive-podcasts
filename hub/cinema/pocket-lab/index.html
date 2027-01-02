@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Haptic Pocket Force, Blood pH &amp; Viscosity Lab — Deep-Dive Podcast Network</title>
+<meta name="description" content="Grab real RCSB PDB drugs inside 3D binding pockets and feel electrostatic forces, Henderson-Hasselbalch blood/tumor pH shifts, Stokes-Einstein viscosity drag, and Serum Albumin crowding synced to 25.7M spoken podcast words." />
+<script>
+(function () {
+  function isNativeEmbed() {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get('native') === '1' || q.get('no_ga') === '1' || q.get('analytics') === '0') return true;
+    } catch (e) {}
+    try {
+      if (window.__ddDisableAnalytics === true) return true;
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) return true;
+    } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        if (window.parent.__ddDisableAnalytics === true) return true;
+        if (window.parent.webkit && window.parent.webkit.messageHandlers && window.parent.webkit.messageHandlers.resonanceBridge) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  if (isNativeEmbed()) {
+    window.__ddDisableAnalytics = true;
+    window['ga-disable-G-EJ2SRH8M0G'] = true;
+    window.__plNativeEmbed = true;
+  }
+})();
+</script>
+<script src="../cinema-chrome.js?v=3" data-mc-portal="pocket" defer></script>
+<script src="./physics-engine.js?v=1.0.0"></script>
+<style>
+  :root {
+    --bg: #040814;
+    --panel: rgba(10, 17, 34, 0.92);
+    --panel-soft: rgba(15, 23, 42, 0.78);
+    --border: rgba(56, 189, 248, 0.28);
+    --cyan: #22d3ee;
+    --sky: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --violet: #a78bfa;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    background: radial-gradient(circle at 18% 12%, rgba(34, 211, 238, 0.14), transparent 44%),
+                radial-gradient(circle at 84% 84%, rgba(167, 139, 250, 0.14), transparent 46%),
+                var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body.embed-mode #mc-suite-nav,
+  body.embed-mode .pl-header-sub,
+  body.embed-mode #pl-ws-btn { display: none !important; }
+  body.embed-mode .pl-topbar { padding: 7px 10px; gap: 6px; }
+  body.native-embed #mc-suite-nav,
+  body.native-embed #pl-lex-link,
+  body.native-embed #pl-rcsb-link,
+  body.native-embed #pl-ws-btn,
+  body.native-embed #pl-wall-btn,
+  body.native-embed .pl-ext-res-link { display: none !important; }
+  body.wall-mode #mc-suite-nav,
+  body.wall-mode .pl-header-sub,
+  body.wall-mode .pl-story-box { display: none !important; }
+  body.wall-mode .pl-shell { max-width: 100vw; padding: 8px 12px; gap: 10px; }
+  body.wall-mode .pl-stage-wrap { height: calc(100vh - 76px); min-height: 540px; }
+
+  .pl-shell {
+    max-width: 1580px;
+    margin: 0 auto;
+    padding: 12px 14px 28px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  body.embed-mode .pl-shell { padding: 8px 10px 14px 10px; }
+
+  .pl-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.42);
+  }
+  .pl-brand { display: flex; flex-direction: column; gap: 2px; min-width: 220px; }
+  .pl-title { font-size: 1.05rem; font-weight: 900; letter-spacing: -0.015em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pl-badge {
+    font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+    background: rgba(34,211,238,0.16); border: 1px solid rgba(34,211,238,0.48); color: #67e8f9;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .pl-header-sub { font-size: 0.76rem; color: var(--muted); }
+
+  .pl-picker-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pl-select, .pl-input {
+    background: #070d1e; color: #f8fafc;
+    border: 1px solid rgba(148,163,184,0.34);
+    border-radius: 9px; padding: 7px 10px;
+    font-size: 0.78rem; font-weight: 700; font-family: var(--sans);
+    outline: none;
+  }
+  .pl-select { max-width: 340px; }
+  .pl-select:focus, .pl-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(34,211,238,0.2); }
+  .pl-input { width: 92px; text-transform: uppercase; font-family: var(--mono); letter-spacing: 0.04em; }
+
+  .pl-btn {
+    appearance: none; border: 1px solid rgba(148,163,184,0.32);
+    background: rgba(15,23,42,0.92); color: #e2e8f0;
+    border-radius: 9px; padding: 6px 11px;
+    font-size: 0.75rem; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: all 0.15s ease; font-family: var(--sans); text-decoration: none;
+  }
+  .pl-btn:hover { border-color: var(--cyan); color: #fff; background: rgba(30,41,59,0.96); }
+  .pl-btn.primary {
+    background: linear-gradient(135deg, #0ea5e9, #10b981); color: #041b1a;
+    border-color: #5eead4; box-shadow: 0 0 16px rgba(34,211,238,0.28);
+  }
+  .pl-btn.active {
+    background: rgba(34,211,238,0.24); border-color: var(--cyan); color: #cffafe;
+    box-shadow: 0 0 12px rgba(34,211,238,0.24);
+  }
+  .pl-btn.amber { border-color: rgba(251,191,36,0.5); color: #fde68a; background: rgba(120,53,15,0.32); }
+  .pl-btn.amber.active { background: #fbbf24; color: #1c1003; }
+  .pl-btn.rose { border-color: rgba(251,113,133,0.5); color: #fecdd3; background: rgba(136,19,55,0.32); }
+
+  /* Main 2-column responsive layout */
+  .pl-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 430px);
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) {
+    .pl-grid { grid-template-columns: 1fr; }
+  }
+
+  .pl-stage-wrap {
+    position: relative;
+    height: clamp(450px, 66vh, 690px);
+    background: radial-gradient(circle at 50% 42%, #0c1934 0%, #050a18 68%, #02050d 100%);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.6), inset 0 0 40px rgba(34,211,238,0.08);
+    user-select: none;
+    touch-action: none;
+  }
+  body.embed-mode .pl-stage-wrap { height: clamp(390px, 58vh, 540px); }
+
+  #pl-canvas {
+    width: 100%; height: 100%; display: block; cursor: grab;
+  }
+  #pl-canvas.grabbing { cursor: grabbing; }
+  #pl-canvas.orbiting { cursor: move; }
+
+  .pl-hud-tl {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    pointer-events: none; flex-wrap: wrap;
+  }
+  .pl-hud-pill-group { display: flex; gap: 6px; flex-wrap: wrap; pointer-events: auto; }
+  .pl-hud-chip {
+    background: rgba(4, 9, 22, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    backdrop-filter: blur(8px);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.71rem; font-weight: 800; color: #e2e8f0;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .pl-hud-chip.alert {
+    border-color: rgba(251,191,36,0.75); color: #fef08a; background: rgba(120,53,15,0.78);
+    animation: plPulse 1.1s infinite ease-in-out;
+  }
+  @keyframes plPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.72; } }
+
+  .pl-hud-bottom {
+    position: absolute; left: 10px; right: 10px; bottom: 10px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .pl-force-meter {
+    pointer-events: auto;
+    background: rgba(4, 9, 22, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 8px 12px;
+    min-width: 245px;
+  }
+  .pl-fm-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .pl-fm-val { font-family: var(--mono); font-size: 1.3rem; font-weight: 900; color: var(--cyan); }
+  .pl-fm-bar-bg { height: 7px; border-radius: 999px; background: #1e293b; overflow: hidden; margin: 5px 0 4px 0; }
+  .pl-fm-bar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #22d3ee, #fbbf24, #f43f5e); transition: width 0.06s linear; }
+  .pl-fm-sub { font-size: 0.67rem; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; font-family: var(--mono); }
+
+  .pl-legend {
+    pointer-events: auto;
+    background: rgba(4, 9, 22, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    backdrop-filter: blur(8px);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.67rem; color: #cbd5e1;
+    display: flex; gap: 9px; flex-wrap: wrap; align-items: center;
+  }
+  .pl-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 3px; }
+
+  /* Right Control & Telemetry Rail */
+  .pl-rail { display: flex; flex-direction: column; gap: 10px; }
+  .pl-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 13px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+  }
+  .pl-card-h {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--sky); margin-bottom: 8px;
+  }
+
+  .pl-slider-grp { margin-bottom: 10px; }
+  .pl-slider-grp:last-child { margin-bottom: 0; }
+  .pl-sl-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; }
+  .pl-sl-val { font-family: var(--mono); font-weight: 900; color: var(--cyan); }
+  .pl-range {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+    border-radius: 999px; background: #1e293b; outline: none; cursor: pointer;
+  }
+  .pl-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--cyan); border: 2px solid #fff; box-shadow: 0 0 10px rgba(34,211,238,0.8); cursor: pointer;
+  }
+  .pl-presets { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+  .pl-preset {
+    appearance: none; border: 1px solid rgba(148,163,184,0.28);
+    background: rgba(15,23,42,0.8); color: #cbd5e1;
+    font-size: 0.66rem; font-weight: 800; padding: 3px 7px; border-radius: 999px;
+    cursor: pointer; font-family: var(--sans);
+  }
+  .pl-preset:hover, .pl-preset.active { border-color: var(--cyan); background: rgba(34,211,238,0.22); color: #fff; }
+
+  .pl-kpi-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px;
+  }
+  .pl-kpi {
+    background: rgba(7, 13, 28, 0.9);
+    border: 1px solid rgba(148,163,184,0.2);
+    border-radius: 10px; padding: 7px 9px;
+  }
+  .pl-kpi-l { font-size: 0.64rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .pl-kpi-v { font-family: var(--mono); font-size: 0.92rem; font-weight: 900; color: #fff; margin-top: 2px; }
+  .pl-kpi-s { font-size: 0.64rem; color: #94a3b8; margin-top: 1px; }
+
+  /* Force-Extension Steered MD Plot */
+  #pl-plot {
+    width: 100%; height: 132px; display: block;
+    background: #040814; border-radius: 10px;
+    border: 1px solid rgba(56,189,248,0.25);
+  }
+
+  /* Protonation Flip Chips */
+  .pl-flips { display: flex; flex-direction: column; gap: 5px; max-height: 140px; overflow-y: auto; }
+  .pl-flip-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: rgba(7, 13, 28, 0.85); border: 1px solid rgba(148,163,184,0.2);
+    border-radius: 8px; padding: 5px 8px; font-size: 0.72rem;
+  }
+  .pl-flip-q { font-family: var(--mono); font-weight: 800; }
+
+  /* Audio-to-Atom Spoken Hotspots & Story Section */
+  .pl-bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 12px;
+  }
+  @media (max-width: 900px) {
+    .pl-bottom-grid { grid-template-columns: 1fr; }
+  }
+  .pl-story-box { font-size: 0.79rem; line-height: 1.5; color: #cbd5e1; }
+  .pl-story-box strong { color: #fff; }
+  .pl-hs-list { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; padding-right: 3px; }
+  .pl-hs-item {
+    background: rgba(7, 13, 28, 0.9);
+    border: 1px solid rgba(56,189,248,0.24);
+    border-radius: 10px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .pl-hs-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .pl-hs-cat {
+    font-size: 0.64rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 2px 7px; border-radius: 999px;
+  }
+  .cat-pocket { background: rgba(34,211,238,0.18); color: #67e8f9; border: 1px solid rgba(34,211,238,0.45); }
+  .cat-residue { background: rgba(167,139,250,0.2); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.45); }
+  .cat-ph { background: rgba(251,113,133,0.2); color: #fecdd3; border: 1px solid rgba(251,113,133,0.45); }
+  .cat-viscosity { background: rgba(251,191,36,0.2); color: #fde68a; border: 1px solid rgba(251,191,36,0.45); }
+  .cat-debate { background: rgba(52,211,153,0.2); color: #a7f3d0; border: 1px solid rgba(52,211,153,0.45); }
+  .pl-hs-quote { font-size: 0.76rem; color: #e2e8f0; line-height: 1.44; }
+  .pl-hs-meta { font-size: 0.68rem; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+  .pl-audio-bar {
+    display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: rgba(6, 12, 26, 0.96); border: 1px solid rgba(56,189,248,0.42);
+    border-radius: 12px; padding: 8px 12px; margin-top: 8px;
+  }
+  .pl-audio-bar.show { display: flex; }
+  .pl-audio-bar audio { height: 32px; flex: 1; min-width: 200px; }
+</style>
+</head>
+<body>
+<div class="pl-shell">
+  <!-- Top Control Bar -->
+  <header class="pl-topbar">
+    <div class="pl-brand">
+      <div class="pl-title">
+        <span>&#129522; Haptic Pocket Force, Blood pH &amp; Viscosity Lab</span>
+        <span class="pl-badge" id="pl-pdb-badge">PDB 8EF5</span>
+        <span class="pl-badge" id="pl-ws-badge" style="display:none;background:rgba(16,185,129,0.2);border-color:#34d399;color:#a7f3d0;">&#9889; Local Physics WS</span>
+      </div>
+      <div class="pl-header-sub">Grab the drug inside real 1-&Aring;ngstr&ouml;m RCSB PDB pockets &middot; Feel pH protonation flips, Stokes-Einstein drag &amp; Serum Albumin capture &middot; Synced to 25.7M spoken words</div>
+    </div>
+
+    <div class="pl-picker-row">
+      <select id="pl-preset-select" class="pl-select" aria-label="Choose flagship drug-receptor PDB complex"></select>
+      <input id="pl-custom-pdb" class="pl-input" maxlength="4" placeholder="Any PDB" aria-label="Load any 4-character RCSB PDB ID" title="Enter any of the 2,086 network PDB IDs (e.g. 3BWM, 2OC8, 4N0U)" />
+      <button type="button" class="pl-btn" id="pl-load-pdb-btn">Load CIF</button>
+      <button type="button" class="pl-btn primary" id="pl-autopull-btn" title="Run Steered Molecular Dynamics pull-out along the real RCSB egress channel">&#9654; Auto-Pull SMD</button>
+      <button type="button" class="pl-btn" id="pl-reset-btn" title="Snap ligand back to experimental crystal pose">&#8634; Dock</button>
+      <button type="button" class="pl-btn" id="pl-sound-btn" title="Enable Web Audio API force sonification">&#128263; Sound</button>
+      <button type="button" class="pl-btn" id="pl-ws-btn" title="Connect to local Python OpenMM / Haptic Glove WebSocket server (ws://localhost:8765)">&#129508; Glove WS</button>
+      <button type="button" class="pl-btn" id="pl-wall-btn" title="Toggle Giant Screen Room / 4K Theater Wall Mode (F)">&#128421;&#65039; Giant Wall</button>
+      <a id="pl-open-3d-btn" class="pl-btn" href="../?pdb=8EF5" target="_blank" rel="noopener">&#127756; 3D Atlas &#8599;</a>
+    </div>
+  </header>
+
+  <!-- Interactive 3D Force Room + Physiological Sliders -->
+  <div class="pl-grid">
+    <!-- 3D Haptic Pocket Canvas -->
+    <div class="pl-stage-wrap" id="pl-stage-wrap">
+      <canvas id="pl-canvas"></canvas>
+
+      <div class="pl-hud-tl">
+        <div class="pl-hud-pill-group">
+          <button type="button" class="pl-btn active" id="pl-mode-grab" title="Grab and pull the drug molecule directly with your digital glove">&#129508; Grab Drug</button>
+          <button type="button" class="pl-btn" id="pl-mode-orbit" title="Rotate 3D camera around the binding pocket">&#128260; Orbit Camera</button>
+          <span class="pl-hud-chip" id="pl-state-chip">Docked &middot; 0.0 &Aring;</span>
+          <span class="pl-hud-chip alert" id="pl-albumin-alert" style="display:none;">&#9888;&#65039; Albumin Capture!</span>
+          <span class="pl-hud-chip" id="pl-gp-chip" style="display:none;border-color:#34d399;color:#a7f3d0;">&#127918; Gamepad Haptics Active</span>
+        </div>
+        <div class="pl-hud-pill-group">
+          <span class="pl-hud-chip" id="pl-bonds-chip">0 Active Contacts</span>
+        </div>
+      </div>
+
+      <div class="pl-hud-bottom">
+        <div class="pl-force-meter">
+          <div class="pl-fm-row">
+            <span style="font-size:0.68rem;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;">Glove Tension / Binding Pull</span>
+            <span class="pl-fm-val" id="pl-force-val">0 pN</span>
+          </div>
+          <div class="pl-fm-bar-bg"><div class="pl-fm-bar" id="pl-force-bar"></div></div>
+          <div class="pl-fm-sub">
+            <span id="pl-felec-sub">Elec: 0 pN</span>
+            <span id="pl-fdrag-sub">Drag: 0 pN</span>
+            <span id="pl-falb-sub">HSA: 0 pN</span>
+          </div>
+        </div>
+        <div class="pl-legend">
+          <span><i class="pl-dot" style="background:#38bdf8;"></i>+ Charge (His&#8314;/Lys&#8314;/Arg&#8314;)</span>
+          <span><i class="pl-dot" style="background:#fb7185;"></i>&minus; Charge (Asp&#8315;/Glu&#8315;)</span>
+          <span><i class="pl-dot" style="background:#34d399;"></i>Metal / H-Bond</span>
+          <span><i class="pl-dot" style="background:#fbbf24;"></i>Serum Albumin</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Physiological Controls & Live Biophysics Telemetry -->
+    <aside class="pl-rail">
+      <section class="pl-card">
+        <div class="pl-card-h">
+          <span>&#127777;&#65039; Physiological Environment Dials</span>
+          <span style="font-size:0.66rem;color:#94a3b8;font-weight:700;">37&deg;C &middot; 150 mM NaCl</span>
+        </div>
+
+        <!-- Blood / Tissue pH -->
+        <div class="pl-slider-grp">
+          <div class="pl-sl-top">
+            <label for="pl-ph-slider">Blood / Tissue pH</label>
+            <span class="pl-sl-val" id="pl-ph-val">7.40 (Arterial Blood)</span>
+          </div>
+          <input id="pl-ph-slider" class="pl-range" type="range" min="5.0" max="8.0" step="0.05" value="7.40" />
+          <div class="pl-presets" data-slider="ph">
+            <button type="button" class="pl-preset" data-val="5.5">5.5 Endosome</button>
+            <button type="button" class="pl-preset" data-val="6.5">6.5 Tumor/Inflamed</button>
+            <button type="button" class="pl-preset" data-val="7.15">7.15 Acidosis</button>
+            <button type="button" class="pl-preset active" data-val="7.4">7.40 Blood</button>
+            <button type="button" class="pl-preset" data-val="7.65">7.65 Alkalosis</button>
+          </div>
+        </div>
+
+        <!-- Viscosity -->
+        <div class="pl-slider-grp">
+          <div class="pl-sl-top">
+            <label for="pl-visc-slider">Fluid Viscosity (&eta;)</label>
+            <span class="pl-sl-val" id="pl-visc-val">3.8 cP (Whole Blood)</span>
+          </div>
+          <input id="pl-visc-slider" class="pl-range" type="range" min="0.7" max="15.0" step="0.1" value="3.8" />
+          <div class="pl-presets" data-slider="visc">
+            <button type="button" class="pl-preset" data-val="0.7">0.7 Water</button>
+            <button type="button" class="pl-preset" data-val="1.5">1.5 Plasma</button>
+            <button type="button" class="pl-preset active" data-val="3.8">3.8 Whole Blood</button>
+            <button type="button" class="pl-preset" data-val="8.5">8.5 Hyperviscosity</button>
+            <button type="button" class="pl-preset" data-val="14.0">14.0 Cytosol/LLPS</button>
+          </div>
+        </div>
+
+        <!-- Serum Albumin Crowding -->
+        <div class="pl-slider-grp">
+          <div class="pl-sl-top">
+            <label for="pl-alb-slider">Serum Albumin Crowding (HSA)</label>
+            <span class="pl-sl-val" id="pl-alb-val">45 mg/mL (Normal Plasma)</span>
+          </div>
+          <input id="pl-alb-slider" class="pl-range" type="range" min="0" max="75" step="1" value="45" />
+          <div class="pl-presets" data-slider="alb">
+            <button type="button" class="pl-preset" data-val="0">0 Buffer Only</button>
+            <button type="button" class="pl-preset" data-val="20">20 Hypoalbuminemia</button>
+            <button type="button" class="pl-preset active" data-val="45">45 Normal Blood</button>
+            <button type="button" class="pl-preset" data-val="70">70 Crowded Plasma</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Thermodynamics vs Kinetics Readouts -->
+      <section class="pl-card">
+        <div class="pl-card-h">
+          <span>&#9889; Thermodynamics (pH) vs Kinetics (&eta;)</span>
+          <span style="font-size:0.65rem;color:#67e8f9;" id="pl-ppb-pill">PPB: 84%</span>
+        </div>
+        <div class="pl-kpi-grid">
+          <div class="pl-kpi">
+            <div class="pl-kpi-l">&Delta;G<sub>bind</sub>(pH)</div>
+            <div class="pl-kpi-v" id="kpi-dg" style="color:#34d399;">-12.6 kcal/mol</div>
+            <div class="pl-kpi-s" id="kpi-dg-sub">Invariant to pure &eta;</div>
+          </div>
+          <div class="pl-kpi">
+            <div class="pl-kpi-l">Apparent K<sub>d</sub>(pH)</div>
+            <div class="pl-kpi-v" id="kpi-kd" style="color:#38bdf8;">1.2 nM</div>
+            <div class="pl-kpi-s" id="kpi-qdrug">Drug q: +0.91e</div>
+          </div>
+          <div class="pl-kpi">
+            <div class="pl-kpi-l">Stokes-Einstein D(&eta;)</div>
+            <div class="pl-kpi-v" id="kpi-diff" style="color:#fbbf24;">125 &mu;m&sup2;/s</div>
+            <div class="pl-kpi-s" id="kpi-kon">k<sub>on</sub>: 0.39&times; plasma</div>
+          </div>
+          <div class="pl-kpi">
+            <div class="pl-kpi-l">Residence Time &tau;</div>
+            <div class="pl-kpi-v" id="kpi-tau" style="color:#a78bfa;">210 s</div>
+            <div class="pl-kpi-s" id="kpi-koff">Kramers escape 1/k<sub>off</sub></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Steered MD Force-Extension Plot -->
+      <section class="pl-card">
+        <div class="pl-card-h">
+          <span>&#128200; Live Steered MD Pull Curve (pN vs &Aring;)</span>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="pl-preset" id="pl-pin-btn" title="Pin current Force-Extension curve to compare pH 7.4 vs 6.5 or low vs high viscosity">&#128204; Pin Baseline</button>
+            <button type="button" class="pl-preset" id="pl-clear-plot-btn">Clear</button>
+          </div>
+        </div>
+        <canvas id="pl-plot" width="400" height="132"></canvas>
+      </section>
+
+      <!-- Henderson-Hasselbalch Pocket Protonation Monitor -->
+      <section class="pl-card">
+        <div class="pl-card-h">
+          <span>&#129514; Pocket Protonation Shifts (vs pH 7.40)</span>
+          <span style="font-size:0.65rem;color:#94a3b8;" id="pl-flip-cnt">0 flips</span>
+        </div>
+        <div class="pl-flips" id="pl-flips"></div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Biophysics Story + Phase 1/2 Audio-to-Atom Spoken Hotspots -->
+  <div class="pl-bottom-grid">
+    <section class="pl-card pl-story-box">
+      <div class="pl-card-h">
+        <span id="pl-story-title">&#128300; Structural &amp; Physiological Mechanism</span>
+        <a id="pl-rcsb-link" class="pl-preset" href="https://www.rcsb.org/structure/8EF5" target="_blank" rel="noopener">RCSB PDB &#8599;</a>
+      </div>
+      <div id="pl-story-body">Loading experimental binding-pocket telemetry&hellip;</div>
+      <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(148,163,184,0.18);font-size:0.72rem;color:#94a3b8;">
+        <strong>Biophysics Note:</strong> Pure fluid viscosity (&eta;) slows diffusion (<em>D &prop; 1/&eta;</em>), association (<em>k<sub>on</sub></em>), and Kramers escape (<em>k<sub>off</sub></em>) &mdash; creating tangible drag on your glove without changing thermodynamic equilibrium <em>&Delta;G</em>. Shifting blood/tissue <strong>pH</strong> alters Henderson&ndash;Hasselbalch ionization on both pocket residues (especially <strong>Histidine</strong>, pK<sub>a</sub> &approx; 6.3) and weak-acid/base drugs, directly shifting electrostatic forces and <em>&Delta;G<sub>bind</sub></em>!
+      </div>
+    </section>
+
+    <section class="pl-card">
+      <div class="pl-card-h">
+        <span id="pl-hs-heading">&#127908; Audio-to-Atom Spoken Hotspots (25.7M-Word Archive)</span>
+        <a id="pl-lex-link" class="pl-preset" href="../../../lexicon/?tab=graph" target="_blank" rel="noopener">&#128376;&#65039; Full Molecular Graph &#8599;</a>
+      </div>
+      <div class="pl-hs-list" id="pl-hs-list">
+        <div style="font-size:0.76rem;color:#94a3b8;">Loading spoken podcast timestamps for this PDB&hellip;</div>
+      </div>
+      <div class="pl-audio-bar" id="pl-audio-bar">
+        <div style="font-size:0.72rem;font-weight:800;color:#67e8f9;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="pl-audio-lbl">Clip</div>
+        <audio id="pl-audio-el" controls preload="metadata"></audio>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var P = window.DeepDivePocketPhysics;
+  var URL_P = new URLSearchParams(location.search);
+  var IS_NATIVE = !!window.__plNativeEmbed || URL_P.get('native') === '1' || URL_P.get('no_ga') === '1';
+  var IS_EMBED = URL_P.get('embed') === '1' || IS_NATIVE;
+  if (IS_EMBED) document.body.classList.add('embed-mode');
+  if (IS_NATIVE) document.body.classList.add('native-embed');
+  if (URL_P.get('wall') === '1') document.body.classList.add('wall-mode');
+
+  var GRAPH_BASE = '../../molecular-graph/';
+  var SHARD_COUNT = 64;
+
+  var POCKETS = [];
+  var ACTIVE_POCKET = null;
+  var SIM = null;
+  var ACTIVE_DRIVE_ID = URL_P.get('driveId') || '';
+
+  var ENV = {
+    pH: parseFloat(URL_P.get('ph')) || 7.40,
+    viscosityCp: parseFloat(URL_P.get('visc')) || 3.8,
+    albuminMgMl: URL_P.has('alb') ? parseFloat(URL_P.get('alb')) : 45.0,
+    autoPull: false,
+    autoPullT: 0
+  };
+
+  // Camera spherical coordinates
+  var CAM = { yaw: 0.52, pitch: 0.28, dist: 31.0, fov: 560 };
+  var INTERACT_MODE = 'grab'; // 'grab' | 'orbit'
+  var POINTER = { down: false, mode: '', lastX: 0, lastY: 0, projLig: { x: 0, y: 0, s: 1 } };
+
+  // Optional Web Audio Force Sonification
+  var AUDIO_CTX = null, OSC = null, GAIN = null, FILTER = null, SOUND_ON = false;
+
+  // Optional Local Haptic Physics WebSocket Bridge
+  var WS = null, WS_CONNECTED = false, LAST_WS_SEND = 0;
+
+  // DOM refs
+  var canvas = document.getElementById('pl-canvas');
+  var ctx = canvas.getContext('2d');
+  var plotCanvas = document.getElementById('pl-plot');
+  var plotCtx = plotCanvas.getContext('2d');
+
+  function fnv1aShard(key) {
+    var h = 2166136261;
+    var s = String(key || '').toUpperCase();
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return (h & (SHARD_COUNT - 1)).toString(16).padStart(2, '0');
+  }
+
+  function fmtTime(sec) {
+    var s = Math.max(0, Math.floor(sec || 0));
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function fmtKd(nm) {
+    if (nm < 1) return (nm * 1000).toFixed(0) + ' pM';
+    if (nm < 1000) return nm.toFixed(nm < 10 ? 2 : 0) + ' nM';
+    if (nm < 1e6) return (nm / 1000).toFixed(2) + ' \u00B5M';
+    return (nm / 1e6).toFixed(2) + ' mM';
+  }
+
+  function fmtTau(sec) {
+    if (sec < 60) return sec.toFixed(1) + ' s';
+    if (sec < 3600) return (sec / 60).toFixed(1) + ' min';
+    return (sec / 3600).toFixed(1) + ' hr';
+  }
+
+  function escHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function notifyParent(payload) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(payload, '*');
+      }
+    } catch (e) {}
+    try {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) {
+        window.webkit.messageHandlers.resonanceBridge.postMessage(payload);
+      }
+    } catch (e) {}
+  }
+
+  // 3D Projection Math
+  function project3D(x, y, z, w, h) {
+    var cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw);
+    var cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
+    // Rotate around Y (yaw) then X (pitch)
+    var x1 = x * cy - z * sy;
+    var z1 = x * sy + z * cy;
+    var y2 = (y - 3.5) * cp - z1 * sp;
+    var z2 = (y - 3.5) * sp + z1 * cp + CAM.dist;
+    if (z2 < 2.0) z2 = 2.0;
+    var scale = (CAM.fov * (Math.min(w, h) / 520)) / z2;
+    return { x: w * 0.5 + x1 * scale, y: h * 0.56 - y2 * scale, z: z2, s: scale };
+  }
+
+  // Unproject 2D screen delta into 3D hand movement perpendicular to camera view
+  function screenDeltaToWorld(dxPx, dyPx, w, h) {
+    var cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw);
+    var cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
+    var scale = (CAM.fov * (Math.min(w, h) / 520)) / Math.max(8, CAM.dist);
+    var vx = dxPx / scale;
+    var vy = -dyPx / scale;
+    // Camera right vector = (cy, 0, -sy), camera up vector = (sy*sp, cp, cy*sp)
+    return [
+      vx * cy + vy * (sy * sp),
+      vy * cp,
+      -vx * sy + vy * (cy * sp)
+    ];
+  }
+
+  // Atom color by element
+  function elemColor(el) {
+    if (el === 'N') return '#38bdf8';
+    if (el === 'O') return '#fb7185';
+    if (el === 'S') return '#facc15';
+    if (el === 'F' || el === 'CL') return '#4ade80';
+    if (el === 'P') return '#fb923c';
+    return '#e2e8f0';
+  }
+
+  function chargeColor(q, kind) {
+    if (q > 0.15) return { fill: '#38bdf8', glow: 'rgba(56,189,248,' + Math.min(0.85, 0.25 + q * 0.6) + ')' };
+    if (q < -0.15) return { fill: '#fb7185', glow: 'rgba(251,113,133,' + Math.min(0.85, 0.25 + Math.abs(q) * 0.6) + ')' };
+    if (kind === 'hydrophobic') return { fill: '#64748b', glow: 'rgba(100,116,139,0.22)' };
+    return { fill: '#94a3b8', glow: 'rgba(148,163,184,0.28)' };
+  }
+
+  function drawSphere(x, y, r, color, alpha, rimGlow) {
+    if (r < 0.8) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (rimGlow) {
+      ctx.shadowColor = rimGlow;
+      ctx.shadowBlur = Math.min(20, r * 1.15);
+    }
+    var g = ctx.createRadialGradient(x - r * 0.34, y - r * 0.34, r * 0.12, x, y, r);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.28, color);
+    g.addColorStop(1, '#091124');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function render3D(protMap) {
+    var rect = canvas.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(300, Math.round(rect.width));
+    var h = Math.max(260, Math.round(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    if (!ACTIVE_POCKET || !SIM) return;
+
+    // Subtle blood-plasma horizon gradient at top vs buried pocket cavity at bottom
+    var bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    var viscTint = Math.min(0.26, (ENV.viscosityCp / 15.0) * 0.22);
+    var phAcid = Math.max(0, (7.4 - ENV.pH) / 2.4);
+    bgGrad.addColorStop(0, 'rgba(' + Math.round(180 + 60 * phAcid) + ',' + Math.round(80 + 40 * (1 - phAcid)) + ',90,' + (0.06 + viscTint * 0.5) + ')');
+    bgGrad.addColorStop(0.42, 'rgba(10, 22, 46, 0.0)');
+    bgGrad.addColorStop(1, 'rgba(4, 12, 28, 0.52)');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Draw subtle egress axis guide (0 A docked -> 14 A bulk blood plasma)
+    var p0 = project3D(0, 0, 0, w, h);
+    var pExit = project3D(0, 14, 0, w, h);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56,189,248,0.18)';
+    ctx.setLineDash([4, 5]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.lineTo(pExit.x, pExit.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(125,211,252,0.52)';
+    ctx.font = '700 10px ' + getComputedStyle(document.body).fontFamily;
+    ctx.fillText('\u2191 BLOOD PLASMA ZONE (Egress)', pExit.x + 8, pExit.y + 3);
+    ctx.fillText('\u25CE CRYSTAL POCKET (0 \u00C5)', p0.x + 10, p0.y + 14);
+    ctx.restore();
+
+    // Collect depth-sorted drawables
+    var items = [];
+
+    // 1. Translucent outer protein shell dots
+    var shell = ACTIVE_POCKET.shell || [];
+    for (var si = 0; si < shell.length; si++) {
+      var sp = project3D(shell[si][0], shell[si][1], shell[si][2], w, h);
+      items.push({ z: sp.z, kind: 'shell', x: sp.x, y: sp.y, r: Math.max(2.2, 1.3 * sp.s) });
+    }
+
+    // 2. Pocket residues (CA -> Tip stem + charged sidechain sphere)
+    var residues = ACTIVE_POCKET.residues || [];
+    for (var ri = 0; ri < residues.length; ri++) {
+      var r = residues[ri];
+      var qR = protMap.resCharges[ri] || 0;
+      var pTip = project3D(r.tip[0], r.tip[1], r.tip[2], w, h);
+      var pCa = project3D(r.ca[0], r.ca[1], r.ca[2], w, h);
+      var col = chargeColor(qR, r.kind);
+      items.push({
+        z: pTip.z, kind: 'res', x: pTip.x, y: pTip.y, caX: pCa.x, caY: pCa.y,
+        r: Math.max(3.5, (r.pKa != null ? 0.92 : 0.65) * pTip.s),
+        col: col.fill, glow: col.glow, label: r.label, resn: r.resn,
+        q: qR, isIon: r.pKa != null, minD: r.minD
+      });
+    }
+
+    // 3. Catalytic Metals
+    var metals = ACTIVE_POCKET.metals || [];
+    for (var mi = 0; mi < metals.length; mi++) {
+      var met = metals[mi];
+      var pm = project3D(met.c[0], met.c[1], met.c[2], w, h);
+      items.push({
+        z: pm.z, kind: 'metal', x: pm.x, y: pm.y, r: Math.max(6, 1.15 * pm.s),
+        label: met.elem + (met.q === 2 ? '\u00B2\u207A' : '\u207A')
+      });
+    }
+
+    // 4. Drifting Serum Albumin (HSA) plasma crowders
+    var nActiveAlb = ENV.albuminMgMl <= 1 ? 0 : Math.max(2, Math.round((ENV.albuminMgMl / 70.0) * SIM.albumins.length));
+    for (var ai = 0; ai < nActiveAlb; ai++) {
+      var alb = SIM.albumins[ai];
+      var pa = project3D(alb.x, alb.y, alb.z, w, h);
+      items.push({
+        z: pa.z, kind: 'albumin', x: pa.x, y: pa.y,
+        r: Math.max(10, alb.radius * pa.s * 0.72), snag: alb.snagging
+      });
+    }
+
+    // 5. Mobile Drug Ligand Atoms + Bonds
+    var ligAtoms = ACTIVE_POCKET.ligAtoms || [];
+    var ligProj = [];
+    for (var li = 0; li < ligAtoms.length; li++) {
+      var la = ligAtoms[li];
+      var pl = project3D(la.c[0] + SIM.pos[0], la.c[1] + SIM.pos[1], la.c[2] + SIM.pos[2], w, h);
+      ligProj.push(pl);
+      items.push({
+        z: pl.z - 0.15, kind: 'ligAtom', x: pl.x, y: pl.y,
+        r: Math.max(4.5, (la.ion ? 0.92 : 0.74) * pl.s),
+        col: elemColor(la.e), ion: la.ion, qDrug: protMap.qDrug
+      });
+    }
+    var ligCenterP = project3D(SIM.pos[0], SIM.pos[1], SIM.pos[2], w, h);
+    POINTER.projLig = ligCenterP;
+
+    var ligBonds = ACTIVE_POCKET.ligBonds || [];
+    for (var bi = 0; bi < ligBonds.length; bi++) {
+      var a1 = ligProj[ligBonds[bi][0]], a2 = ligProj[ligBonds[bi][1]];
+      if (!a1 || !a2) continue;
+      items.push({ z: (a1.z + a2.z) * 0.5, kind: 'ligBond', x1: a1.x, y1: a1.y, x2: a2.x, y2: a2.y, s: a1.s });
+    }
+
+    // Depth sort far -> near
+    items.sort(function (a, b) { return b.z - a.z; });
+
+    for (var k = 0; k < items.length; k++) {
+      var it = items[k];
+      if (it.kind === 'shell') {
+        ctx.fillStyle = 'rgba(71, 85, 105, 0.22)';
+        ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.fill();
+      } else if (it.kind === 'albumin') {
+        ctx.save();
+        var ag = ctx.createRadialGradient(it.x - it.r * 0.3, it.y - it.r * 0.3, it.r * 0.1, it.x, it.y, it.r);
+        ag.addColorStop(0, it.snag > 0.1 ? 'rgba(254,240,138,0.58)' : 'rgba(251,191,36,0.34)');
+        ag.addColorStop(0.7, it.snag > 0.1 ? 'rgba(245,158,11,0.36)' : 'rgba(217,119,6,0.16)');
+        ag.addColorStop(1, 'rgba(120,53,15,0.04)');
+        ctx.fillStyle = ag;
+        ctx.strokeStyle = it.snag > 0.1 ? 'rgba(253,224,71,0.92)' : 'rgba(251,191,36,0.34)';
+        ctx.lineWidth = it.snag > 0.1 ? 2.2 : 1.0;
+        ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (it.r > 18) {
+          ctx.fillStyle = it.snag > 0.1 ? '#fef08a' : 'rgba(253,230,138,0.72)';
+          ctx.font = '800 9.5px ' + getComputedStyle(document.body).fontFamily;
+          ctx.textAlign = 'center';
+          ctx.fillText(it.snag > 0.1 ? 'HSA SNAG!' : 'Albumin', it.x, it.y + 3);
+        }
+        ctx.restore();
+      } else if (it.kind === 'res') {
+        ctx.save();
+        ctx.strokeStyle = it.isIon ? 'rgba(148,163,184,0.42)' : 'rgba(100,116,139,0.22)';
+        ctx.lineWidth = it.isIon ? 1.8 : 1.1;
+        ctx.beginPath(); ctx.moveTo(it.caX, it.caY); ctx.lineTo(it.x, it.y); ctx.stroke();
+        ctx.restore();
+        drawSphere(it.x, it.y, it.r, it.col, it.isIon ? 0.94 : 0.62, it.isIon ? it.glow : null);
+        if (it.isIon && (it.resn === 'HIS' || Math.abs(it.q) > 0.25 || it.minD < 4.5)) {
+          ctx.save();
+          ctx.font = '800 10px ' + getComputedStyle(document.body).fontFamily;
+          ctx.fillStyle = it.resn === 'HIS' ? '#fde68a' : (it.q > 0 ? '#bae6fd' : '#fecdd3');
+          var qStr = (it.q >= 0 ? '+' : '') + it.q.toFixed(2) + 'e';
+          ctx.fillText(it.label + ' ' + qStr, it.x + it.r + 4, it.y + 3);
+          ctx.restore();
+        }
+      } else if (it.kind === 'metal') {
+        drawSphere(it.x, it.y, it.r, '#4ade80', 1.0, 'rgba(74,222,128,0.85)');
+        ctx.save();
+        ctx.fillStyle = '#bbf7d0';
+        ctx.font = '900 11px ' + getComputedStyle(document.body).fontFamily;
+        ctx.fillText(it.label, it.x + it.r + 4, it.y + 4);
+        ctx.restore();
+      } else if (it.kind === 'ligBond') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(241,245,249,0.88)';
+        ctx.lineWidth = Math.max(2.2, 0.22 * it.s);
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(it.x1, it.y1); ctx.lineTo(it.x2, it.y2); ctx.stroke();
+        ctx.restore();
+      } else if (it.kind === 'ligAtom') {
+        var lglow = it.ion ? (it.qDrug > 0.1 ? 'rgba(56,189,248,0.95)' : (it.qDrug < -0.1 ? 'rgba(251,113,133,0.95)' : null)) : 'rgba(255,255,255,0.22)';
+        drawSphere(it.x, it.y, it.r, it.col, 1.0, lglow);
+      }
+    }
+
+    // 6. Overlay Active Salt Bridges, Hydrogen Bonds, Metal Chelations & Electrostatic Repulsions!
+    var bonds = SIM.activeBonds || [];
+    for (var bi2 = 0; bi2 < bonds.length; bi2++) {
+      var b = bonds[bi2];
+      var pb1 = project3D(b.resPos[0], b.resPos[1], b.resPos[2], w, h);
+      var pb2 = project3D(b.ligPos[0], b.ligPos[1], b.ligPos[2], w, h);
+      ctx.save();
+      ctx.strokeStyle = b.type === 'salt' ? '#38bdf8' : (b.type === 'repel' ? '#f43f5e' : (b.type === 'metal' ? '#4ade80' : '#facc15'));
+      ctx.lineWidth = 1.6 + b.strength * 2.2;
+      ctx.setLineDash(b.type === 'repel' ? [3, 3] : [6, 4]);
+      ctx.shadowColor = ctx.strokeStyle;
+      ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.moveTo(pb1.x, pb1.y); ctx.lineTo(pb2.x, pb2.y); ctx.stroke();
+      ctx.setLineDash([]);
+      var mx = (pb1.x + pb2.x) * 0.5, my = (pb1.y + pb2.y) * 0.5;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 9.5px ui-monospace, monospace';
+      ctx.fillText(b.dist.toFixed(1) + '\u00C5', mx + 4, my - 3);
+      ctx.restore();
+    }
+
+    // 7. Overlay Digital Glove Tether Spring & Net Force Vector Arrow
+    if (SIM.grabbed || ENV.autoPull) {
+      var pHand = project3D(SIM.handPos[0], SIM.handPos[1], SIM.handPos[2], w, h);
+      ctx.save();
+      var tensNorm = Math.min(1, SIM.fHandMag / 220);
+      ctx.strokeStyle = tensNorm > 0.65 ? '#fb7185' : (tensNorm > 0.35 ? '#fbbf24' : '#22d3ee');
+      ctx.lineWidth = 2.4 + tensNorm * 2.4;
+      ctx.shadowColor = ctx.strokeStyle;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(ligCenterP.x, ligCenterP.y);
+      ctx.lineTo(pHand.x, pHand.y);
+      ctx.stroke();
+
+      // Digital Glove Ring
+      ctx.fillStyle = 'rgba(34,211,238,0.22)';
+      ctx.beginPath(); ctx.arc(pHand.x, pHand.y, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 11px ' + getComputedStyle(document.body).fontFamily;
+      ctx.fillText(ENV.autoPull ? 'SMD Probe' : 'Digital Glove', pHand.x + 16, pHand.y + 4);
+      ctx.restore();
+    }
+
+    // Net Receptor Binding Force Arrow from ligand center
+    if (SIM.fNetMag > 12) {
+      var fScale = Math.min(7.5, SIM.fNetMag / 30.0);
+      var fn = Math.max(1, SIM.fNetMag);
+      var pF = project3D(
+        SIM.pos[0] + (SIM.fBind[0] / fn) * fScale,
+        SIM.pos[1] + (SIM.fBind[1] / fn) * fScale,
+        SIM.pos[2] + (SIM.fBind[2] / fn) * fScale,
+        w, h
+      );
+      ctx.save();
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(ligCenterP.x, ligCenterP.y); ctx.lineTo(pF.x, pF.y); ctx.stroke();
+      ctx.fillStyle = '#34d399';
+      ctx.beginPath(); ctx.arc(pF.x, pF.y, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Ligand badge above center
+    ctx.save();
+    ctx.fillStyle = 'rgba(4,9,22,0.78)';
+    ctx.strokeStyle = ACTIVE_POCKET.accent || '#22d3ee';
+    ctx.lineWidth = 1.2;
+    var lbl = ACTIVE_POCKET.drugName + ' (' + ACTIVE_POCKET.ligCode + ')';
+    ctx.font = '900 11px ' + getComputedStyle(document.body).fontFamily;
+    var tw = ctx.measureText(lbl).width + 16;
+    var bx = ligCenterP.x - tw * 0.5, by = ligCenterP.y - 34;
+    ctx.beginPath(); ctx.roundRect(bx, by, tw, 20, 999); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'center';
+    ctx.fillText(lbl, ligCenterP.x, by + 13.5);
+    ctx.restore();
+  }
+
+  function renderPlot() {
+    var w = plotCanvas.width, h = plotCanvas.height;
+    plotCtx.clearRect(0, 0, w, h);
+    plotCtx.fillStyle = '#040814';
+    plotCtx.fillRect(0, 0, w, h);
+
+    var padL = 34, padR = 10, padT = 12, padB = 22;
+    var pw = w - padL - padR, ph = h - padT - padB;
+    var maxR = 15, maxF = 260;
+
+    // Grid
+    plotCtx.strokeStyle = 'rgba(148,163,184,0.16)';
+    plotCtx.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + (ph * g) / 4;
+      plotCtx.beginPath(); plotCtx.moveTo(padL, gy); plotCtx.lineTo(padL + pw, gy); plotCtx.stroke();
+    }
+    plotCtx.fillStyle = '#94a3b8';
+    plotCtx.font = '700 9.5px ui-monospace, monospace';
+    plotCtx.fillText('260pN', 2, padT + 6);
+    plotCtx.fillText('130pN', 2, padT + ph * 0.5 + 3);
+    plotCtx.fillText('0', 18, padT + ph + 3);
+    plotCtx.fillText('0 \u00C5 (Docked)', padL, h - 6);
+    plotCtx.fillText('15 \u00C5 (Blood Plasma)', w - 108, h - 6);
+
+    function drawCurve(pts, stroke, dashed) {
+      if (!pts || pts.length < 2) return;
+      plotCtx.save();
+      plotCtx.strokeStyle = stroke;
+      plotCtx.lineWidth = dashed ? 1.8 : 2.3;
+      if (dashed) plotCtx.setLineDash([5, 4]);
+      plotCtx.beginPath();
+      for (var i = 0; i < pts.length; i++) {
+        var x = padL + Math.min(1, pts[i].r / maxR) * pw;
+        var y = padT + ph - Math.min(1, pts[i].f / maxF) * ph;
+        if (i === 0) plotCtx.moveTo(x, y); else plotCtx.lineTo(x, y);
+      }
+      plotCtx.stroke();
+      plotCtx.restore();
+    }
+
+    if (SIM && SIM.pinnedTrace) {
+      drawCurve(SIM.pinnedTrace, 'rgba(251,191,36,0.85)', true);
+      plotCtx.fillStyle = '#fde68a';
+      plotCtx.font = '700 9.5px ui-monospace, monospace';
+      plotCtx.fillText('Pinned: ' + SIM.pinnedLabel, padL + 4, padT + 10);
+    }
+    if (SIM && SIM.trace) {
+      drawCurve(SIM.trace, '#22d3ee', false);
+      if (SIM.trace.length) {
+        var last = SIM.trace[SIM.trace.length - 1];
+        var lx = padL + Math.min(1, last.r / maxR) * pw;
+        var ly = padT + ph - Math.min(1, last.f / maxF) * ph;
+        plotCtx.fillStyle = '#ffffff';
+        plotCtx.beginPath(); plotCtx.arc(lx, ly, 3.5, 0, Math.PI * 2); plotCtx.fill();
+      }
+    }
+  }
+
+  function updateHUD(protMap) {
+    if (!SIM || !ACTIVE_POCKET) return;
+    var disp = Math.sqrt(SIM.pos[0] * SIM.pos[0] + SIM.pos[1] * SIM.pos[1] + SIM.pos[2] * SIM.pos[2]);
+    var pullVal = (SIM.grabbed || ENV.autoPull) ? SIM.fHandMag : SIM.fNetMag;
+    document.getElementById('pl-force-val').textContent = Math.round(pullVal) + ' pN';
+    document.getElementById('pl-force-bar').style.width = Math.min(100, (pullVal / 240) * 100).toFixed(1) + '%';
+    document.getElementById('pl-felec-sub').textContent = 'Elec: ' + Math.round(SIM.fElecMag) + ' pN';
+    document.getElementById('pl-fdrag-sub').textContent = 'Drag: ' + Math.round(SIM.fDragMag) + ' pN';
+    document.getElementById('pl-falb-sub').textContent = 'HSA: ' + Math.round(SIM.fAlbuminMag) + ' pN';
+
+    var stTxt = disp < 1.8 ? 'Docked' : (disp < 6.5 ? 'Pocket Exit Barrier' : 'Bulk Blood Plasma');
+    document.getElementById('pl-state-chip').textContent = stTxt + ' \u00B7 ' + disp.toFixed(1) + ' \u00C5';
+    document.getElementById('pl-bonds-chip').textContent = (SIM.activeBonds ? SIM.activeBonds.length : 0) + ' Active Contacts';
+    document.getElementById('pl-albumin-alert').style.display = SIM.snaggedByAlbumin ? 'inline-flex' : 'none';
+
+    document.getElementById('kpi-dg').textContent = SIM.deltaG_pH.toFixed(2) + ' kcal/mol';
+    document.getElementById('kpi-kd').textContent = fmtKd(SIM.kdNm_pH);
+    document.getElementById('kpi-qdrug').textContent = 'Drug q: ' + (protMap.qDrug >= 0 ? '+' : '') + protMap.qDrug.toFixed(2) + 'e';
+    document.getElementById('kpi-diff').textContent = Math.round(SIM.diffUm2s) + ' \u00B5m\u00B2/s';
+    document.getElementById('kpi-kon').textContent = 'k_on: ' + SIM.kOnRatio.toFixed(2) + '\u00D7 plasma';
+    document.getElementById('kpi-tau').textContent = fmtTau(SIM.resTimeEffSec);
+    document.getElementById('pl-ppb-pill').textContent = 'PPB: ' + (ACTIVE_POCKET.ppbPct || 0).toFixed(0) + '% Albumin';
+
+    // Update Protonation Flips panel (only when pH or pocket changes)
+    var flipKey = ACTIVE_POCKET.pdb + '|' + ENV.pH.toFixed(2);
+    if (updateHUD._lastFlipKey !== flipKey) {
+      updateHUD._lastFlipKey = flipKey;
+      var flipsEl = document.getElementById('pl-flips');
+      var flips = protMap.flips || [];
+      document.getElementById('pl-flip-cnt').textContent = flips.length + ' shift' + (flips.length === 1 ? '' : 's') + ' vs 7.40';
+      if (!flips.length) {
+        flipsEl.innerHTML = '<div style="font-size:0.72rem;color:#94a3b8;padding:4px 2px;">At reference arterial pH 7.40 (or neutral pocket). Slide pH toward 6.5 (Tumor) or 5.5 (Endosome) to flip Histidine &amp; drug charges!</div>';
+      } else {
+        flipsEl.innerHTML = flips.slice(0, 8).map(function (f) {
+          var col = f.delta > 0 ? '#38bdf8' : '#fb7185';
+          return '<div class="pl-flip-row">' +
+            '<span><strong>' + escHtml(f.label) + '</strong> <span style="color:#94a3b8;">(pK<sub>a</sub> ' + f.pKa.toFixed(1) + ')</span></span>' +
+            '<span class="pl-flip-q" style="color:' + col + ';">' +
+              (f.qRef >= 0 ? '+' : '') + f.qRef.toFixed(2) + ' &rarr; ' + (f.qNow >= 0 ? '+' : '') + f.qNow.toFixed(2) + 'e' +
+            '</span>' +
+          '</div>';
+        }).join('');
+      }
+    }
+  }
+
+  // Haptics: Gamepad Dual-Actuator Rumble + Left-Stick 3D Glove Control
+  function pollGamepadHaptics() {
+    if (!navigator.getGamepads) return;
+    var gps = navigator.getGamepads();
+    var activeGp = null;
+    for (var i = 0; i < gps.length; i++) { if (gps[i]) { activeGp = gps[i]; break; } }
+    var chip = document.getElementById('pl-gp-chip');
+    if (!activeGp) { if (chip) chip.style.display = 'none'; return; }
+    if (chip) chip.style.display = 'inline-flex';
+
+    // Left stick steers glove position in X/Y; trigger pulls along egress
+    var ax0 = Math.abs(activeGp.axes[0] || 0) > 0.14 ? activeGp.axes[0] : 0;
+    var ax1 = Math.abs(activeGp.axes[1] || 0) > 0.14 ? activeGp.axes[1] : 0;
+    if (ax0 || ax1) {
+      SIM.grabbed = true;
+      SIM.handPos[0] = Math.max(-14, Math.min(14, SIM.handPos[0] + ax0 * 0.28));
+      SIM.handPos[1] = Math.max(-4, Math.min(18, SIM.handPos[1] - ax1 * 0.28));
+    }
+
+    // Dual-motor vibration feedback: weak = electrostatic/H-bond snap, strong = tension + clash + drag
+    if (activeGp.vibrationActuator && activeGp.vibrationActuator.playEffect) {
+      var pullNorm = Math.min(1, ((SIM.grabbed || ENV.autoPull) ? SIM.fHandMag : SIM.fNetMag) / 220);
+      var weak = Math.min(1, (SIM.fElecMag / 160) * 0.55 + (SIM.bondSnapEvent > 0 ? 0.6 : 0));
+      var strong = Math.min(1, pullNorm * 0.65 + Math.min(0.4, SIM.stericClash * 0.3) + (SIM.fDragMag / 180) * 0.35);
+      if (weak > 0.05 || strong > 0.05) {
+        try {
+          activeGp.vibrationActuator.playEffect('dual-rumble', {
+            duration: 60, startDelay: 0, strongMagnitude: strong, weakMagnitude: weak
+          });
+        } catch (e) {}
+      }
+    }
+  }
+
+  // Optional Web Audio Sonification (feel forces through sound!)
+  function updateSoundHaptics() {
+    if (!SOUND_ON || !AUDIO_CTX || !OSC || !GAIN || !FILTER || !SIM) return;
+    var now = AUDIO_CTX.currentTime;
+    var pull = (SIM.grabbed || ENV.autoPull) ? SIM.fHandMag : SIM.fNetMag * 0.35;
+    var freq = 95 + Math.min(420, pull * 1.45) + (SIM.snaggedByAlbumin ? 85 : 0);
+    // Higher viscosity lowers filter cutoff -> deeper, thicker "honey" acoustic texture!
+    var cutoff = Math.max(180, 1450 - ENV.viscosityCp * 78);
+    var vol = (SIM.grabbed || ENV.autoPull || SIM.stericClash > 0.2) ? Math.min(0.14, 0.015 + (pull / 260) * 0.11) : 0.004;
+    OSC.frequency.setTargetAtTime(freq, now, 0.04);
+    FILTER.frequency.setTargetAtTime(cutoff, now, 0.05);
+    GAIN.gain.setTargetAtTime(vol, now, 0.04);
+  }
+
+  function toggleSound() {
+    var btn = document.getElementById('pl-sound-btn');
+    if (!SOUND_ON) {
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AUDIO_CTX) {
+          AUDIO_CTX = new AC();
+          OSC = AUDIO_CTX.createOscillator();
+          FILTER = AUDIO_CTX.createBiquadFilter();
+          GAIN = AUDIO_CTX.createGain();
+          OSC.type = 'triangle';
+          FILTER.type = 'lowpass';
+          GAIN.gain.value = 0.0;
+          OSC.connect(FILTER); FILTER.connect(GAIN); GAIN.connect(AUDIO_CTX.destination);
+          OSC.start();
+        }
+        if (AUDIO_CTX.state === 'suspended') AUDIO_CTX.resume();
+        SOUND_ON = true;
+        btn.classList.add('active');
+        btn.innerHTML = '&#128266; Sound On';
+      } catch (e) {}
+    } else {
+      SOUND_ON = false;
+      if (GAIN && AUDIO_CTX) GAIN.gain.setTargetAtTime(0, AUDIO_CTX.currentTime, 0.04);
+      btn.classList.remove('active');
+      btn.innerHTML = '&#128263; Sound';
+    }
+  }
+
+  // Optional Local OpenMM / Haptic Glove WebSocket Bridge (ws://localhost:8765)
+  function toggleWebSocketBridge() {
+    var btn = document.getElementById('pl-ws-btn');
+    var badge = document.getElementById('pl-ws-badge');
+    if (WS && WS_CONNECTED) {
+      WS.close();
+      return;
+    }
+    try {
+      WS = new WebSocket('ws://localhost:8765');
+      btn.textContent = 'Connecting...';
+      WS.onopen = function () {
+        WS_CONNECTED = true;
+        btn.classList.add('active');
+        btn.innerHTML = '&#129508; Glove Live';
+        badge.style.display = 'inline-block';
+      };
+      WS.onmessage = function (ev) {
+        try {
+          var msg = JSON.parse(ev.data);
+          if (msg.type === 'glove_pose' && Array.isArray(msg.pos) && SIM) {
+            SIM.grabbed = !!msg.grabbed;
+            SIM.handPos = msg.pos.slice(0, 3);
+          }
+        } catch (e) {}
+      };
+      WS.onerror = WS.onclose = function () {
+        WS_CONNECTED = false;
+        btn.classList.remove('active');
+        btn.innerHTML = '&#129508; Glove WS';
+        badge.style.display = 'none';
+      };
+    } catch (e) {
+      btn.innerHTML = '&#129508; Glove WS';
+    }
+  }
+
+  // Load Audio-to-Atom Spoken Hotspots for Active PDB from Phase 1 sharded Molecular Graph
+  function loadSpokenHotspotsForPdb(pdbId) {
+    var listEl = document.getElementById('pl-hs-list');
+    var headEl = document.getElementById('pl-hs-heading');
+    var lexLink = document.getElementById('pl-lex-link');
+    var pid = String(pdbId || '').toUpperCase();
+    lexLink.href = '../../../lexicon/?tab=graph&q=' + encodeURIComponent(pid);
+    listEl.innerHTML = '<div style="font-size:0.75rem;color:#94a3b8;">Loading spoken podcast timestamps for PDB ' + escHtml(pid) + '&hellip;</div>';
+
+    var shard = fnv1aShard(pid);
+    fetch(GRAPH_BASE + 'pdb-shards/' + shard + '.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (sh) {
+        var rec = sh && sh[pid];
+        if (!rec || !rec.hotspots || !rec.hotspots.length) {
+          headEl.innerHTML = '&#127908; Audio-to-Atom Hotspots &middot; PDB ' + escHtml(pid);
+          listEl.innerHTML = '<div style="font-size:0.75rem;color:#94a3b8;">No direct spoken hotspots cached for ' + escHtml(pid) + '. <a href="../../../lexicon/?q=' + encodeURIComponent(pid) + '" target="_blank" rel="noopener" style="color:#38bdf8;">Search 25.7M spoken words &nearr;</a></div>';
+          return;
+        }
+        headEl.innerHTML = '&#127908; Audio-to-Atom Hotspots &middot; PDB ' + escHtml(pid) + ' (' + rec.epCount + ' eps &middot; ' + rec.hotspots.length + ' clips)';
+        listEl.innerHTML = rec.hotspots.slice(0, 10).map(function (hs) {
+          var catCls = 'cat-' + (hs.cat || 'pocket');
+          var resTags = (hs.res || []).slice(0, 3).map(function (rn) {
+            return '<span style="font-family:var(--mono);font-size:0.65rem;color:#a5f3fc;background:rgba(34,211,238,0.12);padding:1px 5px;border-radius:5px;">' + escHtml(rn) + '</span>';
+          }).join(' ');
+          return '<div class="pl-hs-item">' +
+            '<div class="pl-hs-top">' +
+              '<span class="pl-hs-cat ' + catCls + '">' + escHtml(hs.cat || 'pocket') + '</span>' +
+              '<div style="display:flex;gap:4px;align-items:center;">' + resTags +
+                '<button type="button" class="pl-preset pl-jump-hs" data-did="' + escHtml(hs.did) + '" data-ep="' + escHtml(hs.ep) + '" data-t="' + escHtml(hs.t) + '" data-gh="' + escHtml(hs.gh || '') + '" data-title="' + escHtml(hs.title || '') + '" style="border-color:#22d3ee;color:#67e8f9;">&#9654; Jump ' + fmtTime(hs.t) + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="pl-hs-quote">&ldquo;' + escHtml(hs.q) + '&rdquo;</div>' +
+            '<div class="pl-hs-meta">' +
+              '<span>Ep ' + escHtml(hs.ep) + ' &middot; ' + escHtml(hs.hub) + ' &middot; ' + escHtml((hs.title || '').slice(0, 68)) + '</span>' +
+              (IS_NATIVE ? '' : '<a class="pl-ext-res-link" href="../../../resonance/?ep=' + encodeURIComponent(hs.did) + '&t=' + encodeURIComponent(hs.t) + '" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none;font-weight:800;">Resonance &#8599;</a>') +
+            '</div>' +
+          '</div>';
+        }).join('');
+      })
+      .catch(function () {
+        listEl.innerHTML = '<div style="font-size:0.75rem;color:#94a3b8;">Molecular Graph shard offline — simulation physics running locally at full fidelity.</div>';
+      });
+  }
+
+  // Click handler for Jump MM:SS hotspots (seeks parent Carrd/Resonance player OR plays inline!)
+  document.getElementById('pl-hs-list').addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('.pl-jump-hs') : null;
+    if (!btn) return;
+    var did = btn.getAttribute('data-did') || '';
+    var ep = parseInt(btn.getAttribute('data-ep') || '0', 10) || 0;
+    var t = parseFloat(btn.getAttribute('data-t') || '0') || 0;
+    var gh = btn.getAttribute('data-gh') || '';
+    var ttl = btn.getAttribute('data-title') || '';
+
+    // Always notify parent (Carrd player.js / Resonance PWA) if embedded
+    if (IS_EMBED) {
+      notifyParent({ type: 'CRPCinemaSeek', driveId: did, ep: ep, time: t });
+      // If clicking a DIFFERENT episode than currently playing in parent, also offer inline playback
+      if (ACTIVE_DRIVE_ID && did && ACTIVE_DRIVE_ID !== did && gh) {
+        playInlineClip(gh, ttl, t);
+      }
+    } else if (gh) {
+      playInlineClip(gh, ttl, t);
+    }
+  });
+
+  function playInlineClip(ghUrl, title, tSec) {
+    var bar = document.getElementById('pl-audio-bar');
+    var el = document.getElementById('pl-audio-el');
+    var lbl = document.getElementById('pl-audio-lbl');
+    lbl.textContent = title + ' (' + fmtTime(tSec) + ')';
+    bar.classList.add('show');
+    if (el.src !== ghUrl) {
+      el.src = ghUrl;
+      el.addEventListener('loadedmetadata', function onMeta() {
+        el.removeEventListener('loadedmetadata', onMeta);
+        el.currentTime = tSec;
+        el.play().catch(function () {});
+      });
+    } else {
+      el.currentTime = tSec;
+      el.play().catch(function () {});
+    }
+  }
+
+  function selectPocket(pocket) {
+    ACTIVE_POCKET = pocket;
+    SIM = P.createSimulationState(pocket);
+    ENV.autoPull = false;
+    ENV.autoPullT = 0;
+    updateHUD._lastFlipKey = '';
+
+    document.getElementById('pl-pdb-badge').textContent = 'PDB ' + pocket.pdb + ' \u00B7 ' + pocket.ligCode;
+    var open3d = document.getElementById('pl-open-3d-btn');
+    if (IS_NATIVE) {
+      open3d.href = '../?pdb=' + encodeURIComponent(pocket.pdb) + '&embed=1&native=1&no_ga=1' + (ACTIVE_DRIVE_ID ? ('&driveId=' + encodeURIComponent(ACTIVE_DRIVE_ID)) : '');
+      open3d.removeAttribute('target');
+      open3d.innerHTML = '&#8592; Back to 3D PDB';
+    } else {
+      open3d.href = '../?pdb=' + encodeURIComponent(pocket.pdb);
+    }
+    document.getElementById('pl-rcsb-link').href = 'https://www.rcsb.org/structure/' + encodeURIComponent(pocket.pdb);
+    document.getElementById('pl-story-title').innerHTML = '&#128300; ' + escHtml(pocket.name);
+    document.getElementById('pl-story-body').innerHTML =
+      '<div style="margin-bottom:6px;"><strong>pH &amp; Protonation Force:</strong> ' + escHtml(pocket.phStory) + '</div>' +
+      '<div><strong>Viscosity &amp; Albumin Crowding:</strong> ' + escHtml(pocket.viscStory) + '</div>';
+
+    var sel = document.getElementById('pl-preset-select');
+    if ([].some.call(sel.options, function (o) { return o.value === pocket.pdb; })) {
+      sel.value = pocket.pdb;
+    }
+
+    loadSpokenHotspotsForPdb(pocket.pdb);
+    notifyParent({ type: 'CRPCinemaSelected', pocket: pocket.pdb, pdb: pocket.pdb });
+  }
+
+  function loadAnyPdb(pdbId, metaTitle) {
+    var clean = String(pdbId || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 4);
+    if (!/^[0-9][0-9A-Z]{3}$/.test(clean)) return;
+    var found = POCKETS.find(function (p) { return p.pdb === clean; });
+    if (found) {
+      selectPocket(found);
+      return;
+    }
+    var btn = document.getElementById('pl-load-pdb-btn');
+    btn.textContent = 'Fetching...';
+    fetch('https://files.rcsb.org/download/' + encodeURIComponent(clean) + '.cif')
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(function (cifText) {
+        var dyn = P.parseAnyCifToPocket(clean, cifText, metaTitle || '');
+        selectPocket(dyn);
+        btn.textContent = 'Load CIF';
+      })
+      .catch(function () {
+        btn.textContent = 'Retry CIF';
+        if (!ACTIVE_POCKET && POCKETS.length) selectPocket(POCKETS[0]);
+      });
+  }
+
+  // Pointer & Touch Interactions (Grab Ligand OR Orbit Camera)
+  function getCanvasXY(ev) {
+    var r = canvas.getBoundingClientRect();
+    return { x: ev.clientX - r.left, y: ev.clientY - r.top, w: r.width, h: r.height };
+  }
+
+  canvas.addEventListener('pointerdown', function (ev) {
+    canvas.setPointerCapture(ev.pointerId);
+    var pt = getCanvasXY(ev);
+    POINTER.down = true;
+    POINTER.lastX = pt.x;
+    POINTER.lastY = pt.y;
+    var dxL = pt.x - POINTER.projLig.x, dyL = pt.y - POINTER.projLig.y;
+    var nearLig = Math.sqrt(dxL * dxL + dyL * dyL) < 76;
+    if (ev.button === 2 || INTERACT_MODE === 'orbit' || (!nearLig && INTERACT_MODE === 'grab' && !ev.shiftKey && Math.sqrt(dxL * dxL + dyL * dyL) > 130)) {
+      POINTER.mode = 'orbit';
+      canvas.classList.add('orbiting');
+    } else {
+      POINTER.mode = 'grab';
+      ENV.autoPull = false;
+      document.getElementById('pl-autopull-btn').classList.remove('active');
+      if (SIM) {
+        SIM.grabbed = true;
+        SIM.handPos = SIM.pos.slice(0);
+      }
+      canvas.classList.add('grabbing');
+    }
+  });
+
+  canvas.addEventListener('pointermove', function (ev) {
+    if (!POINTER.down) return;
+    var pt = getCanvasXY(ev);
+    var dx = pt.x - POINTER.lastX, dy = pt.y - POINTER.lastY;
+    POINTER.lastX = pt.x; POINTER.lastY = pt.y;
+    if (POINTER.mode === 'orbit') {
+      CAM.yaw += dx * 0.0085;
+      CAM.pitch = Math.max(-1.25, Math.min(1.25, CAM.pitch + dy * 0.0085));
+    } else if (POINTER.mode === 'grab' && SIM) {
+      var wDelta = screenDeltaToWorld(dx, dy, pt.w, pt.h);
+      SIM.handPos[0] = Math.max(-15, Math.min(15, SIM.handPos[0] + wDelta[0]));
+      SIM.handPos[1] = Math.max(-5, Math.min(19, SIM.handPos[1] + wDelta[1]));
+      SIM.handPos[2] = Math.max(-15, Math.min(15, SIM.handPos[2] + wDelta[2]));
+    }
+  });
+
+  function endPointer() {
+    POINTER.down = false;
+    POINTER.mode = '';
+    if (SIM && !ENV.autoPull) SIM.grabbed = false;
+    canvas.classList.remove('grabbing', 'orbiting');
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  canvas.addEventListener('wheel', function (ev) {
+    ev.preventDefault();
+    CAM.dist = Math.max(15, Math.min(54, CAM.dist + ev.deltaY * 0.025));
+  }, { passive: false });
+
+  // UI Control Bindings
+  function syncSlidersUI() {
+    var ph = ENV.pH;
+    var phLbl = ph <= 5.7 ? 'Endosome/Lysosome' : (ph <= 6.7 ? 'Tumor / Inflamed' : (ph <= 7.25 ? 'Acidosis' : (ph <= 7.48 ? 'Arterial Blood' : 'Alkalosis')));
+    document.getElementById('pl-ph-slider').value = ph.toFixed(2);
+    document.getElementById('pl-ph-val').textContent = ph.toFixed(2) + ' (' + phLbl + ')';
+
+    var v = ENV.viscosityCp;
+    var vLbl = v <= 1.0 ? 'Water' : (v <= 2.2 ? 'Plasma' : (v <= 5.0 ? 'Whole Blood' : (v <= 10.0 ? 'Hyperviscosity' : 'Crowded Cytosol')));
+    document.getElementById('pl-visc-slider').value = v.toFixed(1);
+    document.getElementById('pl-visc-val').textContent = v.toFixed(1) + ' cP (' + vLbl + ')';
+
+    var a = ENV.albuminMgMl;
+    var aLbl = a <= 1 ? 'Buffer Only' : (a < 32 ? 'Hypoalbuminemia' : (a <= 55 ? 'Normal Plasma' : 'Crowded Plasma'));
+    document.getElementById('pl-alb-slider').value = Math.round(a);
+    document.getElementById('pl-alb-val').textContent = Math.round(a) + ' mg/mL (' + aLbl + ')';
+  }
+
+  document.getElementById('pl-ph-slider').addEventListener('input', function (e) { ENV.pH = parseFloat(e.target.value); syncSlidersUI(); });
+  document.getElementById('pl-visc-slider').addEventListener('input', function (e) { ENV.viscosityCp = parseFloat(e.target.value); syncSlidersUI(); });
+  document.getElementById('pl-alb-slider').addEventListener('input', function (e) { ENV.albuminMgMl = parseFloat(e.target.value); syncSlidersUI(); });
+
+  document.querySelectorAll('.pl-presets').forEach(function (grp) {
+    grp.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.pl-preset');
+      if (!b) return;
+      var k = grp.getAttribute('data-slider');
+      var val = parseFloat(b.getAttribute('data-val'));
+      grp.querySelectorAll('.pl-preset').forEach(function (x) { x.classList.toggle('active', x === b); });
+      if (k === 'ph') ENV.pH = val;
+      if (k === 'visc') ENV.viscosityCp = val;
+      if (k === 'alb') ENV.albuminMgMl = val;
+      syncSlidersUI();
+    });
+  });
+
+  document.getElementById('pl-mode-grab').addEventListener('click', function () {
+    INTERACT_MODE = 'grab';
+    this.classList.add('active');
+    document.getElementById('pl-mode-orbit').classList.remove('active');
+  });
+  document.getElementById('pl-mode-orbit').addEventListener('click', function () {
+    INTERACT_MODE = 'orbit';
+    this.classList.add('active');
+    document.getElementById('pl-mode-grab').classList.remove('active');
+  });
+
+  document.getElementById('pl-preset-select').addEventListener('change', function (e) {
+    loadAnyPdb(e.target.value);
+  });
+  document.getElementById('pl-load-pdb-btn').addEventListener('click', function () {
+    loadAnyPdb(document.getElementById('pl-custom-pdb').value);
+  });
+  document.getElementById('pl-custom-pdb').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') loadAnyPdb(e.target.value);
+  });
+
+  document.getElementById('pl-autopull-btn').addEventListener('click', function () {
+    if (!SIM) return;
+    ENV.autoPull = !ENV.autoPull;
+    this.classList.toggle('active', ENV.autoPull);
+    if (ENV.autoPull) {
+      SIM.pos = [0, 0, 0]; SIM.vel = [0, 0, 0]; SIM.handPos = [0, 0, 0];
+      SIM.trace = []; SIM.peakPullPn = 0; ENV.autoPullT = 0;
+    }
+  });
+
+  document.getElementById('pl-reset-btn').addEventListener('click', function () {
+    if (!SIM) return;
+    ENV.autoPull = false;
+    document.getElementById('pl-autopull-btn').classList.remove('active');
+    SIM.pos = [0, 0, 0]; SIM.vel = [0, 0, 0]; SIM.handPos = [0, 0, 0];
+    SIM.grabbed = false; SIM.peakPullPn = 0;
+  });
+
+  document.getElementById('pl-pin-btn').addEventListener('click', function () {
+    if (!SIM || !SIM.trace.length) return;
+    SIM.pinnedTrace = SIM.trace.slice(0);
+    SIM.pinnedLabel = 'pH ' + ENV.pH.toFixed(2) + ' \u00B7 ' + ENV.viscosityCp.toFixed(1) + ' cP';
+  });
+  document.getElementById('pl-clear-plot-btn').addEventListener('click', function () {
+    if (!SIM) return;
+    SIM.trace = []; SIM.pinnedTrace = null; SIM.pinnedLabel = '';
+  });
+
+  document.getElementById('pl-sound-btn').addEventListener('click', toggleSound);
+  document.getElementById('pl-ws-btn').addEventListener('click', toggleWebSocketBridge);
+  document.getElementById('pl-wall-btn').addEventListener('click', function () {
+    var on = document.body.classList.toggle('wall-mode');
+    this.classList.toggle('active', on);
+    if (on && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(function () {});
+    } else if (!on && document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'f' && document.activeElement.tagName !== 'INPUT') {
+      document.getElementById('pl-wall-btn').click();
+    }
+  });
+
+  // Listen to parent Carrd / Resonance postMessage commands
+  window.addEventListener('message', function (ev) {
+    var d = ev && ev.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'CRPCinemaLoad') {
+      if (d.driveId) ACTIVE_DRIVE_ID = d.driveId;
+      var pid = d.pdb || (Array.isArray(d.pdbs) && d.pdbs[0]) || '';
+      if (pid) loadAnyPdb(pid, d.title || '');
+    } else if (d.type === 'CRPCinemaResize') {
+      // Canvas resizes automatically inside render3D
+    }
+  });
+
+  // Main 60 Hz Physics + Render Loop
+  var lastTs = performance.now();
+  function tick(now) {
+    var dt = Math.min(0.033, Math.max(0.005, (now - lastTs) / 1000));
+    lastTs = now;
+
+    if (ACTIVE_POCKET && SIM) {
+      if (ENV.autoPull) {
+        ENV.autoPullT += dt;
+        var yTarget = Math.min(15.5, ENV.autoPullT * 1.95);
+        SIM.handPos = [0, yTarget, 0];
+        if (ENV.autoPullT > 9.2) {
+          ENV.autoPull = false;
+          document.getElementById('pl-autopull-btn').classList.remove('active');
+        }
+      }
+
+      var protMap = P.stepSimulation(ACTIVE_POCKET, SIM, ENV, dt);
+      if (IS_NATIVE && (SIM.bondSnapEvent > 0 || SIM.stericClash > 0.45) && (now - (tick._lastTap || 0)) > 140) {
+        tick._lastTap = now;
+        notifyParent({ type: 'CRPPocketTelemetry', pdb: ACTIVE_POCKET.pdb, bondSnap: SIM.bondSnapEvent, stericClash: +SIM.stericClash.toFixed(2), forcePn: Math.round(SIM.fHandMag || SIM.fNetMag) });
+      }
+      pollGamepadHaptics();
+      updateSoundHaptics();
+      render3D(protMap);
+      renderPlot();
+      updateHUD(protMap);
+
+      // Stream 20 Hz haptic telemetry to local OpenMM / Haptic Glove WebSocket if connected
+      if (WS_CONNECTED && WS && WS.readyState === 1 && (now - LAST_WS_SEND) > 50) {
+        LAST_WS_SEND = now;
+        try {
+          WS.send(JSON.stringify({
+            type: 'force_telemetry',
+            pdb: ACTIVE_POCKET.pdb,
+            pH: ENV.pH,
+            viscosityCp: ENV.viscosityCp,
+            albuminMgMl: ENV.albuminMgMl,
+            posA: SIM.pos,
+            forceBindPn: SIM.fBind,
+            forceHandPn: SIM.fHand,
+            forceDragPn: SIM.fDrag,
+            deltaGKcal: SIM.deltaG_pH
+          }));
+        } catch (e) {}
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Boot: load real experimental 18-complex pockets.json
+  syncSlidersUI();
+  fetch('./data/pockets.json')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      POCKETS = data.pockets || [];
+      var sel = document.getElementById('pl-preset-select');
+      sel.innerHTML = POCKETS.map(function (p) {
+        return '<option value="' + escHtml(p.pdb) + '">' + escHtml(p.pdb + ' \u2014 ' + p.drugName + ' / ' + p.receptor.slice(0, 34)) + '</option>';
+      }).join('');
+      var initPdb = (URL_P.get('pdb') || '').trim().toUpperCase();
+      if (initPdb) {
+        loadAnyPdb(initPdb);
+      } else if (POCKETS.length) {
+        selectPocket(POCKETS[0]);
+      }
+      notifyParent({ type: 'CRPCinemaReady', kind: 'pocket' });
+      requestAnimationFrame(tick);
+    })
+    .catch(function (err) {
+      document.getElementById('pl-story-body').textContent = 'Failed to load pockets.json: ' + err;
+    });
+})();
+</script>
+</body>
+</html>

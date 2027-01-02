@@ -496,8 +496,10 @@
 
   <div class="tab-bar">
     <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
-      <button type="button" class="tab-btn active" data-tab="quotes">&#127908; 21M-Word Spoken Quote Finder</button>
+      <button type="button" class="tab-btn active" data-tab="quotes">&#127908; 25M-Word Spoken Quote Finder</button>
       <button type="button" class="tab-btn gold" data-tab="glossary">&#128214; Interactive A&ndash;Z Science Glossary <span id="tab-gloss-count" style="opacity:0.85;"></span></button>
+      <button type="button" class="tab-btn" data-tab="graph" style="border-color:rgba(34,211,238,0.45);color:#67E8F9;">&#128376;&#65039; Molecular Graph &amp; Audio-to-Atom <span id="tab-graph-count" style="opacity:0.85;"></span></button>
+      <a href="../hub/cinema/pocket-lab/" target="_blank" rel="noopener" class="tab-btn" style="text-decoration:none;border-color:rgba(251,191,36,0.5);color:#FDE68A;background:rgba(120,53,15,0.28);">&#129522; Haptic Pocket Force Lab &#8599;</a>
     </div>
     <div id="tab-status-right" style="font-size:11.5px;font-weight:700;color:#94A3B8;">Loading index&hellip;</div>
   </div>
@@ -523,6 +525,30 @@
     </div>
     <div id="gloss-grid-root" class="gloss-grid"></div>
     <button id="gloss-more-btn" type="button" class="load-more-btn" style="display:none;">Show More Terms</button>
+  </section>
+
+  <!-- TAB 3: Phase 1 & 2 Molecular Graph, Audio-to-Atom PDB Hotspots & Cross-Hub Bridges -->
+  <section id="panel-graph" style="display:none;">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;" id="graph-lens-bar">
+        <button type="button" class="sub-pill active" data-graph-lens="pdbs">&#129516; 2,086 PDBs &middot; Audio-to-Atom</button>
+        <button type="button" class="sub-pill" data-graph-lens="bridges">&#127753; Cross-Hub Molecular Bridges</button>
+        <button type="button" class="sub-pill" data-graph-lens="ph">&#127777;&#65039; Blood/Tumor pH Moments</button>
+        <button type="button" class="sub-pill" data-graph-lens="viscosity">&#129656; Viscosity &amp; Albumin Crowding</button>
+      </div>
+      <div id="graph-count-lbl" style="font-size:12px;font-weight:700;color:#94A3B8;"></div>
+    </div>
+    <div id="graph-theme-bar" style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:12px;">
+      <button type="button" class="sub-pill active" data-gtheme="0">All Themes</button>
+      <button type="button" class="sub-pill" data-gtheme="1">&#127919; Binding Pockets</button>
+      <button type="button" class="sub-pill" data-gtheme="2">&#129514; Residues &amp; Mutations</button>
+      <button type="button" class="sub-pill" data-gtheme="4">&#127777;&#65039; Blood/Tissue pH</button>
+      <button type="button" class="sub-pill" data-gtheme="8">&#129656; Viscosity &amp; Crowding</button>
+      <button type="button" class="sub-pill" data-gtheme="16">&#9878;&#65039; Claims &amp; Debates</button>
+      <button type="button" class="sub-pill" data-gtheme="mem">&#129521; Membrane PDBs</button>
+    </div>
+    <div id="graph-root" class="gloss-grid"></div>
+    <button id="graph-more-btn" type="button" class="load-more-btn" style="display:none;">Show More Molecular Entries</button>
   </section>
 </div>
 
@@ -912,7 +938,10 @@
     });
     document.getElementById('panel-quotes').style.display = (tab === 'quotes') ? 'block' : 'none';
     document.getElementById('panel-glossary').style.display = (tab === 'glossary') ? 'block' : 'none';
+    var pg = document.getElementById('panel-graph');
+    if (pg) pg.style.display = (tab === 'graph') ? 'block' : 'none';
     if (tab === 'glossary') renderGlossary();
+    if (tab === 'graph' && typeof ensureMolecularGraphLoaded === 'function') ensureMolecularGraphLoaded();
     syncUrl();
   }
   document.querySelectorAll('.tab-btn[data-tab]').forEach(function (b) {
@@ -929,7 +958,8 @@
   function glossaryCardHtml(entry, idxInAll, compact) {
     var hubTags = (entry.h || []).slice(0, 3).map(hubTagHtml).join(' ');
     var pdbs = (entry.p || []).slice(0, 3).map(function (pid) {
-      return '<a class="pdb-pill" href="https://www.rcsb.org/structure/' + esc(pid) + '" target="_blank" rel="noopener">PDB ' + esc(pid) + ' &#8599;</a>';
+      return '<a class="pdb-pill" href="https://www.rcsb.org/structure/' + esc(pid) + '" target="_blank" rel="noopener">PDB ' + esc(pid) + ' &#8599;</a>' +
+        '<a class="pdb-pill" style="background:rgba(251,191,36,0.14);border-color:rgba(251,191,36,0.45);color:#FDE68A;" href="../hub/cinema/pocket-lab/?pdb=' + esc(pid) + '" target="_blank" rel="noopener" title="Grab ligand &amp; feel pH/viscosity forces in Pocket Lab">&#129522;</a>';
     }).join(' ');
     var rels = (entry.r || []).slice(0, compact ? 3 : 5).map(function (ri) {
       var re = state.glossary[ri];
@@ -1600,6 +1630,7 @@
     closeAC();
     state.query = '';
     if (state.tab === 'glossary') renderGlossary();
+    else if (state.tab === 'graph' && typeof renderMolecularGraph === 'function') renderMolecularGraph();
     else renderWelcomeState();
     syncUrl();
     qInput.focus();
@@ -1613,6 +1644,10 @@
       state.query = q;
       renderGlossary();
       syncUrl();
+    } else if (state.tab === 'graph') {
+      state.query = q;
+      if (typeof renderMolecularGraph === 'function') renderMolecularGraph();
+      syncUrl();
     } else {
       runQuoteSearch(q);
     }
@@ -1621,6 +1656,7 @@
   hubSel.addEventListener('change', function () {
     state.hubFilter = hubSel.value;
     if (state.tab === 'glossary') { state.glossShown = 48; renderGlossary(); }
+    else if (state.tab === 'graph' && typeof renderMolecularGraph === 'function') renderMolecularGraph();
     else if (state.query) runQuoteSearch(state.query);
     syncUrl();
   });
@@ -1762,6 +1798,11 @@
         setTab('quotes');
         runQuoteSearch(initQ);
       }
+    } else if (initTab === 'graph') {
+      if (initQ) { qInput.value = initQ; state.query = initQ; updateClearBtn(); }
+      var initLens = (sp.get('lens') || '').trim();
+      if (initLens) mgState.lens = initLens;
+      setTab('graph');
     } else if (initTab === 'glossary') {
       setTab('glossary');
     } else {
@@ -1769,9 +1810,235 @@
     }
   }).catch(function (err) {
     document.getElementById('quote-results-root').innerHTML =
-      '<div class="status-banner" style="border-color:#EF4444;color:#FECACA;">Could not load the Lexicon &amp; 21M-Word Index right now. Please refresh in a moment.</div>';
+      '<div class="status-banner" style="border-color:#EF4444;color:#FECACA;">Could not load the Lexicon &amp; 25M-Word Index right now. Please refresh in a moment.</div>';
     if (window.console) console.error('[lexicon]', err);
   });
+
+  // ---------- PHASE 1 & 2: Molecular Graph, Audio-to-Atom Hotspots & Cross-Hub Bridges ----------
+  var MG_BASE = '../hub/molecular-graph/';
+  var mgState = { loaded: false, loading: false, lens: 'pdbs', theme: '0', shown: 48, pdbIndex: [], bridges: [], phMoments: [], viscMoments: [], manifest: null, shardCache: {} };
+
+  function mgFnvShard(pid) {
+    var h = 2166136261, s = String(pid || '').toUpperCase();
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return (h & 63).toString(16).padStart(2, '0');
+  }
+  function findEpRowByDriveId(did) {
+    for (var i = 0; i < state.episodes.length; i++) {
+      if (state.episodes[i] && state.episodes[i][0] === did) return state.episodes[i];
+    }
+    return null;
+  }
+
+  function ensureMolecularGraphLoaded() {
+    if (mgState.loaded) { renderMolecularGraph(); return; }
+    if (mgState.loading) return;
+    mgState.loading = true;
+    var root = document.getElementById('graph-root');
+    if (root) root.innerHTML = '<div class="status-banner">Loading 2,086-PDB Audio-to-Atom Graph &amp; Cross-Hub Bridges&hellip;</div>';
+    Promise.all([
+      fetch(MG_BASE + 'manifest.json').then(function (r) { return r.json(); }),
+      fetch(MG_BASE + 'pdb-index.json').then(function (r) { return r.json(); }),
+      fetch(MG_BASE + 'bridges.json').then(function (r) { return r.json(); })
+    ]).then(function (res) {
+      mgState.manifest = res[0] || {};
+      mgState.pdbIndex = (res[1] && res[1].pdbs) || [];
+      mgState.bridges = (res[2] && res[2].bridges) || [];
+      mgState.phMoments = (res[2] && res[2].phMoments) || [];
+      mgState.viscMoments = (res[2] && res[2].viscosityMoments) || [];
+      mgState.loaded = true;
+      mgState.loading = false;
+      var cntEl = document.getElementById('tab-graph-count');
+      if (cntEl) cntEl.textContent = '(' + fmtNum(mgState.pdbIndex.length) + ' PDBs)';
+      renderMolecularGraph();
+    }).catch(function () {
+      mgState.loading = false;
+      if (root) root.innerHTML = '<div class="status-banner" style="border-color:#EF4444;color:#FECACA;">Could not load Molecular Graph index.</div>';
+    });
+  }
+
+  function renderMolecularGraph() {
+    var root = document.getElementById('graph-root');
+    var lbl = document.getElementById('graph-count-lbl');
+    var moreBtn = document.getElementById('graph-more-btn');
+    var themeBar = document.getElementById('graph-theme-bar');
+    if (!root || !mgState.loaded) return;
+
+    document.querySelectorAll('[data-graph-lens]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-graph-lens') === mgState.lens);
+    });
+    if (themeBar) themeBar.style.display = (mgState.lens === 'pdbs') ? 'flex' : 'none';
+
+    var q = (state.query || '').toLowerCase().trim();
+    var hubF = state.hubFilter || 'all';
+
+    if (mgState.lens === 'pdbs') {
+      var list = mgState.pdbIndex.filter(function (row) {
+        if (hubF !== 'all' && (row[4] || []).indexOf(hubF) === -1) return false;
+        if (mgState.theme === 'mem' && !row[9]) return false;
+        else if (mgState.theme !== '0' && mgState.theme !== 'mem') {
+          var bit = parseInt(mgState.theme, 10) || 0;
+          if (!(row[5] & bit)) return false;
+        }
+        if (q) {
+          var hay = (row[0] + ' ' + row[1] + ' ' + (row[4] || []).join(' ') + ' ' + (row[6] || []).join(' ')).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      lbl.textContent = fmtNum(list.length) + ' PDB structures · ' + fmtNum(mgState.manifest.totalPdbHotspots || 0) + ' spoken hotspots';
+      var slice = list.slice(0, mgState.shown);
+      root.innerHTML = slice.map(function (row) {
+        var pid = row[0], title = row[1], epCnt = row[2], hsCnt = row[3], hubs = row[4] || [], mask = row[5], residues = row[6] || [], topDid = row[7], topSec = row[8], isMem = row[9];
+        var themePills = [];
+        if (mask & 1) themePills.push('<span class="rel-chip" style="border-color:rgba(34,211,238,0.45);color:#67E8F9;">Pocket</span>');
+        if (mask & 2) themePills.push('<span class="rel-chip" style="border-color:rgba(167,139,250,0.45);color:#DDD6FE;">Residues</span>');
+        if (mask & 4) themePills.push('<span class="rel-chip" style="border-color:rgba(251,113,133,0.45);color:#FECDD3;">pH</span>');
+        if (mask & 8) themePills.push('<span class="rel-chip" style="border-color:rgba(251,191,36,0.45);color:#FDE68A;">Viscosity</span>');
+        if (isMem) themePills.push('<span class="rel-chip" style="border-color:rgba(52,211,153,0.45);color:#A7F3D0;">Membrane</span>');
+        return '<article class="gloss-card">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+            '<h3 class="gloss-term-title" style="color:#67E8F9;">PDB ' + esc(pid) + '</h3>' +
+            '<span style="font-size:10.5px;font-weight:800;color:#A7F3D0;background:rgba(6,78,59,0.42);border:1px solid rgba(52,211,153,0.45);padding:2px 8px;border-radius:999px;">' + epCnt + ' eps &middot; ' + hsCnt + ' clips</span>' +
+          '</div>' +
+          '<p class="gloss-def">' + esc(title || ('Experimental RCSB PDB ' + pid)) + '</p>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;">' + themePills.join(' ') + (residues.length ? ' <span style="font-size:10.5px;color:#94A3B8;font-family:monospace;">' + esc(residues.slice(0, 4).join(', ')) + '</span>' : '') + '</div>' +
+          '<div style="font-size:10.5px;color:#94A3B8;">Hubs: ' + esc(hubs.slice(0, 4).join(' · ')) + (hubs.length > 4 ? ' +' + (hubs.length - 4) : '') + '</div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">' +
+            '<button type="button" class="btn-play-ts" data-mg-expand-pdb="' + esc(pid) + '">&#127908; Spoken Hotspots (' + hsCnt + ')</button>' +
+            '<a class="btn-link-ts" style="border-color:rgba(251,191,36,0.55);color:#FDE68A;" href="../hub/cinema/pocket-lab/?pdb=' + esc(pid) + '" target="_blank" rel="noopener">&#129522; Feel Forces</a>' +
+            '<a class="btn-link-ts" href="../hub/cinema/?pdb=' + esc(pid) + '" target="_blank" rel="noopener">&#127756; 3D &#8599;</a>' +
+          '</div>' +
+          '<div class="mg-pdb-drawer" id="mg-drawer-' + esc(pid) + '" style="display:none;margin-top:6px;"></div>' +
+        '</article>';
+      }).join('');
+      moreBtn.style.display = list.length > mgState.shown ? 'block' : 'none';
+    } else if (mgState.lens === 'bridges') {
+      var blist = mgState.bridges.filter(function (b) {
+        if (hubF !== 'all' && b.a.hub !== hubF && b.b.hub !== hubF) return false;
+        if (q) {
+          var hay = ((b.pdbs || []).join(' ') + ' ' + b.pdbTitle + ' ' + b.a.title + ' ' + b.b.title + ' ' + b.a.hub + ' ' + b.b.hub + ' ' + b.kind).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      lbl.textContent = fmtNum(blist.length) + ' curated cross-hub bridges (' + fmtNum(mgState.manifest.totalCrossHubBridges || 0) + ' total across 15 hubs)';
+      root.innerHTML = blist.slice(0, mgState.shown).map(function (b) {
+        var pid0 = (b.pdbs && b.pdbs[0]) || '';
+        return '<article class="gloss-card">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">' +
+            '<span style="font-size:10.5px;font-weight:900;color:#67E8F9;text-transform:uppercase;letter-spacing:0.05em;">&#127753; ' + esc(b.kind.replace(/-/g, ' ')) + '</span>' +
+            '<span style="font-size:10.5px;font-weight:800;color:#FDE68A;">Shared: ' + esc((b.pdbs || []).join(' · ')) + '</span>' +
+          '</div>' +
+          '<div style="font-size:11.5px;color:#94A3B8;margin-bottom:4px;">' + esc(b.pdbTitle) + '</div>' +
+          '<div style="display:grid;gap:6px;font-size:12px;">' +
+            '<div style="padding:7px 9px;border-radius:9px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.28);">' +
+              '<div style="font-weight:800;color:#fff;">[' + esc(b.a.hub) + ' &middot; Ep ' + esc(b.a.ep) + '] ' + esc(b.a.title) + '</div>' +
+              (b.a.q ? '<div style="color:#CBD5E1;font-size:11.5px;margin-top:3px;">&ldquo;' + esc(b.a.q.slice(0, 130)) + '&rdquo;</div>' : '') +
+              '<div style="display:flex;gap:5px;margin-top:5px;">' +
+                '<button type="button" class="btn-play-ts" data-mg-play-did="' + esc(b.a.id) + '" data-mg-sec="' + esc(b.a.t || 0) + '">&#9654; Hear @ ' + fmtTime(b.a.t || 0) + '</button>' +
+                '<a class="btn-link-ts" href="../resonance/?ep=' + esc(b.a.id) + '&t=' + esc(b.a.t || 0) + '" target="_blank" rel="noopener">Resonance &#8599;</a>' +
+              '</div>' +
+            '</div>' +
+            '<div style="padding:7px 9px;border-radius:9px;background:rgba(15,23,42,0.88);border:1px solid rgba(167,139,250,0.32);">' +
+              '<div style="font-weight:800;color:#fff;">[' + esc(b.b.hub) + ' &middot; Ep ' + esc(b.b.ep) + '] ' + esc(b.b.title) + '</div>' +
+              (b.b.q ? '<div style="color:#CBD5E1;font-size:11.5px;margin-top:3px;">&ldquo;' + esc(b.b.q.slice(0, 130)) + '&rdquo;</div>' : '') +
+              '<div style="display:flex;gap:5px;margin-top:5px;">' +
+                '<button type="button" class="btn-play-ts" data-mg-play-did="' + esc(b.b.id) + '" data-mg-sec="' + esc(b.b.t || 0) + '">&#9654; Hear @ ' + fmtTime(b.b.t || 0) + '</button>' +
+                '<a class="btn-link-ts" href="../resonance/?ep=' + esc(b.b.id) + '&t=' + esc(b.b.t || 0) + '" target="_blank" rel="noopener">Resonance &#8599;</a>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          (pid0 ? '<div style="display:flex;gap:6px;margin-top:auto;padding-top:6px;"><a class="btn-link-ts" style="border-color:rgba(251,191,36,0.55);color:#FDE68A;" href="../hub/cinema/pocket-lab/?pdb=' + esc(pid0) + '" target="_blank" rel="noopener">&#129522; Feel ' + esc(pid0) + ' in Pocket Lab &#8599;</a></div>' : '') +
+        '</article>';
+      }).join('');
+      moreBtn.style.display = blist.length > mgState.shown ? 'block' : 'none';
+    } else {
+      var mList = (mgState.lens === 'ph' ? mgState.phMoments : mgState.viscMoments).filter(function (m) {
+        if (hubF !== 'all' && m.hub !== hubF) return false;
+        if (q && (m.title + ' ' + m.q + ' ' + (m.pdb || '')).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      var isPh = mgState.lens === 'ph';
+      lbl.textContent = mList.length + (isPh ? ' flagship Blood/Tissue pH & Protonation spoken clips' : ' flagship Viscosity, Flow & Albumin Crowding spoken clips');
+      root.innerHTML = mList.map(function (m) {
+        var labParam = isPh ? '&ph=6.5' : '&visc=8.5';
+        return '<article class="gloss-card">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+            '<span style="font-size:10.5px;font-weight:900;color:' + (isPh ? '#FDA4AF' : '#FDE68A') + ';">' + (isPh ? '&#127777;&#65039; pH &amp; PROTONATION' : '&#129656; VISCOSITY &amp; CROWDING') + ' &middot; Ep ' + esc(m.ep) + '</span>' +
+            (m.pdb ? '<span class="pdb-pill">PDB ' + esc(m.pdb) + '</span>' : '') +
+          '</div>' +
+          '<div style="font-size:13px;font-weight:800;color:#fff;margin:3px 0;">' + esc(m.title) + '</div>' +
+          '<p class="gloss-def">&ldquo;' + esc(m.q) + '&rdquo;</p>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px;">' +
+            '<button type="button" class="btn-play-ts" data-mg-play-did="' + esc(m.did) + '" data-mg-sec="' + esc(m.t || 0) + '">&#9654; Hear @ ' + fmtTime(m.t || 0) + '</button>' +
+            '<a class="btn-link-ts" style="border-color:rgba(251,191,36,0.55);color:#FDE68A;" href="../hub/cinema/pocket-lab/?pdb=' + esc(m.pdb || (isPh ? '8EF5' : '6HUP')) + labParam + '" target="_blank" rel="noopener">&#129522; Test Live in Pocket Lab &#8599;</a>' +
+            '<a class="btn-link-ts" href="../resonance/?ep=' + esc(m.did) + '&t=' + esc(m.t || 0) + '" target="_blank" rel="noopener">Resonance &#8599;</a>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+      moreBtn.style.display = 'none';
+    }
+  }
+
+  document.addEventListener('click', function (ev) {
+    var glBtn = ev.target.closest('[data-graph-lens]');
+    if (glBtn) {
+      mgState.lens = glBtn.getAttribute('data-graph-lens');
+      mgState.shown = 48;
+      renderMolecularGraph();
+      return;
+    }
+    var gtBtn = ev.target.closest('[data-gtheme]');
+    if (gtBtn) {
+      mgState.theme = gtBtn.getAttribute('data-gtheme');
+      mgState.shown = 48;
+      document.querySelectorAll('[data-gtheme]').forEach(function (x) { x.classList.toggle('active', x === gtBtn); });
+      renderMolecularGraph();
+      return;
+    }
+    var playDidBtn = ev.target.closest('[data-mg-play-did]');
+    if (playDidBtn) {
+      var did = playDidBtn.getAttribute('data-mg-play-did');
+      var sec = parseFloat(playDidBtn.getAttribute('data-mg-sec') || '0') || 0;
+      var epRow = findEpRowByDriveId(did);
+      if (epRow) playInlineQuote(epRow, sec, state.query || '');
+      else window.open('../resonance/?ep=' + encodeURIComponent(did) + '&t=' + Math.floor(sec), '_blank', 'noopener');
+      return;
+    }
+    var expBtn = ev.target.closest('[data-mg-expand-pdb]');
+    if (expBtn) {
+      var pid = expBtn.getAttribute('data-mg-expand-pdb');
+      var box = document.getElementById('mg-drawer-' + pid);
+      if (!box) return;
+      if (box.style.display === 'block') { box.style.display = 'none'; return; }
+      box.style.display = 'block';
+      box.innerHTML = '<div style="font-size:11.5px;color:#94A3B8;">Loading Audio-to-Atom clips for ' + esc(pid) + '&hellip;</div>';
+      var shKey = mgFnvShard(pid);
+      var p = mgState.shardCache[shKey]
+        ? Promise.resolve(mgState.shardCache[shKey])
+        : fetch(MG_BASE + 'pdb-shards/' + shKey + '.json').then(function (r) { return r.json(); }).then(function (d) { mgState.shardCache[shKey] = d; return d; });
+      p.then(function (sh) {
+        var rec = sh && sh[pid];
+        if (!rec || !rec.hotspots || !rec.hotspots.length) {
+          box.innerHTML = '<div style="font-size:11.5px;color:#94A3B8;">No timestamped clips cached for ' + esc(pid) + '.</div>';
+          return;
+        }
+        box.innerHTML = rec.hotspots.slice(0, 6).map(function (h) {
+          return '<div style="padding:7px 9px;border-radius:8px;background:rgba(7,13,28,0.9);border:1px solid rgba(56,189,248,0.25);margin-bottom:5px;font-size:11.8px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap;">' +
+              '<span style="color:#67E8F9;font-weight:800;font-size:10.5px;text-transform:uppercase;">' + esc(h.cat) + ' &middot; Ep ' + esc(h.ep) + ' (' + esc(h.hub) + ')</span>' +
+              '<button type="button" class="btn-play-ts" data-mg-play-did="' + esc(h.did) + '" data-mg-sec="' + esc(h.t || 0) + '">&#9654; ' + fmtTime(h.t || 0) + '</button>' +
+            '</div>' +
+            '<div style="color:#E2E8F0;line-height:1.4;">&ldquo;' + esc(h.q) + '&rdquo;</div>' +
+          '</div>';
+        }).join('');
+      });
+    }
+  });
+
+  var gmBtn = document.getElementById('graph-more-btn');
+  if (gmBtn) gmBtn.addEventListener('click', function () { mgState.shown += 48; renderMolecularGraph(); });
 })();
 </script>
 </body>

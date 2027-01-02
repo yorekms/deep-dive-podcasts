@@ -673,6 +673,8 @@
           <button class="tool-btn active-cyan" id="spinBtn" title="Toggle gentle continuous rotation">🔄 Auto-Spin: ON</button>
           <button class="tool-btn" id="focusBtn" title="Zoom directly onto the active site / ligand">🎯 Pocket</button>
           <button class="tool-btn" id="fullBtn" title="Zoom out to full protein complex">🌐 Full</button>
+          <button class="tool-btn" id="phOverlayBtn" title="Cycle live Henderson-Hasselbalch pH charge coloring on His/Asp/Glu/Lys/Arg residues (OFF -> 7.4 Blood -> 6.5 Tumor -> 5.5 Endosome)">🧪 pH Charge: OFF</button>
+          <button class="tool-btn" id="pocketLabBtn" style="border-color:rgba(251,191,36,0.55);color:#fde68a;" title="Grab this drug in the interactive Haptic Pocket Force, Blood pH &amp; Viscosity Lab">🧲 Feel Forces</button>
           <button class="tool-btn" id="essayToggleBtn" title="Browse stages freely without moving audio">📚 Visual Essay</button>
           <button class="tool-btn" id="copyTextbookBtn" title="Copy Markdown + LaTeX educational textbook figure block with PDB citations & equations">📋 Textbook</button>
         </div>
@@ -700,6 +702,9 @@
         <div class="dock-title" id="dockTitle">Loading molecular scene...</div>
         <div class="dock-desc" id="dockDesc"></div>
         <div class="contact-pills" id="dockPills"></div>
+
+        <!-- Audio-to-Atom Spoken Hotspots from the 25.7M-word archive -->
+        <div id="audioToAtomDock" style="display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(6,14,32,0.86);border:1px solid rgba(56,189,248,0.3);"></div>
 
         <!-- Live Worked Math Blackboard (appears cleanly inside dock when audio hits a Math Pause) -->
         <div class="math-dock" id="mathDock">
@@ -1715,7 +1720,11 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
     if (AUTO_SPIN) {
       VIEWER_3D.spin("y", 0.42);
     }
-    // Tier 3: Click-to-Identify Subunit Inspector + Dynamic Physical Nanometer Scale Bar
+    // Tier 3: Click-to-Identify Subunit Inspector + Audio-to-Atom Spoken Hotspots + Live pH Charge
+    window.__MC_CURRENT_PDB = String(pdbId || "").toUpperCase();
+    window.__MC_IS_CUSTOM_PDB = !!isCustomPdb;
+    if (typeof loadAudioToAtomForPdb === "function") loadAudioToAtomForPdb(window.__MC_CURRENT_PDB);
+    if (typeof applyPhChargeOverlay === "function" && window.__MC_PH_MODE) applyPhChargeOverlay();
     const subHud = document.getElementById("subunitHud");
     if (subHud) subHud.classList.remove("show");
     try {
@@ -1733,12 +1742,15 @@ async function load3DModel(pdbId, focus = "", forceReload = false) {
                 : `Chain ${atom.chain || "?"} · ${atom.resn || ""} ${atom.resi || ""} (${atom.atom || ""})`;
         const pdbNote = isCustomPdb ? ((HERO && HERO.pdbs) ? `PDBs: ${HERO.pdbs.join(" · ")}` : "80 nm Composite") : `PDB ${pdbId}`;
         const firstContact = (stObj && stObj.contacts && stObj.contacts[0]) ? stObj.contacts[0] : "";
+        const phInfo = (typeof computeAtomPhBadge === "function") ? computeAtomPhBadge(atom.resn) : "";
+        const resHotspotHtml = (typeof findResidueSpokenClipHtml === "function") ? findResidueSpokenClipHtml(atom.resn, atom.resi) : "";
         subHud.innerHTML = `
           <div class="subunit-hud-top">
             <span class="subunit-hud-title">🔬 ${roleTxt}</span>
             <button class="subunit-hud-close" aria-label="Close subunit card" onclick="document.getElementById('subunitHud').classList.remove('show')">✕</button>
           </div>
-          <div style="color:#94a3b8;font-size:0.69rem;">${pdbNote}${firstContact ? " · " + firstContact.slice(0, 95) : ""}</div>
+          <div style="color:#94a3b8;font-size:0.69rem;">${pdbNote}${phInfo ? " · " + phInfo : ""}${firstContact ? " · " + firstContact.slice(0, 85) : ""}</div>
+          ${resHotspotHtml}
         `;
         subHud.classList.add("show");
       });
@@ -2308,6 +2320,210 @@ async function copyTextbookFigure() {
   } catch (e) {
     window.prompt("Copy Markdown/LaTeX Textbook Figure:", md);
   }
+}
+
+// === PHASE 2: Audio-to-Atom Spoken Hotspots + Live Henderson-Hasselbalch pH Overlay + Pocket Force Lab ===
+window.__MC_PH_MODE = 0; // 0=OFF, 1=7.40 Blood, 2=6.50 Tumor, 3=5.50 Endosome
+const MC_PH_STEPS = [
+  { pH: null, label: "🧪 pH Charge: OFF" },
+  { pH: 7.4,  label: "🧪 pH 7.4 Blood" },
+  { pH: 6.5,  label: "🧪 pH 6.5 Tumor" },
+  { pH: 5.5,  label: "🧪 pH 5.5 Endosome" }
+];
+const MC_RES_PKA = {
+  HIS: { pKa: 6.25, kind: "base" }, ASP: { pKa: 3.95, kind: "acid" },
+  GLU: { pKa: 4.30, kind: "acid" }, CYS: { pKa: 8.30, kind: "acid" },
+  TYR: { pKa: 10.1, kind: "acid" }, LYS: { pKa: 10.5, kind: "base" },
+  ARG: { pKa: 12.5, kind: "base" }
+};
+const MC_PDB_HOTSPOT_CACHE = {};
+window.__MC_ACTIVE_PDB_REC = null;
+
+function mcFnv1aShard(pid) {
+  let h = 2166136261;
+  const s = String(pid || "").toUpperCase();
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return (h & 63).toString(16).padStart(2, "0");
+}
+
+function computeAtomPhBadge(resn) {
+  const r = String(resn || "").toUpperCase();
+  const def = MC_RES_PKA[r];
+  if (!def) return "";
+  const curPh = MC_PH_STEPS[window.__MC_PH_MODE].pH || 7.4;
+  const q = def.kind === "base"
+    ? 1.0 / (1.0 + Math.pow(10, curPh - def.pKa))
+    : -1.0 / (1.0 + Math.pow(10, def.pKa - curPh));
+  const qTxt = (q >= 0 ? "+" : "") + q.toFixed(2) + "e";
+  const col = q > 0.15 ? "#38bdf8" : (q < -0.15 ? "#fb7185" : "#fde68a");
+  return `<strong style="color:${col};">q(pH ${curPh.toFixed(1)}) = ${qTxt}</strong> (pK<sub>a</sub> ${def.pKa})`;
+}
+
+function applyPhChargeOverlay() {
+  if (!VIEWER_3D || window.__MC_IS_CUSTOM_PDB) return;
+  const step = MC_PH_STEPS[window.__MC_PH_MODE] || MC_PH_STEPS[0];
+  const btn = document.getElementById("phOverlayBtn");
+  if (btn) {
+    btn.textContent = step.label;
+    btn.classList.toggle("active-cyan", !!step.pH);
+  }
+  if (!step.pH) {
+    // Re-render current model cleanly if turned off
+    if (HERO && window.__MC_CURRENT_PDB) {
+      CURRENT_3D_KEY = "";
+      load3DModel(window.__MC_CURRENT_PDB, "", false);
+    }
+    return;
+  }
+  const ph = step.pH;
+  const hisQ = 1.0 / (1.0 + Math.pow(10, ph - 6.25));
+  const hisCol = hisQ > 0.65 ? "#0ea5e9" : (hisQ > 0.25 ? "#38bdf8" : "#facc15");
+  const isSp = (STYLE_MODE === "spacefill");
+  const baseStyle = isSp ? { sphere: { color: "#334155", scale: 0.72, opacity: 0.55 } } : { cartoon: { color: "#334155", opacity: 0.72 } };
+  VIEWER_3D.setStyle({ hetflag: false }, baseStyle);
+  VIEWER_3D.addStyle({ resn: ["LYS", "ARG"] }, isSp ? { sphere: { color: "#2563eb", scale: 0.96 } } : { stick: { color: "#38bdf8", radius: 0.2 }, sphere: { color: "#38bdf8", scale: 0.34 } });
+  VIEWER_3D.addStyle({ resn: ["ASP", "GLU"] }, isSp ? { sphere: { color: "#e11d48", scale: 0.96 } } : { stick: { color: "#fb7185", radius: 0.2 }, sphere: { color: "#fb7185", scale: 0.34 } });
+  VIEWER_3D.addStyle({ resn: "HIS" }, isSp ? { sphere: { color: hisCol, scale: 1.08 } } : { stick: { color: hisCol, radius: 0.26 }, sphere: { color: hisCol, scale: 0.44 } });
+  VIEWER_3D.addStyle({ resn: "CYS" }, { stick: { color: "#fde047", radius: 0.22 } });
+  VIEWER_3D.render();
+  const dh = document.getElementById("dockHint");
+  if (dh) dh.textContent = `Live pH ${ph.toFixed(1)} Charge Map — His charge: +${hisQ.toFixed(2)}e (${hisQ > 0.3 ? "PROTONATED +" : "mostly neutral"}) · Asp/Glu red (-) · Lys/Arg blue (+)`;
+}
+
+function isNativeIosEmbed() {
+  try {
+    if (URL_PARAMS.get("native") === "1" || URL_PARAMS.get("no_ga") === "1" || URL_PARAMS.get("analytics") === "0") return true;
+    if (window.__ddDisableAnalytics === true) return true;
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) return true;
+  } catch (e) {}
+  return false;
+}
+
+function jumpAudioToAtomClip(did, ep, tSec) {
+  const nativeIos = isNativeIosEmbed();
+  if (EMBED_MODE || nativeIos) {
+    const payload = { type: "CRPCinemaSeek", driveId: did || "", ep: Number(ep || 0), time: Number(tSec || 0) };
+    notifyEmbedHost(payload);
+    if (nativeIos && !EMBED_MODE) {
+      try {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.resonanceBridge) {
+          window.webkit.messageHandlers.resonanceBridge.postMessage(payload);
+        }
+      } catch (e) {}
+    }
+  } else if (audioEl && (!HERO || !HERO.driveId || HERO.driveId === did)) {
+    audioEl.currentTime = Math.max(0, Number(tSec || 0));
+    audioEl.play().catch(() => {});
+  } else if (did) {
+    window.open(`../../resonance/?ep=${encodeURIComponent(did)}&t=${Math.floor(Number(tSec || 0))}`, "_blank", "noopener");
+  }
+}
+window.__mcJumpHotspot = jumpAudioToAtomClip;
+
+function findResidueSpokenClipHtml(resn, resi) {
+  const rec = window.__MC_ACTIVE_PDB_REC;
+  if (!rec || !Array.isArray(rec.hotspots) || !rec.hotspots.length) return "";
+  const rAbbr = String(resn || "").slice(0, 3).toLowerCase();
+  const rNum = String(resi || "");
+  const exactTag = rAbbr + rNum;
+  let match = rec.hotspots.find(h =>
+    (h.res || []).some(rn => rn.toLowerCase().replace(/[^a-z0-9]/g, "") === exactTag) ||
+    (h.q || "").toLowerCase().includes(rNum)
+  );
+  if (!match && (rAbbr === "his" || rAbbr === "asp" || rAbbr === "glu" || rAbbr === "cys")) {
+    match = rec.hotspots.find(h => h.cat === "ph" || h.cat === "residue") || rec.hotspots[0];
+  }
+  if (!match) match = rec.hotspots[0];
+  const mm = Math.floor((match.t || 0) / 60), ss = String(Math.floor((match.t || 0) % 60)).padStart(2, "0");
+  const safeQ = String(match.q || "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+  return `
+    <div style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(56,189,248,0.22);font-size:0.68rem;color:#e2e8f0;line-height:1.38;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px;">
+        <span style="color:#67e8f9;font-weight:800;">🎙️ Spoken Hotspot (Ep ${match.ep})</span>
+        <button type="button" onclick="window.__mcJumpHotspot('${match.did}',${match.ep || 0},${match.t || 0})" style="appearance:none;border:1px solid #22d3ee;background:rgba(14,116,144,0.4);color:#cffafe;border-radius:999px;padding:1px 7px;font-size:0.65rem;font-weight:800;cursor:pointer;">▶ Hear @ ${mm}:${ss}</button>
+      </div>
+      <div style="color:#cbd5e1;">&ldquo;${safeQ.slice(0, 140)}&rdquo;</div>
+    </div>`;
+}
+
+async function loadAudioToAtomForPdb(pdbId) {
+  const dock = document.getElementById("audioToAtomDock");
+  const pid = String(pdbId || "").toUpperCase();
+  const pocketBtn = document.getElementById("pocketLabBtn");
+  if (pocketBtn && /^[0-9][0-9A-Z]{3}$/.test(pid)) {
+    pocketBtn.dataset.pdb = pid;
+  }
+  if (!dock || !/^[0-9][0-9A-Z]{3}$/.test(pid)) {
+    if (dock) dock.style.display = "none";
+    window.__MC_ACTIVE_PDB_REC = null;
+    return;
+  }
+  try {
+    let rec = MC_PDB_HOTSPOT_CACHE[pid];
+    if (rec === undefined) {
+      const sh = await fetch(`../molecular-graph/pdb-shards/${mcFnv1aShard(pid)}.json`).then(r => r.ok ? r.json() : null).catch(() => null);
+      rec = (sh && sh[pid]) ? sh[pid] : null;
+      MC_PDB_HOTSPOT_CACHE[pid] = rec;
+    }
+    window.__MC_ACTIVE_PDB_REC = rec;
+    if (!rec || !rec.hotspots || !rec.hotspots.length) {
+      dock.style.display = "none";
+      return;
+    }
+    const items = rec.hotspots.slice(0, 4).map(hs => {
+      const mm = Math.floor((hs.t || 0) / 60), ss = String(Math.floor((hs.t || 0) % 60)).padStart(2, "0");
+      const safeQ = String(hs.q || "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+      return `<div style="padding:5px 8px;border-radius:8px;background:rgba(15,23,42,0.85);border:1px solid rgba(148,163,184,0.2);font-size:0.71rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px;flex-wrap:wrap;">
+          <span style="color:#67e8f9;font-weight:800;text-transform:uppercase;font-size:0.63rem;">${hs.cat || "pocket"} · Ep ${hs.ep} (${hs.hub})</span>
+          <button type="button" onclick="window.__mcJumpHotspot('${hs.did}',${hs.ep || 0},${hs.t || 0})" style="appearance:none;border:1px solid rgba(34,211,238,0.6);background:rgba(14,116,144,0.35);color:#cffafe;border-radius:999px;padding:1px 8px;font-size:0.65rem;font-weight:800;cursor:pointer;">▶ Jump ${mm}:${ss}</button>
+        </div>
+        <div style="color:#cbd5e1;line-height:1.36;">&ldquo;${safeQ.slice(0, 155)}&rdquo;</div>
+      </div>`;
+    }).join("");
+    const nativeIos = isNativeIosEmbed();
+    const pkHref = nativeIos
+      ? `pocket-lab/?pdb=${encodeURIComponent(pid)}&embed=1&native=1&no_ga=1${(HERO && HERO.driveId) ? "&driveId=" + encodeURIComponent(HERO.driveId) : ""}`
+      : `pocket-lab/?pdb=${encodeURIComponent(pid)}`;
+    const pkAttrs = nativeIos ? "" : ' target="_blank" rel="noopener"';
+    dock.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+        <span style="font-size:0.72rem;font-weight:900;color:#67e8f9;">🎙️ Audio-to-Atom Spoken Hotspots · PDB ${pid} (${rec.epCount} eps across ${(rec.hubs || []).length} hubs)</span>
+        <a href="${pkHref}"${pkAttrs} style="font-size:0.68rem;font-weight:800;color:#fde68a;text-decoration:none;border:1px solid rgba(251,191,36,0.5);background:rgba(120,53,15,0.34);padding:2px 8px;border-radius:999px;">🧲 Feel pH &amp; Viscosity Forces${nativeIos ? "" : " ↗"}</a>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px;">${items}</div>`;
+    dock.style.display = "block";
+  } catch (e) {
+    dock.style.display = "none";
+  }
+}
+
+const phBtnEl = document.getElementById("phOverlayBtn");
+if (phBtnEl) {
+  phBtnEl.onclick = () => {
+    window.__MC_PH_MODE = (window.__MC_PH_MODE + 1) % MC_PH_STEPS.length;
+    applyPhChargeOverlay();
+  };
+}
+const pocketBtnEl = document.getElementById("pocketLabBtn");
+if (pocketBtnEl) {
+  pocketBtnEl.onclick = () => {
+    const pid = pocketBtnEl.dataset.pdb || window.__MC_CURRENT_PDB || ((HERO && HERO.pdbs && HERO.pdbs[0]) || "8EF5");
+    const did = (HERO && HERO.driveId) || "";
+    if (isNativeIosEmbed()) {
+      location.href = `pocket-lab/?pdb=${encodeURIComponent(pid)}&embed=1&native=1&no_ga=1${did ? "&driveId=" + encodeURIComponent(did) : ""}`;
+      return;
+    }
+    const url = `pocket-lab/?pdb=${encodeURIComponent(pid)}${did ? "&driveId=" + encodeURIComponent(did) : ""}`;
+    if (EMBED_MODE) {
+      notifyEmbedHost({ type: "CRPOpenPocketLab", pdb: pid, driveId: did });
+      return;
+    }
+    window.open(url, "_blank", "noopener");
+  };
 }
 
 document.getElementById("copyTextbookBtn").onclick = copyTextbookFigure;
