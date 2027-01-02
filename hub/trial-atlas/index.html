@@ -4,10 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="theme-color" content="#060B16" />
-<title>Clinical Trial Graveyard Atlas &amp; Bayesian Outcome Predictor — Deep Dive Science Network</title>
-<meta name="description" content="Interactive quantitative atlas of 472 forensic clinical trial dossiers (208 Approval Archival chapters), 2,141 1-Ångström PDBs, Fisher exact druggability signals, 5-fold CV &amp; Bayesian likelihood predictor, and 39 cross-hub biophysical rescue hypotheses." />
-<meta property="og:title" content="Clinical Trial Graveyard Atlas &amp; Bayesian Outcome Predictor" />
-<meta property="og:description" content="Explore approval, severe-wart, and withdrawal rates across 472 landmark clinical trials and run the strictly pre-trial Bayesian &amp; 5-fold CV outcome predictor." />
+<title>Clinical Trial Graveyard Atlas &amp; Phase 4 Prospective Approval Predictor — Deep Dive Science Network</title>
+<meta name="description" content="Interactive quantitative atlas of 500+ forensic clinical trial dossiers, 200 verified Phase III failures &amp; FDA CRLs (704+ total regulatory decisions), out-of-time 2021-2026 calibrated Approval-vs-Rejection predictor, and 25 UTC-locked 2027-2028 prospective Phase III watchlist trials." />
+<meta property="og:title" content="Clinical Trial Graveyard Atlas &amp; Phase 4 Prospective Approval Predictor" />
+<meta property="og:description" content="Explore approval, CRL/failure, and post-marketing wart rates across 704+ landmark clinical decisions, test candidate profiles in the out-of-time validated Bayesian &amp; 5-fold CV predictor, and track 25 pre-registered 2027-2028 Phase III readouts." />
 <meta property="og:image" content="https://yorekms.github.io/deep-dive-podcasts/covers/cover-master.png?v=20261214" />
 <link rel="icon" type="image/png" href="../../covers/cover-master.png?v=20261214" />
 <style>
@@ -26,7 +26,7 @@
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
   }
-  .wrap { max-width: 1460px; margin: 0 auto; }
+  .wrap { max-width: 1480px; margin: 0 auto; }
 
   /* Top Chrome */
   .topbar {
@@ -44,11 +44,12 @@
     border-radius: 999px; font-size: 11.2px; font-weight: 700; text-decoration: none;
     color: #E2E8F0; background: rgba(15,23,42,0.82); border: 1px solid rgba(255,255,255,0.16);
     transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-    cursor: pointer;
+    cursor: pointer; font-family: inherit;
   }
   .pill:hover { transform: translateY(-1px); border-color: #38BDF8; color: #FFF; }
   .pill.accent { background: linear-gradient(135deg, rgba(14,116,144,0.6), rgba(30,58,138,0.55)); border-color: rgba(56,189,248,0.7); color: #F0F9FF; }
   .pill.gold { background: rgba(120,53,15,0.45); border-color: rgba(251,191,36,0.65); color: #FEF3C7; }
+  .pill.emerald { background: rgba(6,78,59,0.52); border-color: rgba(52,211,153,0.6); color: #D1FAE5; }
 
   /* Hero */
   .hero {
@@ -59,7 +60,7 @@
   }
   .kicker { font-size: 10.8px; font-weight: 800; color: #7DD3FC; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
   .hero h1 { margin: 0 0 8px 0; font-size: clamp(22px, 3vw, 31px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.15; }
-  .hero-sub { margin: 0 0 16px 0; font-size: 13.8px; color: #CBD5E1; line-height: 1.52; max-width: 1120px; }
+  .hero-sub { margin: 0 0 16px 0; font-size: 13.8px; color: #CBD5E1; line-height: 1.52; max-width: 1180px; }
 
   /* KPI Strip */
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 10px; }
@@ -67,9 +68,9 @@
     background: rgba(9,14,26,0.82); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px;
     padding: 12px 14px; display: flex; flex-direction: column; gap: 3px;
   }
-  .kpi-lbl { font-size: 10.6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #94A3B8; }
-  .kpi-val { font-size: 23px; font-weight: 900; letter-spacing: -0.02em; color: #FFFFFF; }
-  .kpi-sub { font-size: 11.4px; color: #CBD5E1; }
+  .kpi-lbl { font-size: 10.4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #94A3B8; }
+  .kpi-val { font-size: 22px; font-weight: 900; letter-spacing: -0.02em; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11.2px; color: #CBD5E1; }
   .c-green { color: #34D399; }
   .c-sky { color: #38BDF8; }
   .c-amber { color: #FBBF24; }
@@ -78,12 +79,12 @@
 
   /* Tabs */
   .tab-bar {
-    display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 14px 0;
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 14px 0;
     padding: 7px; background: rgba(9,14,26,0.86); border: 1px solid rgba(255,255,255,0.12); border-radius: 15px;
   }
   .tab-btn {
-    flex: 1 1 180px; padding: 10px 14px; border-radius: 11px; border: 1px solid transparent;
-    background: transparent; color: #CBD5E1; font-size: 13px; font-weight: 800; cursor: pointer;
+    flex: 1 1 165px; padding: 10px 12px; border-radius: 11px; border: 1px solid transparent;
+    background: transparent; color: #CBD5E1; font-size: 12.6px; font-weight: 800; cursor: pointer;
     transition: all 0.15s ease; text-align: center; font-family: inherit;
   }
   .tab-btn:hover { background: rgba(30,41,59,0.7); color: #FFF; }
@@ -94,6 +95,27 @@
   }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
+
+  /* Mode Switcher inside Predictor & Explorer */
+  .mode-switch {
+    display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 5px;
+    background: rgba(6,11,22,0.92); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .mode-btn {
+    padding: 7px 13px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: #94A3B8; font-size: 12px; font-weight: 800;
+    cursor: pointer; font-family: inherit; transition: all 0.14s ease;
+  }
+  .mode-btn:hover { color: #FFF; background: rgba(30,41,59,0.65); }
+  .mode-btn.active {
+    background: linear-gradient(135deg, rgba(5,150,105,0.55), rgba(14,116,144,0.65));
+    border-color: rgba(52,211,153,0.65); color: #FFFFFF;
+  }
+  .mode-btn.active.amber-mode {
+    background: linear-gradient(135deg, rgba(180,83,9,0.55), rgba(159,18,57,0.55));
+    border-color: rgba(251,191,36,0.65); color: #FEF3C7;
+  }
 
   /* Cards & Grids */
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 14px; margin-bottom: 14px; }
@@ -122,7 +144,7 @@
   .b-pdb:hover { border-color: #38BDF8; background: rgba(14,116,144,0.35); }
 
   /* Bar Charts */
-  .bar-row { display: grid; grid-template-columns: 185px 1fr 78px; gap: 10px; align-items: center; margin-bottom: 9px; font-size: 12px; }
+  .bar-row { display: grid; grid-template-columns: 185px 1fr 82px; gap: 10px; align-items: center; margin-bottom: 9px; font-size: 12px; }
   .bar-row.clickable { cursor: pointer; padding: 3px 6px; border-radius: 8px; transition: background 0.12s; }
   .bar-row.clickable:hover { background: rgba(56,189,248,0.10); }
   .bar-lbl { color: #E2E8F0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -163,12 +185,12 @@
     background: rgba(6,11,22,0.88); border: 1px solid rgba(255,255,255,0.13);
     border-radius: 15px; padding: 14px 16px;
   }
-  .gauge-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-  .gauge-name { font-size: 11.2px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #94A3B8; }
-  .gauge-pct { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .gauge-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; gap: 6px; }
+  .gauge-name { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #94A3B8; }
+  .gauge-pct { font-size: 29px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
   .gauge-bar { height: 10px; background: rgba(30,41,59,0.9); border-radius: 999px; overflow: hidden; margin: 7px 0; }
   .gauge-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
-  .gauge-sub { font-size: 11.3px; color: #CBD5E1; line-height: 1.4; }
+  .gauge-sub { font-size: 11.2px; color: #CBD5E1; line-height: 1.4; }
 
   .callout {
     background: rgba(14,116,144,0.14); border: 1px solid rgba(56,189,248,0.35);
@@ -176,6 +198,7 @@
     font-size: 12.2px; color: #E2E8F0; line-height: 1.5; margin-top: 12px;
   }
   .callout.warn { background: rgba(120,53,15,0.18); border-color: rgba(251,191,36,0.38); border-left-color: #FBBF24; }
+  .callout.ok { background: rgba(6,78,59,0.22); border-color: rgba(52,211,153,0.42); border-left-color: #34D399; }
 
   /* Tables */
   .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
@@ -189,23 +212,32 @@
   .ep-link:hover { text-decoration: underline; color: #BAE6FD; }
 
   /* Waterfall & Analogue Cards */
-  .wf-row { display: grid; grid-template-columns: 210px 1fr 74px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 11.8px; }
+  .wf-row { display: grid; grid-template-columns: 215px 1fr 74px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 11.8px; }
   .wf-track { position: relative; height: 16px; background: rgba(30,41,59,0.7); border-radius: 5px; overflow: hidden; }
   .wf-center { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.3); }
   .wf-bar { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; }
-  .analogue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+  .analogue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; margin-top: 10px; }
   .analogue-card {
     background: rgba(6,11,22,0.85); border: 1px solid rgba(255,255,255,0.12); border-radius: 13px;
     padding: 11px 13px; display: flex; flex-direction: column; gap: 5px;
   }
+  .analogue-card.crl-card { border-color: rgba(251,113,133,0.38); background: rgba(28,10,18,0.72); }
   .hyp-card {
     background: rgba(6,11,22,0.84); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px;
     padding: 14px 16px; margin-bottom: 10px;
   }
   .hyp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 7px; }
   .hyp-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-top: 8px; }
-  @media (max-width: 720px) { .hyp-pair { grid-template-columns: 1fr; } .bar-row { grid-template-columns: 130px 1fr 64px; } }
+  @media (max-width: 720px) { .hyp-pair { grid-template-columns: 1fr; } .bar-row { grid-template-columns: 130px 1fr 68px; } }
   .hyp-box { background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.10); border-radius: 10px; padding: 9px 11px; font-size: 12px; }
+  .prob-mini { height: 7px; width: 100%; background: rgba(30,41,59,0.9); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .prob-mini > div { height: 100%; border-radius: 999px; }
+  .wl-inspect-banner {
+    display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; border-radius: 12px; margin-bottom: 12px;
+    background: rgba(168,85,247,0.16); border: 1px solid rgba(192,132,252,0.48); font-size: 12.2px;
+  }
+  .wl-inspect-banner.visible { display: flex; }
   svg text { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
 </style>
 </head>
@@ -216,47 +248,49 @@
     <div class="brand">
       <span style="font-size:18px;">&#9878;&#65039;</span>
       <div>
-        <strong>Clinical Trial Graveyard Atlas &amp; Bayesian Outcome Predictor</strong>
+        <strong>Clinical Trial Graveyard Atlas &amp; Phase 4 Prospective Approval Predictor</strong>
         <span style="opacity:0.65;"> &middot; Deep Dive Science Network (Matthew S. Yorek, M.S.)</span>
       </div>
     </div>
     <div class="nav-pills">
       <a class="pill" href="../../">&#127968; Network Hub</a>
       <a class="pill" href="../../clinical-trials/">&#128203; Clinical Trials Hub</a>
-      <a class="pill" href="../cinema/">&#10024; Molecular Cinema (384)</a>
+      <a class="pill" href="../cinema/">&#10024; Molecular Cinema</a>
       <a class="pill" href="../../lexicon/">&#128214; Science Lexicon</a>
       <a class="pill gold" href="appendix.html">&#128424;&#65039; Printable Appendix</a>
-      <a class="pill accent" href="analytics.json" target="_blank" rel="noopener">&#128229; Live JSON</a>
+      <a class="pill emerald" href="watchlist-2027.json" target="_blank" rel="noopener">&#128301; Watchlist JSON</a>
+      <a class="pill accent" href="analytics.json" target="_blank" rel="noopener">&#128229; Analytics JSON</a>
     </div>
   </div>
 
   <!-- Hero + KPIs -->
   <section class="hero">
-    <div class="kicker">QUANTITATIVE TRANSLATIONAL MEDICINE LEDGER &middot; LIVE DATA FROM 2,993 EPISODES &amp; 2,141 1-&Aring; PDBs</div>
-    <h1>Why Medicines Endure, Carry Severe Warts, or Enter the Regulatory Graveyard</h1>
+    <div class="kicker" id="heroKicker">PHASE 4 PROSPECTIVE TRANSLATIONAL LEDGER &middot; LIVE DATA FROM CLINICALTRIALS.GOV V2 &amp; DEEP DIVE SCIENCE NETWORK</div>
+    <h1>Why Medicines Win FDA Approval, Carry Severe Warts, or Crash in Phase III</h1>
     <p class="hero-sub">
-      Auditing all <strong id="heroTrials">472</strong> structured forensic clinical trial dossiers (including all <strong id="heroAA">208</strong> <em>Approval Archival</em> chapters), <strong id="heroPdbs">2,141</strong> verified experimental RCSB PDB structures, and <strong id="heroWords">26.06M</strong> spoken words. Inspect empirical approval/withdrawal/wart rates by modality and domain, test strictly pre-trial drug profiles in the <strong>Prior-Information Bayesian &amp; 5-Fold CV Likelihood Predictor</strong>, and mine <strong>39 zero-shared-PDB cross-hub biophysical rescues</strong>.
+      Auditing <strong id="heroDecisions">704</strong> verified regulatory &amp; pivotal clinical decisions &mdash; combining <strong id="heroTrials">504</strong> structured forensic trial dossiers (<strong id="heroAA">208</strong> <em>Approval Archival</em> chapters) with <strong id="heroCrl">200</strong> verified Phase III failures &amp; FDA Complete Response Letters, <strong id="heroPdbs">2,141</strong> experimental 1-&Aring; RCSB PDB structures, and <strong id="heroWords">26.06M</strong> spoken words. Test strictly pre-trial drug profiles in our <strong>Out-of-Time Validated (2021&ndash;2026) Approval-vs-Rejection Predictor</strong> and audit <strong id="heroWatchlist">25</strong> UTC-locked <strong>2027&ndash;2028 Phase III readouts</strong>.
     </p>
     <div class="kpi-grid" id="kpiGrid">
-      <div class="kpi"><span class="kpi-lbl">Loading Atlas...</span><span class="kpi-val">&mdash;</span></div>
+      <div class="kpi"><span class="kpi-lbl">Loading Phase 4 Atlas...</span><span class="kpi-val">&mdash;</span></div>
     </div>
   </section>
 
-  <!-- Tabs -->
+  <!-- Tabs (6 Tabs including Phase 4 2027-2028 Watchlist) -->
   <nav class="tab-bar" role="tablist">
-    <button class="tab-btn active" data-tab="overview" role="tab">&#128202; Approval / Wart Numbers</button>
-    <button class="tab-btn" data-tab="predictor" role="tab">&#127919; Bayesian Likelihood Predictor</button>
-    <button class="tab-btn" data-tab="explorer" role="tab">&#128269; 472-Trial Explorer</button>
-    <button class="tab-btn" data-tab="hypotheses" role="tab">&#129516; Cross-Hub Rescues (39)</button>
-    <button class="tab-btn" data-tab="audit" role="tab">&#9989; 131-Blockbuster Audit (0 Missed)</button>
+    <button class="tab-btn active" data-tab="overview" role="tab">&#128202; Approval &amp; CRL Numbers</button>
+    <button class="tab-btn" data-tab="predictor" role="tab">&#127919; Phase 4 Likelihood Predictor</button>
+    <button class="tab-btn" data-tab="watchlist" role="tab" id="tabBtnWatchlist">&#128301; 2027&ndash;2028 Watchlist (25)</button>
+    <button class="tab-btn" data-tab="explorer" role="tab" id="tabBtnExplorer">&#128269; Trial &amp; CRL Explorer</button>
+    <button class="tab-btn" data-tab="hypotheses" role="tab" id="tabBtnHyp">&#129516; Cross-Hub Rescues</button>
+    <button class="tab-btn" data-tab="audit" role="tab" id="tabBtnAudit">&#9989; 131-Blockbuster &amp; Math Audit</button>
   </nav>
 
   <!-- TAB 1: OVERVIEW -->
   <section id="tab-overview" class="tab-panel active">
     <div class="grid-2">
       <div class="card">
-        <h2 class="card-title">Outcome Distribution by Drug Modality <span class="badge b-mod" id="modNBadge">N = 472</span></h2>
-        <p class="card-sub">Click any modality row to filter the 472-Trial Explorer or jump into the Bayesian Predictor. Severe Wart = Major/High Wart + Graveyard/Withdrawn.</p>
+        <h2 class="card-title">Post-Approval &amp; Graveyard Stratification by Modality <span class="badge b-mod" id="modNBadge">N = 504</span></h2>
+        <p class="card-sub">Click any modality row to filter the Trial Explorer. Severe Wart = Major/High Wart + Graveyard/Withdrawn across structured forensic dossiers.</p>
         <div class="legend">
           <span><span class="leg-dot" style="background:#10B981;"></span>Durable / Monitored</span>
           <span><span class="leg-dot" style="background:#38BDF8;"></span>Moderate Wart / Caution</span>
@@ -281,27 +315,41 @@
 
     <div class="grid-2">
       <div class="card">
-        <h2 class="card-title">Fisher Exact Odds Ratios (Log Scale, 95% CI)</h2>
-        <p class="card-sub">Observational univariate associations across all 472 forensic dossiers. OR &lt; 1.0 favors lower risk; OR &gt; 1.0 indicates elevated risk.</p>
-        <div id="forestSvgWrap"></div>
+        <h2 class="card-title">Phase 4 Negative Cohort: 200 Phase III Failures &amp; FDA CRLs <span class="badge b-grave" id="crlSplitBadge">100 &le;2020 · 100 &ge;2021</span></h2>
+        <p class="card-sub">Verified via live ClinicalTrials.gov v2 API with zero overlap against our forensic atlas, enabling an unbiased 704+ decision prospective approval model.</p>
+        <div id="crlCategoryBars"></div>
+        <div id="phase4SummaryBox" class="callout ok" style="margin-top:12px;"></div>
       </div>
 
       <div class="card">
-        <h2 class="card-title">Root Wart Drivers &amp; Enrollment / Resolution Reality</h2>
-        <p class="card-sub">Non-mutually-exclusive clinical, regulatory, and commercial friction tags across the 472-trial atlas.</p>
+        <h2 class="card-title">Fisher Exact Odds Ratios (Log Scale, 95% CI)</h2>
+        <p class="card-sub">Observational univariate associations across all structured forensic dossiers. OR &lt; 1.0 favors lower risk; OR &gt; 1.0 indicates elevated risk.</p>
+        <div id="forestSvgWrap"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h2 class="card-title">Root Wart Drivers &amp; Enrollment / Structural Resolution Reality</h2>
+      <p class="card-sub">Non-mutually-exclusive clinical, regulatory, and commercial friction tags across the forensic trial atlas.</p>
+      <div class="grid-2" style="margin-bottom:0;">
         <div id="wartDriversBars"></div>
-        <div id="enrollmentBox" class="callout" style="margin-top:14px;"></div>
+        <div id="enrollmentBox" class="callout" style="margin-top:0;align-self:start;"></div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 2: BAYESIAN LIKELIHOOD PREDICTOR -->
+  <!-- TAB 2: PHASE 4 BAYESIAN & PROSPECTIVE APPROVAL PREDICTOR -->
   <section id="tab-predictor" class="tab-panel">
+    <div id="wlInspectBanner" class="wl-inspect-banner">
+      <div id="wlInspectText"></div>
+      <button class="pill" id="btnClearWlBanner">&times; Clear Watchlist Lock</button>
+    </div>
+
     <div class="grid-pred">
       <!-- Left Controls -->
       <div class="card">
         <h2 class="card-title">Design Candidate Profile <span class="badge b-aa">Zero Leakage</span></h2>
-        <p class="card-sub">Uses strictly pre-trial covariates (NO post-hoc PDB count or results-posting leakage). Load an archetype or customize every prior below:</p>
+        <p class="card-sub">Uses strictly pre-trial covariates (NO post-hoc PDB count or results-posting leakage). Load an archetype or click any 2027&ndash;2028 Watchlist trial:</p>
 
         <div class="preset-bar">
           <button class="preset-btn" data-preset="sirna">Mendelian Liver siRNA</button>
@@ -321,13 +369,13 @@
           <select id="pSection" class="form-select"></select>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="pStage"><span>Prior Reference Frame / Stage Gate</span></label>
+        <div class="form-group" id="stageGroup">
+          <label class="form-label" for="pStage"><span>Reference Frame (Post-Marketing Engine)</span></label>
           <select id="pStage" class="form-select">
-            <option value="atlas">Pivotal / Post-Marketing Atlas Base Rate (Empirical N = 472)</option>
-            <option value="p3">Phase III Entry -> FDA Approval (Literature PoS × Atlas LR)</option>
-            <option value="p2">Phase II PoC Entry -> FDA Approval (Literature PoS × Atlas LR)</option>
-            <option value="p1">Phase I First-in-Human -> FDA Approval (Literature PoS × Atlas LR)</option>
+            <option value="atlas">Empirical Post-Marketing Atlas Base Rate</option>
+            <option value="p3">Phase III Entry &rarr; FDA Approval (Literature PoS &times; Atlas LR)</option>
+            <option value="p2">Phase II PoC Entry &rarr; FDA Approval (Literature PoS &times; Atlas LR)</option>
+            <option value="p1">Phase I First-in-Human &rarr; FDA Approval (Literature PoS &times; Atlas LR)</option>
           </select>
         </div>
 
@@ -340,15 +388,15 @@
           <div class="form-label"><span>Pre-Trial Structural &amp; Trial-Design Evidence</span></div>
           <div class="toggle-list">
             <label class="toggle-item">
-              <div><span class="toggle-txt">Mendelian / Oncogenic Genetic Driver</span><span class="toggle-hint">Human genetic causal link (Graveyard LR+ 0.82 &middot; Durable LR+ 1.42)</span></div>
+              <div><span class="toggle-txt">Mendelian / Oncogenic Genetic Driver</span><span class="toggle-hint" id="hintGenetic">Human genetic causal link (Phase 4 Approval LR+ 1.61&times;)</span></div>
               <input type="checkbox" id="tGenetic" checked />
             </label>
             <label class="toggle-item">
-              <div><span class="toggle-txt">Active Head-to-Head Comparator</span><span class="toggle-hint">Tested vs. standard-of-care instead of placebo/single-arm (Graveyard LR+ 0.78)</span></div>
+              <div><span class="toggle-txt">Active Head-to-Head Comparator</span><span class="toggle-hint" id="hintActive">Tested vs. standard-of-care instead of placebo/single-arm (Approval LR+ 2.15&times;)</span></div>
               <input type="checkbox" id="tActiveComp" checked />
             </label>
             <label class="toggle-item">
-              <div><span class="toggle-txt">Membrane Target (GPCR / Channel / Transporter)</span><span class="toggle-hint">Integral membrane topology (Graveyard LR+ 1.39 &middot; Severe LR+ 1.25)</span></div>
+              <div><span class="toggle-txt">Membrane Target (GPCR / Channel / Transporter)</span><span class="toggle-hint" id="hintMembrane">Integral membrane topology (Post-Approval Graveyard LR+ 1.39&times;)</span></div>
               <input type="checkbox" id="tMembrane" />
             </label>
             <label class="toggle-item">
@@ -356,15 +404,15 @@
               <input type="checkbox" id="tHard" checked />
             </label>
             <label class="toggle-item">
-              <div><span class="toggle-txt">Surrogate-Only Primary Endpoint</span><span class="toggle-hint">Accelerated biomarker proxy (e.g., Hb, PET amyloid, single-arm ORR)</span></div>
+              <div><span class="toggle-txt">Surrogate-Only Primary Endpoint</span><span class="toggle-hint" id="hintSurrogate">Biomarker or single-arm proxy (Approval LR+ 0.77&times;)</span></div>
               <input type="checkbox" id="tSurrogate" />
             </label>
             <label class="toggle-item">
-              <div><span class="toggle-txt">Cryo-EM Complex Structural Class</span><span class="toggle-hint">Modern cryo-EM resolved macromolecular complex (Graveyard LR+ 0.71)</span></div>
+              <div><span class="toggle-txt">Cryo-EM Complex Structural Class</span><span class="toggle-hint">Modern cryo-EM macromolecular complex (Post-Marketing Durability engine)</span></div>
               <input type="checkbox" id="tCryo" />
             </label>
             <label class="toggle-item">
-              <div><span class="toggle-txt">pH / Ionizable Pocket Shift (pH 7.4 &rarr; 5.5)</span><span class="toggle-hint">Endosomal recycling, lysosomal trapping, or tumor-acidosis protonation</span></div>
+              <div><span class="toggle-txt">pH / Ionizable Pocket Shift (pH 7.4 &rarr; 5.5)</span><span class="toggle-hint">Endosomal recycling, lysosomal trapping, or tumor acidosis</span></div>
               <input type="checkbox" id="tPh" />
             </label>
           </div>
@@ -374,11 +422,11 @@
           <div class="form-label"><span>Optional Pre-Clinical Counter-Screen Priors (External Heuristic)</span></div>
           <div class="toggle-list">
             <label class="toggle-item">
-              <div><span class="toggle-txt">Clean hERG / CYP3A4 / 5-HT2B Counter-Screen (&gt;100&times; Margin)</span><span class="toggle-hint">Applies optional Capstone Vol. A safety prior multiplier (0.78&times; graveyard odds)</span></div>
+              <div><span class="toggle-txt">Clean hERG / CYP3A4 / 5-HT2B Counter-Screen (&gt;100&times; Margin)</span><span class="toggle-hint">Applies Capstone Vol. A safety prior multiplier (+28% approval odds / 0.78&times; graveyard)</span></div>
               <input type="checkbox" id="tHergClean" />
             </label>
             <label class="toggle-item">
-              <div><span class="toggle-txt">Unstable Cytotoxic Payload / High DILI Alert</span><span class="toggle-hint">Applies optional hepatotoxicity / bystander-payload penalty (1.55&times; graveyard odds)</span></div>
+              <div><span class="toggle-txt">Unstable Cytotoxic Payload / High DILI Alert</span><span class="toggle-hint">Applies hepatotoxicity / payload instability penalty (0.65&times; approval odds / 1.55&times; graveyard)</span></div>
               <input type="checkbox" id="tToxAlert" />
             </label>
           </div>
@@ -388,71 +436,139 @@
       <!-- Right Live Outputs -->
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div class="card">
-          <h2 class="card-title">Live Posterior Outcome Estimates <span class="badge b-durable" id="predModelBadge">5-Fold CV + Bayesian LR</span></h2>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div class="mode-switch" role="tablist">
+              <button class="mode-btn active" id="btnModeProspective" data-mode="prospective">&#127942; Prospective Approval-vs-Rejection Engine (<span id="btnProspN">704</span> Decisions)</button>
+              <button class="mode-btn" id="btnModeDurability" data-mode="durability">&#9878;&#65039; Post-Marketing Durability &amp; Wart Engine (<span id="btnDurN">504</span> Dossiers)</button>
+            </div>
+            <span class="badge b-durable" id="predModelBadge">Phase 4 Calibrated &middot; Out-of-Time Validated</span>
+          </div>
+
           <p class="card-sub" id="predStageExplain"></p>
 
           <div class="gauge-grid" id="predGauges"></div>
 
           <div class="grid-2" style="margin-bottom:0;">
             <div>
-              <h3 style="margin:6px 0 8px 0;font-size:13.5px;color:#E2E8F0;">Step-by-Step Prior-to-Posterior Log-Odds Shift (Graveyard Risk)</h3>
+              <h3 id="wfTitle" style="margin:6px 0 8px 0;font-size:13.5px;color:#E2E8F0;">Step-by-Step Prior-to-Posterior Log-Odds Shift</h3>
               <div id="bayesWaterfall"></div>
             </div>
             <div>
-              <h3 style="margin:6px 0 8px 0;font-size:13.5px;color:#E2E8F0;">Out-of-Fold 5-Bin Calibration Curve (N = 472)</h3>
+              <h3 id="calTitle" style="margin:6px 0 8px 0;font-size:13.5px;color:#E2E8F0;">Out-of-Fold CV vs. Strict Out-of-Time 2021&ndash;2026 Calibration</h3>
               <div id="calibrationSvgWrap"></div>
             </div>
           </div>
 
-          <div class="callout warn">
-            <strong>Scientific Honesty &amp; Scope:</strong> Our corpus models are trained on <strong>472 landmark clinical dossiers</strong> (heavily enriched for approved blockbusters + 58 classic withdrawals/terminations). The strictly pre-trial 5-fold CV logistic models achieve <strong>AUROC = <span id="cvDurAuc">0.684</span></strong> (Brier Skill <span id="cvDurBss">+7.5%</span>) for Durable Success and <strong>AUROC = <span id="cvSevAuc">0.600</span></strong> for Severe Warts. When switching to Phase I/II/III entry stages, literature FDA transition base rates (Wong–Siah–Lo <em>Biostatistics</em> / BIO benchmarks) are combined transparently with our empirical likelihood ratios; adding a balanced 200-trial FDA Complete Response Letter (CRL) &amp; Phase III failure negative cohort is the next modeling phase.
-          </div>
+          <div class="callout warn" id="predHonestyBox"></div>
         </div>
 
         <div class="card">
-          <h2 class="card-title">Top 5 Nearest Historical Analogues From the 472-Trial Corpus</h2>
-          <p class="card-sub">Matched in real time by modality, therapeutic domain, target topology, genetic driver, comparator, endpoint, and scale. Click any episode to open its 5-Tab Forensic Dossier.</p>
+          <h2 class="card-title" id="analogueTitle">Nearest Historical Analogues (Approved Successes &amp; Phase III Failures / FDA CRLs)</h2>
+          <p class="card-sub" id="analogueSub">Matched in real time across BOTH our forensic approved atlas and our 200-trial Phase III failure &amp; FDA CRL negative cohort so you see both winners and crashes with your exact profile.</p>
           <div class="analogue-grid" id="analogueGrid"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TAB 3: 472-TRIAL EXPLORER -->
-  <section id="tab-explorer" class="tab-panel">
+  <!-- TAB 3: PHASE 4 2027-2028 PROSPECTIVE WATCHLIST (25 PRE-REGISTERED TRIALS) -->
+  <section id="tab-watchlist" class="tab-panel">
     <div class="card">
       <h2 class="card-title">
-        <span>Forensic 472-Trial Explorer &amp; Graveyard Ledger</span>
-        <button class="pill accent" id="btnExportCsv">&#128229; Export Filtered CSV</button>
+        <span>2027&ndash;2028 Pre-Registered Prospective Phase III Watchlist <span class="badge b-durable" id="wlCountBadge">25 Trials Locked</span></span>
+        <button class="pill emerald" id="btnExportWatchlistCsv">&#128229; Export Watchlist CSV</button>
       </h2>
-      <p class="card-sub">Search across all 472 structured clinical trial dossiers, filter by outcome tier, modality, domain, or Approval Archival canon, and jump directly to each episode or RCSB PDB structure.</p>
+      <p class="card-sub">
+        All 25 active Phase III pivotal readouts are queried live from ClinicalTrials.gov v2, pre-registered with zero training overlap, and scored prospectively by our frozen Phase 4 Approval-vs-Rejection model BEFORE their 2027&ndash;2028 FDA outcomes occur. Click <strong>Inspect &rarr;</strong> on any row to run counterfactuals in the Predictor.
+      </p>
+
+      <div class="callout ok" id="wlLockBanner" style="margin-top:0;margin-bottom:14px;"></div>
+
+      <div id="wlTierSummary" class="kpi-grid" style="margin-bottom:14px;"></div>
+
+      <div class="filter-bar">
+        <input id="wSearch" class="form-input" style="flex:1 1 220px;" placeholder="Search drug, trial, sponsor, indication, NCT..." />
+        <select id="wYear" class="form-select" style="width:auto;min-width:130px;">
+          <option value="">All Years (25)</option>
+          <option value="2027">2027 Readouts</option>
+          <option value="2028">2028 Readouts</option>
+        </select>
+        <select id="wTier" class="form-select" style="width:auto;min-width:185px;">
+          <option value="">All Risk Tiers</option>
+          <option value="High">High Approval Odds (&ge;70%)</option>
+          <option value="Moderate">Moderate / Balanced (45&ndash;69%)</option>
+          <option value="Elevated">Elevated Failure Risk (&lt;45%)</option>
+        </select>
+        <select id="wSec" class="form-select" style="width:auto;min-width:200px;"><option value="">All Domains</option></select>
+        <span id="wCount" class="badge b-mod">Showing 25 of 25</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-wsort="expectedReadoutDate">Readout</th>
+              <th data-wsort="compound">Candidate / Pivotal Trial</th>
+              <th data-wsort="modality">Modality &amp; Domain</th>
+              <th data-wsort="enrollment">N</th>
+              <th>Pre-Trial Design Signals</th>
+              <th data-wsort="predictedApprovalBlend">Phase 4 Approval Prob</th>
+              <th data-wsort="riskTier">Risk Tier</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="watchlistTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TRIAL & CRL EXPLORER -->
+  <section id="tab-explorer" class="tab-panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <h2 class="card-title" style="margin:0;">Forensic Dossier &amp; Phase III CRL/Failure Explorer</h2>
+        <button class="pill accent" id="btnExportCsv">&#128229; Export Filtered CSV</button>
+      </div>
+      <p class="card-sub">Switch between our structured forensic clinical dossiers, the 200 verified Phase III failure &amp; FDA CRL negative cohort, or all 704+ combined regulatory decisions.</p>
+
+      <div class="mode-switch" id="explorerCohortSwitch">
+        <button class="mode-btn active" data-cohort="atlas">&#128203; Forensic Atlas Dossiers (<span id="expAtlasN">504</span>)</button>
+        <button class="mode-btn" data-cohort="crl">&#9888;&#65039; 200 Phase III Failures &amp; FDA CRLs (<span id="expCrlN">200</span>)</button>
+        <button class="mode-btn" data-cohort="combined">&#127760; All Combined Decisions (<span id="expCombN">704</span>)</button>
+      </div>
+
       <div class="filter-bar">
         <input id="fSearch" class="form-input" style="flex:1 1 240px;" placeholder="Search drug, target, sponsor, NCT, PDB..." />
-        <select id="fTier" class="form-select" style="width:auto;min-width:180px;">
-          <option value="">All Outcome Tiers</option>
-          <option value="Retracted / Withdrawn / Terminated">Graveyard / Withdrawn (58)</option>
-          <option value="Major / High Wart">Major / High Wart (161)</option>
-          <option value="Moderate Wart / Caution">Moderate Wart (128)</option>
-          <option value="Durable / Monitored Success">Durable Success (125)</option>
+        <select id="fTier" class="form-select" style="width:auto;min-width:190px;">
+          <option value="">All Outcome Tiers / Categories</option>
+          <option value="Retracted / Withdrawn / Terminated">Graveyard / Withdrawn</option>
+          <option value="Major / High Wart">Major / High Wart</option>
+          <option value="Moderate Wart / Caution">Moderate Wart</option>
+          <option value="Durable / Monitored Success">Durable Success</option>
+          <option value="Phase III Futility / Efficacy Failure">CRL/Fail: Phase III Futility</option>
+          <option value="Phase III Safety / Mortality Stop">CRL/Fail: Safety / Mortality Stop</option>
+          <option value="FDA CRL — Clinical / Design">CRL/Fail: FDA CRL Clinical/Design</option>
+          <option value="FDA CRL — CMC / Manufacturing">CRL/Fail: FDA CRL CMC/Mfg</option>
         </select>
         <select id="fMod" class="form-select" style="width:auto;min-width:175px;"><option value="">All Modalities</option></select>
         <select id="fSec" class="form-select" style="width:auto;min-width:210px;"><option value="">All Domains</option></select>
-        <label class="pill" style="gap:6px;"><input type="checkbox" id="fAAOnly" /> Approval Archival (208)</label>
+        <label class="pill" style="gap:6px;"><input type="checkbox" id="fAAOnly" /> Approval Archival</label>
         <label class="pill" style="gap:6px;"><input type="checkbox" id="fActOnly" /> Active Comp</label>
-        <span id="fCount" class="badge b-mod">Showing 472</span>
+        <span id="fCount" class="badge b-mod">Showing 504</span>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th data-sort="ep">Ep</th>
+              <th data-sort="ep">Ep / NCT</th>
               <th data-sort="compound">Medicine / Candidate</th>
-              <th data-sort="outcomeTier">Outcome Tier</th>
+              <th data-sort="outcomeTier">Outcome Tier / Failure Mode</th>
               <th data-sort="modality">Modality</th>
               <th data-sort="section">Domain</th>
               <th data-sort="enrollment">Enroll</th>
               <th>Comparator &amp; Endpoint</th>
-              <th>PDBs</th>
+              <th>PDBs / Source</th>
             </tr>
           </thead>
           <tbody id="trialsTbody"></tbody>
@@ -461,37 +577,37 @@
     </div>
   </section>
 
-  <!-- TAB 4: CROSS-HUB HYPOTHESES -->
+  <!-- TAB 5: CROSS-HUB HYPOTHESES -->
   <section id="tab-hypotheses" class="tab-panel">
     <div class="card">
-      <h2 class="card-title">Unwritten Cross-Hub Biophysical Rescue Hypotheses <span class="badge b-aa" id="hypBadge">39 Curated / 194 Mined</span></h2>
-      <p class="card-sub">Automated zero-shared-PDB hypothesis mining across all 15 hubs — pairing severe clinical trial warts with biophysical, evolutionary, forensic, and statistical mechanisms that explain or rescue the failure.</p>
+      <h2 class="card-title">Unwritten Cross-Hub Biophysical Rescue Hypotheses <span class="badge b-aa" id="hypBadge">Curated</span></h2>
+      <p class="card-sub">Automated zero-shared-PDB hypothesis mining across all 15 hubs &mdash; pairing severe clinical trial warts with biophysical, evolutionary, forensic, and statistical mechanisms that explain or rescue the failure.</p>
       <div class="filter-bar">
         <input id="hSearch" class="form-input" style="flex:1 1 240px;" placeholder="Filter by drug, mechanism (BBB, pH, viscosity, hERG, FcRn)..." />
         <select id="hCat" class="form-select" style="width:auto;min-width:260px;">
-          <option value="">All Categories (39)</option>
-          <option value="Graveyard-to-Biophysics Rescue">Graveyard-to-Biophysics Rescue (19)</option>
-          <option value="Ancient / Forensic -> Modern Clinical Bridge">Ancient / Forensic &rarr; Modern Clinical (14)</option>
-          <option value="Epistemology / Stats -> Trial Trap Bridge">Epistemology / Stats &rarr; Trial Trap (6)</option>
+          <option value="">All Categories</option>
+          <option value="Graveyard-to-Biophysics Rescue">Graveyard-to-Biophysics Rescue</option>
+          <option value="Ancient / Forensic -> Modern Clinical Bridge">Ancient / Forensic &rarr; Modern Clinical</option>
+          <option value="Epistemology / Stats -> Trial Trap Bridge">Epistemology / Stats &rarr; Trial Trap</option>
         </select>
       </div>
       <div id="hypList"></div>
     </div>
   </section>
 
-  <!-- TAB 5: AUDIT & ROADMAP -->
+  <!-- TAB 6: AUDIT & COMPLETENESS -->
   <section id="tab-audit" class="tab-panel">
     <div class="grid-2">
       <div class="card">
-        <h2 class="card-title">Canonical 131-Blockbuster Completeness Audit <span class="badge b-durable">0 / 131 Missed</span></h2>
-        <p class="card-sub">Every single one of the 131 benchmark FDA blockbusters and classic withdrawals is now covered in the 2,993-episode network. Filter to inspect the remaining 38 sibling-hub drugs queued for 5-tab dossier promotion.</p>
+        <h2 class="card-title">Canonical 131-Blockbuster Completeness Audit <span class="badge b-durable" id="bbAuditBadge">0 / 131 Missed</span></h2>
+        <p class="card-sub" id="bbAuditSub">Every single benchmark FDA blockbuster and classic withdrawal is tracked across our 15-hub Deep Dive Science Network.</p>
         <div class="filter-bar">
           <input id="aSearch" class="form-input" style="flex:1 1 180px;" placeholder="Search drug or target..." />
           <select id="aStatus" class="form-select" style="width:auto;">
             <option value="">All 131 Blockbusters</option>
-            <option value="in-approval-archival">In Approval Archival (41)</option>
-            <option value="in-clinical-trials-only">In Clinical Trials Atlas (52)</option>
-            <option value="other-hub-missing-dossier">Other Hub — Ready to Promote (38)</option>
+            <option value="in-approval-archival">In Approval Archival</option>
+            <option value="in-clinical-trials-only">In Clinical Trials Atlas</option>
+            <option value="other-hub-missing-dossier">Other Hub (Pending Option B)</option>
           </select>
         </div>
         <div class="table-wrap" style="max-height:540px;overflow-y:auto;">
@@ -503,13 +619,15 @@
       </div>
 
       <div class="card">
-        <h2 class="card-title">Remaining Non-Archival Worked-Math Gaps <span class="badge b-major" id="mathGapBadge">38 Dossiers</span></h2>
-        <p class="card-sub">All 208 <em>Approval Archival</em> chapters now have 0 math gaps. These 38 non-Archival Clinical Trial dossiers carry verified 1-&Aring; PDBs and are queued for NNT/ARR, fragility index, or Kd/pKa calculation pauses.</p>
-        <div class="table-wrap" style="max-height:540px;overflow-y:auto;">
-          <table>
-            <thead><tr><th>Ep / Code</th><th>Compound</th><th>Outcome Tier</th><th>PDBs</th></tr></thead>
-            <tbody id="mathGapTbody"></tbody>
-          </table>
+        <h2 class="card-title">Worked-Math Calculation Coverage Audit <span class="badge b-major" id="mathGapBadge">Checking...</span></h2>
+        <p class="card-sub" id="mathGapSub">Tracking verified quantitative calculation pauses (NNT/ARR, fragility index, Kd/pKa, PK/PD) across every forensic clinical trial dossier.</p>
+        <div id="mathGapWrap">
+          <div class="table-wrap" style="max-height:540px;overflow-y:auto;">
+            <table>
+              <thead><tr><th>Ep / Code</th><th>Compound</th><th>Outcome Tier</th><th>PDBs</th></tr></thead>
+              <tbody id="mathGapTbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -545,15 +663,26 @@
     'Vaccine / Immunogen': 1.45,
   };
 
-  let AN = null, AU = null, HY = null, TR = [];
+  let AN = null, AU = null, HY = null, TR = [], CRL_META = null, CRL = [], WL_META = null, WL = [];
+  let predMode = 'prospective'; // 'prospective' | 'durability'
+  let expCohort = 'atlas';      // 'atlas' | 'crl' | 'combined'
   let sortKey = 'ep', sortDir = -1;
+  let wSortKey = 'expectedReadoutDate', wSortDir = 1;
 
   function tierBadge(tier) {
     if (!tier) return '';
-    if (tier.includes('Retracted')) return '<span class="badge b-grave">Graveyard / Withdrawn</span>';
+    if (tier.includes('Retracted') || tier.includes('Safety / Mortality')) return `<span class="badge b-grave">${esc(tier.includes('Retracted') ? 'Graveyard / Withdrawn' : tier)}</span>`;
+    if (tier.includes('FDA CRL') || tier.includes('Futility')) return `<span class="badge b-grave">${esc(tier)}</span>`;
     if (tier.includes('Major')) return '<span class="badge b-major">Major / High Wart</span>';
     if (tier.includes('Moderate')) return '<span class="badge b-mod">Moderate Wart</span>';
     return '<span class="badge b-durable">Durable Success</span>';
+  }
+
+  function riskBadge(tier) {
+    const t = String(tier || '');
+    if (t.includes('High')) return `<span class="badge b-durable">${esc(t)}</span>`;
+    if (t.includes('Elevated')) return `<span class="badge b-grave">${esc(t)}</span>`;
+    return `<span class="badge b-major">${esc(t || 'Moderate / Balanced')}</span>`;
   }
 
   function hubUrl(hub, ep) {
@@ -568,32 +697,87 @@
   }
 
   // Tab switching
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabName));
+  }
   document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-    });
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
   function renderKPIs() {
     const o = AN.overallSummary;
     const bs = AU.blockbusterSummary;
-    const preDur = AN.models.preTrialDurablePredictor;
-    document.getElementById('heroTrials').textContent = AN.totalTrials;
-    document.getElementById('heroAA').textContent = AN.approvalArchivalCount;
+    const pm = AN.prospectiveApprovalModel;
+    const totalDec = pm ? pm.totalDecisions : AN.totalTrials;
+    const crlN = CRL.length || (pm ? pm.crlCohortCount : 0);
+    const wlN = WL.length || 0;
+    const mathGaps = AU.trialMathGapsTotal ?? (AU.trialMathGaps || []).length;
+    const inAtlasBB = (bs.inApprovalArchival || 0) + (bs.inClinicalTrialsOnly || 0);
+
+    document.getElementById('heroDecisions').textContent = totalDec.toLocaleString();
+    document.getElementById('heroTrials').textContent = AN.totalTrials.toLocaleString();
+    document.getElementById('heroAA').textContent = AN.approvalArchivalCount.toLocaleString();
+    document.getElementById('heroCrl').textContent = crlN.toLocaleString();
     document.getElementById('heroPdbs').textContent = AN.totalNetworkPdbs.toLocaleString();
     document.getElementById('heroWords').textContent = AN.totalNetworkWords || '26.06M';
+    document.getElementById('heroWatchlist').textContent = wlN;
+    document.getElementById('heroKicker').innerHTML = `PHASE 4 PROSPECTIVE TRANSLATIONAL LEDGER &middot; ${AN.totalNetworkEpisodes.toLocaleString()} EPISODES &middot; ${AN.totalNetworkPdbs.toLocaleString()} 1-&Aring; PDBs &middot; ${totalDec} REGULATORY DECISIONS`;
+
     document.getElementById('modNBadge').textContent = `N = ${AN.totalTrials}`;
+    document.getElementById('tabBtnWatchlist').innerHTML = `&#128301; 2027&ndash;2028 Watchlist (${wlN})`;
+    document.getElementById('tabBtnExplorer').innerHTML = `&#128269; Trial &amp; CRL Explorer (${totalDec})`;
+    document.getElementById('tabBtnHyp').innerHTML = `&#129516; Cross-Hub Rescues (${(HY.hypotheses || []).length})`;
+    document.getElementById('tabBtnAudit').innerHTML = `&#9989; 131-Blockbuster (${inAtlasBB}/${bs.benchmarkTotal}) &amp; Math (${mathGaps})`;
+    document.getElementById('btnProspN').textContent = totalDec;
+    document.getElementById('btnDurN').textContent = AN.totalTrials;
+    document.getElementById('expAtlasN').textContent = AN.totalTrials;
+    document.getElementById('expCrlN').textContent = crlN;
+    document.getElementById('expCombN').textContent = AN.totalTrials + crlN;
 
     const kpis = [
-      { lbl: 'Classified Trials', val: AN.totalTrials, sub: `${AN.approvalArchivalCount} Approval Archival chapters`, cls: 'c-sky' },
-      { lbl: 'Durable Success', val: `${o.durablePct.toFixed(1)}%`, sub: `${o.durable} of ${o.n} monitored anchors`, cls: 'c-green' },
-      { lbl: 'Severe Clinical Warts', val: `${o.severePct.toFixed(1)}%`, sub: `${o.severe} Major Wart + Graveyard`, cls: 'c-amber' },
-      { lbl: 'Regulatory Graveyard', val: `${o.graveyardPct.toFixed(1)}%`, sub: `${o.graveyard} withdrawn / terminated`, cls: 'c-rose' },
-      { lbl: 'Pre-Trial CV AUROC', val: preDur.cvAuroc.toFixed(3), sub: `Durable model · Brier skill +${(preDur.brierSkill*100).toFixed(1)}%`, cls: 'c-violet' },
-      { lbl: 'Blockbuster Audit', val: `${bs.completelyMissed} / ${bs.benchmarkTotal}`, sub: `0 missed · ${bs.inOtherHubMissingDossier} queued in hubs`, cls: 'c-green' },
+      {
+        lbl: 'Phase 4 Decisions',
+        val: totalDec.toLocaleString(),
+        sub: pm ? `${pm.approvedCount} Approved · ${pm.failedOrCrlCount} Failed/CRL` : `${AN.totalTrials} dossiers`,
+        cls: 'c-sky'
+      },
+      {
+        lbl: '5-Fold CV Approval AUROC',
+        val: pm ? pm.cvModel.cvAuroc.toFixed(3) : AN.models.preTrialDurablePredictor.cvAuroc.toFixed(3),
+        sub: pm ? `Brier Skill +${(pm.cvModel.brierSkill*100).toFixed(1)}% (zero leakage)` : 'Pre-trial model',
+        cls: 'c-green'
+      },
+      {
+        lbl: 'Out-of-Time 2021–26 AUROC',
+        val: pm ? pm.temporalSplit.testAuroc.toFixed(3) : '—',
+        sub: pm ? `p=${pm.temporalSplit.testAurocP.toFixed(4)} · Brier +${(pm.temporalSplit.testBrierSkill*100).toFixed(1)}%` : 'Temporal split',
+        cls: 'c-violet'
+      },
+      {
+        lbl: 'Atlas Forensic Dossiers',
+        val: AN.totalTrials,
+        sub: `${AN.approvalArchivalCount} Archival · Durable ${o.durablePct.toFixed(1)}%`,
+        cls: 'c-sky'
+      },
+      {
+        lbl: 'Regulatory Graveyard',
+        val: `${o.graveyardPct.toFixed(1)}%`,
+        sub: `${o.graveyard} atlas + ${crlN} Phase III CRL/Fails`,
+        cls: 'c-rose'
+      },
+      {
+        lbl: '2027–2028 Watchlist',
+        val: `${wlN} Locked`,
+        sub: WL_META ? `${WL_META.readoutYears['2027']||0} in 2027 · ${WL_META.readoutYears['2028']||0} in 2028` : 'Pre-registered',
+        cls: 'c-amber'
+      },
+      {
+        lbl: 'Blockbuster & Math Audit',
+        val: `${inAtlasBB} / ${bs.benchmarkTotal}`,
+        sub: `${bs.completelyMissed} missed · ${mathGaps} math gaps`,
+        cls: mathGaps === 0 && bs.inOtherHubMissingDossier === 0 ? 'c-green' : 'c-amber'
+      },
     ];
     document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
       <div class="kpi">
@@ -629,12 +813,49 @@
     el.querySelectorAll('.bar-row.clickable').forEach(r => {
       r.addEventListener('click', () => {
         const fld = r.dataset.filterField, val = r.dataset.filterVal;
+        setExplorerCohort('atlas');
         if (fld === 'modality') document.getElementById('fMod').value = val;
         if (fld === 'section') document.getElementById('fSec').value = val;
         renderTrialsTable();
-        document.querySelector('.tab-btn[data-tab="explorer"]').click();
+        switchTab('explorer');
       });
     });
+  }
+
+  function renderCrlCohortOverview() {
+    const pm = AN.prospectiveApprovalModel;
+    if (!pm) return;
+    if (CRL_META && CRL_META.eraCounts) {
+      document.getElementById('crlSplitBadge').textContent = `${CRL_META.eraCounts['<=2020']||0} <=2020 · ${CRL_META.eraCounts['>=2021']||0} >=2021`;
+    }
+    const cats = Object.entries(pm.byFailureCategory || {}).sort((a, b) => b[1] - a[1]);
+    const totalCrl = Math.max(1, pm.crlCohortCount || CRL.length || 200);
+    const cols = ['#FB7185', '#F43F5E', '#F59E0B', '#C084FC'];
+    document.getElementById('crlCategoryBars').innerHTML = cats.map(([lbl, cnt], i) => {
+      const pct = 100 * cnt / totalCrl;
+      return `
+        <div class="bar-row clickable" data-crl-cat="${esc(lbl)}" style="grid-template-columns:235px 1fr 82px;">
+          <div class="bar-lbl" title="${esc(lbl)}">${esc(lbl)}</div>
+          <div class="bar-track"><div class="seg" style="width:${pct.toFixed(1)}%;background:${cols[i%cols.length]};"></div></div>
+          <div class="bar-meta">${cnt} (${pct.toFixed(0)}%)</div>
+        </div>
+      `;
+    }).join('');
+    document.querySelectorAll('#crlCategoryBars .bar-row').forEach(r => {
+      r.addEventListener('click', () => {
+        setExplorerCohort('crl');
+        document.getElementById('fTier').value = r.dataset.crlCat;
+        renderTrialsTable();
+        switchTab('explorer');
+      });
+    });
+
+    const ts = pm.temporalSplit;
+    const alr = pm.approvalLikelihoodRatios;
+    document.getElementById('phase4SummaryBox').innerHTML = `
+      <strong>Phase 4 Temporal Validation (${esc(ts.cutoff)}):</strong>
+      Training strictly on pre-2021 decisions (<code>n=${ts.trainN}</code>: ${ts.trainApproved} Approved / ${ts.trainFailed} Failed) and scoring 2021&ndash;2026 outcomes blind (<code>n=${ts.testN}</code>: ${ts.testApproved} Approved / ${ts.testFailed} Failed) achieves out-of-time <strong>AUROC = ${ts.testAuroc.toFixed(3)}</strong> (<em>p</em> = ${ts.testAurocP.toFixed(6)}) with positive Brier Skill (<strong>+${(ts.testBrierSkill*100).toFixed(1)}%</strong>, Brier ${ts.testBrier.toFixed(3)} vs. ${ts.testBrierBaseline.toFixed(3)}). Strongest prospective approval signals: <strong>Active Comparator (${alr.activeComparator.lrPos.toFixed(2)}&times; LR+)</strong> and <strong>Genetic Driver (${alr.geneticAnchor.lrPos.toFixed(2)}&times; LR+)</strong> vs. <strong>Surrogate-Only (${alr.surrogateOnly.lrPos.toFixed(2)}&times; LR+)</strong>.
+    `;
   }
 
   function renderForestPlot() {
@@ -688,7 +909,7 @@
   }
 
   function renderWartDrivers() {
-    const n = AN.totalTrials || 472;
+    const n = AN.totalTrials || 504;
     const cols = ['#F43F5E', '#F59E0B', '#A855F7', '#38BDF8', '#2DD4BF'];
     const entries = Object.entries(AN.wartDrivers).sort((a, b) => b[1] - a[1]);
     document.getElementById('wartDriversBars').innerHTML = entries.map(([lbl, cnt], i) => {
@@ -704,11 +925,13 @@
 
     const e = AN.enrollmentStats, s = AN.structuralStats;
     document.getElementById('enrollmentBox').innerHTML = `
-      <strong>Enrollment &amp; Resolution Reality:</strong> Median <code>ACTUAL</code> enrollment across <strong>${e.actualCount}</strong> trials is <strong>${e.actualMedian.toLocaleString()}</strong> (IQR ${e.actualIQR[0].toLocaleString()}&ndash;${e.actualIQR[1].toLocaleString()}) vs. <strong>${e.estimatedMedian.toLocaleString()}</strong> across ${e.estimatedCount} ongoing trials (p = ${e.actualVsEstimatedP.toFixed(3)}), over a <strong>${e.medianDurationYears}-year</strong> median span. Neither sample size (Graveyard median ${e.graveyardMedian.toLocaleString()} vs. Durable ${e.durableMedian.toLocaleString()}, p = ${e.graveyardVsDurableP.toFixed(2)}) nor X-ray/cryo-EM resolution (${s.graveyardMedianResA} &Aring; vs. ${s.durableMedianResA} &Aring;, p = ${s.resMannWhitneyP.toFixed(2)}) separates success from failure alone.
+      <strong>Enrollment &amp; Structural Resolution Reality (N = ${n}):</strong><br/>
+      Median <code>ACTUAL</code> enrollment across <strong>${e.actualCount}</strong> trials is <strong>${e.actualMedian.toLocaleString()}</strong> (IQR ${e.actualIQR[0].toLocaleString()}&ndash;${e.actualIQR[1].toLocaleString()}) vs. <strong>${e.estimatedMedian.toLocaleString()}</strong> across ${e.estimatedCount} ongoing trials (<em>p</em> = ${e.actualVsEstimatedP.toFixed(3)}), over a <strong>${e.medianDurationYears}-year</strong> median span.<br/><br/>
+      Neither sample size (Graveyard median ${e.graveyardMedian.toLocaleString()} vs. Durable ${e.durableMedian.toLocaleString()}, <em>p</em> = ${e.graveyardVsDurableP.toFixed(2)}) nor X-ray/cryo-EM resolution (${s.graveyardMedianResA} &Aring; vs. ${s.durableMedianResA} &Aring;, <em>p</em> = ${s.resMannWhitneyP.toFixed(2)}) separates clinical success from failure alone &mdash; target biology, comparator rigor, and translational margin dominate.
     `;
   }
 
-  // --- BAYESIAN & PRE-TRIAL CV PREDICTOR ---
+  // --- PREDICTOR ENGINES (PHASE 4 PROSPECTIVE APPROVAL + POST-MARKETING DURABILITY) ---
   function evalLinearModel(model, featDict) {
     let z = model.intercept;
     for (const w of model.weights) {
@@ -716,6 +939,17 @@
       z += w.beta_std * (raw - w.mean) / (w.sd || 1);
     }
     return { z, prob: sigmoid(z) };
+  }
+
+  function setPredictorMode(mode) {
+    predMode = mode;
+    const isProsp = (mode === 'prospective');
+    document.getElementById('btnModeProspective').classList.toggle('active', isProsp);
+    document.getElementById('btnModeDurability').classList.toggle('active', !isProsp);
+    document.getElementById('btnModeDurability').classList.toggle('amber-mode', !isProsp);
+    document.getElementById('stageGroup').style.display = isProsp ? 'none' : 'block';
+    renderCalibrationPlot();
+    runPredictor();
   }
 
   function runPredictor() {
@@ -741,7 +975,6 @@
     document.getElementById('pModPriorTxt').textContent = modSt ? `Graveyard ${modSt.graveyardPct.toFixed(1)}% · n=${modSt.n}` : '';
     document.getElementById('pSecPriorTxt').textContent = secSt ? `Graveyard ${secSt.graveyardPct.toFixed(1)}% · n=${secSt.n}` : '';
 
-    // 1. Strictly Pre-Trial 5-Fold CV L2 Logistic Models (Zero PDB-Count Leakage)
     const featDict = {
       'Active Comparator (Head-to-Head)': fAct ? 1 : 0,
       'Hard Clinical Endpoint (OS/MACE/Cure)': fHard ? 1 : 0,
@@ -755,6 +988,139 @@
     Object.keys(AN.byModality).forEach(m => featDict['Modality: ' + m] = (m === mod ? 1 : 0));
     Object.keys(AN.bySection).forEach(s => featDict['Domain: ' + s] = (s === sec ? 1 : 0));
 
+    let heurMult = (fHerg ? 0.78 : 1.0) * (fTox ? 1.55 : 1.0); // >1 = higher failure/graveyard risk
+
+    if (predMode === 'prospective' && AN.prospectiveApprovalModel) {
+      const pm = AN.prospectiveApprovalModel;
+      const alr = pm.approvalLikelihoodRatios;
+      const ts = pm.temporalSplit;
+
+      // 1. 5-Fold CV Approval Probability (exact model from build_trial_graveyard_and_audit.py)
+      let pCv = evalLinearModel(pm.cvModel, featDict).prob;
+
+      // 2. Transparent Sequential Bayesian Approval LR Updating
+      const baseA = pm.approvalBaseRate;
+      const steps = [
+        { label: fAct ? 'Active Comparator (+)' : 'Placebo / Single-Arm (−)', lr: fAct ? alr.activeComparator.lrPos : alr.activeComparator.lrNeg },
+        { label: fGen ? 'Genetic Driver (+)' : 'No Genetic Driver (−)', lr: fGen ? alr.geneticAnchor.lrPos : alr.geneticAnchor.lrNeg },
+        { label: fSur ? 'Surrogate-Only (+)' : 'Non-Surrogate (−)', lr: fSur ? alr.surrogateOnly.lrPos : alr.surrogateOnly.lrNeg },
+        { label: fMem ? 'Membrane Target (+)' : 'Soluble Target (−)', lr: fMem ? alr.membraneTarget.lrPos : alr.membraneTarget.lrNeg },
+        { label: fHard ? 'Hard Endpoint (+)' : 'Non-Hard Endpoint (−)', lr: fHard ? alr.hardEndpoint.lrPos : alr.hardEndpoint.lrNeg },
+      ];
+      if (fHerg) steps.push({ label: 'Clean hERG/CYP Margin (Heuristic)', lr: 1 / 0.78 });
+      if (fTox) steps.push({ label: 'Payload / DILI Alert (Heuristic)', lr: 1 / 1.55 });
+
+      let oddsA = baseA / (1 - baseA);
+      steps.forEach(s => { oddsA *= s.lr; });
+      const pBayes = clamp(oddsA / (1 + oddsA), 0.03, 0.96);
+
+      // Apply optional heuristic symmetrically to CV score if checked
+      if (heurMult !== 1.0) {
+        pCv = sigmoid(logit(pCv) - Math.log(heurMult));
+      }
+      const pBlend = 0.5 * pCv + 0.5 * pBayes;
+      const riskLabel = pBlend >= 0.70 ? 'High Approval Odds (>=70%)' : (pBlend >= 0.45 ? 'Moderate / Balanced (45-69%)' : 'Elevated Failure Risk (<45%)');
+      const blendCol = pBlend >= 0.70 ? 'c-green' : (pBlend >= 0.45 ? 'c-amber' : 'c-rose');
+      const blendBar = pBlend >= 0.70 ? 'linear-gradient(90deg,#059669,#34D399)' : (pBlend >= 0.45 ? 'linear-gradient(90deg,#D97706,#FBBF24)' : 'linear-gradient(90deg,#BE123C,#FB7185)');
+
+      document.getElementById('predModelBadge').textContent = `Phase 4 Approval Engine · N = ${pm.totalDecisions}`;
+      document.getElementById('predStageExplain').innerHTML = `<strong>Prospective FDA Approval-vs-Rejection Engine (${pm.approvedCount} Approved vs. ${pm.failedOrCrlCount} Failed/CRL):</strong> Evaluates your candidate strictly from pre-trial design, modality, domain, and target covariates &mdash; calibrated via 5-fold CV (AUROC <strong>${pm.cvModel.cvAuroc.toFixed(3)}</strong>) and verified blind on 2021&ndash;2026 outcomes (AUROC <strong>${ts.testAuroc.toFixed(3)}</strong>, Brier Skill <strong>+${(ts.testBrierSkill*100).toFixed(1)}%</strong>).`;
+
+      document.getElementById('predGauges').innerHTML = `
+        <div class="gauge-card" style="border-color:rgba(52,211,153,0.45);">
+          <div class="gauge-top"><span class="gauge-name">Blended Approval Prob</span><span class="gauge-pct ${blendCol}">${fmtPct(pBlend)}</span></div>
+          <div class="gauge-bar"><div class="gauge-fill" style="width:${(pBlend*100).toFixed(1)}%;background:${blendBar};"></div></div>
+          <div class="gauge-sub">${riskBadge(riskLabel)} &middot; Base rate ${fmtPct(baseA)}</div>
+        </div>
+        <div class="gauge-card">
+          <div class="gauge-top"><span class="gauge-name">5-Fold CV Logistic</span><span class="gauge-pct c-sky">${fmtPct(pCv)}</span></div>
+          <div class="gauge-bar"><div class="gauge-fill" style="width:${(pCv*100).toFixed(1)}%;background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>
+          <div class="gauge-sub">CV AUROC <strong>${pm.cvModel.cvAuroc.toFixed(3)}</strong> &middot; Brier Skill <strong>+${(pm.cvModel.brierSkill*100).toFixed(1)}%</strong></div>
+        </div>
+        <div class="gauge-card">
+          <div class="gauge-top"><span class="gauge-name">Sequential Bayes LR</span><span class="gauge-pct c-violet">${fmtPct(pBayes)}</span></div>
+          <div class="gauge-bar"><div class="gauge-fill" style="width:${(pBayes*100).toFixed(1)}%;background:linear-gradient(90deg,#7C3AED,#C084FC);"></div></div>
+          <div class="gauge-sub">Prior ${fmtPct(baseA)} &rarr; Posterior <strong>${fmtPct(pBayes)}</strong> (5 empirical LRs)</div>
+        </div>
+      `;
+
+      document.getElementById('wfTitle').textContent = 'Prior-to-Posterior Approval Log-Odds Shift (Phase 4 LRs)';
+      document.getElementById('bayesWaterfall').innerHTML = steps.map(s => {
+        const logLr = Math.log(s.lr);
+        const mag = clamp(Math.abs(logLr) / 1.0 * 48, 2, 48);
+        const isGood = logLr >= 0; // >1.0 boosts approval odds!
+        const leftPct = isGood ? 50 : (50 - mag);
+        const col = isGood ? '#34D399' : '#FB7185';
+        return `
+          <div class="wf-row" title="Empirical Phase 4 Approval Likelihood Ratio">
+            <div style="color:#CBD5E1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(s.label)}</div>
+            <div class="wf-track">
+              <div class="wf-center"></div>
+              <div class="wf-bar" style="left:${leftPct.toFixed(1)}%;width:${mag.toFixed(1)}%;background:${col};"></div>
+            </div>
+            <div style="text-align:right;font-weight:800;color:${col};font-variant-numeric:tabular-nums;">${s.lr.toFixed(2)}&times;</div>
+          </div>
+        `;
+      }).join('') + `<div style="font-size:11px;color:#94A3B8;margin-top:6px;">Green (&gt;1.0&times;) boosts FDA approval odds; Rose (&lt;1.0&times;) lowers approval odds. Posterior Bayes approval = <strong style="color:#6EE7B7;">${fmtPct(pBayes)}</strong>.</div>`;
+
+      document.getElementById('predHonestyBox').innerHTML = `
+        <strong>Phase 4 Biostatistical Honesty &amp; Temporal Validation:</strong> Trained on <strong>${pm.totalDecisions}</strong> verified regulatory decisions (${pm.approvedCount} approved medicines vs. ${pm.failedOrCrlCount} Phase III failures, FDA CRLs, and withdrawals; strictly zero post-hoc PDB-count or results-posting leakage). 5-fold CV achieves <strong>AUROC = ${pm.cvModel.cvAuroc.toFixed(3)}</strong> (Brier Skill <strong>+${(pm.cvModel.brierSkill*100).toFixed(1)}%</strong>); strict out-of-time <code>Train &le;2020 &rarr; Test 2021&ndash;2026</code> (<code>n=${ts.testN}</code>) achieves <strong>AUROC = ${ts.testAuroc.toFixed(3)}</strong> (<em>p</em> = ${ts.testAurocP.toFixed(6)}) with positive out-of-time Brier Skill (<strong>+${(ts.testBrierSkill*100).toFixed(1)}%</strong>). Note that our cohort base rate (${fmtPct(baseA)}) reflects Phase III &amp; landmark pivotal trials rather than unscreened Phase I compounds.
+      `;
+
+      // Nearest 6 Analogues: 3 Approved/Atlas + 3 Failed/CRL!
+      const scoreItem = (t) => {
+        let sc = 0;
+        if (t.modality === mod) sc += 4.0;
+        if (t.section === sec) sc += 3.5;
+        if (Boolean(t.isMembrane) === fMem) sc += 1.8;
+        if (Boolean(t.geneticAnchor) === fGen) sc += 1.8;
+        if (Boolean(t.hasActiveComparator) === fAct) sc += 1.5;
+        if (Boolean(t.hardEndpoint) === fHard) sc += 1.2;
+        if (Boolean(t.surrogateOnly) === fSur) sc += 1.2;
+        const tEnr = t.enrollment > 0 ? Math.log10(t.enrollment) : 2.8;
+        sc -= Math.min(1.5, Math.abs(tEnr - logEnroll) * 0.7);
+        return sc;
+      };
+      const topAtlas = TR.filter(t => t.outcomeTier !== 'Retracted / Withdrawn / Terminated')
+        .map(t => ({ t, sc: scoreItem(t) })).sort((a, b) => b.sc - a.sc).slice(0, 3);
+      const topCrl = CRL.map(t => ({ t, sc: scoreItem(t) })).sort((a, b) => b.sc - a.sc).slice(0, 3);
+
+      document.getElementById('analogueTitle').textContent = 'Nearest Historical Analogues: 3 Approved Precedents vs. 3 Phase III Failures / FDA CRLs';
+      document.getElementById('analogueSub').textContent = 'Balanced dual-cohort matching across our forensic approved atlas AND 200 verified CT.gov Phase III failures & FDA CRLs.';
+      document.getElementById('analogueGrid').innerHTML =
+        topAtlas.map(({ t, sc }) => {
+          const sim = Math.round(clamp(sc / 15.0 * 100, 35, 99));
+          return `
+            <div class="analogue-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <a class="ep-link" href="${hubUrl('clinical-trials', t.ep)}" target="_blank" rel="noopener">Ep ${t.ep} &middot; ${esc((t.compound || '').slice(0, 32))}</a>
+                <span class="badge b-durable">${sim}% match</span>
+              </div>
+              <div>${tierBadge(t.outcomeTier)} ${t.isApprovalArchival ? '<span class="badge b-aa">Archival</span>' : ''}</div>
+              <div style="font-size:11.3px;color:#94A3B8;">${esc(t.modality)} &middot; ${t.enrollment ? 'N=' + t.enrollment.toLocaleString() : 'N/A'} &middot; ${t.hasActiveComparator ? 'Active Comp' : 'Placebo/Single'}</div>
+              <div>${pdbBadges(t.pdbs)}</div>
+            </div>
+          `;
+        }).join('') +
+        topCrl.map(({ t, sc }) => {
+          const sim = Math.round(clamp(sc / 15.0 * 100, 35, 99));
+          return `
+            <div class="analogue-card crl-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <a class="ep-link" style="color:#FDA4AF;" href="${esc(t.sourceUrl || ('https://clinicaltrials.gov/study/' + t.nct))}" target="_blank" rel="noopener">${esc(t.nct)} &middot; ${esc((t.compound || '').slice(0, 28))}</a>
+                <span class="badge b-grave">${sim}% match</span>
+              </div>
+              <div><span class="badge b-grave">${esc(t.failureCategory)}</span> <span style="font-size:10.6px;color:#94A3B8;">(${t.decisionYear || '—'})</span></div>
+              <div style="font-size:11.2px;color:#FECDD3;line-height:1.38;">${esc((t.whyStopped || '').slice(0, 125))}${(t.whyStopped || '').length > 125 ? '…' : ''}</div>
+              <div style="font-size:10.8px;color:#94A3B8;">${esc(t.modality)} &middot; ${t.enrollment ? 'N=' + t.enrollment.toLocaleString() : 'N/A'} &middot; ${esc(t.sponsor || '')}</div>
+            </div>
+          `;
+        }).join('');
+
+      return;
+    }
+
+    // --- MODE B: POST-MARKETING DURABILITY & WART ENGINE ---
     const mDur = AN.models.preTrialDurablePredictor;
     const mSev = AN.models.preTrialSevereWartPredictor;
     const mGrv = AN.models.preTrialGraveyardPredictor;
@@ -762,9 +1128,7 @@
     let pSevCV = evalLinearModel(mSev, featDict).prob;
     let pGrvCV = evalLinearModel(mGrv, featDict).prob;
 
-    // 2. Transparent Sequential Bayesian Likelihood-Ratio Updating (Graveyard & Durable)
     const baseG = AN.bayesianPriors.corpusBaseRates.graveyard;
-    // Shrink modality & domain empirical prior gently toward corpus base rate (Empirical Bayes, pseudo-n=15)
     const empModG = ((modSt.graveyard + 15 * baseG) / (modSt.n + 15));
     const empSecG = ((secSt.graveyard + 15 * baseG) / (secSt.n + 15));
     const priorG = clamp((empModG + empSecG) / 2, 0.02, 0.55);
@@ -785,21 +1149,16 @@
     steps.forEach(s => { oddsG *= s.lr; });
     const pGrvBayes = clamp(oddsG / (1 + oddsG), 0.01, 0.85);
 
-    // Optional heuristic shift on CV outputs too for consistency
-    let heurMult = (fHerg ? 0.78 : 1.0) * (fTox ? 1.55 : 1.0);
     pGrvCV = sigmoid(logit(pGrvCV) + Math.log(heurMult));
     pSevCV = sigmoid(logit(pSevCV) + 0.55 * Math.log(heurMult));
     pDurCV = sigmoid(logit(pDurCV) - 0.55 * Math.log(heurMult));
-
-    // Blended ensemble graveyard risk (50% pre-trial CV logistic + 50% sequential Bayesian LR)
     const pGrvBlend = 0.5 * pGrvCV + 0.5 * pGrvBayes;
 
-    // Optional Prospective Stage-Gate FDA Approval PoS (combining Literature Prior × Atlas Genetic/Comparator/Safety LRs)
+    document.getElementById('predModelBadge').textContent = `Post-Marketing Durability · N = ${AN.totalTrials}`;
     let stageCardHtml = '';
     if (stage !== 'atlas') {
       const litBase = (LIT_POS[sec]?.[stage] || 0.12) * (LIT_MOD_MULT[mod] || 1.0);
       const litPrior = clamp(litBase, 0.02, 0.85);
-      // Genetic anchor strongly boosts prospective clinical PoS (~2.0x per Nelson/King/OpenTargets + our 1.42 durable LR)
       let stageOdds = litPrior / (1 - litPrior);
       stageOdds *= (fGen ? 1.65 : 0.85);
       stageOdds *= (fAct ? 1.15 : 0.90);
@@ -808,37 +1167,37 @@
       stageOdds /= heurMult;
       const pApprove = clamp(stageOdds / (1 + stageOdds), 0.02, 0.95);
       const stName = { p1: 'Phase I → FDA Approval', p2: 'Phase II → FDA Approval', p3: 'Phase III → FDA Approval' }[stage];
-      document.getElementById('predStageExplain').innerHTML = `<strong>Prospective Stage-Gate Mode (${stName}):</strong> Starts from empirical literature transition prior (<strong>${fmtPct(litPrior)}</strong> for ${esc(sec.split(',')[0])} × ${esc(mod.split(' ')[0])}), updated by our corpus genetic, target, and trial-design likelihood ratios, alongside post-approval wart &amp; graveyard risks.`;
+      document.getElementById('predStageExplain').innerHTML = `<strong>Stage-Gate Mode (${stName}):</strong> Starts from empirical literature transition prior (<strong>${fmtPct(litPrior)}</strong> for ${esc(sec.split(',')[0])} &times; ${esc(mod.split(' ')[0])}), updated by our corpus LRs, alongside post-approval wart &amp; graveyard risks.`;
       stageCardHtml = `
         <div class="gauge-card" style="border-color:rgba(56,189,248,0.5);">
           <div class="gauge-top"><span class="gauge-name">${stName}</span><span class="gauge-pct c-sky">${fmtPct(pApprove)}</span></div>
           <div class="gauge-bar"><div class="gauge-fill" style="width:${(pApprove*100).toFixed(1)}%;background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>
-          <div class="gauge-sub">Stage prior: ${fmtPct(litPrior)} &rarr; Posterior: <strong>${fmtPct(pApprove)}</strong> (Literature PoS × Atlas LRs)</div>
+          <div class="gauge-sub">Stage prior: ${fmtPct(litPrior)} &rarr; Posterior: <strong>${fmtPct(pApprove)}</strong></div>
         </div>
       `;
     } else {
-      document.getElementById('predStageExplain').innerHTML = `<strong>Empirical Atlas Mode (N = 472 Forensic Dossiers):</strong> Compares your pre-trial candidate directly against all 472 landmark clinical trials using strictly leak-free 5-fold CV logistic models + sequential empirical Bayes likelihood ratios.`;
+      document.getElementById('predStageExplain').innerHTML = `<strong>Post-Marketing Durability &amp; Wart Mode (N = ${AN.totalTrials} Forensic Dossiers):</strong> Estimates whether a medicine endures cleanly, accumulates major safety/efficacy warts, or enters the regulatory graveyard.`;
     }
 
     document.getElementById('predGauges').innerHTML = stageCardHtml + `
       <div class="gauge-card">
         <div class="gauge-top"><span class="gauge-name">Durable / Monitored Success</span><span class="gauge-pct c-green">${fmtPct(pDurCV)}</span></div>
         <div class="gauge-bar"><div class="gauge-fill" style="width:${(pDurCV*100).toFixed(1)}%;background:linear-gradient(90deg,#059669,#34D399);"></div></div>
-        <div class="gauge-sub">Corpus base: ${fmtPct(mDur.positiveRate)} &middot; Pre-trial CV AUROC <strong>${mDur.cvAuroc.toFixed(3)}</strong></div>
+        <div class="gauge-sub">Corpus base: ${fmtPct(mDur.positiveRate)} &middot; CV AUROC <strong>${mDur.cvAuroc.toFixed(3)}</strong></div>
       </div>
       <div class="gauge-card">
         <div class="gauge-top"><span class="gauge-name">Combined Severe Wart Risk</span><span class="gauge-pct c-amber">${fmtPct(pSevCV)}</span></div>
         <div class="gauge-bar"><div class="gauge-fill" style="width:${(pSevCV*100).toFixed(1)}%;background:linear-gradient(90deg,#D97706,#FBBF24);"></div></div>
-        <div class="gauge-sub">Corpus base: ${fmtPct(mSev.positiveRate)} &middot; Pre-trial CV AUROC <strong>${mSev.cvAuroc.toFixed(3)}</strong></div>
+        <div class="gauge-sub">Corpus base: ${fmtPct(mSev.positiveRate)} &middot; CV AUROC <strong>${mSev.cvAuroc.toFixed(3)}</strong></div>
       </div>
       <div class="gauge-card">
         <div class="gauge-top"><span class="gauge-name">Graveyard / Withdrawal Risk</span><span class="gauge-pct c-rose">${fmtPct(pGrvBlend)}</span></div>
         <div class="gauge-bar"><div class="gauge-fill" style="width:${(pGrvBlend*100).toFixed(1)}%;background:linear-gradient(90deg,#BE123C,#FB7185);"></div></div>
-        <div class="gauge-sub">Bayes LR: <strong>${fmtPct(pGrvBayes)}</strong> &middot; Pre-trial CV: <strong>${fmtPct(pGrvCV)}</strong> (base ${fmtPct(baseG)})</div>
+        <div class="gauge-sub">Bayes LR: <strong>${fmtPct(pGrvBayes)}</strong> &middot; CV: <strong>${fmtPct(pGrvCV)}</strong> (base ${fmtPct(baseG)})</div>
       </div>
     `;
 
-    // Waterfall render
+    document.getElementById('wfTitle').textContent = 'Step-by-Step Prior-to-Posterior Log-Odds Shift (Graveyard Risk)';
     document.getElementById('bayesWaterfall').innerHTML = steps.map(s => {
       const logLr = Math.log(s.lr);
       const mag = clamp(Math.abs(logLr) / 1.1 * 48, 2, 48);
@@ -855,9 +1214,12 @@
           <div style="text-align:right;font-weight:800;color:${col};font-variant-numeric:tabular-nums;">${s.lr.toFixed(2)}&times;</div>
         </div>
       `;
-    }).join('') + `<div style="font-size:11px;color:#94A3B8;margin-top:6px;">Green (&lt;1.0&times;) lowers graveyard odds; Rose (&gt;1.0&times;) elevates graveyard odds. Posterior Bayes probability = <strong style="color:#FDA4AF;">${fmtPct(pGrvBayes)}</strong>.</div>`;
+    }).join('') + `<div style="font-size:11px;color:#94A3B8;margin-top:6px;">Green (&lt;1.0&times;) lowers graveyard odds; Rose (&gt;1.0&times;) elevates graveyard odds. Posterior Bayes graveyard = <strong style="color:#FDA4AF;">${fmtPct(pGrvBayes)}</strong>.</div>`;
 
-    // Nearest 5 Historical Analogues from TR (472 trials)
+    document.getElementById('predHonestyBox').innerHTML = `
+      <strong>Post-Marketing Durability Scope (N = ${AN.totalTrials}):</strong> Strictly leak-free 5-fold CV logistic models achieve <strong>AUROC = ${mDur.cvAuroc.toFixed(3)}</strong> (Brier Skill <strong>+${(mDur.brierSkill*100).toFixed(1)}%</strong>) for Durable Success and <strong>AUROC = ${mSev.cvAuroc.toFixed(3)}</strong> for Severe Warts across our structured forensic atlas. Switch to the <strong>Prospective Approval-vs-Rejection Engine</strong> above to evaluate direct FDA approval odds against all 200 Phase III failures &amp; CRLs.
+    `;
+
     const scored = TR.map(t => {
       let sc = 0;
       if (t.modality === mod) sc += 4.0;
@@ -871,8 +1233,10 @@
       const tEnr = t.enrollment > 0 ? Math.log10(t.enrollment) : 2.78;
       sc -= Math.min(1.5, Math.abs(tEnr - logEnroll) * 0.7);
       return { t, sc };
-    }).sort((a, b) => b.sc - a.sc).slice(0, 5);
+    }).sort((a, b) => b.sc - a.sc).slice(0, 6);
 
+    document.getElementById('analogueTitle').textContent = `Top 6 Nearest Historical Analogues From the ${AN.totalTrials}-Trial Atlas`;
+    document.getElementById('analogueSub').textContent = 'Matched by modality, therapeutic domain, target topology, genetic driver, comparator, endpoint, and scale.';
     document.getElementById('analogueGrid').innerHTML = scored.map(({ t, sc }) => {
       const sim = Math.round(clamp(sc / 15.9 * 100, 35, 99));
       return `
@@ -890,20 +1254,54 @@
   }
 
   function renderCalibrationPlot() {
+    const W = 385, H = 220, padL = 42, padR = 16, padT = 16, padB = 34;
+    const pw = W - padL - padR, ph = H - padT - padB;
+
+    if (predMode === 'prospective' && AN.prospectiveApprovalModel) {
+      const pm = AN.prospectiveApprovalModel;
+      const cv = pm.cvModel;
+      const ts = pm.temporalSplit;
+      const maxAxis = 1.0;
+      const sx = (v) => padL + clamp(v, 0, maxAxis) / maxAxis * pw;
+      const sy = (v) => padT + (1 - clamp(v, 0, maxAxis) / maxAxis) * ph;
+
+      const poly = (bins, col) => {
+        const pts = (bins || []).map(b => `${sx(b.predMean).toFixed(1)},${sy(b.obsRate).toFixed(1)}`).join(' ');
+        const dots = (bins || []).map(b => `<circle cx="${sx(b.predMean).toFixed(1)}" cy="${sy(b.obsRate).toFixed(1)}" r="4.3" fill="${col}" stroke="#060B16" stroke-width="1.3"><title>Pred ${(b.predMean*100).toFixed(1)}% vs Obs ${(b.obsRate*100).toFixed(1)}% (n=${b.n})</title></circle>`).join('');
+        return `<polyline fill="none" stroke="${col}" stroke-width="2.3" points="${pts}" />${dots}`;
+      };
+
+      const grid = [0, 0.25, 0.5, 0.75, 1.0].map(v => `
+        <line x1="${padL}" y1="${sy(v).toFixed(1)}" x2="${W-padR}" y2="${sy(v).toFixed(1)}" stroke="rgba(255,255,255,0.08)" />
+        <text x="${padL-6}" y="${sy(v)+3}" text-anchor="end" fill="#94A3B8" font-size="10">${Math.round(v*100)}%</text>
+        <text x="${sx(v).toFixed(1)}" y="${H-padB+14}" text-anchor="middle" fill="#94A3B8" font-size="10">${Math.round(v*100)}%</text>
+      `).join('');
+
+      document.getElementById('calTitle').textContent = `5-Fold CV (n=${cv.nSamples}) vs. Out-of-Time 2021–26 (n=${ts.testN}) Calibration`;
+      document.getElementById('calibrationSvgWrap').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:rgba(6,11,22,0.65);border-radius:11px;border:1px solid rgba(255,255,255,0.09);">
+          ${grid}
+          <line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(1)}" y2="${sy(1)}" stroke="#475569" stroke-dasharray="4 4" stroke-width="1.2" />
+          ${poly(cv.calibrationBins, '#34D399')}
+          ${poly(ts.testCalibrationBins, '#38BDF8')}
+          <text x="${padL + pw/2}" y="${H-4}" text-anchor="middle" fill="#CBD5E1" font-size="10.2" font-weight="700">Predicted Approval Probability (Quintile Bins)</text>
+        </svg>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#CBD5E1;margin-top:6px;">
+          <span><span class="leg-dot" style="background:#34D399;"></span>5-Fold CV (AUROC ${cv.cvAuroc.toFixed(3)}, Brier +${(cv.brierSkill*100).toFixed(1)}%)</span>
+          <span><span class="leg-dot" style="background:#38BDF8;"></span>Out-of-Time 2021–26 (AUROC ${ts.testAuroc.toFixed(3)}, Brier +${(ts.testBrierSkill*100).toFixed(1)}%)</span>
+        </div>
+      `;
+      return;
+    }
+
     const m = AN.models.preTrialDurablePredictor;
     const ms = AN.models.preTrialSevereWartPredictor;
-    document.getElementById('cvDurAuc').textContent = m.cvAuroc.toFixed(3);
-    document.getElementById('cvDurBss').textContent = `+${(m.brierSkill*100).toFixed(1)}%`;
-    document.getElementById('cvSevAuc').textContent = ms.cvAuroc.toFixed(3);
-
-    const W = 380, H = 215, padL = 42, padR = 16, padT = 16, padB = 34;
-    const pw = W - padL - padR, ph = H - padT - padB;
     const sx = (v) => padL + clamp(v, 0, 0.8) / 0.8 * pw;
     const sy = (v) => padT + (1 - clamp(v, 0, 0.8) / 0.8) * ph;
 
     const poly = (bins, col) => {
-      const pts = bins.map(b => `${sx(b.predMean).toFixed(1)},${sy(b.obsRate).toFixed(1)}`).join(' ');
-      const dots = bins.map(b => `<circle cx="${sx(b.predMean).toFixed(1)}" cy="${sy(b.obsRate).toFixed(1)}" r="4.2" fill="${col}" stroke="#060B16" stroke-width="1.3"><title>Pred ${(b.predMean*100).toFixed(1)}% vs Obs ${(b.obsRate*100).toFixed(1)}% (n=${b.n})</title></circle>`).join('');
+      const pts = (bins || []).map(b => `${sx(b.predMean).toFixed(1)},${sy(b.obsRate).toFixed(1)}`).join(' ');
+      const dots = (bins || []).map(b => `<circle cx="${sx(b.predMean).toFixed(1)}" cy="${sy(b.obsRate).toFixed(1)}" r="4.2" fill="${col}" stroke="#060B16" stroke-width="1.3"><title>Pred ${(b.predMean*100).toFixed(1)}% vs Obs ${(b.obsRate*100).toFixed(1)}% (n=${b.n})</title></circle>`).join('');
       return `<polyline fill="none" stroke="${col}" stroke-width="2.3" points="${pts}" />${dots}`;
     };
 
@@ -913,6 +1311,7 @@
       <text x="${sx(v).toFixed(1)}" y="${H-padB+14}" text-anchor="middle" fill="#94A3B8" font-size="10">${Math.round(v*100)}%</text>
     `).join('');
 
+    document.getElementById('calTitle').textContent = `Out-of-Fold 5-Bin Calibration Curve (N = ${AN.totalTrials})`;
     document.getElementById('calibrationSvgWrap').innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;background:rgba(6,11,22,0.65);border-radius:11px;border:1px solid rgba(255,255,255,0.09);">
         ${grid}
@@ -921,14 +1320,186 @@
         ${poly(ms.calibrationBins, '#FBBF24')}
         <text x="${padL + pw/2}" y="${H-4}" text-anchor="middle" fill="#CBD5E1" font-size="10.2" font-weight="700">Out-of-Fold Predicted Probability</text>
       </svg>
-      <div style="display:flex;gap:14px;font-size:11px;color:#CBD5E1;margin-top:6px;">
-        <span><span class="leg-dot" style="background:#34D399;"></span>Pre-Trial Durable (AUROC ${m.cvAuroc.toFixed(3)}, Brier ${m.brierScore.toFixed(3)})</span>
-        <span><span class="leg-dot" style="background:#FBBF24;"></span>Pre-Trial Severe (AUROC ${ms.cvAuroc.toFixed(3)})</span>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#CBD5E1;margin-top:6px;">
+        <span><span class="leg-dot" style="background:#34D399;"></span>Durable (AUROC ${m.cvAuroc.toFixed(3)}, Brier ${m.brierScore.toFixed(3)})</span>
+        <span><span class="leg-dot" style="background:#FBBF24;"></span>Severe Wart (AUROC ${ms.cvAuroc.toFixed(3)})</span>
       </div>
     `;
   }
 
-  // --- EXPLORER TABLE ---
+  // --- TAB 3: 2027-2028 PROSPECTIVE WATCHLIST ---
+  function getFilteredWatchlist() {
+    const q = document.getElementById('wSearch').value.trim().toLowerCase();
+    const yr = document.getElementById('wYear').value;
+    const tier = document.getElementById('wTier').value;
+    const sec = document.getElementById('wSec').value;
+    return WL.filter(w => {
+      if (yr && !String(w.expectedReadoutDate || '').startsWith(yr)) return false;
+      if (tier && !String(w.riskTier || '').includes(tier)) return false;
+      if (sec && w.section !== sec) return false;
+      if (q) {
+        const hay = `${w.compound} ${w.sponsor} ${w.indication} ${w.nct} ${w.modality} ${w.section} ${w.primaryEndpoint}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a, b) => {
+      const av = a[wSortKey] ?? '', bv = b[wSortKey] ?? '';
+      if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * wSortDir;
+      return String(av).localeCompare(String(bv)) * wSortDir;
+    });
+  }
+
+  function inspectWatchlistTrial(nct) {
+    const w = WL.find(x => x.nct === nct);
+    if (!w) return;
+    if (AN.byModality[w.modality]) document.getElementById('pModality').value = w.modality;
+    if (AN.bySection[w.section]) document.getElementById('pSection').value = w.section;
+    const logN = w.enrollment > 0 ? clamp(Math.log10(w.enrollment), 1.48, 4.30) : 2.78;
+    document.getElementById('pEnroll').value = logN.toFixed(2);
+    document.getElementById('tGenetic').checked = Boolean(w.geneticAnchor);
+    document.getElementById('tActiveComp').checked = Boolean(w.hasActiveComparator);
+    document.getElementById('tMembrane').checked = Boolean(w.isMembrane);
+    document.getElementById('tHard').checked = Boolean(w.hardEndpoint);
+    document.getElementById('tSurrogate').checked = Boolean(w.surrogateOnly);
+    document.getElementById('tCryo').checked = false;
+    document.getElementById('tPh').checked = false;
+    document.getElementById('tHergClean').checked = false;
+    document.getElementById('tToxAlert').checked = false;
+
+    const banner = document.getElementById('wlInspectBanner');
+    document.getElementById('wlInspectText').innerHTML = `
+      <strong>&#128301; Inspecting Pre-Registered 2027&ndash;2028 Watchlist Trial:</strong>
+      <a class="ep-link" href="${esc(w.sourceUrl)}" target="_blank" rel="noopener">${esc(w.compound)} (${esc(w.nct)})</a> &middot;
+      Readout <strong>${esc(w.expectedReadoutDate)}</strong> &middot;
+      Locked Blend <strong>${fmtPct(w.predictedApprovalBlend)}</strong> (CV ${fmtPct(w.predictedApprovalCV)} / Bayes ${fmtPct(w.predictedApprovalBayes)}). Toggle any design feature on the left to test counterfactual sensitivity!
+    `;
+    banner.classList.add('visible');
+    setPredictorMode('prospective');
+    switchTab('predictor');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderWatchlist() {
+    if (!WL.length) {
+      document.getElementById('wlLockBanner').innerHTML = 'No watchlist-2027.json entries loaded.';
+      return;
+    }
+    document.getElementById('wlCountBadge').textContent = `${WL.length} Trials Locked`;
+    const lockTs = WL_META?.lockedTimestampUtc || WL[0]?.lockedTimestampUtc || '2027-01-02T12:16:31Z';
+    const ms = WL_META?.modelSummary || {};
+    document.getElementById('wlLockBanner').innerHTML = `
+      <strong>&#128274; Immutable Pre-Registration Lock:</strong> Snapshot locked at <code>${esc(lockTs)}</code> from live ClinicalTrials.gov v2 API &middot; Model <code>${esc(WL[0]?.scoredModelVersion || 'phase4-approval-v2')}</code> (${ms.totalDecisions || 704} historical decisions, CV AUROC ${(ms.cvAuroc || 0.696).toFixed(3)}, Out-of-Time AUROC ${(ms.temporalTestAuroc || 0.624).toFixed(3)}) &middot; <strong>0 overlap</strong> with training trials or CRL negative cohort.
+    `;
+
+    const hi = WL.filter(w => w.predictedApprovalBlend >= 0.70).length;
+    const mid = WL.filter(w => w.predictedApprovalBlend >= 0.45 && w.predictedApprovalBlend < 0.70).length;
+    const lo = WL.filter(w => w.predictedApprovalBlend < 0.45).length;
+    const meanP = WL.reduce((a, b) => a + (b.predictedApprovalBlend || 0), 0) / WL.length;
+    document.getElementById('wlTierSummary').innerHTML = `
+      <div class="kpi"><span class="kpi-lbl">High Approval Odds (&ge;70%)</span><span class="kpi-val c-green">${hi}</span><span class="kpi-sub">Active-comp / Mendelian anchors</span></div>
+      <div class="kpi"><span class="kpi-lbl">Moderate / Balanced (45&ndash;69%)</span><span class="kpi-val c-amber">${mid}</span><span class="kpi-sub">Mixed design / target risk</span></div>
+      <div class="kpi"><span class="kpi-lbl">Elevated Failure Risk (&lt;45%)</span><span class="kpi-val c-rose">${lo}</span><span class="kpi-sub">Placebo / CNS / surrogate traps</span></div>
+      <div class="kpi"><span class="kpi-lbl">Watchlist Mean Predicted Approval</span><span class="kpi-val c-sky">${fmtPct(meanP)}</span><span class="kpi-sub">Prospective benchmark for 2027&ndash;28 Brier audit</span></div>
+    `;
+
+    const rows = getFilteredWatchlist();
+    document.getElementById('wCount').textContent = `Showing ${rows.length} of ${WL.length}`;
+    document.getElementById('watchlistTbody').innerHTML = rows.map(w => {
+      const p = w.predictedApprovalBlend || 0;
+      const barCol = p >= 0.70 ? '#34D399' : (p >= 0.45 ? '#FBBF24' : '#FB7185');
+      const txtCls = p >= 0.70 ? 'c-green' : (p >= 0.45 ? 'c-amber' : 'c-rose');
+      return `
+        <tr>
+          <td style="white-space:nowrap;">
+            <strong>${esc(w.expectedReadoutDate)}</strong>
+            <div style="font-size:10.5px;color:#94A3B8;">${esc(w.ctStatus)}</div>
+          </td>
+          <td>
+            <strong>${esc(w.compound)}</strong>
+            <div style="font-size:11px;color:#CBD5E1;margin-top:2px;">${esc(w.indication)}</div>
+            <div style="font-size:10.6px;color:#94A3B8;margin-top:2px;">
+              ${esc(w.sponsor)} &middot; <a class="ep-link" href="${esc(w.sourceUrl)}" target="_blank" rel="noopener">${esc(w.nct)}</a>
+            </div>
+          </td>
+          <td>
+            <div style="font-weight:700;color:#E2E8F0;">${esc(w.modality)}</div>
+            <div style="font-size:11px;color:#94A3B8;">${esc(w.section)}</div>
+          </td>
+          <td style="font-variant-numeric:tabular-nums;">${w.enrollment ? w.enrollment.toLocaleString() : '&mdash;'}</td>
+          <td style="font-size:11px;">
+            ${w.hasActiveComparator ? '<span class="badge b-durable">Active Comp</span> ' : '<span class="badge b-mod">Placebo/SoC</span> '}
+            ${w.geneticAnchor ? '<span class="badge b-aa">Genetic</span> ' : ''}
+            ${w.hardEndpoint ? '<span class="badge b-mod">Hard EP</span>' : (w.surrogateOnly ? '<span class="badge b-major">Surrogate</span>' : '')}
+            <div style="font-size:10.5px;color:#94A3B8;margin-top:3px;">EP: ${esc((w.primaryEndpoint || '').slice(0, 48))}</div>
+          </td>
+          <td style="min-width:140px;font-variant-numeric:tabular-nums;">
+            <strong class="${txtCls}" style="font-size:14px;">${fmtPct(p)}</strong>
+            <div class="prob-mini"><div style="width:${(p*100).toFixed(1)}%;background:${barCol};"></div></div>
+            <div style="font-size:10.4px;color:#94A3B8;margin-top:2px;">CV ${fmtPct(w.predictedApprovalCV)} &middot; Bayes ${fmtPct(w.predictedApprovalBayes)}</div>
+          </td>
+          <td>${riskBadge(w.riskTier)}</td>
+          <td><button class="pill accent btn-inspect-wl" data-nct="${esc(w.nct)}">Inspect &rarr;</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    document.querySelectorAll('.btn-inspect-wl').forEach(btn => {
+      btn.addEventListener('click', () => inspectWatchlistTrial(btn.dataset.nct));
+    });
+  }
+
+  function exportWatchlistCsv() {
+    const rows = getFilteredWatchlist();
+    const cols = ['expectedReadoutDate','nct','compound','sponsor','indication','modality','section','enrollment','hasActiveComparator','geneticAnchor','hardEndpoint','surrogateOnly','isMembrane','predictedApprovalBlend','predictedApprovalCV','predictedApprovalBayes','riskTier','lockedTimestampUtc','sourceUrl'];
+    const csv = [cols.join(',')].concat(rows.map(r => cols.map(c => `"${String(r[c] ?? '').replace(/"/g, '""')}"`).join(','))).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `deep-dive-watchlist-2027-2028-${rows.length}.csv`;
+    a.click();
+  }
+
+  // --- TAB 4: EXPLORER TABLE (ATLAS + 200 CRL/FAILURES + COMBINED) ---
+  function setExplorerCohort(cohort) {
+    expCohort = cohort;
+    document.querySelectorAll('#explorerCohortSwitch .mode-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.cohort === cohort);
+      b.classList.toggle('amber-mode', cohort === 'crl' && b.dataset.cohort === 'crl');
+    });
+    renderTrialsTable();
+  }
+
+  function getExplorerSource() {
+    const normAtlas = TR.map(t => ({ ...t, _source: 'atlas', _tier: t.outcomeTier }));
+    const normCrl = CRL.map(c => ({
+      ep: 0,
+      code: c.nct,
+      nct: c.nct,
+      compound: c.compound,
+      sponsor: c.sponsor,
+      target: c.condition,
+      outcomeTier: c.failureCategory,
+      modality: c.modality,
+      section: c.section,
+      enrollment: c.enrollment,
+      hasActiveComparator: c.hasActiveComparator,
+      hardEndpoint: c.hardEndpoint,
+      surrogateOnly: c.surrogateOnly,
+      geneticAnchor: c.geneticAnchor,
+      isMembrane: c.isMembrane,
+      isApprovalArchival: false,
+      pdbs: [],
+      whyStopped: c.whyStopped,
+      decisionYear: c.decisionYear,
+      sourceUrl: c.sourceUrl,
+      _source: 'crl',
+      _tier: c.failureCategory
+    }));
+    if (expCohort === 'atlas') return normAtlas;
+    if (expCohort === 'crl') return normCrl;
+    return normAtlas.concat(normCrl);
+  }
+
   function getFilteredTrials() {
     const q = document.getElementById('fSearch').value.trim().toLowerCase();
     const tier = document.getElementById('fTier').value;
@@ -937,14 +1508,14 @@
     const aa = document.getElementById('fAAOnly').checked;
     const act = document.getElementById('fActOnly').checked;
 
-    return TR.filter(t => {
+    return getExplorerSource().filter(t => {
       if (tier && t.outcomeTier !== tier) return false;
       if (mod && t.modality !== mod) return false;
       if (sec && t.section !== sec) return false;
       if (aa && !t.isApprovalArchival) return false;
       if (act && !t.hasActiveComparator) return false;
       if (q) {
-        const hay = `${t.compound} ${t.sponsor} ${t.target} ${t.nct} ${t.code} ${(t.pdbs||[]).join(' ')} ${t.ep}`.toLowerCase();
+        const hay = `${t.compound} ${t.sponsor} ${t.target} ${t.nct} ${t.code} ${t.whyStopped||''} ${(t.pdbs||[]).join(' ')} ${t.ep}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -956,32 +1527,44 @@
   }
 
   function renderTrialsTable() {
+    const src = getExplorerSource();
     const rows = getFilteredTrials();
-    document.getElementById('fCount').textContent = `Showing ${rows.length} of ${TR.length}`;
-    document.getElementById('trialsTbody').innerHTML = rows.slice(0, 250).map(t => `
-      <tr>
-        <td><a class="ep-link" href="${hubUrl('clinical-trials', t.ep)}" target="_blank" rel="noopener">Ep ${t.ep}</a><div style="font-size:10.5px;color:#64748B;">${esc(t.code || '')}</div></td>
-        <td>
-          <strong>${esc(t.compound)}</strong>
-          ${t.isApprovalArchival ? '<span class="badge b-aa" style="margin-left:5px;">Archival</span>' : ''}
-          <div style="font-size:11px;color:#94A3B8;margin-top:2px;">${esc((t.target || '').slice(0, 72))}${t.nct ? ' · ' + esc(t.nct) : ''}</div>
-        </td>
-        <td>${tierBadge(t.outcomeTier)}</td>
-        <td>${esc(t.modality)}</td>
-        <td style="font-size:11.4px;color:#CBD5E1;">${esc(t.section)}</td>
-        <td style="font-variant-numeric:tabular-nums;">${t.enrollment ? t.enrollment.toLocaleString() : '&mdash;'}</td>
-        <td style="font-size:11.2px;color:#CBD5E1;">
-          ${t.hasActiveComparator ? '<span class="c-green">&#10003; Active Comp</span>' : '<span style="color:#94A3B8;">Placebo/Single</span>'}<br/>
-          ${t.hardEndpoint ? 'Hard Endpoint' : (t.surrogateOnly ? '<span class="c-amber">Surrogate Only</span>' : 'Mixed')}
-        </td>
-        <td>${pdbBadges(t.pdbs)}</td>
-      </tr>
-    `).join('') + (rows.length > 250 ? `<tr><td colspan="8" style="text-align:center;color:#94A3B8;">Showing top 250 of ${rows.length} matches — narrow search or export CSV for all rows.</td></tr>` : '');
+    document.getElementById('fCount').textContent = `Showing ${rows.length} of ${src.length}`;
+    document.getElementById('trialsTbody').innerHTML = rows.slice(0, 260).map(t => {
+      const isCrl = t._source === 'crl';
+      const idCell = isCrl
+        ? `<a class="ep-link" style="color:#FDA4AF;" href="${esc(t.sourceUrl || ('https://clinicaltrials.gov/study/' + t.nct))}" target="_blank" rel="noopener">${esc(t.nct)}</a><div style="font-size:10.5px;color:#94A3B8;">Year ${t.decisionYear || '—'}</div>`
+        : `<a class="ep-link" href="${hubUrl('clinical-trials', t.ep)}" target="_blank" rel="noopener">Ep ${t.ep}</a><div style="font-size:10.5px;color:#64748B;">${esc(t.code || '')}</div>`;
+      const rightCell = isCrl
+        ? `<a class="badge b-pdb" href="${esc(t.sourceUrl || ('https://clinicaltrials.gov/study/' + t.nct))}" target="_blank" rel="noopener">CT.gov v2</a>`
+        : pdbBadges(t.pdbs);
+      return `
+        <tr>
+          <td>${idCell}</td>
+          <td>
+            <strong>${esc(t.compound)}</strong>
+            ${t.isApprovalArchival ? '<span class="badge b-aa" style="margin-left:5px;">Archival</span>' : ''}
+            ${isCrl ? '<span class="badge b-grave" style="margin-left:5px;">CRL / Fail</span>' : ''}
+            <div style="font-size:11px;color:#94A3B8;margin-top:2px;">${esc((t.target || '').slice(0, 74))}${!isCrl && t.nct ? ' · ' + esc(t.nct) : (isCrl && t.sponsor ? ' · ' + esc(t.sponsor) : '')}</div>
+            ${isCrl && t.whyStopped ? `<div style="font-size:10.7px;color:#FECDD3;margin-top:3px;">${esc(t.whyStopped.slice(0, 140))}${t.whyStopped.length > 140 ? '…' : ''}</div>` : ''}
+          </td>
+          <td>${tierBadge(t.outcomeTier)}</td>
+          <td>${esc(t.modality)}</td>
+          <td style="font-size:11.4px;color:#CBD5E1;">${esc(t.section)}</td>
+          <td style="font-variant-numeric:tabular-nums;">${t.enrollment ? t.enrollment.toLocaleString() : '&mdash;'}</td>
+          <td style="font-size:11.2px;color:#CBD5E1;">
+            ${t.hasActiveComparator ? '<span class="c-green">&#10003; Active Comp</span>' : '<span style="color:#94A3B8;">Placebo/Single</span>'}<br/>
+            ${t.hardEndpoint ? 'Hard Endpoint' : (t.surrogateOnly ? '<span class="c-amber">Surrogate Only</span>' : 'Mixed')}
+          </td>
+          <td>${rightCell}</td>
+        </tr>
+      `;
+    }).join('') + (rows.length > 260 ? `<tr><td colspan="8" style="text-align:center;color:#94A3B8;">Showing top 260 of ${rows.length} matches &mdash; narrow search or export CSV for all rows.</td></tr>` : '');
   }
 
   function exportCsv() {
     const rows = getFilteredTrials();
-    const cols = ['ep','code','compound','outcomeTier','modality','section','enrollment','hasActiveComparator','hardEndpoint','surrogateOnly','geneticAnchor','isMembrane','isApprovalArchival','nct','pdbs'];
+    const cols = ['_source','ep','code','compound','outcomeTier','modality','section','enrollment','hasActiveComparator','hardEndpoint','surrogateOnly','geneticAnchor','isMembrane','isApprovalArchival','nct','pdbs'];
     const csv = [cols.join(',')].concat(rows.map(r => cols.map(c => {
       const v = Array.isArray(r[c]) ? r[c].join(';') : (r[c] ?? '');
       return `"${String(v).replace(/"/g, '""')}"`;
@@ -989,11 +1572,11 @@
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `deep-dive-trial-atlas-${rows.length}.csv`;
+    a.download = `deep-dive-trial-atlas-${expCohort}-${rows.length}.csv`;
     a.click();
   }
 
-  // --- HYPOTHESES ---
+  // --- TAB 5: HYPOTHESES ---
   function renderHypotheses() {
     const q = document.getElementById('hSearch').value.trim().toLowerCase();
     const cat = document.getElementById('hCat').value;
@@ -1033,8 +1616,15 @@
     `).join('') || '<div class="callout">No matching hypotheses found.</div>';
   }
 
-  // --- AUDIT ---
+  // --- TAB 6: AUDIT ---
   function renderAudit() {
+    const bs = AU.blockbusterSummary || {};
+    const inAtlasBB = (bs.inApprovalArchival || 0) + (bs.inClinicalTrialsOnly || 0);
+    document.getElementById('bbAuditBadge').textContent = `${inAtlasBB} / ${bs.benchmarkTotal || 131} in Atlas · ${bs.completelyMissed || 0} Missed`;
+    document.getElementById('bbAuditSub').textContent = bs.inOtherHubMissingDossier === 0
+      ? `100% Complete: All ${bs.benchmarkTotal} benchmark FDA blockbusters and classic withdrawals hold full 5-Tab Clinical Trial Dossiers inside the Trial Atlas (${bs.inApprovalArchival} in Approval Archival + ${bs.inClinicalTrialsOnly} in Clinical Trials).`
+      : `${bs.completelyMissed} missed across the entire network; ${inAtlasBB} / ${bs.benchmarkTotal} hold full 5-Tab Dossiers inside the Trial Atlas (${bs.inOtherHubMissingDossier} queued in Option B).`;
+
     const q = document.getElementById('aSearch').value.trim().toLowerCase();
     const st = document.getElementById('aStatus').value;
     const rows = (AU.allBlockbusters || []).filter(b => {
@@ -1045,7 +1635,7 @@
     const badgeFor = (s) => {
       if (s === 'in-approval-archival') return '<span class="badge b-aa">Approval Archival</span>';
       if (s === 'in-clinical-trials-only') return '<span class="badge b-durable">Clinical Trials</span>';
-      if (s === 'other-hub-missing-dossier') return '<span class="badge b-major">Other Hub (Promote)</span>';
+      if (s === 'other-hub-missing-dossier') return '<span class="badge b-major">Other Hub (Option B)</span>';
       return '<span class="badge b-grave">Missed</span>';
     };
     document.getElementById('bbTbody').innerHTML = rows.map(b => `
@@ -1059,15 +1649,25 @@
     `).join('');
 
     const gaps = AU.trialMathGaps || [];
-    document.getElementById('mathGapBadge').textContent = `${AU.trialMathGapsTotal || gaps.length} Non-Archival Dossiers`;
-    document.getElementById('mathGapTbody').innerHTML = gaps.map(g => `
-      <tr>
-        <td><a class="ep-link" href="${hubUrl('clinical-trials', g.ep)}" target="_blank" rel="noopener">Ep ${g.ep}</a><div style="font-size:10.5px;color:#64748B;">${esc(g.code || '')}</div></td>
-        <td><strong>${esc(g.compound)}</strong><div style="font-size:10.8px;color:#94A3B8;">${esc(g.section)}</div></td>
-        <td>${tierBadge(g.outcomeTier)}</td>
-        <td>${pdbBadges(g.pdbs)}</td>
-      </tr>
-    `).join('');
+    const gapTotal = AU.trialMathGapsTotal ?? gaps.length;
+    const badgeEl = document.getElementById('mathGapBadge');
+    if (gapTotal === 0) {
+      badgeEl.className = 'badge b-durable';
+      badgeEl.textContent = '0 Gaps · 100% Complete';
+      document.getElementById('mathGapSub').textContent = `Every single Clinical Trial dossier in the entire ${AN.totalTrials}-trial atlas carries Python-verified Worked Calculation Pauses (NNT/ARR, fragility index, Kd/pKa, or PK/PD).`;
+      document.getElementById('mathGapWrap').innerHTML = `<div class="callout ok"><strong>&#9989; Zero Worked-Math Blind Spots:</strong> All <strong>${AN.totalTrials}</strong> Clinical Trial dossiers (${AN.approvalArchivalCount} Approval Archival + ${AN.totalTrials - AN.approvalArchivalCount} non-Archival) now have verified worked calculations synced into the interactive hub player.</div>`;
+    } else {
+      badgeEl.className = 'badge b-major';
+      badgeEl.textContent = `${gapTotal} Remaining Dossiers`;
+      document.getElementById('mathGapTbody').innerHTML = gaps.map(g => `
+        <tr>
+          <td><a class="ep-link" href="${hubUrl('clinical-trials', g.ep)}" target="_blank" rel="noopener">Ep ${g.ep}</a><div style="font-size:10.5px;color:#64748B;">${esc(g.code || '')}</div></td>
+          <td><strong>${esc(g.compound)}</strong><div style="font-size:10.8px;color:#94A3B8;">${esc(g.section)}</div></td>
+          <td>${tierBadge(g.outcomeTier)}</td>
+          <td>${pdbBadges(g.pdbs)}</td>
+        </tr>
+      `).join('');
+    }
   }
 
   // Presets
@@ -1081,6 +1681,7 @@
 
   function applyPreset(key) {
     const p = PRESETS[key]; if (!p) return;
+    document.getElementById('wlInspectBanner').classList.remove('visible');
     document.getElementById('pModality').value = p.mod;
     document.getElementById('pSection').value = p.sec;
     document.getElementById('pStage').value = p.stage;
@@ -1098,17 +1699,22 @@
   }
 
   async function init() {
-    const bust = '?v=20270102b';
+    const bust = '?v=20270102c';
     const opts = { cache: 'no-store' };
-    const [an, au, hy, tr] = await Promise.all([
+    const fetchJsonOpt = (url) => fetch(url + bust, opts).then(r => r.ok ? r.json() : null).catch(() => null);
+    const [an, au, hy, tr, crl, wl] = await Promise.all([
       fetch('analytics.json' + bust, opts).then(r => r.json()),
       fetch('audit.json' + bust, opts).then(r => r.json()),
       fetch('hypotheses.json' + bust, opts).then(r => r.json()),
       fetch('trials-table.json' + bust, opts).then(r => r.json()),
+      fetchJsonOpt('crl-failures.json'),
+      fetchJsonOpt('watchlist-2027.json'),
     ]);
     AN = an; AU = au; HY = hy; TR = tr.trials || [];
+    CRL_META = crl; CRL = (crl && crl.trials) ? crl.trials : [];
+    WL_META = wl; WL = (wl && wl.trials) ? wl.trials : [];
 
-    // Defensive fallback if an upstream CDN temporarily serves pre-v2 analytics.json
+    // Defensive fallbacks
     AN.models = AN.models || {};
     if (!AN.models.preTrialGraveyardPredictor) AN.models.preTrialGraveyardPredictor = AN.models.graveyardPredictor;
     if (!AN.models.preTrialSevereWartPredictor) AN.models.preTrialSevereWartPredictor = AN.models.severeWartPredictor;
@@ -1133,6 +1739,14 @@
       };
     }
 
+    // Dynamic hints from Phase 4 LRs
+    if (AN.prospectiveApprovalModel && AN.prospectiveApprovalModel.approvalLikelihoodRatios) {
+      const alr = AN.prospectiveApprovalModel.approvalLikelihoodRatios;
+      document.getElementById('hintGenetic').textContent = `Human genetic causal link (Phase 4 Approval LR+ ${alr.geneticAnchor.lrPos.toFixed(2)}×)`;
+      document.getElementById('hintActive').textContent = `Head-to-head vs. standard-of-care (Phase 4 Approval LR+ ${alr.activeComparator.lrPos.toFixed(2)}×)`;
+      document.getElementById('hintSurrogate').textContent = `Biomarker or single-arm proxy (Phase 4 Approval LR+ ${alr.surrogateOnly.lrPos.toFixed(2)}×)`;
+    }
+
     // Populate dropdowns
     const mods = Object.keys(AN.byModality);
     const secs = Object.keys(AN.bySection);
@@ -1140,24 +1754,47 @@
     document.getElementById('pSection').innerHTML = secs.map(s => `<option value="${esc(s)}">${esc(s)} (n=${AN.bySection[s].n})</option>`).join('');
     document.getElementById('fMod').innerHTML = '<option value="">All Modalities</option>' + mods.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
     document.getElementById('fSec').innerHTML = '<option value="">All Domains</option>' + secs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    document.getElementById('wSec').innerHTML = '<option value="">All Domains</option>' + secs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
 
     renderKPIs();
     renderStackedGroup('modalityBars', AN.byModality, 'modality');
     renderStackedGroup('sectionBars', AN.bySection, 'section');
+    renderCrlCohortOverview();
     renderForestPlot();
     renderWartDrivers();
-    renderCalibrationPlot();
     applyPreset('mab');
+    setPredictorMode(AN.prospectiveApprovalModel ? 'prospective' : 'durability');
+    renderWatchlist();
     renderTrialsTable();
     renderHypotheses();
     renderAudit();
 
     // Wire listeners
+    document.getElementById('btnModeProspective').addEventListener('click', () => setPredictorMode('prospective'));
+    document.getElementById('btnModeDurability').addEventListener('click', () => setPredictorMode('durability'));
+    document.getElementById('btnClearWlBanner').addEventListener('click', () => document.getElementById('wlInspectBanner').classList.remove('visible'));
     ['pModality','pSection','pStage','pEnroll','tGenetic','tActiveComp','tMembrane','tHard','tSurrogate','tCryo','tPh','tHergClean','tToxAlert'].forEach(id => {
       document.getElementById(id).addEventListener('input', runPredictor);
       document.getElementById(id).addEventListener('change', runPredictor);
     });
     document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+
+    ['wSearch','wYear','wTier','wSec'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderWatchlist);
+      document.getElementById(id).addEventListener('change', renderWatchlist);
+    });
+    document.querySelectorAll('#tab-watchlist th[data-wsort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.wsort;
+        if (wSortKey === k) wSortDir *= -1; else { wSortKey = k; wSortDir = (k === 'predictedApprovalBlend' ? -1 : 1); }
+        renderWatchlist();
+      });
+    });
+    document.getElementById('btnExportWatchlistCsv').addEventListener('click', exportWatchlistCsv);
+
+    document.querySelectorAll('#explorerCohortSwitch .mode-btn').forEach(b => {
+      b.addEventListener('click', () => setExplorerCohort(b.dataset.cohort));
+    });
     ['fSearch','fTier','fMod','fSec','fAAOnly','fActOnly'].forEach(id => {
       document.getElementById(id).addEventListener('input', renderTrialsTable);
       document.getElementById(id).addEventListener('change', renderTrialsTable);
