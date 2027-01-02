@@ -1,10 +1,11 @@
 {
   "schema": "deep-dive-trial-graveyard-analytics-v1",
-  "generated": "2027-01-02T05:17:22.702487+00:00",
+  "generated": "2027-01-02T11:43:56.272337+00:00",
   "totalTrials": 472,
   "approvalArchivalCount": 208,
   "totalNetworkPdbs": 2141,
   "totalNetworkEpisodes": 2993,
+  "totalNetworkWords": "26.06M",
   "overallSummary": {
     "n": 472,
     "graveyard": 58,
@@ -514,6 +515,204 @@
     "No Active Comparator (Placebo / Single-Arm Only)": 228,
     "Unposted Registry Results (Has Results = False)": 115
   },
+  "bayesianPriors": {
+    "corpusBaseRates": {
+      "graveyard": 0.1229,
+      "severe": 0.464,
+      "durable": 0.2648
+    },
+    "likelihoodRatios": {
+      "activeComparator": {
+        "label": "Active Head-to-Head Comparator",
+        "graveyard": {
+          "lrPos": 0.784,
+          "lrNeg": 1.244,
+          "tp": 24,
+          "fp": 220,
+          "fn": 34,
+          "tn": 194
+        },
+        "severe": {
+          "lrPos": 0.933,
+          "lrNeg": 1.076,
+          "tp": 109,
+          "fp": 135,
+          "fn": 110,
+          "tn": 118
+        },
+        "durable": {
+          "lrPos": 0.81,
+          "lrNeg": 1.227,
+          "tp": 55,
+          "fp": 189,
+          "fn": 70,
+          "tn": 158
+        }
+      },
+      "geneticAnchor": {
+        "label": "Mendelian / Oncogenic Genetic Driver",
+        "graveyard": {
+          "lrPos": 0.823,
+          "lrNeg": 1.07,
+          "tp": 13,
+          "fp": 117,
+          "fn": 45,
+          "tn": 297
+        },
+        "severe": {
+          "lrPos": 0.877,
+          "lrNeg": 1.051,
+          "tp": 56,
+          "fp": 74,
+          "fn": 163,
+          "tn": 179
+        },
+        "durable": {
+          "lrPos": 1.421,
+          "lrNeg": 0.86,
+          "tp": 44,
+          "fp": 86,
+          "fn": 81,
+          "tn": 261
+        }
+      },
+      "membraneTarget": {
+        "label": "Membrane Target (GPCR/Channel/Transporter)",
+        "graveyard": {
+          "lrPos": 1.387,
+          "lrNeg": 0.843,
+          "tp": 23,
+          "fp": 119,
+          "fn": 35,
+          "tn": 295
+        },
+        "severe": {
+          "lrPos": 1.254,
+          "lrNeg": 0.906,
+          "tp": 74,
+          "fp": 68,
+          "fn": 145,
+          "tn": 185
+        },
+        "durable": {
+          "lrPos": 1.29,
+          "lrNeg": 0.887,
+          "tp": 45,
+          "fp": 97,
+          "fn": 80,
+          "tn": 250
+        }
+      },
+      "hardEndpoint": {
+        "label": "Hard Clinical Endpoint (OS/MACE/Cure)",
+        "graveyard": {
+          "lrPos": 1.179,
+          "lrNeg": 0.835,
+          "tp": 33,
+          "fp": 199,
+          "fn": 25,
+          "tn": 215
+        },
+        "severe": {
+          "lrPos": 1.279,
+          "lrNeg": 0.785,
+          "tp": 122,
+          "fp": 110,
+          "fn": 97,
+          "tn": 143
+        },
+        "durable": {
+          "lrPos": 0.969,
+          "lrNeg": 1.031,
+          "tp": 60,
+          "fp": 172,
+          "fn": 65,
+          "tn": 175
+        }
+      },
+      "surrogateOnly": {
+        "label": "Surrogate-Only Primary Endpoint",
+        "graveyard": {
+          "lrPos": 0.824,
+          "lrNeg": 1.057,
+          "tp": 11,
+          "fp": 100,
+          "fn": 47,
+          "tn": 314
+        },
+        "severe": {
+          "lrPos": 0.852,
+          "lrNeg": 1.051,
+          "tp": 47,
+          "fp": 64,
+          "fn": 172,
+          "tn": 189
+        },
+        "durable": {
+          "lrPos": 1.233,
+          "lrNeg": 0.933,
+          "tp": 34,
+          "fp": 77,
+          "fn": 91,
+          "tn": 270
+        }
+      },
+      "cryoEmComplex": {
+        "label": "Cryo-EM Structural Class",
+        "graveyard": {
+          "lrPos": 0.711,
+          "lrNeg": 1.067,
+          "tp": 7,
+          "fp": 77,
+          "fn": 51,
+          "tn": 337
+        },
+        "severe": {
+          "lrPos": 1.266,
+          "lrNeg": 0.949,
+          "tp": 44,
+          "fp": 40,
+          "fn": 175,
+          "tn": 213
+        },
+        "durable": {
+          "lrPos": 0.282,
+          "lrNeg": 1.207,
+          "tp": 7,
+          "fp": 77,
+          "fn": 118,
+          "tn": 270
+        }
+      },
+      "phPocket": {
+        "label": "pH / Ionizable Pocket Shift",
+        "graveyard": {
+          "lrPos": 1.0,
+          "lrNeg": 1.0,
+          "tp": 30,
+          "fp": 214,
+          "fn": 28,
+          "tn": 200
+        },
+        "severe": {
+          "lrPos": 0.997,
+          "lrNeg": 1.004,
+          "tp": 113,
+          "fp": 131,
+          "fn": 106,
+          "tn": 122
+        },
+        "durable": {
+          "lrPos": 1.205,
+          "lrNeg": 0.803,
+          "tp": 74,
+          "fp": 170,
+          "fn": 51,
+          "tn": 177
+        }
+      }
+    }
+  },
   "models": {
     "graveyardPredictor": {
       "kFolds": 5,
@@ -522,6 +721,36 @@
       "positiveRate": 0.1229,
       "cvAuroc": 0.6213,
       "cvAurocP": 0.001378,
+      "brierScore": 0.1087,
+      "brierBaseline": 0.1078,
+      "brierSkill": -0.0082,
+      "calibrationBins": [
+        {
+          "n": 95,
+          "predMean": 0.0461,
+          "obsRate": 0.0842
+        },
+        {
+          "n": 95,
+          "predMean": 0.0761,
+          "obsRate": 0.0737
+        },
+        {
+          "n": 94,
+          "predMean": 0.1087,
+          "obsRate": 0.1064
+        },
+        {
+          "n": 94,
+          "predMean": 0.1425,
+          "obsRate": 0.1489
+        },
+        {
+          "n": 94,
+          "predMean": 0.2406,
+          "obsRate": 0.2021
+        }
+      ],
       "intercept": -2.1157,
       "weights": [
         {
@@ -617,6 +846,36 @@
       "positiveRate": 0.464,
       "cvAuroc": 0.6452,
       "cvAurocP": 0.0,
+      "brierScore": 0.2337,
+      "brierBaseline": 0.2487,
+      "brierSkill": 0.0602,
+      "calibrationBins": [
+        {
+          "n": 95,
+          "predMean": 0.2483,
+          "obsRate": 0.2842
+        },
+        {
+          "n": 95,
+          "predMean": 0.3544,
+          "obsRate": 0.4
+        },
+        {
+          "n": 94,
+          "predMean": 0.4601,
+          "obsRate": 0.4362
+        },
+        {
+          "n": 94,
+          "predMean": 0.5549,
+          "obsRate": 0.5532
+        },
+        {
+          "n": 94,
+          "predMean": 0.6974,
+          "obsRate": 0.6489
+        }
+      ],
       "intercept": -0.1501,
       "weights": [
         {
@@ -702,6 +961,612 @@
           "or_per_sd": 1.012,
           "mean": 0.5169,
           "sd": 0.4997
+        }
+      ]
+    },
+    "preTrialGraveyardPredictor": {
+      "kFolds": 5,
+      "nSamples": 472,
+      "nPositive": 58,
+      "positiveRate": 0.1229,
+      "cvAuroc": 0.5191,
+      "cvAurocP": 0.319085,
+      "brierScore": 0.114,
+      "brierBaseline": 0.1078,
+      "brierSkill": -0.0576,
+      "calibrationBins": [
+        {
+          "n": 95,
+          "predMean": 0.0466,
+          "obsRate": 0.1684
+        },
+        {
+          "n": 95,
+          "predMean": 0.0754,
+          "obsRate": 0.0526
+        },
+        {
+          "n": 94,
+          "predMean": 0.1027,
+          "obsRate": 0.0745
+        },
+        {
+          "n": 94,
+          "predMean": 0.1416,
+          "obsRate": 0.1809
+        },
+        {
+          "n": 94,
+          "predMean": 0.2465,
+          "obsRate": 0.1383
+        }
+      ],
+      "intercept": -2.0992,
+      "weights": [
+        {
+          "feature": "Modality: ADC / Conjugate / Radioligand",
+          "beta_std": 0.256,
+          "or_per_sd": 1.292,
+          "mean": 0.0381,
+          "sd": 0.1915
+        },
+        {
+          "feature": "Cryo-EM Structural Class",
+          "beta_std": -0.1999,
+          "or_per_sd": 0.819,
+          "mean": 0.178,
+          "sd": 0.3825
+        },
+        {
+          "feature": "Active Comparator (Head-to-Head)",
+          "beta_std": -0.194,
+          "or_per_sd": 0.824,
+          "mean": 0.5169,
+          "sd": 0.4997
+        },
+        {
+          "feature": "Domain: Neonatology, NICU & Perinatal Medicine",
+          "beta_std": 0.174,
+          "or_per_sd": 1.19,
+          "mean": 0.0339,
+          "sd": 0.181
+        },
+        {
+          "feature": "Modality: RNA / ASO / siRNA",
+          "beta_std": -0.1708,
+          "or_per_sd": 0.843,
+          "mean": 0.0699,
+          "sd": 0.255
+        },
+        {
+          "feature": "Domain: Oncology, ADCs & Degraders",
+          "beta_std": -0.1417,
+          "or_per_sd": 0.868,
+          "mean": 0.2267,
+          "sd": 0.4187
+        },
+        {
+          "feature": "Hard Clinical Endpoint (OS/MACE/Cure)",
+          "beta_std": 0.141,
+          "or_per_sd": 1.151,
+          "mean": 0.4915,
+          "sd": 0.4999
+        },
+        {
+          "feature": "Membrane Target (GPCR/Channel/Transporter)",
+          "beta_std": 0.1368,
+          "or_per_sd": 1.147,
+          "mean": 0.3008,
+          "sd": 0.4586
+        },
+        {
+          "feature": "Domain: Pulmonology, Fibrosis & Infectious Disease",
+          "beta_std": -0.1256,
+          "or_per_sd": 0.882,
+          "mean": 0.1441,
+          "sd": 0.3512
+        },
+        {
+          "feature": "Modality: Gene / Cell / CRISPR",
+          "beta_std": -0.1135,
+          "or_per_sd": 0.893,
+          "mean": 0.0275,
+          "sd": 0.1637
+        },
+        {
+          "feature": "Domain: Neurology, Psychiatry & Non-Opioid Pain",
+          "beta_std": 0.104,
+          "or_per_sd": 1.11,
+          "mean": 0.1186,
+          "sd": 0.3234
+        },
+        {
+          "feature": "Domain: Immunology, Autoimmunity & Vaccines",
+          "beta_std": 0.0887,
+          "or_per_sd": 1.093,
+          "mean": 0.125,
+          "sd": 0.3307
+        },
+        {
+          "feature": "Domain: In Vivo Gene, Base, Prime & RNA Editing",
+          "beta_std": 0.0827,
+          "or_per_sd": 1.086,
+          "mean": 0.0403,
+          "sd": 0.1966
+        },
+        {
+          "feature": "Mendelian / Genetic Driver Target",
+          "beta_std": -0.0808,
+          "or_per_sd": 0.922,
+          "mean": 0.2754,
+          "sd": 0.4467
+        },
+        {
+          "feature": "Modality: Monoclonal Antibody (mAb)",
+          "beta_std": 0.066,
+          "or_per_sd": 1.068,
+          "mean": 0.161,
+          "sd": 0.3675
+        },
+        {
+          "feature": "Modality: Protein / Enzyme / Biologic",
+          "beta_std": -0.0637,
+          "or_per_sd": 0.938,
+          "mean": 0.0953,
+          "sd": 0.2937
+        },
+        {
+          "feature": "Modality: Vaccine / Immunogen",
+          "beta_std": 0.0519,
+          "or_per_sd": 1.053,
+          "mean": 0.0085,
+          "sd": 0.0917
+        },
+        {
+          "feature": "pH / Ionizable Pocket Dynamics",
+          "beta_std": -0.0489,
+          "or_per_sd": 0.952,
+          "mean": 0.5169,
+          "sd": 0.4997
+        },
+        {
+          "feature": "Surrogate-Only Endpoint",
+          "beta_std": -0.0369,
+          "or_per_sd": 0.964,
+          "mean": 0.2352,
+          "sd": 0.4241
+        },
+        {
+          "feature": "Modality: Peptide / Hormone",
+          "beta_std": 0.0341,
+          "or_per_sd": 1.035,
+          "mean": 0.0551,
+          "sd": 0.2281
+        },
+        {
+          "feature": "Domain: Cardiology, Metabolism & Renal",
+          "beta_std": -0.0158,
+          "or_per_sd": 0.984,
+          "mean": 0.3114,
+          "sd": 0.4631
+        },
+        {
+          "feature": "Log10 Planned Enrollment",
+          "beta_std": 0.0112,
+          "or_per_sd": 1.011,
+          "mean": 2.8193,
+          "sd": 0.6611
+        },
+        {
+          "feature": "Modality: Small Molecule",
+          "beta_std": -0.01,
+          "or_per_sd": 0.99,
+          "mean": 0.5445,
+          "sd": 0.498
+        }
+      ]
+    },
+    "preTrialSevereWartPredictor": {
+      "kFolds": 5,
+      "nSamples": 472,
+      "nPositive": 219,
+      "positiveRate": 0.464,
+      "cvAuroc": 0.5999,
+      "cvAurocP": 9e-05,
+      "brierScore": 0.2407,
+      "brierBaseline": 0.2487,
+      "brierSkill": 0.0322,
+      "calibrationBins": [
+        {
+          "n": 95,
+          "predMean": 0.2665,
+          "obsRate": 0.3895
+        },
+        {
+          "n": 95,
+          "predMean": 0.3783,
+          "obsRate": 0.4
+        },
+        {
+          "n": 94,
+          "predMean": 0.4486,
+          "obsRate": 0.4681
+        },
+        {
+          "n": 94,
+          "predMean": 0.5212,
+          "obsRate": 0.4255
+        },
+        {
+          "n": 94,
+          "predMean": 0.7022,
+          "obsRate": 0.6383
+        }
+      ],
+      "intercept": -0.1063,
+      "weights": [
+        {
+          "feature": "Domain: Neonatology, NICU & Perinatal Medicine",
+          "beta_std": 0.6136,
+          "or_per_sd": 1.847,
+          "mean": 0.0339,
+          "sd": 0.181
+        },
+        {
+          "feature": "Hard Clinical Endpoint (OS/MACE/Cure)",
+          "beta_std": 0.334,
+          "or_per_sd": 1.397,
+          "mean": 0.4915,
+          "sd": 0.4999
+        },
+        {
+          "feature": "Modality: ADC / Conjugate / Radioligand",
+          "beta_std": 0.2063,
+          "or_per_sd": 1.229,
+          "mean": 0.0381,
+          "sd": 0.1915
+        },
+        {
+          "feature": "Modality: RNA / ASO / siRNA",
+          "beta_std": -0.1787,
+          "or_per_sd": 0.836,
+          "mean": 0.0699,
+          "sd": 0.255
+        },
+        {
+          "feature": "Domain: Pulmonology, Fibrosis & Infectious Disease",
+          "beta_std": -0.1557,
+          "or_per_sd": 0.856,
+          "mean": 0.1441,
+          "sd": 0.3512
+        },
+        {
+          "feature": "Log10 Planned Enrollment",
+          "beta_std": -0.1548,
+          "or_per_sd": 0.857,
+          "mean": 2.8193,
+          "sd": 0.6611
+        },
+        {
+          "feature": "Domain: Cardiology, Metabolism & Renal",
+          "beta_std": -0.1347,
+          "or_per_sd": 0.874,
+          "mean": 0.3114,
+          "sd": 0.4631
+        },
+        {
+          "feature": "Domain: Neurology, Psychiatry & Non-Opioid Pain",
+          "beta_std": 0.1297,
+          "or_per_sd": 1.138,
+          "mean": 0.1186,
+          "sd": 0.3234
+        },
+        {
+          "feature": "Cryo-EM Structural Class",
+          "beta_std": 0.122,
+          "or_per_sd": 1.13,
+          "mean": 0.178,
+          "sd": 0.3825
+        },
+        {
+          "feature": "Surrogate-Only Endpoint",
+          "beta_std": 0.1168,
+          "or_per_sd": 1.124,
+          "mean": 0.2352,
+          "sd": 0.4241
+        },
+        {
+          "feature": "Modality: Small Molecule",
+          "beta_std": 0.1072,
+          "or_per_sd": 1.113,
+          "mean": 0.5445,
+          "sd": 0.498
+        },
+        {
+          "feature": "Active Comparator (Head-to-Head)",
+          "beta_std": -0.103,
+          "or_per_sd": 0.902,
+          "mean": 0.5169,
+          "sd": 0.4997
+        },
+        {
+          "feature": "Modality: Gene / Cell / CRISPR",
+          "beta_std": -0.0866,
+          "or_per_sd": 0.917,
+          "mean": 0.0275,
+          "sd": 0.1637
+        },
+        {
+          "feature": "Modality: Monoclonal Antibody (mAb)",
+          "beta_std": -0.0711,
+          "or_per_sd": 0.931,
+          "mean": 0.161,
+          "sd": 0.3675
+        },
+        {
+          "feature": "Domain: Oncology, ADCs & Degraders",
+          "beta_std": -0.0565,
+          "or_per_sd": 0.945,
+          "mean": 0.2267,
+          "sd": 0.4187
+        },
+        {
+          "feature": "Modality: Vaccine / Immunogen",
+          "beta_std": -0.0517,
+          "or_per_sd": 0.95,
+          "mean": 0.0085,
+          "sd": 0.0917
+        },
+        {
+          "feature": "Domain: In Vivo Gene, Base, Prime & RNA Editing",
+          "beta_std": -0.0414,
+          "or_per_sd": 0.959,
+          "mean": 0.0403,
+          "sd": 0.1966
+        },
+        {
+          "feature": "Mendelian / Genetic Driver Target",
+          "beta_std": -0.0409,
+          "or_per_sd": 0.96,
+          "mean": 0.2754,
+          "sd": 0.4467
+        },
+        {
+          "feature": "Modality: Peptide / Hormone",
+          "beta_std": 0.0373,
+          "or_per_sd": 1.038,
+          "mean": 0.0551,
+          "sd": 0.2281
+        },
+        {
+          "feature": "Modality: Protein / Enzyme / Biologic",
+          "beta_std": -0.0368,
+          "or_per_sd": 0.964,
+          "mean": 0.0953,
+          "sd": 0.2937
+        },
+        {
+          "feature": "Membrane Target (GPCR/Channel/Transporter)",
+          "beta_std": -0.0132,
+          "or_per_sd": 0.987,
+          "mean": 0.3008,
+          "sd": 0.4586
+        },
+        {
+          "feature": "Domain: Immunology, Autoimmunity & Vaccines",
+          "beta_std": -0.0126,
+          "or_per_sd": 0.987,
+          "mean": 0.125,
+          "sd": 0.3307
+        },
+        {
+          "feature": "pH / Ionizable Pocket Dynamics",
+          "beta_std": -0.0093,
+          "or_per_sd": 0.991,
+          "mean": 0.5169,
+          "sd": 0.4997
+        }
+      ]
+    },
+    "preTrialDurablePredictor": {
+      "kFolds": 5,
+      "nSamples": 472,
+      "nPositive": 125,
+      "positiveRate": 0.2648,
+      "cvAuroc": 0.6844,
+      "cvAurocP": 0.0,
+      "brierScore": 0.1802,
+      "brierBaseline": 0.1947,
+      "brierSkill": 0.0746,
+      "calibrationBins": [
+        {
+          "n": 95,
+          "predMean": 0.0735,
+          "obsRate": 0.0737
+        },
+        {
+          "n": 95,
+          "predMean": 0.1575,
+          "obsRate": 0.2421
+        },
+        {
+          "n": 94,
+          "predMean": 0.228,
+          "obsRate": 0.2766
+        },
+        {
+          "n": 94,
+          "predMean": 0.3258,
+          "obsRate": 0.2447
+        },
+        {
+          "n": 94,
+          "predMean": 0.5474,
+          "obsRate": 0.4894
+        }
+      ],
+      "intercept": -1.2251,
+      "weights": [
+        {
+          "feature": "Cryo-EM Structural Class",
+          "beta_std": -0.5603,
+          "or_per_sd": 0.571,
+          "mean": 0.178,
+          "sd": 0.3825
+        },
+        {
+          "feature": "Domain: Neonatology, NICU & Perinatal Medicine",
+          "beta_std": -0.5127,
+          "or_per_sd": 0.599,
+          "mean": 0.0339,
+          "sd": 0.181
+        },
+        {
+          "feature": "Membrane Target (GPCR/Channel/Transporter)",
+          "beta_std": 0.4096,
+          "or_per_sd": 1.506,
+          "mean": 0.3008,
+          "sd": 0.4586
+        },
+        {
+          "feature": "Log10 Planned Enrollment",
+          "beta_std": 0.4054,
+          "or_per_sd": 1.5,
+          "mean": 2.8193,
+          "sd": 0.6611
+        },
+        {
+          "feature": "Modality: Gene / Cell / CRISPR",
+          "beta_std": 0.2026,
+          "or_per_sd": 1.225,
+          "mean": 0.0275,
+          "sd": 0.1637
+        },
+        {
+          "feature": "Mendelian / Genetic Driver Target",
+          "beta_std": 0.1904,
+          "or_per_sd": 1.21,
+          "mean": 0.2754,
+          "sd": 0.4467
+        },
+        {
+          "feature": "Domain: In Vivo Gene, Base, Prime & RNA Editing",
+          "beta_std": 0.1602,
+          "or_per_sd": 1.174,
+          "mean": 0.0403,
+          "sd": 0.1966
+        },
+        {
+          "feature": "Modality: Small Molecule",
+          "beta_std": -0.1595,
+          "or_per_sd": 0.853,
+          "mean": 0.5445,
+          "sd": 0.498
+        },
+        {
+          "feature": "pH / Ionizable Pocket Dynamics",
+          "beta_std": 0.1445,
+          "or_per_sd": 1.155,
+          "mean": 0.5169,
+          "sd": 0.4997
+        },
+        {
+          "feature": "Modality: RNA / ASO / siRNA",
+          "beta_std": 0.1444,
+          "or_per_sd": 1.155,
+          "mean": 0.0699,
+          "sd": 0.255
+        },
+        {
+          "feature": "Modality: Vaccine / Immunogen",
+          "beta_std": 0.1202,
+          "or_per_sd": 1.128,
+          "mean": 0.0085,
+          "sd": 0.0917
+        },
+        {
+          "feature": "Active Comparator (Head-to-Head)",
+          "beta_std": -0.117,
+          "or_per_sd": 0.89,
+          "mean": 0.5169,
+          "sd": 0.4997
+        },
+        {
+          "feature": "Domain: Immunology, Autoimmunity & Vaccines",
+          "beta_std": 0.1079,
+          "or_per_sd": 1.114,
+          "mean": 0.125,
+          "sd": 0.3307
+        },
+        {
+          "feature": "Domain: Neurology, Psychiatry & Non-Opioid Pain",
+          "beta_std": -0.099,
+          "or_per_sd": 0.906,
+          "mean": 0.1186,
+          "sd": 0.3234
+        },
+        {
+          "feature": "Domain: Pulmonology, Fibrosis & Infectious Disease",
+          "beta_std": 0.0786,
+          "or_per_sd": 1.082,
+          "mean": 0.1441,
+          "sd": 0.3512
+        },
+        {
+          "feature": "Modality: Protein / Enzyme / Biologic",
+          "beta_std": 0.0723,
+          "or_per_sd": 1.075,
+          "mean": 0.0953,
+          "sd": 0.2937
+        },
+        {
+          "feature": "Modality: ADC / Conjugate / Radioligand",
+          "beta_std": -0.063,
+          "or_per_sd": 0.939,
+          "mean": 0.0381,
+          "sd": 0.1915
+        },
+        {
+          "feature": "Surrogate-Only Endpoint",
+          "beta_std": 0.054,
+          "or_per_sd": 1.055,
+          "mean": 0.2352,
+          "sd": 0.4241
+        },
+        {
+          "feature": "Domain: Cardiology, Metabolism & Renal",
+          "beta_std": 0.0475,
+          "or_per_sd": 1.049,
+          "mean": 0.3114,
+          "sd": 0.4631
+        },
+        {
+          "feature": "Hard Clinical Endpoint (OS/MACE/Cure)",
+          "beta_std": -0.044,
+          "or_per_sd": 0.957,
+          "mean": 0.4915,
+          "sd": 0.4999
+        },
+        {
+          "feature": "Modality: Monoclonal Antibody (mAb)",
+          "beta_std": -0.0322,
+          "or_per_sd": 0.968,
+          "mean": 0.161,
+          "sd": 0.3675
+        },
+        {
+          "feature": "Domain: Oncology, ADCs & Degraders",
+          "beta_std": 0.0192,
+          "or_per_sd": 1.019,
+          "mean": 0.2267,
+          "sd": 0.4187
+        },
+        {
+          "feature": "Modality: Peptide / Hormone",
+          "beta_std": 0.0048,
+          "or_per_sd": 1.005,
+          "mean": 0.0551,
+          "sd": 0.2281
         }
       ]
     }
