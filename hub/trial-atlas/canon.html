@@ -315,8 +315,8 @@
       const pageMeta = v.pages ? `<span class="badge b-canon">${v.pages} pp &middot; ${v.sizeMb} MB</span>` : '<span class="badge b-leg">8 Chapters</span>';
       const rows = v.chapters.map((c, idx) => {
         const divRow = idx === 0
-          ? `<tr><td colspan="5" class="sec-div">Section ${esc(v.sec1.num)}: ${esc(v.sec1.title)} &mdash; <span style="font-weight:500;color:#CBD5E1;text-transform:none;">${esc(v.sec1.sub)}</span></td></tr>`
-          : (idx === 4 ? `<tr><td colspan="5" class="sec-div">Section ${esc(v.sec2.num)}: ${esc(v.sec2.title)} &mdash; <span style="font-weight:500;color:#CBD5E1;text-transform:none;">${esc(v.sec2.sub)}</span></td></tr>` : '');
+          ? `<tr><td colspan="5" class="sec-div">${esc(v.sec1.num)}: ${esc(v.sec1.title)} &mdash; <span style="font-weight:500;color:#CBD5E1;text-transform:none;">${esc(v.sec1.sub)}</span></td></tr>`
+          : (idx === 4 ? `<tr><td colspan="5" class="sec-div">${esc(v.sec2.num)}: ${esc(v.sec2.title)} &mdash; <span style="font-weight:500;color:#CBD5E1;text-transform:none;">${esc(v.sec2.sub)}</span></td></tr>` : '');
         const pdbCol = v.isSynthesis
           ? `<span class="badge b-leg">${esc(c.pdbA)} ${esc(c.pdbB)}</span>`
           : `${pdbLink(c.pdbA)} ${pdbLink(c.pdbB)}`;
